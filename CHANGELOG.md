@@ -4,6 +4,11 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-01
+
+### Added
+- **Settings → About: "Support the developer".** A row that opens the developer's Ko-fi page (ko-fi.com/antiraedus) in your browser, the same link SoulSync has. It is a voluntary tip and unlocks nothing; every feature stays free. The link is handed to your browser, so Nudge still has no internet permission. The Source Code row now uses the same helper, so a phone with no browser shows a message instead of crashing.
+
 ## [1.31.4] - 2026-11-27
 
 ### Fixed
