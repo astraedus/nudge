@@ -36,6 +36,21 @@
             </intent-filter>
         </receiver>
 
+        <!-- QA-only seam for the emulator's redirect-lookup case (scripts/emulator-smoke.sh,
+             SMOKE_CASE=redirect-lookup): slows the installed-apps listing and logs when the block
+             screen is first drawn. Debug source set only, like the receivers above;
+             RedirectLookupSeamScopeContractTest fails if it leaks into src/main. Guarded by
+             android.permission.DUMP like the qa receiver (docs/TESTING.md L6b): the adb shell holds
+             it, no installable app can, so another app on a debug install cannot slow our screen. -->
+        <receiver
+            android:name=".data.repository.RedirectLookupDebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="dev.astraedus.nudge.debug.SLOW_REDIRECT_LOOKUP" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>

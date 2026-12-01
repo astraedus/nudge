@@ -17,6 +17,20 @@ name: Emulator smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      case:
+        description: "block = the Hard-block smoke; redirect-lookup = the block-screen ANR case (slow installed-apps listing, debug-only seam)"
+        type: choice
+        options: [block, redirect-lookup]
+        default: block
+      api_levels:
+        description: "API levels, JSON list"
+        type: string
+        default: "[26, 31, 35]"
+      attempts:
+        description: "Independent repeats per API level, JSON list (e.g. [1,2,3,4,5]); each entry is its own emulator job"
+        type: string
+        default: "[1]"
   push:
     branches:
       - main
@@ -60,8 +74,11 @@ jobs:
     strategy:
       fail-fast: false # one API level going red must not hide the other two
       matrix:
-        # 26 = minSdk, 31 = bench Pixel parity, 35 = current.
-        api-level: [26, 31, 35]
+        # 26 = minSdk, 31 = bench Pixel parity, 35 = current (push-to-main runs exactly these).
+        # A dispatch may pick others (33 = the moto g32 of the block-screen ANR) and repeat each
+        # level: the inputs only ever reach the matrix through fromJSON, never a shell.
+        api-level: ${{ fromJSON(inputs.api_levels || '[26, 31, 35]') }}
+        attempt: ${{ fromJSON(inputs.attempts || '[1]') }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -86,6 +103,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         env:
           SMOKE_OUT: emulator-smoke-out
+          SMOKE_CASE: ${{ inputs.case || 'block' }}
         with:
           api-level: ${{ matrix.api-level }}
           arch: x86_64
@@ -97,6 +115,8 @@ jobs:
       # Runs on failure too: the table row is how a red API level shows up at a glance.
       - name: Summary
         if: always()
+        env:
+          SMOKE_CASE: ${{ inputs.case || 'block' }}
         run: |
           total=$(( $(date +%s) - JOB_T0 ))
           f=emulator-smoke-out/result.env
@@ -104,10 +124,13 @@ jobs:
           boot=$(sed -n 's/^BOOT_S=//p' "$f" 2>/dev/null)
           target=$(sed -n 's/^TARGET=//p' "$f" 2>/dev/null)
           reason=$(sed -n 's/^REASON=//p' "$f" 2>/dev/null)
+          # redirect-lookup only: ms from the block decision to the first frame / the slow listing's end.
+          draw=$(sed -n 's/^DRAW_MS=//p' "$f" 2>/dev/null)
+          seam=$(sed -n 's/^SEAM_END_MS=//p' "$f" 2>/dev/null)
           {
-            echo "| API | result | block target | ready (s)* | job (s) | note |"
-            echo "|---|---|---|---|---|---|"
-            echo "| ${{ matrix.api-level }} | ${res} | ${target:-n/a} | ${boot:-n/a} | ${total} | ${reason} |"
+            echo "| API | try | case | result | block target | first frame (ms) | listing done (ms) | ready (s)* | job (s) | note |"
+            echo "|---|---|---|---|---|---|---|---|---|---|"
+            echo "| ${{ matrix.api-level }} | ${{ matrix.attempt }} | ${SMOKE_CASE} | ${res} | ${target:-n/a} | ${draw:-n/a} | ${seam:-n/a} | ${boot:-n/a} | ${total} | ${reason} |"
             echo
             echo "*seconds from emulator-step start to adb-ready; includes system-image download and AVD creation."
           } >> "$GITHUB_STEP_SUMMARY"
@@ -116,7 +139,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: emulator-smoke-api${{ matrix.api-level }}
+          name: emulator-smoke-${{ inputs.case || 'block' }}-api${{ matrix.api-level }}-try${{ matrix.attempt }}
           path: emulator-smoke-out/
           if-no-files-found: warn
           retention-days: 7
