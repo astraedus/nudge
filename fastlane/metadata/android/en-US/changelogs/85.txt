@@ -1,0 +1,1 @@
+• Fixed the block screen freezing Nudge on some slower phones ("Nudge isn't responding") when you have a redirect app and a group that picks apps by category. The screen now shows at once, and your redirect app fills in a moment later.
