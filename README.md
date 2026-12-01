@@ -191,6 +191,10 @@ No internet permission. No contacts. No location. No storage. The camera is used
 
 Issues and PRs welcome. If Instagram or YouTube changes their UI and breaks in-app detection rules, that's especially useful to report.
 
+## Support
+
+Nudge is free and stays free. If it helps you, you can leave a tip on [Ko-fi](https://ko-fi.com/antiraedus). It is optional and unlocks nothing.
+
 ## License
 
 [GPL-3.0](LICENSE). The code stays open. Fork it, improve it, share it.
