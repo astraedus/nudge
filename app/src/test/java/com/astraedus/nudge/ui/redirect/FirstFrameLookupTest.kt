@@ -174,12 +174,15 @@ class FirstFrameLookupTest {
     @Test
     fun `a tick past the cap changes nothing and saves nothing`() {
         val repository = mockk<RedirectAppRepository>()
-        coEvery { repository.save(any(), any()) } answers { firstArg() }
+        val saves = java.util.concurrent.atomic.AtomicInteger()
+        coEvery { repository.save(any(), any()) } answers { saves.incrementAndGet(); firstArg() }
         coEvery { repository.current(any()) } returns emptyList()
         val controller = RedirectAppController(repository, scope)
         val full = (1..RedirectAppPolicy.MAX_APPS).map { "org.example.app$it" }
         full.forEach(controller::toggle)
-        waitUntil { controller.selected == full }
+        // `selected` updates at once but each save runs on the scope: wait for all four saves to land,
+        // or the count below races them (CI run 46885405036 saw 2 of 4).
+        waitUntil { controller.selected == full && saves.get() == RedirectAppPolicy.MAX_APPS }
 
         controller.toggle("org.example.one.too.many")
 
