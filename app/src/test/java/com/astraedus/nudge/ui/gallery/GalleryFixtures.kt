@@ -9,6 +9,7 @@ import com.astraedus.nudge.data.repository.InstalledAppsRepository.AppInfo
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.ui.overlay.NudgeMessages
+import com.astraedus.nudge.ui.overlay.OverlayBlockInfo
 import com.astraedus.nudge.ui.screens.apps.AppListUiState
 import com.astraedus.nudge.ui.screens.apps.buildManageAppsSections
 import com.astraedus.nudge.ui.screens.home.HomeCharts
@@ -35,6 +36,18 @@ internal object GalleryFixtures {
 
     private const val MINUTE_MS = 60_000L
     private const val HOUR_MS = 60 * MINUTE_MS
+
+    /** Real shipped delay-screen lines (NudgeMessages), so the golden shows the copy users see. */
+    fun delayTitle(): String = NudgeMessages.delayTitles.first()
+    fun delaySubtitle(): String = NudgeMessages.delaySubtitles.first()
+
+    /** A 90-minute daily limit with 1h 12m used today, so the two lines beside each other agree. */
+    const val DELAY_DAILY_LIMIT_MINUTES = 90
+    private const val DELAY_USED_TODAY_MS = 72 * MINUTE_MS
+    const val DELAY_REMAINING_TODAY_MS = DELAY_DAILY_LIMIT_MINUTES * MINUTE_MS - DELAY_USED_TODAY_MS
+
+    /** The line through the production function, never retyped copy. */
+    fun todayUsageLine(): String? = OverlayBlockInfo.todayUsageLine(BLOCKED_LABEL, DELAY_USED_TODAY_MS)
 
     /**
      * A typical mid-week dashboard: protection on, usage permission granted, a week of history

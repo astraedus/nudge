@@ -59,6 +59,7 @@ fun MirrorContent(
     appLabel: String? = null,
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
+    todayUsage: String? = null,
     titlePool: List<String> = NudgeMessages.delayTitles,
     subtitlePool: List<String> = NudgeMessages.delaySubtitles,
     canUseEmergencyPass: Boolean = false,
@@ -103,6 +104,7 @@ fun MirrorContent(
             appLabel = appLabel,
             dailyTimeRemainingMs = dailyTimeRemainingMs,
             dailyLimitMinutes = dailyLimitMinutes,
+            todayUsage = todayUsage,
             canUseEmergencyPass = canUseEmergencyPass,
             emergencyLocked = emergencyLocked,
             nextPassMs = nextPassMs,
@@ -118,6 +120,7 @@ fun MirrorContent(
             appLabel = appLabel,
             dailyTimeRemainingMs = dailyTimeRemainingMs,
             dailyLimitMinutes = dailyLimitMinutes,
+            todayUsage = todayUsage,
             titlePool = titlePool,
             subtitlePool = subtitlePool,
             canUseEmergencyPass = canUseEmergencyPass,
@@ -144,6 +147,7 @@ private fun MirrorCameraBody(
     appLabel: String?,
     dailyTimeRemainingMs: Long?,
     dailyLimitMinutes: Int?,
+    todayUsage: String?,
     canUseEmergencyPass: Boolean,
     emergencyLocked: Boolean,
     nextPassMs: Long,
@@ -198,6 +202,8 @@ private fun MirrorCameraBody(
                                         style = MaterialTheme.typography.titleMedium,
                                         color = Color.White
                                     )
+                                    // White like the name above it: this sits on the camera feed.
+                                    TodayUsageText(todayUsage, color = Color.White)
                                     if (dailyTimeRemainingMs != null &&
                                         dailyLimitMinutes != null && dailyLimitMinutes > 0
                                     ) {

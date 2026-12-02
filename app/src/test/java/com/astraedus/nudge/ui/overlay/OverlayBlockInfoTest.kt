@@ -1,12 +1,13 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.domain.model.BlockMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** L1 (pure unit): the block screen's All apps decisions (spec 3.9). */
+/** L1 (pure unit): the block screen's All apps decisions (spec 3.9) and its used-today line (#202). */
 class OverlayBlockInfoTest {
 
     private val always: (String) -> Boolean = { true }
@@ -82,5 +83,51 @@ class OverlayBlockInfoTest {
     fun `the redirect bubble is hidden for All apps and shown otherwise`() {
         assertFalse(OverlayBlockInfo.showRedirectBubble(isAllApps = true))
         assertTrue(OverlayBlockInfo.showRedirectBubble(isAllApps = false))
+    }
+
+    // --- #202: "You've used X for Y today" on the countdown screens ---
+
+    private val minute = OverlayBlockInfo.TODAY_USAGE_MIN_SHOWN_MS
+
+    @Test
+    fun `the used-today line names the app and the time in the overlay's duration format`() {
+        assertEquals("You've used Instagram for 25m today", OverlayBlockInfo.todayUsageLine("Instagram", 25 * minute))
+        assertEquals(
+            "You've used Instagram for 1h 12m today",
+            OverlayBlockInfo.todayUsageLine("Instagram", 72 * minute + 59_000L)
+        )
+        // Same formatter as the "X left today" line beside it, never a second spelling of a duration.
+        val ms = 3 * 60 * minute + 5 * minute
+        assertEquals("You've used Instagram for ${formatDuration(ms)} today", OverlayBlockInfo.todayUsageLine("Instagram", ms))
+    }
+
+    @Test
+    fun `under a minute there is no line, and a minute exactly is one`() {
+        assertNull(OverlayBlockInfo.todayUsageLine("Instagram", 0L))
+        assertNull(OverlayBlockInfo.todayUsageLine("Instagram", minute - 1))
+        assertEquals("You've used Instagram for 1m today", OverlayBlockInfo.todayUsageLine("Instagram", minute))
+    }
+
+    @Test
+    fun `no reading or no app name means no line, never a placeholder`() {
+        // null = not read for this block, or the read failed. Usage Access missing reads as 0 (above).
+        assertNull(OverlayBlockInfo.todayUsageLine("Instagram", null))
+        assertNull(OverlayBlockInfo.todayUsageLine(null, 30 * minute))
+        assertNull(OverlayBlockInfo.todayUsageLine(" ", 30 * minute))
+    }
+
+    /** Over EVERY mode, so a mode added later has to be placed on one side deliberately. */
+    @Test
+    fun `only the countdown screens read today's usage, and never for Nuke or a website`() {
+        val countdowns = setOf(BlockMode.DELAY, BlockMode.HOLD, BlockMode.BREATHING, BlockMode.MIRROR)
+        BlockMode.values().forEach { mode ->
+            assertEquals(
+                "$mode",
+                mode in countdowns,
+                OverlayBlockInfo.readsTodayUsage(mode, nuke = false, isWebBlock = false)
+            )
+            assertFalse("$mode nuked", OverlayBlockInfo.readsTodayUsage(mode, nuke = true, isWebBlock = false))
+            assertFalse("$mode web", OverlayBlockInfo.readsTodayUsage(mode, nuke = false, isWebBlock = true))
+        }
     }
 }

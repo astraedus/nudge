@@ -21,6 +21,7 @@ import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.DeviceGroupMembers
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.RedirectAppRepository
+import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.domain.block.BlockInForce
 import com.astraedus.nudge.domain.block.OverlayLifecycle
 import com.astraedus.nudge.domain.block.OverlayWindowMode
@@ -58,6 +59,8 @@ class BlockOverlayActivity : ComponentActivity() {
     @Inject lateinit var nudgePreferences: NudgePreferences
     @Inject lateinit var emergencyPassManager: EmergencyPassManager
     @Inject lateinit var recordWalkAway: RecordWalkAwayUseCase
+    /** Today's use of the app being opened (#202): the reading the daily limits spend against. */
+    @Inject lateinit var usageRepository: UsageRepository
     @Inject lateinit var rootLogger: NudgeLog
     private val nudgeLogger: NudgeLog by lazy { rootLogger.tagged("BlockOverlay") }
     @Inject lateinit var blockLaunchGuard: BlockLaunchGuard
@@ -358,6 +361,31 @@ class BlockOverlayActivity : ComponentActivity() {
             packageManager.getApplicationLabel(appInfo).toString()
         } catch (_: Exception) { null }
 
+        // "You've used Instagram for 25m today" on the countdown screens (#202), from the same
+        // reading the daily limits spend against (one queryEvents pass over today, a binder call).
+        // Same ANR rule as the redirect app below: read on IO, never inside the main thread's
+        // runBlocking; the first frame waits for it at most TODAY_USAGE_FIRST_FRAME_BUDGET_MS and
+        // a later answer fills the line in. One state per delivery, so a late answer for an earlier
+        // block is never shown on this one.
+        val todayUsageLookup = if (
+            OverlayBlockInfo.readsTodayUsage(mode, nuke, isWebBlock = intent.hasExtra(EXTRA_WEB_DOMAIN))
+        ) {
+            FirstFrameLookup(lifecycleScope, Dispatchers.IO) {
+                // Never allowed to stop the block from rendering: a failure is no line.
+                try {
+                    usageRepository.getDailyForegroundTimeMs(packageName)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    nudgeLogger.e("today's usage could not be read", e)
+                    null
+                }
+            }
+        } else {
+            null
+        }
+        var todayUsageFirstFrame: FirstFrameLookup.Ready<Long?>? = null
+
         // Read the user's custom overlay messages BEFORE setContent so the first
         // composition already has the resolved pool. The overlay is shown instantly
         // on top of the blocked app, so a flash from default->custom message would be a
@@ -413,6 +441,8 @@ class BlockOverlayActivity : ComponentActivity() {
             )
 
             cameraOnBlockScreens = nudgePreferences.cameraOnBlockScreens.first()
+
+            todayUsageFirstFrame = todayUsageLookup?.awaitWithin(OverlayBlockInfo.TODAY_USAGE_FIRST_FRAME_BUDGET_MS)
 
             passState = resolveEmergencyPassState(
                 packageName = packageName,
@@ -474,6 +504,13 @@ class BlockOverlayActivity : ComponentActivity() {
             isAllApps = isAllApps,
             exceptNames = if (isAllApps) resolveExceptNames(intent) else emptyList()
         )
+        val todayUsage = mutableStateOf(OverlayBlockInfo.todayUsageLine(appLabel, todayUsageFirstFrame?.value))
+        if (todayUsageLookup != null && todayUsageFirstFrame == null) {
+            nudgeLogger.w("today's usage not read within the first-frame budget, filling in")
+            lifecycleScope.launch {
+                todayUsage.value = OverlayBlockInfo.todayUsageLine(appLabel, todayUsageLookup.await())
+            }
+        }
 
         // Grant the pass and return to the blocked app. finish() brings it back to the foreground;
         // the service's isPassActive check then lets it through. NOT navigateHome and NOT a
@@ -559,6 +596,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
@@ -579,6 +617,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
@@ -598,6 +637,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
@@ -619,6 +659,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
