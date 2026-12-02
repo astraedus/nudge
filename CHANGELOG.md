@@ -4,6 +4,8 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-02
+
 ### Added
 - **Countdown screens: how long you have used the app today.** The Delay, Hold, Breathing and Mirror screens now show one line under the app name, such as "You've used Instagram for 1h 12m today", counted since midnight from the same reading your daily limits use. It is not shown under a minute, without Usage Access, on a hard block or a Nuke block, or on a website block (Nudge only knows app time, not time on one site). There is no setting for it. (#202)
 - **Nuke: lock your code for a custom length, up to 7 days.** "Lock code for" now ends with "Custom", where you type hours and minutes (from 1 minute to 7 days), for example 12 or 24 hours for a day offline. It is remembered like the presets and shows as "12 hours", "1 h 30 min" or "2 days". Past a day the card counts down in days ("Code locked · 2 days 3 h left"). Everything else about the lock is unchanged: it counts phone-on time, a reboot never ends it early, nothing unlocks by itself when it runs out, and the emergency code still works at any time. (#198)
