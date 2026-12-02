@@ -4,6 +4,9 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- **Countdown screens: how long you have used the app today.** The Delay, Hold, Breathing and Mirror screens now show one line under the app name, such as "You've used Instagram for 1h 12m today", counted since midnight from the same reading your daily limits use. It is not shown under a minute, without Usage Access, on a hard block or a Nuke block, or on a website block (Nudge only knows app time, not time on one site). There is no setting for it. (#202)
+
 ## [1.32.1] - 2026-12-01
 
 ### Fixed

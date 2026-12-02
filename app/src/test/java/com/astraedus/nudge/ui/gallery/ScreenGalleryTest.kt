@@ -12,6 +12,7 @@ import com.android.resources.NightMode
 import com.android.resources.ScreenOrientation
 import com.astraedus.nudge.ui.components.rule.ScheduleKind
 import com.astraedus.nudge.ui.components.rule.WhenSection
+import com.astraedus.nudge.ui.overlay.DelayContent
 import com.astraedus.nudge.ui.overlay.HardBlockContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
 import com.astraedus.nudge.ui.screens.apps.AppListContent
@@ -89,6 +90,29 @@ class ScreenGalleryTest {
             // shipped message (NudgeMessages.hardBlockMessages), not one written for the test.
             messagePool = listOf(GalleryFixtures.hardBlockMessage()),
             canUseEmergencyPass = true,
+            redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
+        )
+    }
+
+    /**
+     * The DELAY screen with its "You've used Instagram for 1h 12m today" line (#202) beside the
+     * daily limit's "X left today". The line is built by the production function from a pinned
+     * reading, never read from a clock or the usage service.
+     */
+    @Test
+    fun blockOverlay_delay_todayUsage_light() = snapshot(dark = false) {
+        DelayContent(
+            delaySeconds = 15,
+            onComplete = {},
+            onCancel = {},
+            ruleName = "Evenings",
+            appLabel = GalleryFixtures.BLOCKED_LABEL,
+            dailyTimeRemainingMs = GalleryFixtures.DELAY_REMAINING_TODAY_MS,
+            dailyLimitMinutes = GalleryFixtures.DELAY_DAILY_LIMIT_MINUTES,
+            todayUsage = GalleryFixtures.todayUsageLine(),
+            // One entry each, so the screen's random pick is deterministic; real shipped copy.
+            titlePool = listOf(GalleryFixtures.delayTitle()),
+            subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
             redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
         )
     }

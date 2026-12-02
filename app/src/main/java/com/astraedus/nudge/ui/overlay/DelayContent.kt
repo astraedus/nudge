@@ -35,6 +35,7 @@ fun DelayContent(
     appLabel: String? = null,
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
+    todayUsage: String? = null,
     titlePool: List<String> = NudgeMessages.delayTitles,
     subtitlePool: List<String> = NudgeMessages.delaySubtitles,
     canUseEmergencyPass: Boolean = false,
@@ -52,6 +53,7 @@ fun DelayContent(
         appLabel = appLabel,
         dailyTimeRemainingMs = dailyTimeRemainingMs,
         dailyLimitMinutes = dailyLimitMinutes,
+        todayUsage = todayUsage,
         titlePool = titlePool,
         subtitlePool = subtitlePool,
         canUseEmergencyPass = canUseEmergencyPass,
@@ -76,6 +78,7 @@ internal fun DelayBody(
     appLabel: String?,
     dailyTimeRemainingMs: Long?,
     dailyLimitMinutes: Int?,
+    todayUsage: String?,
     titlePool: List<String>,
     subtitlePool: List<String>,
     canUseEmergencyPass: Boolean,
@@ -114,13 +117,14 @@ internal fun DelayBody(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            // App name + daily time remaining
+            // App name, today's use so far (#202) + daily time remaining
             if (appLabel != null) {
                 Text(
                     text = appLabel,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                TodayUsageText(todayUsage)
                 if (dailyTimeRemainingMs != null && dailyLimitMinutes != null && dailyLimitMinutes > 0) {
                     Text(
                         text = "${formatDuration(dailyTimeRemainingMs)} left today",
