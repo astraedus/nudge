@@ -191,23 +191,40 @@ Not covered: the QA report's Firefox case (the default-browser role dialog). The
 
 Tests: `InterventionCountReplayTest` (every mechanism above replayed through the real classifier, guard and gate, each asserting ROWS — with the launch count on the same run as the counterfactual, since one row per allowed launch is literally what the old code did; plus the arrival matrix over every departure kind × every block kind, and the dated 100-iteration regression), `ArrivalAndStormGateTest` (the pure functions, branch by branch), `BlockOverlayLaunchContractTest` (the claim's position, the single row writer, the two reported departures, the storm log, the fail-safe re-arm).
 
-## The redirect app — one better app on every block screen (v1.20.0)
+## The redirect apps — better apps on every block screen (v1.20.0, a list since #197)
 
-> Read before changing the bubble, the picker, `RedirectAppPolicy`, or anything that renders a block body.
+> Read before changing the bubbles, the picker, `RedirectAppPolicy`, or anything that renders a block body.
 
 The owner's request: *"redirect you to a more useful app, like Wikipedia or a to-do list app... a single
-app like that."* Every block screen `BlockOverlayActivity` renders (`HardBlockContent` incl. the daily-limit
-variant, `DelayContent` incl. the auto-kick cooldown, `HoldContent`, `BreathingContent`, `NukeBlockContent`)
-carries ONE bubble between its message and its primary button:
+app like that."* Since [#197](https://github.com/astraedus/nudge/issues/197) it is a short ordered list
+("no reason why we can't do multiple redirects instead of just one"). Every block screen
+`BlockOverlayActivity` renders (`HardBlockContent` incl. the daily-limit variant, `DelayContent` incl. the
+auto-kick cooldown, `HoldContent`, `BreathingContent`, `MirrorContent`, `NukeBlockContent`) carries the
+`RedirectAppBubbles` slot between its message and its primary button:
 
-- **Empty**: a dashed ring with a vector `+`, "Pick a better app". Tap or long-press opens the picker.
-- **Set**: the app's icon and name. **Tap leaves for that app.** Long-press (600ms, `REDIRECT_LONG_PRESS_MS`,
-  longer than the platform's ~400ms so a hesitant tap still opens the app; haptic tick) opens the picker,
-  which also offers **Remove**.
-- One GLOBAL choice, not per rule, stored as one DataStore string (`RedirectAppPref`, key
-  `redirect_app_package`). **Device-local**: not in the backup format, like the Nuke list, because a
-  package chosen on one phone may not exist on the next. Settings → Personalize → "Redirect app" opens the
-  same picker, so the feature can be found without first being blocked.
+- **None saved**: ONE empty bubble, a dashed ring with a vector `+`, "Pick a better app". Tap or long-press
+  opens the picker.
+- **One saved**: the single bubble exactly as before #197, icon, name and "Go here instead".
+- **Two to four saved**: one centred row of the same 64dp bubbles, in the order picked, each 68dp wide with
+  only the name under it. **Tap leaves for that app.** Long-press (600ms, `REDIRECT_LONG_PRESS_MS`, longer
+  than the platform's ~400ms so a hesitant tap still opens the app; haptic tick) on any of them opens the
+  picker. Each bubble shares the row by weight, so a phone narrower than 360dp shrinks them rather than
+  pushing the last one off screen.
+- **The cap is four** (`RedirectAppPolicy.MAX_APPS`): a block body has 32dp padding a side, which leaves
+  296dp on a 360dp phone, and 4 × 68dp + 3 × 8dp gaps = 296dp exactly. It is also the four the All apps
+  block's "Open an allowed app" row shows. Gallery frame `blockOverlay_hardBlock_redirectApps_360dp` is that
+  case at 1.3x font scale.
+- The picker is multi-select (a checkbox per row, the rule editor's pattern). A tap saves at once and adds
+  the app at the END of the list; unticking removes it; at the cap the unticked rows are disabled. "Done"
+  closes it, as does back or a swipe, with nothing to lose.
+- One GLOBAL list, not per rule. **Stored in two DataStore strings** (`RedirectAppPref`): the FIRST app in
+  the 1.32.1 key `redirect_app_package`, the rest comma-separated in `redirect_app_packages_more`. So the
+  upgrade needs no migration (a 1.32.1 choice simply reads as a list of one) and a downgrade is safe (an old
+  build reads and writes only the first key; if it removed the app, the list reads as empty).
+  **Device-local**: not in the backup format, like the Nuke list, because a package chosen on one phone may
+  not exist on the next, so there is nothing for export/import to round-trip. Settings → Personalize →
+  "Redirect apps" (supporting text: "None", the one name, or "Wikipedia +2") opens the same picker, so the
+  feature can be found without first being blocked.
 
 ### A tap on the bubble IS a walk-away, through the one walk-away path
 
@@ -246,12 +263,26 @@ inputs (rules, group members, the Nuke list, PackageManager). Excluded, in the p
 - **The block's own packages**: the blocked app, and for a web block the browser the user is sitting in. A
   browser is a fine destination from an app block and a bypass from a web block inside that browser.
 
-The saved choice is re-resolved on every delivery (`RedirectAppPolicy.resolve`): uninstalled, no longer
-launchable, or blocked/nuked since it was chosen → the **empty state**, never a crash and never a door into
-another block. The write is refused too (`RedirectAppRepository.choose`) if the policy excludes the package.
-The resolve runs inside the existing `runBlocking` in `render()` (one DataStore read when nothing is saved,
-which is the common case), so the bubble is right on its first frame instead of flashing empty, and any
-exception there is logged and rendered as the empty state: it can never stop a block from showing.
+The saved list is re-resolved on every delivery (`RedirectAppPolicy.resolveAll`): an app that is
+uninstalled, no longer launchable, or blocked/nuked since it was chosen is **skipped silently** and the
+ones after it move up; none left → the empty state. Never a crash and never a door into another block.
+The Settings row counts only the apps that survive the same check.
+
+The write goes through `RedirectAppPolicy.sanitize` (`RedirectAppRepository.save`), never the raw request:
+Nudge, rule targets and the Nuke list are never kept; an app NEW to the list must also be allowed on the
+screen it was picked from (the browser of a web block is not offered there, so it cannot be picked there);
+an app ALREADY saved survives a pick made where it is hidden, so picking a second app on a Chrome web block
+does not silently drop Chrome chosen earlier in Settings. That is also why the picker's ticks come from
+`RedirectAppRepository.selection()`, which is NOT narrowed by the block on screen. Saves are serialised by
+the controller's write lock and each writes the newest selection, so two quick ticks cannot land out of
+order.
+
+The lookup runs on IO, never inside `render()`'s `runBlocking` (the 1.32.1 ANR fix, PR #201): the first
+frame waits for it through `FirstFrameLookup.awaitWithin` for at most `REDIRECT_FIRST_FRAME_BUDGET_MS`
+(300ms), which normally covers it, so the bubbles are right on the first frame; a slower answer fills them
+in afterwards through `RedirectAppController.showWhenResolved`, unless the user already ticked or unticked
+an app on this screen. Any exception is logged and rendered as the empty state: it can never stop a block
+from showing.
 
 **Package visibility**: the manifest declares `QUERY_ALL_PACKAGES`, so `getLaunchIntentForPackage` sees every
 installed app on API 30+ and no `<queries>` entry is needed. Nothing here is above API 26.
@@ -305,10 +336,18 @@ Layout only; every callback is the body's existing one. Pinned by `LeaveButtonCo
 
 - `RedirectAppPolicyTest` (L1): rule targets incl. groups and disabled rules, the excluded set, every
   `resolve` fallback (nothing saved, unlaunchable, blocked/nuked since, the block's own browser), picker
-  filter/search/sort/dedupe, and an invariant over every combination of rules × Nuke list × block that no
-  picker row and no shown bubble is ever an excluded package.
-- `RedirectAppPrefTest` (L4): the stored format, blank-as-none, clear-on-null, the key's stability, and a
-  save/change/remove round trip through a real file-backed DataStore reopened as a fresh instance.
+  filter/search/sort/dedupe; for the list, `resolveAll` order/skip/cap, `toggle` append/remove/cap and
+  `sanitize` (never a rule target or Nuke entry, a saved app hidden on this block kept, a new one refused);
+  and an invariant over every combination of rules × Nuke list × block that no picker row, no shown bubble
+  and no saved list ever holds an excluded package, and no list exceeds the cap.
+- `RedirectAppPrefTest` (L4): the stored format, blanks and repeats, clear-on-empty, both keys' stability,
+  **the 1.32.1 upgrade** (a choice written the way 1.32.1 wrote it, through a real file-backed DataStore,
+  reads as a list of one after reopening), the three downgrade cases (old read, old pick, old remove), and a
+  save/change/remove round trip through a fresh DataStore instance.
+- `FirstFrameLookupTest` (L1): the bounded first-frame wait, the late fill-in, a tick made while waiting
+  not overwritten by the late answer, two quick ticks ending with both saved in order, a reopened picker
+  ticking what the last tap saved, and a tick past the cap saving nothing.
+- `RedirectAppsSummaryTest` (L1): the Settings row's "None" / name / "Name +N".
 - `OverlayLifecycleTest` (L3): the redirect walk-away's exact effect list, never GoHome + launch, never a
   grant, one budget across bubble/button in either order, blank redirect = home.
 - `OverlayLifecycleGuardTest` (L3, real guard): the declined app resurfacing mid-transition is dropped, the

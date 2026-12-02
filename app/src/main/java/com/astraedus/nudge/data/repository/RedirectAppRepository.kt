@@ -53,24 +53,35 @@ class RedirectAppRepository @Inject constructor(
     }
 
     /**
-     * The app the bubble should show, or null for the empty state. Re-checked on every call, so a
-     * choice that has since been uninstalled or blocked degrades to "pick a better app" instead of
+     * The apps the bubbles should show, in the order picked; empty for the empty state. Re-checked
+     * on every call, so an app that has since been uninstalled or blocked is skipped instead of
      * crashing or launching into another block.
      */
-    suspend fun current(blockPackages: Set<String> = emptySet()): InstalledAppsRepository.AppInfo? {
+    suspend fun current(blockPackages: Set<String> = emptySet()): List<InstalledAppsRepository.AppInfo> {
         // Nothing saved is the common case and costs no rule or PackageManager reads at all; the
         // overlay calls this on its render path.
-        val saved = preferences.redirectAppPackage.first() ?: return null
-        val pkg = RedirectAppPolicy.resolve(
-            saved = saved,
-            isLaunchable = isLaunchable(saved),
-            excluded = excluded(blockPackages)
-        ) ?: return null
-        return InstalledAppsRepository.AppInfo(
-            packageName = pkg,
-            appName = installedAppsRepository.resolveAppName(pkg),
-            icon = installedAppsRepository.resolveIcon(pkg)
-        )
+        val saved = preferences.redirectAppPackages.first()
+        if (saved.isEmpty()) return emptyList()
+        return resolveSaved(saved, excluded(blockPackages)).map { pkg ->
+            InstalledAppsRepository.AppInfo(
+                packageName = pkg,
+                appName = installedAppsRepository.resolveAppName(pkg),
+                icon = installedAppsRepository.resolveIcon(pkg)
+            )
+        }
+    }
+
+    /**
+     * What the picker starts with as "picked": the saved apps that are still installed and that no
+     * rule or Nuke list has claimed since, in order. Deliberately NOT narrowed by the block on
+     * screen: an app hidden only there (the browser of a web block) is still one of the user's
+     * picks, still counts toward the cap, and survives the next save ([RedirectAppPolicy.sanitize]).
+     * Uninstalled or since-blocked apps are not, and the next save drops them.
+     */
+    suspend fun selection(): List<String> {
+        val saved = preferences.redirectAppPackages.first()
+        if (saved.isEmpty()) return emptyList()
+        return resolveSaved(saved, excluded())
     }
 
     /** The picker's rows: launchable apps the policy allows, alphabetical. */
@@ -82,18 +93,30 @@ class RedirectAppRepository @Inject constructor(
         ) { RedirectAppPolicy.Candidate(it.packageName, it.appName) }
 
     /**
-     * Save [packageName] as the redirect app. Refused (returns false, nothing written) when the
-     * policy excludes it: the picker already hides those, this is the same rule at the write.
+     * Save [packages] as the redirect apps, in order. What is written is
+     * [RedirectAppPolicy.sanitize]'s answer, never the raw request: the picker already hides every
+     * app the policy refuses, this is the same rule at the write. Returns what was saved.
      */
-    suspend fun choose(packageName: String, blockPackages: Set<String> = emptySet()): Boolean {
-        if (!RedirectAppPolicy.isEligible(packageName, excluded(blockPackages))) return false
+    suspend fun save(packages: List<String>, blockPackages: Set<String> = emptySet()): List<String> {
+        // One rule/group read, not two: a category group can mean listing every installed app.
+        val always = excluded()
+        val kept = RedirectAppPolicy.sanitize(
+            requested = packages,
+            previouslySaved = preferences.redirectAppPackages.first(),
+            excludedAlways = always,
+            excludedHere = always + blockPackages.filterTo(mutableSetOf()) { it.isNotBlank() }
+        )
         // NonCancellable: the overlay's scope dies with the activity, and a walk-away right after a
         // pick must not leave the screen saying one thing and the preference another.
-        withContext(NonCancellable) { preferences.setRedirectAppPackage(packageName) }
-        return true
+        withContext(NonCancellable) { preferences.setRedirectAppPackages(kept) }
+        return kept
     }
 
-    suspend fun clear() = withContext(NonCancellable) { preferences.setRedirectAppPackage(null) }
+    /** [saved] through [RedirectAppPolicy.resolveAll], with every PackageManager read on IO. */
+    private suspend fun resolveSaved(saved: List<String>, excluded: Set<String>): List<String> {
+        val launchable = withContext(ioDispatcher) { saved.associateWith { isLaunchable(it) } }
+        return RedirectAppPolicy.resolveAll(saved, isLaunchable = { launchable[it] == true }, excluded = excluded)
+    }
 
     /**
      * The intent that opens [packageName] in its own task, or null when it has no launcher entry
@@ -104,12 +127,10 @@ class RedirectAppRepository @Inject constructor(
         context.packageManager.getLaunchIntentForPackage(packageName)
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    private suspend fun isLaunchable(packageName: String): Boolean =
-        withContext(ioDispatcher) {
-            try {
-                launchIntent(packageName) != null
-            } catch (_: Exception) {
-                false
-            }
+    private fun isLaunchable(packageName: String): Boolean =
+        try {
+            launchIntent(packageName) != null
+        } catch (_: Exception) {
+            false
         }
 }

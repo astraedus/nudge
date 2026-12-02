@@ -118,6 +118,100 @@ class RedirectAppPolicyTest {
         assertNull(RedirectAppPolicy.resolve(own, isLaunchable = true, excluded = RedirectAppPolicy.excluded(own, emptySet(), emptySet())))
     }
 
+    // ── resolveAll: the bubbles, in order (#197) ──
+
+    private val books = "org.example.books"
+    private val maps = "org.example.maps"
+    private val music = "org.example.music"
+
+    @Test
+    fun `the bubbles keep the order the apps were picked in`() {
+        assertEquals(
+            listOf(todo, wikipedia, chrome),
+            RedirectAppPolicy.resolveAll(listOf(todo, wikipedia, chrome), { true }, setOf(own))
+        )
+    }
+
+    @Test
+    fun `an uninstalled or since-blocked app is skipped and the ones after it move up`() {
+        val excluded = RedirectAppPolicy.excluded(own, ruleTargets = setOf(wikipedia), nukeList = emptySet())
+        assertEquals(
+            listOf(todo, books),
+            RedirectAppPolicy.resolveAll(listOf(chrome, todo, wikipedia, books), { it != chrome }, excluded)
+        )
+    }
+
+    @Test
+    fun `nothing saved, or nothing left, is the empty state`() {
+        assertTrue(RedirectAppPolicy.resolveAll(emptyList(), { true }, setOf(own)).isEmpty())
+        assertTrue(RedirectAppPolicy.resolveAll(listOf(wikipedia, todo), { false }, setOf(own)).isEmpty())
+    }
+
+    @Test
+    fun `never more bubbles than the cap, and never one twice`() {
+        val saved = listOf(wikipedia, todo, wikipedia, books, maps, music, chrome)
+        val shown = RedirectAppPolicy.resolveAll(saved, { true }, setOf(own))
+        assertEquals(RedirectAppPolicy.MAX_APPS, shown.size)
+        assertEquals(listOf(wikipedia, todo, books, maps), shown)
+    }
+
+    // ── toggle: a tap in the picker ──
+
+    @Test
+    fun `a tap adds an app at the end and a second tap removes it`() {
+        val picked = RedirectAppPolicy.toggle(listOf(todo), wikipedia)
+        assertEquals(listOf(todo, wikipedia), picked)
+        assertEquals(listOf(wikipedia), RedirectAppPolicy.toggle(picked, todo))
+    }
+
+    @Test
+    fun `at the cap a new app is refused but a picked one can still be removed`() {
+        val full = listOf(wikipedia, todo, books, maps)
+        assertEquals(RedirectAppPolicy.MAX_APPS, full.size)
+        assertEquals(full, RedirectAppPolicy.toggle(full, music))
+        assertEquals(listOf(wikipedia, books, maps), RedirectAppPolicy.toggle(full, todo))
+    }
+
+    // ── sanitize: what a save may write ──
+
+    @Test
+    fun `a save keeps the order, drops blanks and repeats, and caps the list`() {
+        val kept = RedirectAppPolicy.sanitize(
+            requested = listOf(" $todo ", "", wikipedia, todo, books, maps, music),
+            previouslySaved = emptyList(),
+            excludedAlways = setOf(own),
+            excludedHere = setOf(own)
+        )
+        assertEquals(listOf(todo, wikipedia, books, maps), kept)
+    }
+
+    @Test
+    fun `a save never keeps Nudge, a rule target or a Nuke entry, even one saved before`() {
+        val always = RedirectAppPolicy.excluded(own, ruleTargets = setOf(instagram), nukeList = setOf(tiktok))
+        val kept = RedirectAppPolicy.sanitize(
+            requested = listOf(own, instagram, tiktok, wikipedia),
+            previouslySaved = listOf(own, instagram, tiktok),
+            excludedAlways = always,
+            excludedHere = always
+        )
+        assertEquals(listOf(wikipedia), kept)
+    }
+
+    /** Chrome chosen in Settings; then a second app is picked on a web block inside Chrome. */
+    @Test
+    fun `a save on a block keeps a saved app hidden there but refuses a new one`() {
+        val always = RedirectAppPolicy.excluded(own, setOf(instagram), emptySet())
+        val webBlockInChrome = always + setOf(instagram, chrome)
+        assertEquals(
+            listOf(chrome, wikipedia),
+            RedirectAppPolicy.sanitize(listOf(chrome, wikipedia), listOf(chrome), always, webBlockInChrome)
+        )
+        assertEquals(
+            listOf(wikipedia),
+            RedirectAppPolicy.sanitize(listOf(wikipedia, chrome), listOf(wikipedia), always, webBlockInChrome)
+        )
+    }
+
     // ── pickerRows ──
 
     private data class Row(val pkg: String, val label: String)
@@ -180,6 +274,19 @@ class RedirectAppPolicyTest {
                         val shown = RedirectAppPolicy.resolve(saved, isLaunchable = true, excluded = excluded)
                         if (shown != null) {
                             assertFalse("$shown is excluded but was shown", shown in excluded)
+                        }
+                    }
+                    // The list (#197): every bubble and every save obeys the same rule.
+                    val shownAll = RedirectAppPolicy.resolveAll(pool, { true }, excluded)
+                    assertFalse("$shownAll shows an excluded app", shownAll.any { it in excluded })
+                    assertTrue(shownAll.size <= RedirectAppPolicy.MAX_APPS)
+                    val always = RedirectAppPolicy.excluded(own, rules, nuke)
+                    for (previouslySaved in listOf(emptyList(), pool)) {
+                        val kept = RedirectAppPolicy.sanitize(pool, previouslySaved, always, excluded)
+                        assertFalse("$kept saves a rule target, Nuke entry or Nudge", kept.any { it in always })
+                        assertTrue(kept.size <= RedirectAppPolicy.MAX_APPS)
+                        if (previouslySaved.isEmpty()) {
+                            assertFalse("$kept saves a new app hidden on this block", kept.any { it in excluded })
                         }
                     }
                 }

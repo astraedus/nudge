@@ -18,6 +18,8 @@ import com.astraedus.nudge.ui.components.rule.WhenSection
 import com.astraedus.nudge.ui.overlay.DelayContent
 import com.astraedus.nudge.ui.overlay.HardBlockContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
+import com.astraedus.nudge.ui.redirect.RedirectAppBubbles
+import com.astraedus.nudge.ui.redirect.RedirectAppPickerBody
 import com.astraedus.nudge.ui.screens.apps.AppListContent
 import com.astraedus.nudge.ui.screens.home.HomeContent
 import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationFields
@@ -120,6 +122,57 @@ class ScreenGalleryTest {
             subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
             redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
         )
+    }
+
+    /**
+     * #197 at its tightest: the most redirect apps a block screen shows, on a 360dp phone at 1.3x
+     * font scale. The cap is four because four bubbles are exactly the width this body leaves.
+     */
+    @Test
+    fun blockOverlay_hardBlock_redirectApps_360dp() = snapshot(
+        dark = false,
+        deviceConfig = phone360
+    ) {
+        HardBlockContent(
+            packageName = GalleryFixtures.BLOCKED_PACKAGE,
+            appLabel = GalleryFixtures.BLOCKED_LABEL,
+            onGoBack = {},
+            ruleName = "Evenings",
+            untilText = "Until 9:00 PM",
+            messagePool = listOf(GalleryFixtures.hardBlockMessage()),
+            canUseEmergencyPass = true,
+            redirect = { RedirectAppBubbles(targets = GalleryFixtures.redirectApps(), onLaunch = {}, onEdit = {}) }
+        )
+    }
+
+    /** Two redirect apps: the row stays centred, not pushed to one side. */
+    @Test
+    fun blockOverlay_hardBlock_twoRedirectApps_dark() = snapshot(dark = true) {
+        HardBlockContent(
+            packageName = GalleryFixtures.BLOCKED_PACKAGE,
+            appLabel = GalleryFixtures.BLOCKED_LABEL,
+            onGoBack = {},
+            ruleName = "Evenings",
+            untilText = "Until 9:00 PM",
+            messagePool = listOf(GalleryFixtures.hardBlockMessage()),
+            canUseEmergencyPass = true,
+            redirect = {
+                RedirectAppBubbles(targets = GalleryFixtures.redirectApps().take(2), onLaunch = {}, onEdit = {})
+            }
+        )
+    }
+
+    /** The picker at the cap: four ticked in order, the rest disabled until one is unticked. */
+    @Test
+    fun redirectPicker_full_light() = snapshot(dark = false) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            RedirectAppPickerBody(
+                candidates = GalleryFixtures.redirectPickerCandidates(),
+                selected = GalleryFixtures.redirectApps().map { it.packageName },
+                onToggle = {},
+                onDone = {}
+            )
+        }
     }
 
     @Test

@@ -1,6 +1,9 @@
 package com.astraedus.nudge.data.preferences
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.preferencesOf
@@ -14,73 +17,164 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 /**
- * How the redirect app is stored. [NudgePreferences] cannot be built on the JVM, so its two
+ * How the redirect apps are stored (#197). [NudgePreferences] cannot be built on the JVM, so its two
  * redirect members are one-line delegations to [RedirectAppPref], and this drives that object both
  * in memory and through a REAL file-backed DataStore (the same `preferences_pb` format the app
  * writes), so "saved, then read back after a restart" is a fact, not an assumption.
+ *
+ * The upgrade and downgrade tests write and read the way 1.32.1 did ([V1_32_1], copied from the
+ * `v1.32.1` tag), over the production [RedirectAppPref.KEY].
  */
 class RedirectAppPrefTest {
 
     @get:Rule val tmp = TemporaryFolder()
 
-    private val job = SupervisorJob()
-    private val scope = CoroutineScope(job + Dispatchers.IO)
+    private val scopes = mutableListOf<CoroutineScope>()
 
     @After
-    fun tearDown() = scope.cancel()
+    fun tearDown() = scopes.forEach { it.cancel() }
 
-    @Test
-    fun `nothing stored reads as no redirect app`() {
-        assertNull(RedirectAppPref.read(preferencesOf()))
-    }
+    /** 1.32.1's whole redirect-app storage (`git show v1.32.1:…/RedirectAppPref.kt`). */
+    private object V1_32_1 {
+        fun read(prefs: Preferences): String? = prefs[RedirectAppPref.KEY]?.trim()?.takeIf { it.isNotEmpty() }
 
-    @Test
-    fun `a stored package reads back trimmed, and a blank value reads as none`() {
-        assertEquals("org.wikipedia", RedirectAppPref.read(preferencesOf(RedirectAppPref.KEY to " org.wikipedia ")))
-        assertNull(RedirectAppPref.read(preferencesOf(RedirectAppPref.KEY to "   ")))
-    }
-
-    @Test
-    fun `writing null or blank clears the key instead of storing an empty string`() {
-        listOf(null, "", "  ").forEach { blank ->
-            val prefs = mutablePreferencesOf(RedirectAppPref.KEY to "org.wikipedia")
-            RedirectAppPref.write(prefs, blank)
-            assertFalse("[$blank] must remove the key", prefs.contains(RedirectAppPref.KEY))
+        fun write(prefs: MutablePreferences, packageName: String?) {
+            val pkg = packageName?.trim()
+            if (pkg.isNullOrEmpty()) prefs.remove(RedirectAppPref.KEY) else prefs[RedirectAppPref.KEY] = pkg
         }
     }
 
-    /** The key is part of the on-disk format: renaming it silently forgets every user's choice. */
+    private val wikipedia = "org.wikipedia"
+    private val tasks = "org.tasks"
+    private val books = "org.example.books"
+
     @Test
-    fun `the storage key is stable`() {
+    fun `nothing stored reads as no redirect apps`() {
+        assertEquals(emptyList<String>(), RedirectAppPref.read(preferencesOf()))
+    }
+
+    @Test
+    fun `a list round-trips in the order it was picked`() {
+        val prefs = mutablePreferencesOf()
+        RedirectAppPref.write(prefs, listOf(tasks, wikipedia, books))
+        assertEquals(listOf(tasks, wikipedia, books), RedirectAppPref.read(prefs))
+    }
+
+    @Test
+    fun `blanks and repeats are dropped on write and on read`() {
+        val prefs = mutablePreferencesOf()
+        RedirectAppPref.write(prefs, listOf(" $wikipedia ", "", wikipedia, "  ", tasks))
+        assertEquals(listOf(wikipedia, tasks), RedirectAppPref.read(prefs))
+
+        val handEdited = preferencesOf(
+            RedirectAppPref.KEY to " $wikipedia ",
+            RedirectAppPref.MORE_KEY to ",$tasks,, $wikipedia ,"
+        )
+        assertEquals(listOf(wikipedia, tasks), RedirectAppPref.read(handEdited))
+    }
+
+    @Test
+    fun `writing an empty list clears both keys instead of storing empty strings`() {
+        listOf(emptyList(), listOf(""), listOf("  ", "")).forEach { blank ->
+            val prefs = mutablePreferencesOf(RedirectAppPref.KEY to wikipedia, RedirectAppPref.MORE_KEY to tasks)
+            RedirectAppPref.write(prefs, blank)
+            assertFalse("$blank must remove the first key", prefs.contains(RedirectAppPref.KEY))
+            assertFalse("$blank must remove the rest", prefs.contains(RedirectAppPref.MORE_KEY))
+        }
+    }
+
+    @Test
+    fun `one app is stored exactly as 1_32_1 stored it, with no second key`() {
+        val prefs = mutablePreferencesOf()
+        RedirectAppPref.write(prefs, listOf(wikipedia))
+        assertEquals(mutablePreferencesOf(RedirectAppPref.KEY to wikipedia), prefs)
+    }
+
+    /** The keys are part of the on-disk format: renaming either silently forgets users' choices. */
+    @Test
+    fun `the storage keys are stable`() {
         assertEquals(stringPreferencesKey("redirect_app_package"), RedirectAppPref.KEY)
+        assertEquals(stringPreferencesKey("redirect_app_packages_more"), RedirectAppPref.MORE_KEY)
+    }
+
+    /**
+     * THE upgrade (#197): a phone on 1.32.1 saved one redirect app; this build opens the same file
+     * and shows it as a list of one, with no migration step and nothing for the user to do.
+     */
+    @Test
+    fun `a redirect app saved by 1_32_1 reads as a list of one after the upgrade`() = runBlocking {
+        val file = newStoreFile()
+        val old = open(file)
+        old.edit { V1_32_1.write(it, wikipedia) }
+        close(old)
+
+        val upgraded = open(file)
+        assertEquals(listOf(wikipedia), RedirectAppPref.read(upgraded.data.first()))
+    }
+
+    @Test
+    fun `after a downgrade 1_32_1 reads the first app`() {
+        val prefs = mutablePreferencesOf()
+        RedirectAppPref.write(prefs, listOf(tasks, wikipedia, books))
+        assertEquals(tasks, V1_32_1.read(prefs))
+    }
+
+    @Test
+    fun `an app picked on 1_32_1 after a downgrade is first when this build reads again`() {
+        val prefs = mutablePreferencesOf()
+        RedirectAppPref.write(prefs, listOf(tasks, wikipedia))
+        V1_32_1.write(prefs, books)
+        assertEquals(listOf(books, wikipedia), RedirectAppPref.read(prefs))
+
+        V1_32_1.write(prefs, wikipedia) // picking one already in the rest moves it up, once
+        assertEquals(listOf(wikipedia), RedirectAppPref.read(prefs))
+    }
+
+    @Test
+    fun `removing the app on 1_32_1 after a downgrade reads as no redirect apps`() {
+        val prefs = mutablePreferencesOf()
+        RedirectAppPref.write(prefs, listOf(tasks, wikipedia, books))
+        V1_32_1.write(prefs, null)
+        assertEquals(emptyList<String>(), RedirectAppPref.read(prefs))
     }
 
     @Test
     fun `save, change and remove survive a fresh DataStore over the same file`() = runBlocking {
-        val file = tmp.newFile("nudge_prefs.preferences_pb").also { it.delete() }
+        val file = newStoreFile()
 
-        val first = PreferenceDataStoreFactory.create(scope = scope) { file }
-        first.edit { RedirectAppPref.write(it, "org.wikipedia") }
-        assertEquals("org.wikipedia", RedirectAppPref.read(first.data.first()))
-        first.edit { RedirectAppPref.write(it, "org.tasks") }
-        scope.cancel()
-        job.join() // DataStore releases the file only once its scope has completed
+        val first = open(file)
+        first.edit { RedirectAppPref.write(it, listOf(wikipedia)) }
+        assertEquals(listOf(wikipedia), RedirectAppPref.read(first.data.first()))
+        first.edit { RedirectAppPref.write(it, listOf(wikipedia, tasks, books)) }
+        close(first)
 
         // A second instance over the same file: what a process restart sees.
-        val restartScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        try {
-            val reopened = PreferenceDataStoreFactory.create(scope = restartScope) { file }
-            assertEquals("org.tasks", RedirectAppPref.read(reopened.data.first()))
-            reopened.edit { RedirectAppPref.write(it, null) }
-            assertNull(RedirectAppPref.read(reopened.data.first()))
-        } finally {
-            restartScope.cancel()
-        }
+        val reopened = open(file)
+        assertEquals(listOf(wikipedia, tasks, books), RedirectAppPref.read(reopened.data.first()))
+        reopened.edit { RedirectAppPref.write(it, emptyList()) }
+        assertEquals(emptyList<String>(), RedirectAppPref.read(reopened.data.first()))
+    }
+
+    private fun newStoreFile(): File = tmp.newFile("nudge_prefs.preferences_pb").also { it.delete() }
+
+    private val stores = mutableMapOf<DataStore<Preferences>, CoroutineScope>()
+
+    private fun open(file: File): DataStore<Preferences> {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO).also { scopes += it }
+        return PreferenceDataStoreFactory.create(scope = scope) { file }.also { stores[it] = scope }
+    }
+
+    /** DataStore releases the file only once its scope has completed. */
+    private suspend fun close(store: DataStore<Preferences>) {
+        val scope = stores.remove(store) ?: return
+        val job = scope.coroutineContext[kotlinx.coroutines.Job]!!
+        scope.cancel()
+        job.join()
     }
 }

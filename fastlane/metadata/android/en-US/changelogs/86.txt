@@ -1,0 +1,3 @@
+• Delay, hold and breathing screens now show how long you've used the app today.
+• Redirect apps: pick up to four better apps. Each one shows on every block screen, and a tap opens it instead.
+• Nuke: lock your code for a custom length, from 1 minute up to 7 days. The emergency code still works at any time.
