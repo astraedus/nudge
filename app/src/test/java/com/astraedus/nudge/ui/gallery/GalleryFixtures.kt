@@ -11,6 +11,7 @@ import com.astraedus.nudge.domain.nuke.NukeClockReading
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukeTimer
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.domain.redirect.RedirectAppPolicy
 import com.astraedus.nudge.ui.overlay.NudgeMessages
 import com.astraedus.nudge.ui.overlay.OverlayBlockInfo
 import com.astraedus.nudge.ui.screens.apps.AppListUiState
@@ -177,6 +178,23 @@ internal object GalleryFixtures {
             isLoading = false
         )
     }
+
+    /**
+     * A full list of redirect apps (#197), in the order picked: one name long enough to be cut
+     * short under its bubble, and one app without an icon, to show the initial it falls back to.
+     */
+    fun redirectApps(): List<AppInfo> = listOf(
+        app("org.wikipedia", "Wikipedia", AppCategory.NEWS, 0xFF333333),
+        app("com.duolingo", "Duolingo", AppCategory.UNDEFINED, null),
+        app("com.google.android.calendar", "Google Calendar", AppCategory.PRODUCTIVITY, 0xFF1A73E8),
+        app("com.spotify.music", "Spotify", AppCategory.AUDIO, 0xFF1DB954)
+    ).take(RedirectAppPolicy.MAX_APPS)
+
+    /** The redirect picker's rows: the picked apps plus two more, which the cap leaves disabled. */
+    fun redirectPickerCandidates(): List<AppInfo> = redirectApps() + listOf(
+        app("org.tasks", "Tasks", AppCategory.PRODUCTIVITY, 0xFF6750A4),
+        app("com.android.chrome", "Chrome", AppCategory.PRODUCTIVITY, 0xFF4285F4)
+    )
 
     /** A flat brand-coloured tile standing in for a launcher icon; null = no icon at all. */
     private fun app(pkg: String, name: String, category: AppCategory, color: Long?): AppInfo {

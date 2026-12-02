@@ -37,7 +37,7 @@ import com.astraedus.nudge.service.NudgeAccessibilityService
 import com.astraedus.nudge.service.PassthroughManager
 import com.astraedus.nudge.ui.redirect.FirstFrameLookup
 import com.astraedus.nudge.ui.redirect.REDIRECT_FIRST_FRAME_BUDGET_MS
-import com.astraedus.nudge.ui.redirect.RedirectAppBubble
+import com.astraedus.nudge.ui.redirect.RedirectAppBubbles
 import com.astraedus.nudge.ui.redirect.RedirectAppController
 import com.astraedus.nudge.ui.redirect.RedirectAppPickerHost
 import com.astraedus.nudge.ui.theme.NudgeTheme
@@ -422,10 +422,10 @@ class BlockOverlayActivity : ComponentActivity() {
                 throw e
             } catch (e: Exception) {
                 nudgeLogger.e("redirect app could not be resolved", e)
-                null
+                emptyList()
             }
         }
-        var redirectFirstFrame: FirstFrameLookup.Ready<InstalledAppsRepository.AppInfo?>? = null
+        var redirectFirstFrame: FirstFrameLookup.Ready<List<InstalledAppsRepository.AppInfo>>? = null
         // "Show the camera on block screens", read before the first frame like everything above:
         // a screen that draws plain and then turns into the camera would be a visible flash.
         var cameraOnBlockScreens = false
@@ -457,7 +457,7 @@ class BlockOverlayActivity : ComponentActivity() {
             repository = redirectAppRepository,
             scope = lifecycleScope,
             blockPackages = blockPackages,
-            initialTarget = redirectFirstFrame?.value
+            initialTargets = redirectFirstFrame?.value.orEmpty()
         )
         if (redirectFirstFrame == null) {
             nudgeLogger.w("redirect app not resolved within ${REDIRECT_FIRST_FRAME_BUDGET_MS}ms, filling in")
@@ -486,8 +486,8 @@ class BlockOverlayActivity : ComponentActivity() {
         if (isAllApps) fillInGroupMembers(intent, blockPackages) { allowedApps.value = it }
         val redirectBubble: @Composable () -> Unit = if (OverlayBlockInfo.showRedirectBubble(isAllApps)) {
             {
-                RedirectAppBubble(
-                    target = redirect.target,
+                RedirectAppBubbles(
+                    targets = redirect.targets,
                     onLaunch = { navigateHome(redirectPackage = it) },
                     onEdit = redirect::openPicker
                 )

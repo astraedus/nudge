@@ -1,10 +1,11 @@
 package com.astraedus.nudge.domain.redirect
 
 /**
- * Every decision about the "redirect app": the ONE app the user picked to be offered on every
+ * Every decision about the "redirect apps": the few apps the user picked to be offered on every
  * block screen instead of the app they were trying to open (a to-do list, Wikipedia, a reader).
+ * Up to [MAX_APPS], in the order picked (#197; one app before 1.33.0).
  * Pure Kotlin, so the whole of it is a JVM test. See `docs/architecture/block-overlay-lifecycle.md`,
- * "The redirect app".
+ * "The redirect apps".
  *
  * The one rule everything here serves: **the redirect app must never be an app Nudge would block.**
  * Tapping it is a walk-away into that app; if that app is itself blocked, the user lands on a second
@@ -14,6 +15,15 @@ package com.astraedus.nudge.domain.redirect
  * back into the empty state rather than into a door to another block).
  */
 object RedirectAppPolicy {
+
+    /**
+     * How many redirect apps a user may pick. Four, because the block screen shows them in ONE row
+     * and that row must fit a 360dp phone: every block body pads its column 32dp a side, leaving
+     * 296dp, and four 68dp bubbles with 8dp gaps are exactly 296dp. A fifth would shrink each to
+     * about 53dp, under the 64dp bubble the single app has always had, and cut names to a few
+     * letters. It is also the count the All apps block's "Open an allowed app" row already offers.
+     */
+    const val MAX_APPS = 4
 
     /**
      * The slice of a block rule this policy reads. A rule targets either one package or one group.
@@ -84,6 +94,58 @@ object RedirectAppPolicy {
         if (!isLaunchable) return null
         return pkg.takeIf { isEligible(it, excluded) }
     }
+
+    /**
+     * What the bubbles show: every saved app [resolve] lets through, in the order picked, at most
+     * [MAX_APPS]. An app that is uninstalled or blocked since is skipped silently, and the ones
+     * after it move up; an empty list is the empty state.
+     */
+    fun resolveAll(
+        saved: List<String>,
+        isLaunchable: (String) -> Boolean,
+        excluded: Set<String>
+    ): List<String> =
+        saved.asSequence()
+            .mapNotNull { resolve(it, isLaunchable(it), excluded) }
+            .distinct()
+            .take(MAX_APPS)
+            .toList()
+
+    /**
+     * The picker's selection after a tap on [packageName]: a picked app is removed, any other is
+     * added at the END (the bubbles keep the order apps were picked in). At [MAX_APPS] a tap on an
+     * unpicked app changes nothing; the picker shows those rows disabled.
+     */
+    fun toggle(selection: List<String>, packageName: String): List<String> = when {
+        packageName in selection -> selection - packageName
+        selection.size >= MAX_APPS -> selection
+        else -> selection + packageName
+    }
+
+    /**
+     * The list that may be written, from the picker's [requested] list. The write-side twin of the
+     * picker's filter, so a stale or forged request can never save an app that would loop:
+     * - nothing in [excludedAlways] (Nudge, rule targets, the Nuke list) is ever kept;
+     * - an app NEW to the list must also be allowed on the screen the pick was made from
+     *   ([excludedHere] adds the block's own packages): the browser a web block sits in is never
+     *   offered there, so it cannot be picked there;
+     * - an app ALREADY saved survives a pick made where it is hidden. Picking a second app on a
+     *   Chrome web block must not silently drop Chrome, chosen earlier from Settings;
+     * - repeats and blanks are dropped and the list is capped at [MAX_APPS].
+     */
+    fun sanitize(
+        requested: List<String>,
+        previouslySaved: List<String>,
+        excludedAlways: Set<String>,
+        excludedHere: Set<String>
+    ): List<String> =
+        requested.asSequence()
+            .map { it.trim() }
+            .filter { isEligible(it, excludedAlways) }
+            .filter { it in previouslySaved || isEligible(it, excludedHere) }
+            .distinct()
+            .take(MAX_APPS)
+            .toList()
 
     /**
      * The picker's rows: eligible apps, matching [query] on label or package, alphabetical by

@@ -78,7 +78,7 @@ class RedirectLookupDebugReceiver : BroadcastReceiver() {
                 val entryPoint = EntryPointAccessors.fromApplication(app, SeamEntryPoint::class.java)
                 val delayMs = intent.getLongExtra(EXTRA_DELAY_MS, 0L).coerceAtLeast(0L)
                 val redirect = intent.getStringExtra(EXTRA_REDIRECT_PACKAGE)?.trim()?.takeIf { it.isNotEmpty() }
-                if (redirect != null) entryPoint.nudgePreferences().setRedirectAppPackage(redirect)
+                if (redirect != null) entryPoint.nudgePreferences().setRedirectAppPackages(listOf(redirect))
                 val label = redirect?.let { labelOf(app.packageManager, it) }
                 val source = SlowInstalledAppsSource.arm(entryPoint.installedAppsRepository(), delayMs)
                 OverlayFrameLog.install(app)

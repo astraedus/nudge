@@ -2,6 +2,9 @@ package com.astraedus.nudge.ui.redirect
 
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.RedirectAppRepository
+import com.astraedus.nudge.domain.redirect.RedirectAppPolicy
+import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -18,6 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * The block screen's first frame must not wait on the redirect app's lookup past a small budget.
@@ -90,31 +94,101 @@ class FirstFrameLookupTest {
     }
 
     @Test
-    fun `the bubble fills in with the late answer`() {
+    fun `the bubbles fill in with the late answer`() {
         val controller = RedirectAppController(mockk<RedirectAppRepository>(relaxed = true), scope)
-        val app = InstalledAppsRepository.AppInfo("org.wikipedia", "Wikipedia", null)
+        val apps = listOf(wikipedia, todo)
         val answered = CountDownLatch(1)
-        controller.showWhenResolved { app.also { answered.countDown() } }
+        controller.showWhenResolved { apps.also { answered.countDown() } }
         assertTrue(answered.await(5, TimeUnit.SECONDS))
-        waitUntil { controller.target == app }
-        assertEquals(app, controller.target)
+        waitUntil { controller.targets == apps }
+        assertEquals(apps, controller.targets)
     }
 
     @Test
     fun `a pick or removal made while waiting is not overwritten by the late answer`() {
-        val controller = RedirectAppController(mockk<RedirectAppRepository>(relaxed = true), scope)
-        val app = InstalledAppsRepository.AppInfo("org.wikipedia", "Wikipedia", null)
+        val repository = mockk<RedirectAppRepository>()
+        coEvery { repository.save(any(), any()) } answers { firstArg() }
+        coEvery { repository.current(any()) } returns listOf(wikipedia)
+        val controller = RedirectAppController(repository, scope)
         val answered = CountDownLatch(1)
         controller.showWhenResolved {
             withContext(Dispatchers.IO) { stuck.await(10, TimeUnit.SECONDS) }
-            app.also { answered.countDown() }
+            listOf(todo).also { answered.countDown() }
         }
-        controller.remove()
+        controller.toggle(wikipedia.packageName)
+        waitUntil { controller.targets == listOf(wikipedia) }
         stuck.countDown()
         assertTrue(answered.await(5, TimeUnit.SECONDS))
         Thread.sleep(100)
-        assertNull("the user removed it here; the late answer must not bring it back", controller.target)
+        assertEquals(
+            "the user picked here; the late answer must not replace it",
+            listOf(wikipedia),
+            controller.targets
+        )
     }
+
+    /**
+     * Two quick ticks launch two saves. Each save writes the NEWEST selection behind one lock, so
+     * however they interleave the last write holds both apps, in the order they were ticked.
+     */
+    @Test
+    fun `two quick ticks end with both apps saved, in order`() {
+        val saves = CopyOnWriteArrayList<List<String>>()
+        val repository = mockk<RedirectAppRepository>()
+        coEvery { repository.save(any(), any()) } answers {
+            Thread.sleep(50) // a slow DataStore write, so the second tick lands mid-save
+            firstArg<List<String>>().also { saves += it }
+        }
+        coEvery { repository.current(any()) } returns emptyList()
+        val controller = RedirectAppController(repository, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+
+        controller.toggle(wikipedia.packageName)
+        controller.toggle(todo.packageName)
+
+        assertEquals(listOf(wikipedia.packageName, todo.packageName), controller.selected)
+        waitUntil { saves.size == 2 }
+        assertEquals(listOf(wikipedia.packageName, todo.packageName), saves.last())
+    }
+
+    @Test
+    fun `a reopened picker ticks what the last tap saved`() {
+        var stored = emptyList<String>()
+        val repository = mockk<RedirectAppRepository>()
+        coEvery { repository.save(any(), any()) } answers {
+            Thread.sleep(50)
+            firstArg<List<String>>().also { stored = it }
+        }
+        coEvery { repository.current(any()) } returns emptyList()
+        coEvery { repository.selection() } answers { stored }
+        coEvery { repository.candidates(any()) } returns listOf(wikipedia, todo)
+        val controller = RedirectAppController(repository, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+
+        controller.toggle(wikipedia.packageName)
+        controller.dismissPicker()
+        controller.openPicker()
+
+        waitUntil { controller.candidates != null }
+        assertEquals(listOf(wikipedia.packageName), controller.selected)
+    }
+
+    @Test
+    fun `a tick past the cap changes nothing and saves nothing`() {
+        val repository = mockk<RedirectAppRepository>()
+        coEvery { repository.save(any(), any()) } answers { firstArg() }
+        coEvery { repository.current(any()) } returns emptyList()
+        val controller = RedirectAppController(repository, scope)
+        val full = (1..RedirectAppPolicy.MAX_APPS).map { "org.example.app$it" }
+        full.forEach(controller::toggle)
+        waitUntil { controller.selected == full }
+
+        controller.toggle("org.example.one.too.many")
+
+        assertEquals(full, controller.selected)
+        coVerify(exactly = RedirectAppPolicy.MAX_APPS) { repository.save(any(), any()) }
+    }
+
+    private val wikipedia = InstalledAppsRepository.AppInfo("org.wikipedia", "Wikipedia", null)
+    private val todo = InstalledAppsRepository.AppInfo("org.tasks", "Tasks", null)
 
     private fun waitUntil(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + 5_000

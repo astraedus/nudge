@@ -654,18 +654,18 @@ class NudgePreferences internal constructor(
     }
 
     /**
-     * The redirect app: the one app offered on every block screen instead of the blocked one, or
-     * null when none is chosen. Storage rules live in [RedirectAppPref]; WHETHER a saved package may
-     * be shown is `RedirectAppPolicy.resolve`'s decision, never this raw value's. Device-local, not
-     * exported.
+     * The redirect apps (#197): the apps offered on every block screen instead of the blocked one,
+     * in the order picked, empty when none. Storage rules live in [RedirectAppPref]; WHETHER a saved
+     * package may be shown is `RedirectAppPolicy.resolveAll`'s decision, never this raw value's.
+     * Device-local, not exported.
      */
-    val redirectAppPackage: Flow<String?> = dataStore.data
+    val redirectAppPackages: Flow<List<String>> = dataStore.data
         .map { prefs -> RedirectAppPref.read(prefs) }
         .distinctUntilChanged()
 
-    /** Choose [packageName] as the redirect app, or clear it with null. */
-    suspend fun setRedirectAppPackage(packageName: String?) {
-        dataStore.edit { prefs -> RedirectAppPref.write(prefs, packageName) }
+    /** Save [packages] as the redirect apps, in order; an empty list clears them. */
+    suspend fun setRedirectAppPackages(packages: List<String>) {
+        dataStore.edit { prefs -> RedirectAppPref.write(prefs, packages) }
     }
 
     // --- First-unlock schedules (spec 5.1, PR 5b) ------------------------------------------

@@ -77,6 +77,14 @@ class RedirectAppContractTest {
         )
     }
 
+    /** #197: the block screen shows every redirect app, not only the first one. */
+    @Test
+    fun `the overlay renders the whole list of redirect apps`() {
+        val bubble = activity.substringAfter("val redirectBubble").substringBefore("redirect = redirectBubble")
+        assertTrue(bubble.contains("RedirectAppBubbles("))
+        assertTrue(bubble.contains("targets = redirect.targets"))
+    }
+
     @Test
     fun `a redirect app that cannot be launched still gets the user off the block`() {
         val body = activity.substringAfter("private fun launchRedirectApp(").substringBefore("\n    }")
