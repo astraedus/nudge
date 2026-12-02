@@ -7,6 +7,9 @@ import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.InstalledAppsRepository.AppInfo
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.nuke.NukeClockReading
+import com.astraedus.nudge.domain.nuke.NukeKeyKind
+import com.astraedus.nudge.domain.nuke.NukeTimer
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.ui.overlay.NudgeMessages
 import com.astraedus.nudge.ui.overlay.OverlayBlockInfo
@@ -16,6 +19,7 @@ import com.astraedus.nudge.ui.screens.home.HomeCharts
 import com.astraedus.nudge.ui.screens.home.HomeUiState
 import com.astraedus.nudge.ui.screens.home.NukeSummary
 import com.astraedus.nudge.ui.screens.home.TopBlockedApp
+import com.astraedus.nudge.ui.screens.nuke.NukeUiState
 import com.astraedus.nudge.ui.screens.stats.charts.DayData
 import com.astraedus.nudge.ui.screens.stats.charts.TrendDay
 
@@ -102,6 +106,30 @@ internal object GalleryFixtures {
 
     /** Nuke set up (a key exists) but idle, guarding four apps. */
     fun nukeSummary(): NukeSummary = NukeSummary(active = false, hasKey = true, appCount = 4)
+
+    /** The Nuke screen's off card with a key paired and a custom 16-hour code lock picked (#198). */
+    fun nukeOffCustomLock(): NukeUiState = NukeUiState(
+        loading = false,
+        active = false,
+        hasKey = true,
+        keyKind = NukeKeyKind.GENERATED_QR,
+        nukedCount = 3,
+        timerChoiceMinutes = 16 * 60
+    )
+
+    /** The Nuke screen's ON card, three apps nuked. */
+    fun nukeOn(): NukeUiState = nukeOffCustomLock().copy(active = true, timerChoiceMinutes = NukeTimer.MAX_CHOICE_MINUTES)
+
+    /**
+     * Time left on a 7-day code lock (#198) after 4 days 21 hours of phone time: 2 days 3 hours,
+     * computed by the production timer on pinned clock readings, never the wall clock.
+     */
+    fun nukeLongLockLeftMs(): Long {
+        val hour = 60 * 60_000L
+        val start = NukeClockReading(elapsedMs = 0, bootCount = 1)
+        return NukeTimer.start(NukeTimer.MAX_CHOICE_MINUTES, start)!!
+            .remainingMs(NukeClockReading(elapsedMs = (4 * 24 + 21) * hour, bootCount = 1))
+    }
 
     /**
      * A typical Manage Apps list, built by the production [buildManageAppsSections]:

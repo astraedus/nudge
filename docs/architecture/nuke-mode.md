@@ -207,8 +207,14 @@ the same raw list. Switching profiles while Nuke is on would be "remove apps" in
 ## The timer (#184)
 
 Before starting, the user may lock the code for a while: the "Lock code for" row in the off card
-(None, 15, 30, 45 min, 1 or 2 hours; remembered, offered only when a key is paired and only while Nuke
-is off). The words are about the CODE on purpose: on the bench "Timer" read as "Nuke turns off after
+(None, 15, 30, 45 min, 1 or 2 hours, or "Custom"; remembered, offered only when a key is paired and only
+while Nuke is off). "Custom" (#198) opens an hours-and-minutes entry for any length from 1 minute to 7
+days (`NukeTimer.MIN_CHOICE_MINUTES`..`MAX_CHOICE_MINUTES`); the bound is the Hours field's supporting
+text ("Up to 7 days") and a length outside it just leaves "Set" disabled (`NukeCustomDuration`). A
+custom length is stored exactly like a preset, in the same `nuke_timer_choice_minutes` key (Int
+minutes; 7 days is 10,080), so a 1.32.1 store reads unchanged and needs no migration; durations are
+Long ms from there on. The row shows it exactly ("12 hours", "1 h 30 min", "2 days"), and past 24 h
+every countdown reads in days, rounded up to the hour ("Code locked · 2 days 3 h left"). The words are about the CODE on purpose: on the bench "Timer" read as "Nuke turns off after
 15 min", which is the opposite of what it does. The ON card says "Code locked · X left" while it runs
 and nothing once it has run out (the plain ON card). While it runs, the key unlocks nothing: every
 "key or code" row in the gate table answers "Your code is locked for X more min. Scan again after
@@ -229,8 +235,9 @@ reachable during Nuke) moves nothing. The app banks the running segment on scree
   otherwise switching the phone off would be the way to wait it out.
 - **No boot count** (a phone that will not say): a clock behind the segment start means a reboot, one
   ahead is treated as the same boot. Both can only under-count.
-- **A corrupt stored timer** (impossible duration, longer than 24 h, missing start) reads as no timer:
-  Nuke stays on and the key works, so a bad value can never trap the key.
+- **A corrupt stored timer** (impossible duration, longer than 7 days, missing start) reads as no timer:
+  Nuke stays on and the key works, so a bad value can never trap the key. The cap is exactly the
+  longest choice (`MAX_DURATION_MS`), so no value the user could pick is ever dropped.
 
 Limits: a hard power-off or crash loses the time since the last checkpoint (the timer runs longer);
 the timer is enforced by the app, so safe mode, `adb` or a reset bypass it like everything else here;
@@ -280,7 +287,8 @@ What it cannot close, and does not pretend to:
 | L1 | `HomeNukeToggleGateTest` | master toggle OFF waits for the key or the code while Nuke is on; during a timer the key is refused and the code still works |
 | L1 | `NukeTimerTest` | the clock model: same boot, reboot carries banked time, a reboot never ends it early, a power cut only lengthens it, no boot count either way, a clock that went backwards, clamps, choices, `fromStored` fails soft, `keyWaitMs` |
 | L1 | `NukeProfilesTest`, `NukeProfilesCodecTest` | name rules and bounds, update-in-place, rename/delete, `matching`, `sanitize`; the stored JSON round-trips and every corrupt shape reads as nothing (same on Android's and the desktop org.json) |
-| L1 | `NukeTimerCopyTest` | every code-lock line: rounds up, refusal (minutes and hours), status line gone once run out, picker labels, and no line calls it a "timer" |
+| L1 | `NukeTimerCopyTest` | every code-lock line: rounds up, refusal (minutes, hours, days), status line gone once run out, past 24 h in days, preset and custom picker labels, and no line calls it a "timer" |
+| L1 | `NukeCustomDurationTest` | the "Custom" entry (#198): digits only, the bound edges (blank, 0, 1 min, 7 days, 7 days + 1 min), hours and minutes add up, starts on the current choice, every allowed length round-trips |
 | L1 | `NukeGateTest`, `NukeScanTest` (timer cases) | the right key refused with the time left (flagged `errorIsCodeLock`, so the dialog shows it as plain text, not the error colour), works after; wrong key still wrong (and an error again); the emergency code at any time; a leftover timer on an off Nuke holds nothing |
 | L1 | `NukeViewModelTimerProfilesTest` | through the real VM + gate + preferences: the picked timer starts with both starts; EVERY key-gated weakening refused during the timer; adding free; emergency ends and clears; reboot never ends early; time zone moves nothing; upgrade from the old keys; profile save/apply/Undo/refusals; a running Nuke's list survives every profile edit |
 | L4 | `NukePreferencesTimerProfilesTest` | the real preferences: upgrade from old on-disk keys, arm never without a key, never replaces a running timer, end/unpair clear it, checkpoint writes only when it should, corrupt timer/profiles fail soft, profile edits touch only `NUKE_PROFILES`, switch only while off |

@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.screens.nuke
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -11,6 +13,7 @@ import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.domain.nuke.NukeProfile
 import com.astraedus.nudge.domain.nuke.NukeState
+import com.astraedus.nudge.domain.nuke.NukeTimer
 import com.astraedus.nudge.service.EssentialApps
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
@@ -97,6 +100,53 @@ class NukeViewModelTimerProfilesTest {
 
         startWithTimer(45)
         assertEquals(45 * minute, state().timer!!.remainingMs(clock.now()))
+    }
+
+    /** #198: the issue's "digital Sabbath", a 12-hour custom lock. */
+    @Test
+    fun `a custom 12-hour lock refuses the key for 12 hours of phone time, and the code still works`() = runTest {
+        val hour = 60 * minute
+        paired()
+        startWithTimer(12 * 60)
+        assertEquals(12 * hour, state().timer!!.durationMs)
+
+        clock.advance(11 * hour + 40 * minute)
+        vm.onScanResult(NukeScanPurpose.TOGGLE, token)
+        assertTrue(state().active)
+        assertEquals(NukeTimerCopy.refusal(20 * minute), vm.message.value)
+
+        vm.endWithEmergencyCode()
+        vm.verifyEmergency(vm.unlock.value?.emergencyTarget!!)
+        assertFalse("the emergency code works at any time", state().active)
+        assertNull(state().timer)
+    }
+
+    @Test
+    fun `a 7-day lock survives a reboot and lets the key end Nuke only after 7 days`() = runTest {
+        val day = 24 * 60 * minute
+        paired()
+        startWithTimer(NukeTimer.MAX_CHOICE_MINUTES)
+        clock.advance(2 * day)
+        preferences.checkpointNukeTimer(clock.now())
+        clock.reboot(uptimeMs = minute)
+        clock.advance(5 * day - 2 * minute)
+
+        vm.onScanResult(NukeScanPurpose.TOGGLE, token)
+        assertTrue("a reboot never ends it early", state().active)
+        assertEquals(NukeTimerCopy.refusal(minute), vm.message.value)
+
+        clock.advance(minute)
+        vm.onScanResult(NukeScanPurpose.TOGGLE, token)
+        assertFalse(state().active)
+    }
+
+    @Test
+    fun `a length past 7 days is never picked, so Nuke starts with no lock rather than a longer one`() = runTest {
+        paired()
+        vm.setTimerChoice(NukeTimer.MAX_CHOICE_MINUTES + 1)
+        vm.nukeNow()
+        assertTrue(state().active)
+        assertNull(state().timer)
     }
 
     @Test
@@ -287,6 +337,41 @@ class NukeViewModelTimerProfilesTest {
         assertNull(state().timer)
         vm.endNuke()
         vm.onUnlockScanned(token)
+        assertFalse(state().active)
+    }
+
+    /**
+     * #198 upgrade: a phone on 1.32.1 mid-lock (the real on-disk keys of a running 2-hour lock)
+     * keeps the lock after the update: the key is refused with the time left, the emergency code
+     * still ends it.
+     */
+    @Test
+    fun `a phone upgrading from 1_32_1 mid-lock keeps the lock, and the code still ends it`() = runTest {
+        val preset = NukeTimer.CHOICES_MINUTES.last()
+        val running = NukeTimer.start(preset, clock.now())!!
+        clock.advance(30 * minute)
+        preferences = NudgePreferences(
+            InMemoryPreferencesDataStore(
+                preferencesOf(
+                    booleanPreferencesKey("nuke_active") to true,
+                    stringSetPreferencesKey("nuke_packages") to setOf(instagram),
+                    stringPreferencesKey("nuke_key_hash") to NukeKey.hashOrNull(token)!!,
+                    stringPreferencesKey("nuke_key_kind") to NukeKeyKind.GENERATED_QR.name,
+                    booleanPreferencesKey("nuke_intro_seen") to true,
+                    longPreferencesKey("nuke_timer_duration_ms") to running.durationMs,
+                    longPreferencesKey("nuke_timer_consumed_ms") to running.consumedMs,
+                    intPreferencesKey("nuke_timer_boot_count") to running.bootCount!!,
+                    longPreferencesKey("nuke_timer_segment_start_ms") to running.segmentStartElapsedMs,
+                    intPreferencesKey("nuke_timer_choice_minutes") to preset
+                )
+            )
+        )
+        vm.onScanResult(NukeScanPurpose.TOGGLE, token)
+        assertTrue(state().active)
+        assertEquals(NukeTimerCopy.refusal(preset * minute - 30 * minute), vm.message.value)
+
+        vm.endWithEmergencyCode()
+        vm.verifyEmergency(vm.unlock.value?.emergencyTarget!!)
         assertFalse(state().active)
     }
 
