@@ -33,12 +33,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.domain.redirect.RedirectAppPolicy
 import com.astraedus.nudge.ui.components.AppListItem
 import kotlinx.coroutines.launch
+
+/** Material 3's disabled-content alpha. */
+private const val DISABLED_ROW_ALPHA = 0.38f
 
 /** The picker for [controller], shown while it says so. One wiring for both surfaces. */
 @Composable
@@ -170,12 +174,16 @@ internal fun RedirectAppPickerBody(
                     AppListItem(
                         appName = app.appName,
                         icon = app.icon,
-                        modifier = Modifier.toggleable(
-                            value = checked,
-                            enabled = enabled,
-                            role = Role.Checkbox,
-                            onValueChange = { onToggle(app.packageName) }
-                        ),
+                        // Material's disabled alpha on the whole row, so the cap reads as "full",
+                        // not as rows that silently ignore a tap.
+                        modifier = Modifier
+                            .toggleable(
+                                value = checked,
+                                enabled = enabled,
+                                role = Role.Checkbox,
+                                onValueChange = { onToggle(app.packageName) }
+                            )
+                            .alpha(if (enabled) 1f else DISABLED_ROW_ALPHA),
                         trailingContent = {
                             Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
                         }
