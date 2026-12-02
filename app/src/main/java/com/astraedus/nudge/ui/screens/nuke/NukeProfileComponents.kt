@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.AlertDialog
@@ -41,15 +43,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.domain.nuke.NukeProfiles
 import com.astraedus.nudge.domain.nuke.NukeTimer
+import com.astraedus.nudge.ui.nuke.NukeCustomDuration
 import com.astraedus.nudge.ui.nuke.NukeTimerCopy
 import kotlinx.coroutines.launch
 
 /*
- * Nuke profiles (#183) and the code-lock picker (#184). Kept small on purpose: someone who never saves
+ * Nuke profiles (#183) and the code-lock picker (#184, "Custom" #198). Kept small on purpose: someone who never saves
  * a profile sees one extra text link beside "Apps to nuke", and someone who never locks the code sees
  * one "Lock code for  None" row in the off card. No description lines; every label says what tapping
  * does.
@@ -228,6 +233,7 @@ fun NukeDeleteProfileDialog(name: String, onConfirm: () -> Unit, onDismiss: () -
 @Composable
 fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
+    var customOpen by rememberSaveable { mutableStateOf(false) }
     val label = NukeTimerCopy.choiceLabel(choiceMinutes)
     val valueColor = MaterialTheme.colorScheme.onSurfaceVariant
     Box(modifier = Modifier.fillMaxWidth()) {
@@ -269,8 +275,102 @@ fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Un
                         }
                     )
                 }
+                DropdownMenuItem(
+                    text = { Text(NukeTimerCopy.CUSTOM_LABEL) },
+                    onClick = {
+                        open = false
+                        customOpen = true
+                    }
+                )
             }
         }
+    }
+    if (customOpen) {
+        NukeCustomDurationDialog(
+            choiceMinutes = choiceMinutes,
+            onSet = { minutes ->
+                customOpen = false
+                onPick(minutes)
+            },
+            onDismiss = { customOpen = false }
+        )
+    }
+}
+
+/**
+ * "Custom" (#198): any length from 1 minute to 7 days, as hours and minutes. Starts on the current
+ * choice. The bound is the hours field's supporting text; a length outside it just leaves "Set"
+ * disabled ([NukeCustomDuration.minutesOrNull]).
+ */
+@Composable
+fun NukeCustomDurationDialog(choiceMinutes: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
+    val (startHours, startMinutes) = NukeCustomDuration.fieldsFor(choiceMinutes)
+    // The current hours start selected, so typing replaces them.
+    var hours by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(startHours, selection = TextRange(0, startHours.length)))
+    }
+    var minutes by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(TextFieldValue(startMinutes, selection = TextRange(startMinutes.length)))
+    }
+    val length = NukeCustomDuration.minutesOrNull(hours.text, minutes.text)
+    val set: () -> Unit = { length?.let(onSet) }
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) {
+        focus.requestFocus()
+        keyboard?.show()
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(NukeTimerCopy.PICKER_LABEL) },
+        text = {
+            NukeCustomDurationFields(
+                hours = hours,
+                minutes = minutes,
+                onHoursChange = { hours = it.copy(text = NukeCustomDuration.sanitizeHours(it.text)) },
+                onMinutesChange = { minutes = it.copy(text = NukeCustomDuration.sanitizeMinutes(it.text)) },
+                onDone = set,
+                hoursModifier = Modifier.focusRequester(focus)
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = set, enabled = length != null) { Text("Set") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+/** The custom entry's two fields, side by side. Stateless, so the gallery can draw it. */
+@Composable
+fun NukeCustomDurationFields(
+    hours: TextFieldValue,
+    minutes: TextFieldValue,
+    onHoursChange: (TextFieldValue) -> Unit,
+    onMinutesChange: (TextFieldValue) -> Unit,
+    onDone: () -> Unit = {},
+    hoursModifier: Modifier = Modifier
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        OutlinedTextField(
+            value = hours,
+            onValueChange = onHoursChange,
+            label = { Text("Hours") },
+            supportingText = { Text(NukeCustomDuration.BOUND_TEXT) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+            singleLine = true,
+            modifier = Modifier.weight(1f).then(hoursModifier)
+        )
+        OutlinedTextField(
+            value = minutes,
+            onValueChange = onMinutesChange,
+            label = { Text("Minutes") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { onDone() }),
+            singleLine = true,
+            modifier = Modifier.weight(1f)
+        )
     }
 }
 

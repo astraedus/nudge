@@ -3826,14 +3826,14 @@ case_nuke_profiles() {
 }
 
 # ── nuke-timer: the "Lock code for" picker, and the key is refused while the code is locked ──────────────────────────
-nuke_timer_dropdown() { # opens the picker and checks the six options
+nuke_timer_dropdown() { # opens the picker and checks the six presets and "Custom" (#198)
   local o rc=0
   nuke_scroll_top
   ui_snapshot
   ui_has_re 'Lock code for: ' || { fail "no 'Lock code for' row on the Nuke screen"; return 1; }
   ui_tap_xy_mode prefix "Lock code for: " 8 || return 1
   ui_snapshot
-  for o in "None" "15 min" "30 min" "45 min" "1 hour" "2 hours"; do
+  for o in "None" "15 min" "30 min" "45 min" "1 hour" "2 hours" "Custom"; do
     ui_has "$o" || { fail "timer option '${o}' missing from the dropdown"; rc=1; }
   done
   shot "nuke-timer-dropdown"

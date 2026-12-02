@@ -2,8 +2,11 @@ package com.astraedus.nudge.ui.gallery
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -17,6 +20,8 @@ import com.astraedus.nudge.ui.overlay.HardBlockContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
 import com.astraedus.nudge.ui.screens.apps.AppListContent
 import com.astraedus.nudge.ui.screens.home.HomeContent
+import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationFields
+import com.astraedus.nudge.ui.screens.nuke.NukeStatusCard
 import com.astraedus.nudge.ui.theme.NudgeTheme
 import org.junit.Rule
 import org.junit.Test
@@ -159,6 +164,51 @@ class ScreenGalleryTest {
             onNavigateToNuke = {},
             onOpenAllAppsRule = {}
         )
+    }
+
+    /** #198: the off card's "Lock code for" row showing a custom length. */
+    @Test
+    fun nukeCard_off_customLock_light() = snapshot(dark = false) {
+        nukeCard { NukeStatusCard(GalleryFixtures.nukeOffCustomLock(), hasCamera = true, {}, {}, {}) }
+    }
+
+    /** #198: the ON card counting a long code lock down in days. */
+    @Test
+    fun nukeCard_on_lockedForDays_dark() = snapshot(dark = true) {
+        nukeCard {
+            NukeStatusCard(
+                GalleryFixtures.nukeOn(),
+                hasCamera = true,
+                onScanToggle = {},
+                onNukeNow = {},
+                onEmergencyEnd = {},
+                timerLeftMs = GalleryFixtures.nukeLongLockLeftMs()
+            )
+        }
+    }
+
+    /**
+     * #198: the "Custom" entry's two fields (the dialog around them is a separate window, which
+     * layoutlib does not draw).
+     */
+    @Test
+    fun nukeCustomDuration_fields_light() = snapshot(dark = false) {
+        nukeCard {
+            NukeCustomDurationFields(
+                hours = TextFieldValue("12"),
+                minutes = TextFieldValue(""),
+                onHoursChange = {},
+                onMinutesChange = {}
+            )
+        }
+    }
+
+    /** A Nuke component on the screen background, at the screen's 16dp gutter. */
+    @Composable
+    private fun nukeCard(content: @Composable () -> Unit) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Column(Modifier.padding(16.dp)) { content() }
+        }
     }
 
     private fun snapshot(

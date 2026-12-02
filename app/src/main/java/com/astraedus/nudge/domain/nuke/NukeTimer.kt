@@ -81,20 +81,30 @@ data class NukeTimer(
     )
 
     companion object {
-        /** The picker's choices, in minutes. 0 is "no timer". */
+        /** The picker's preset choices, in minutes. 0 is "no timer". "Custom" (#198) offers any other length. */
         val CHOICES_MINUTES: List<Int> = listOf(0, 15, 30, 45, 60, 120)
 
-        /**
-         * The longest timer a stored value may hold. Above every choice; anything longer (a corrupt
-         * or hand-edited value) is read as no timer, so a bad value can never trap the key for days.
-         */
-        const val MAX_DURATION_MS: Long = 24L * 60 * 60 * 1000
+        /** The shortest custom length (#198). */
+        const val MIN_CHOICE_MINUTES: Int = 1
 
-        /** A new timer of [minutes], starting [now]; null for 0 ("no timer") or anything off the list. */
+        /** The longest length the picker offers, preset or custom (#198): 7 days. */
+        const val MAX_CHOICE_MINUTES: Int = 7 * 24 * 60
+
+        /**
+         * The longest timer a stored value may hold: exactly the longest choice. Anything longer (a
+         * corrupt or hand-edited value) is read as no timer, so a bad value can never trap the key
+         * for longer than the user could have asked for.
+         */
+        const val MAX_DURATION_MS: Long = MAX_CHOICE_MINUTES * 60_000L
+
+        /**
+         * A new timer of [minutes], starting [now]; null for 0 ("no timer") or anything outside
+         * [MIN_CHOICE_MINUTES]..[MAX_CHOICE_MINUTES]. The length is computed in Long, never Int.
+         */
         fun start(minutes: Int, now: NukeClockReading): NukeTimer? {
-            if (minutes <= 0 || minutes !in CHOICES_MINUTES) return null
+            if (minutes !in MIN_CHOICE_MINUTES..MAX_CHOICE_MINUTES) return null
             return NukeTimer(
-                durationMs = minutes * 60_000L,
+                durationMs = minutes.toLong() * 60_000L,
                 consumedMs = 0,
                 bootCount = now.bootCount,
                 segmentStartElapsedMs = now.elapsedMs.coerceAtLeast(0)
@@ -117,7 +127,10 @@ data class NukeTimer(
             )
         }
 
-        /** A stored picker choice, validated: anything off the list is "no timer". */
-        fun choiceOrNone(minutes: Int?): Int = minutes?.takeIf { it in CHOICES_MINUTES } ?: 0
+        /**
+         * A stored picker choice, validated: a preset or a custom length in range is kept, anything
+         * else (negative, longer than 7 days, missing) is "no timer".
+         */
+        fun choiceOrNone(minutes: Int?): Int = minutes?.takeIf { it in 0..MAX_CHOICE_MINUTES } ?: 0
     }
 }

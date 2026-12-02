@@ -1,6 +1,7 @@
 package com.astraedus.nudge.data.preferences
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -189,8 +190,57 @@ class NukePreferencesTimerProfilesTest {
         val prefs = FakeNudgePreferences()
         prefs.setNukeTimerChoice(45)
         assertEquals(45, prefs.nukeTimerChoiceMinutes.first())
+        // #198: a custom length is remembered like a preset.
         prefs.setNukeTimerChoice(17)
+        assertEquals(17, prefs.nukeTimerChoiceMinutes.first())
+        prefs.setNukeTimerChoice(NukeTimer.MAX_CHOICE_MINUTES)
+        assertEquals(NukeTimer.MAX_CHOICE_MINUTES, prefs.nukeTimerChoiceMinutes.first())
+        prefs.setNukeTimerChoice(NukeTimer.MAX_CHOICE_MINUTES + 1)
         assertEquals(0, prefs.nukeTimerChoiceMinutes.first())
+    }
+
+    /**
+     * #198 upgrade: a phone on 1.32.1 with a timed Nuke running and a remembered choice has these
+     * keys on disk, under these names, and nothing else about the timer. 1.33.0 reads it as the same
+     * running lock and the same choice, with no migration.
+     */
+    @Test
+    fun `a running 1_32_1 lock and its remembered choice read back unchanged`() = runTest {
+        val hash = NukeKey.hashOrNull(token)!!
+        val preset = NukeTimer.CHOICES_MINUTES.last()
+        val running = NukeTimer.start(preset, clock.now())!!
+        clock.advance(25 * minute)
+        val banked = running.checkpoint(clock.now())
+        val prefs = NudgePreferences(
+            InMemoryPreferencesDataStore(
+                preferencesOf(
+                    booleanPreferencesKey("nuke_active") to true,
+                    stringSetPreferencesKey("nuke_packages") to setOf(instagram),
+                    stringPreferencesKey("nuke_key_hash") to hash,
+                    stringPreferencesKey("nuke_key_kind") to NukeKeyKind.GENERATED_QR.name,
+                    booleanPreferencesKey("nuke_intro_seen") to true,
+                    longPreferencesKey("nuke_timer_duration_ms") to banked.durationMs,
+                    longPreferencesKey("nuke_timer_consumed_ms") to banked.consumedMs,
+                    intPreferencesKey("nuke_timer_boot_count") to banked.bootCount!!,
+                    longPreferencesKey("nuke_timer_segment_start_ms") to banked.segmentStartElapsedMs,
+                    intPreferencesKey("nuke_timer_choice_minutes") to preset
+                )
+            )
+        )
+        assertEquals(banked, prefs.state().timer)
+        assertEquals(preset * minute - 25 * minute, prefs.state().timer!!.remainingMs(clock.now()))
+        assertEquals(preset, prefs.nukeTimerChoiceMinutes.first())
+    }
+
+    @Test
+    fun `a custom lock of days is stored and read back whole`() = runTest {
+        val prefs = FakeNudgePreferences { paired() }
+        val timer = NukeTimer.start(NukeTimer.MAX_CHOICE_MINUTES, clock.now())!!
+        prefs.armNuke(timer)
+        assertEquals(timer, prefs.state().timer)
+        clock.advance(2 * 24 * 60 * minute)
+        prefs.checkpointNukeTimer(clock.now())
+        assertEquals(5L * 24 * 60 * minute, prefs.state().timer!!.remainingMs(clock.now()))
     }
 
     // --- profiles --------------------------------------------------------------------------------

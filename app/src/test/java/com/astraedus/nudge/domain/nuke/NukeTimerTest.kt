@@ -22,11 +22,48 @@ class NukeTimerTest {
     // --- starting --------------------------------------------------------------------------------
 
     @Test
-    fun `no timer and a value off the list both start nothing`() {
+    fun `no timer and a length out of bounds both start nothing`() {
         assertNull(NukeTimer.start(0, clock.now()))
         assertNull(NukeTimer.start(-15, clock.now()))
-        assertNull(NukeTimer.start(17, clock.now()))
-        assertNull(NukeTimer.start(24 * 60, clock.now()))
+        assertNull("7 days + 1 min", NukeTimer.start(NukeTimer.MAX_CHOICE_MINUTES + 1, clock.now()))
+        assertNull(NukeTimer.start(Int.MAX_VALUE, clock.now()))
+        assertNull(NukeTimer.start(Int.MIN_VALUE, clock.now()))
+    }
+
+    /** #198: any length from 1 minute to 7 days, not just the presets. */
+    @Test
+    fun `a custom length starts a timer of exactly that length, up to 7 days`() {
+        assertEquals("the bound is 7 days", 7 * 24 * 60, NukeTimer.MAX_CHOICE_MINUTES)
+        assertEquals(1, NukeTimer.MIN_CHOICE_MINUTES)
+        val cases = mapOf(
+            NukeTimer.MIN_CHOICE_MINUTES to minute,
+            17 to 17 * minute,
+            12 * 60 to 12 * 60 * minute,
+            24 * 60 to 24 * 60 * minute,
+            NukeTimer.MAX_CHOICE_MINUTES to 7L * 24 * 60 * 60 * 1000
+        )
+        cases.forEach { (minutes, expectedMs) ->
+            val timer = NukeTimer.start(minutes, clock.now())!!
+            assertEquals("$minutes min", expectedMs, timer.durationMs)
+            assertEquals("$minutes min, all of it left", expectedMs, timer.remainingMs(clock.now()))
+            assertTrue("$minutes min is within the stored cap", timer.durationMs <= NukeTimer.MAX_DURATION_MS)
+        }
+        assertEquals("7 days in ms, computed in Long", 604_800_000L, NukeTimer.MAX_DURATION_MS)
+    }
+
+    @Test
+    fun `a 7-day lock counts across checkpoints and a reboot, and never ends early`() {
+        val day = 24 * 60 * minute
+        val timer = started(NukeTimer.MAX_CHOICE_MINUTES)
+        clock.advance(3 * day)
+        val banked = timer.checkpoint(clock.now())
+        assertEquals(4 * day, banked.remainingMs(clock.now()))
+        clock.reboot(uptimeMs = minute)
+        assertEquals("the banked 3 days survive; the new boot's minute counts", 4 * day - minute, banked.remainingMs(clock.now()))
+        clock.advance(4 * day - 2 * minute)
+        assertEquals("one minute short of 7 days of phone time: still locked", minute, banked.remainingMs(clock.now()))
+        clock.advance(minute)
+        assertEquals(0, banked.remainingMs(clock.now()))
     }
 
     @Test
@@ -155,9 +192,20 @@ class NukeTimerTest {
         assertNull(NukeTimer.fromStored(null, 0, 7, 0))
         assertNull(NukeTimer.fromStored(0, 0, 7, 0))
         assertNull(NukeTimer.fromStored(-1, 0, 7, 0))
-        assertNull("days long is a corrupt value", NukeTimer.fromStored(NukeTimer.MAX_DURATION_MS + 1, 0, 7, 0))
+        assertNull("past 7 days is a corrupt value", NukeTimer.fromStored(NukeTimer.MAX_DURATION_MS + 1, 0, 7, 0))
+        assertNull(NukeTimer.fromStored(Long.MAX_VALUE, 0, 7, 0))
         assertNull(NukeTimer.fromStored(30 * minute, 0, 7, null))
         assertNull(NukeTimer.fromStored(30 * minute, 0, 7, -1))
+    }
+
+    /** #198: a lock longer than a day is a real value now, up to exactly 7 days. */
+    @Test
+    fun `a stored lock of a day or more, up to 7 days, reads back`() {
+        listOf(24 * 60 * minute + 1, 3 * 24 * 60 * minute, NukeTimer.MAX_DURATION_MS).forEach { duration ->
+            val timer = NukeTimer.fromStored(duration, minute, 7, 0)
+            assertEquals(duration, timer?.durationMs)
+            assertEquals(minute, timer?.consumedMs)
+        }
     }
 
     @Test
@@ -168,11 +216,19 @@ class NukeTimerTest {
     }
 
     @Test
-    fun `a stored picker choice off the list is no timer`() {
+    fun `a stored picker choice is kept when it is a preset or a custom length in range`() {
         NukeTimer.CHOICES_MINUTES.forEach { assertEquals(it, NukeTimer.choiceOrNone(it)) }
+        listOf(NukeTimer.MIN_CHOICE_MINUTES, 7, 12 * 60, 24 * 60, NukeTimer.MAX_CHOICE_MINUTES).forEach {
+            assertEquals(it, NukeTimer.choiceOrNone(it))
+        }
+    }
+
+    @Test
+    fun `a stored picker choice out of range is no timer`() {
         assertEquals(0, NukeTimer.choiceOrNone(null))
-        assertEquals(0, NukeTimer.choiceOrNone(7))
         assertEquals(0, NukeTimer.choiceOrNone(-60))
+        assertEquals(0, NukeTimer.choiceOrNone(NukeTimer.MAX_CHOICE_MINUTES + 1))
+        assertEquals(0, NukeTimer.choiceOrNone(Int.MAX_VALUE))
     }
 
     // --- the policy ------------------------------------------------------------------------------
