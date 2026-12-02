@@ -176,14 +176,12 @@ internal fun RedirectAppPickerBody(
                         icon = app.icon,
                         // Material's disabled alpha on the whole row, so the cap reads as "full",
                         // not as rows that silently ignore a tap.
-                        modifier = Modifier
-                            .toggleable(
-                                value = checked,
-                                enabled = enabled,
-                                role = Role.Checkbox,
-                                onValueChange = { onToggle(app.packageName) }
-                            )
-                            .alpha(if (enabled) 1f else DISABLED_ROW_ALPHA),
+                        modifier = Modifier.toggleable(
+                            value = checked,
+                            enabled = enabled,
+                            role = Role.Checkbox,
+                            onValueChange = { onToggle(app.packageName) }
+                        ).alpha(if (enabled) 1f else DISABLED_ROW_ALPHA),
                         trailingContent = {
                             Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
                         }
