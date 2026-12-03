@@ -21,6 +21,15 @@
 #                    drawn within FIRST_FRAME_BUDGET_MS of the block decision, BEFORE the slow
 #                    lookup finishes, with no ANR, and the bubble must fill in afterwards. On code
 #                    that waits for the lookup on the main thread it fails, and says why.
+#                    monitor-start-stop: the ONE targeted case for the first-launch
+#                    ForegroundServiceDidNotStartInTimeException (CI run 46645535390): the debug-only
+#                    seam (src/debug/.../MonitorStartStopDebugReceiver.kt) calls the production
+#                    NudgeMonitorService.start then .stop in one main-thread turn, START_STOP_ROUNDS
+#                    times, with Nudge in front on its onboarding screen. Passes when the app never
+#                    crashes, the platform never brings the service down while it is still owed a
+#                    startForeground, the process is the same one afterwards, and the monitor is NOT
+#                    running at the end (the stop was honoured). On code where stop() is a bare
+#                    stopService it crashes on the first round, and the case says so.
 #
 # Oracle (same philosophy as device-qa.sh, see docs/TESTING.md L6):
 #   · `dumpsys accessibility`  -> the service is BOUND, not merely enabled in settings
@@ -39,7 +48,7 @@ LOGCAT="${OUT}/logcat.txt"
 FIXTURE_DEVICE_PATH="/sdcard/Download/nudge-smoke-rules.json"
 T_START="$(date +%s)"
 CASE="${SMOKE_CASE:-block}"
-case "$CASE" in block|redirect-lookup) ;; *) echo "unknown SMOKE_CASE '${CASE}'" >&2; exit 2 ;; esac
+case "$CASE" in block|redirect-lookup|monitor-start-stop) ;; *) echo "unknown SMOKE_CASE '${CASE}'" >&2; exit 2 ;; esac
 # redirect-lookup: how slow the installed-apps listing is made, and how late the first frame may be.
 # 5000 ms is the platform's input-dispatch ANR limit: a block screen later than that is an ANR-class
 # freeze on a real phone. The seam is twice that, so code that waits for the lookup cannot squeeze
@@ -160,6 +169,85 @@ tap_text() { # text [timeout] [scroll=0|1] — locate+tap on ONE snapshot (the t
   done
   fail "cannot tap '$1': not on screen within ${2:-20}s"
 }
+
+# ── 3b. monitor-start-stop: the first-launch FGS crash, made deterministic (SMOKE_CASE=monitor-start-stop) ──
+# Nudge is brought to the front first (onboarding welcome, exactly the state of the CI crash), so the
+# start is a foreground start on every API level and only the stop can make it fail. Oracle: logcat
+# (the seam's own lines, the platform's "Bringing down service while still waiting for start
+# foreground", any FATAL for our process), `pidof`, and `dumpsys activity services`.
+if [[ "$CASE" == monitor-start-stop ]]; then
+  ROUNDS="${START_STOP_ROUNDS:-3}"
+  SEAM_ACTION="dev.astraedus.nudge.debug.MONITOR_START_STOP"
+  SEAM_COMPONENT="$(adb shell dumpsys package "$APP_ID" | tr -d '\r' |
+    grep -A3 "${SEAM_ACTION}:" | grep -o "${APP_ID}/[A-Za-z0-9_.]*" | head -1)"
+  [[ -n "$SEAM_COMPONENT" ]] || fail "no receiver for ${SEAM_ACTION} in ${APP_ID} (not a debug build?)"
+  # The service class as the installed package registers it, for the dumpsys check (no retyped name).
+  MONITOR_CLASS="NudgeMonitorService"
+
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  wait_text "Mindful app usage through gentle friction" 45 || fail "onboarding welcome never appeared"
+  sleep 5 # let the launch's own monitor traffic (MainActivity sync, the watchdog's first check) settle
+  PID0="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+  [[ -n "$PID0" ]] || fail "no ${APP_ID} process after launch"
+  log "app in front on onboarding, pid ${PID0}; firing ${ROUNDS} start-then-stop rounds"
+  MARK=$(( $(wc -l <"$LOGCAT") + 1 ))
+
+  fired=0
+  for ((r = 1; r <= ROUNDS; r++)); do
+    res=""
+    for ((i = 0; i < 10; i++)); do
+      res="$(adb shell am broadcast -a "$SEAM_ACTION" -n "$SEAM_COMPONENT" --ei round "$r" | tr -d '\r')"
+      printf '%s\n' "$res" >>"${OUT}/seam-rounds.txt"
+      grep -q "fired round=${r} " <<<"$res" && break
+      # A crashed process answers nothing: stop retrying and let the judge say why.
+      [[ -z "$(adb shell pidof "$APP_ID" | tr -d '\r')" ]] && break
+      sleep 2 # "skipped": the monitor was running (a start would return early, proving nothing); the seam stopped it
+    done
+    grep -q "fired round=${r} start=true " <<<"$res" && fired=$((fired + 1))
+    sleep 4
+  done
+  sleep 4
+  tail -n +"$MARK" "$LOGCAT" >"${OUT}/case-logcat.txt"
+  PID1="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+  adb shell dumpsys activity services "$APP_ID" | tr -d '\r' >"${OUT}/dumpsys-services.txt" 2>&1
+
+  reasons=()
+  fatal="$(grep -A2 'FATAL EXCEPTION' "${OUT}/case-logcat.txt" | grep -m1 -F "Process: ${APP_ID}")"
+  fgs_crash="$(grep -m1 -E 'ForegroundServiceDidNotStartInTimeException|did not then call Service\.startForeground' "${OUT}/case-logcat.txt")"
+  bring_down="$(grep -m1 -F 'Bringing down service while still waiting for start foreground' "${OUT}/case-logcat.txt" | grep -F "${APP_ID}/")"
+  [[ -n "$fgs_crash" ]] && reasons+=("the start-then-stop crashed the app: ${fgs_crash:0:220}")
+  [[ -n "$fatal" && -z "$fgs_crash" ]] && reasons+=("FATAL EXCEPTION in ${APP_ID}: $(grep -A3 'FATAL EXCEPTION' "${OUT}/case-logcat.txt" | sed -n 4p | cut -c1-200)")
+  [[ -n "$bring_down" ]] && reasons+=("the platform brought the monitor down while it still owed startForeground (a stop reached it before onStartCommand)")
+  [[ "$PID1" == "$PID0" ]] || reasons+=("process changed: pid ${PID0} before, '${PID1}' after (it died)")
+  if grep -q "$MONITOR_CLASS" "${OUT}/dumpsys-services.txt"; then
+    reasons+=("the monitor is still running after the last stop: the stop was lost")
+  fi
+  (( fired == ROUNDS )) || reasons+=("vacuous or interrupted: ${fired} of ${ROUNDS} rounds fired start=true (see seam-rounds.txt)")
+
+  {
+    echo "ROUNDS_FIRED=${fired}"
+    echo "DEFERRED_STOPS=$(grep -c 'monitor stop deferred: a start is pending' "${OUT}/case-logcat.txt")"
+    echo "SELF_STOPS=$(grep -c 'monitor stopping: a stop arrived while this start was pending' "${OUT}/case-logcat.txt")"
+    echo "BRING_DOWN_LINES=$(grep -c 'Bringing down service while still waiting for start foreground' "${OUT}/case-logcat.txt")"
+    echo "CRASH_LINES=$(grep -cE 'ForegroundServiceDidNotStartInTimeException' "${OUT}/case-logcat.txt")"
+  } >"${OUT}/timings.env"
+  cat "${OUT}/timings.env"
+  if (( ${#reasons[@]} > 0 )); then
+    cp "${OUT}/timings.env" "${OUT}/timings-fail.env"
+    fail "$(IFS=';'; echo "${reasons[*]}")"
+  fi
+  TOTAL_S=$(( $(date +%s) - T_START ))
+  {
+    echo "RESULT=pass"
+    echo "CASE=${CASE}"
+    echo "API=${SDK}"
+    echo "BOOT_S=${BOOT_S}"
+    echo "SMOKE_S=${TOTAL_S}"
+    cat "${OUT}/timings.env"
+  } >"${OUT}/result.env"
+  log "PASS monitor-start-stop (API ${SDK}): $(paste -sd ' ' "${OUT}/timings.env")"
+  exit 0
+fi
 
 # ── 4. seed the Hard-block rule through the real import path ───────────────────
 # No control channel exists yet (a sibling lane is building the qa receiver; switch to it then).
