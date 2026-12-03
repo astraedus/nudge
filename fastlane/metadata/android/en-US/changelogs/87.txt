@@ -1,0 +1,2 @@
+• Fixed a crash that could happen the first time you set Nudge up.
+• The "Nudge is active" notification no longer flashes up while you are still setting Nudge up.

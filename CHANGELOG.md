@@ -4,6 +4,8 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-12-03
+
 ### Fixed
 - **Fixed a crash that could happen the first time you set Nudge up.** Nudge's always-on status service (the "Nudge is active" notification) could be asked to start and, a moment later, to stop, before it had finished starting: on the first launch the background check started it while the setup screen, which does not want it yet, stopped it. Android treats stopping a service in that window as a broken promise and closes the app. A stop that arrives while a start is still on its way now waits for the service to finish starting and then stops it cleanly. The accessibility service and the restart-after-reboot path also now ask the same question as the app ("is Nudge on AND set up?"), so the status notification no longer flashes up during setup when you grant accessibility access. Found by the emulator test lane (1 run in 28), now reproduced on every run by a new emulator case.
 
