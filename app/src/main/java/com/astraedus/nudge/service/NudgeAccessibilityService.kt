@@ -1788,19 +1788,10 @@ class NudgeAccessibilityService : AccessibilityService() {
                 withContext(Dispatchers.Main) {
                     if (enabled) boundaryWatch.rearm("global_on") else boundaryWatch.cancel()
                 }
-            }
-        }
-
-        // The monitor service's existence must track whether monitoring should run, not whether
-        // the phone has rebooted since install. It is also what tells the user when the OS has
-        // stopped THIS service, so it has to be running whenever Nudge is on and set up.
-        // shouldMonitor, not isGlobalEnabled: this service binds the moment onboarding gets the
-        // accessibility grant, and starting the monitor then (toggle on by default) put a "Nudge is
-        // active" notification up mid-onboarding that MainActivity, which gates on onboarding,
-        // stopped again. One answer for every caller: NudgePreferences.shouldMonitor.
-        serviceScope.launch {
-            entryPoint.nudgePreferences().shouldMonitor.collect { shouldMonitor ->
-                NudgeMonitorService.sync(applicationContext, shouldMonitor)
+                // The monitor service's existence must track the master toggle, not track whether
+                // the phone has rebooted since install. It is also what tells the user when the OS
+                // has stopped THIS service, so it has to be running whenever Nudge is on.
+                NudgeMonitorService.sync(applicationContext, enabled)
             }
         }
 

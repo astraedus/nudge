@@ -9,7 +9,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.IBinder
-import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.astraedus.nudge.MainActivity
@@ -173,79 +172,35 @@ class NudgeMonitorService : Service() {
          * write anywhere in the app, so this fired on a schedule nobody had designed
          * ([#63](https://github.com/astraedus/nudge/issues/63)).
          */
-        fun start(context: Context): Boolean = synchronized(startStopLock) {
-            if (isRunning) return@synchronized true
-            // Recorded BEFORE the call and under the same lock as [stop]: a stop landing on
-            // another thread is then either wholly before this start (and cancelled by it) or
-            // wholly after it (and deferred to it). See [MonitorStartLatch].
-            startLatch.onStartRequested()
-            try {
+        fun start(context: Context): Boolean {
+            if (isRunning) return true
+            return try {
                 ContextCompat.startForegroundService(
                     context,
                     Intent(context, NudgeMonitorService::class.java)
                 )
                 true
             } catch (_: IllegalStateException) {
-                startLatch.onStartRequestFailed()
                 false
             }
         }
 
-        /**
-         * Stops the service, or, when a start of it is still on its way, has that start stop
-         * itself once it is safe to.
-         *
-         * A bare `stopService` here crashed the app on a first launch (CI emulator run
-         * 46645535390): the watchdog had just called [start], `MainActivity` (still on onboarding)
-         * called this, and the platform brought the service down before its `onStartCommand`
-         * reached `startForeground`, which it punishes with
-         * `ForegroundServiceDidNotStartInTimeException`. No caller can know whether a start is in
-         * flight, so this is the one place that decides; [MonitorStartLatch] has the rule.
-         */
         fun stop(context: Context) {
-            synchronized(startStopLock) {
-                if (startLatch.onStopRequested()) {
-                    context.stopService(Intent(context, NudgeMonitorService::class.java))
-                } else {
-                    Log.i(LOG_TAG, "monitor stop deferred: a start is pending")
-                }
-            }
+            context.stopService(Intent(context, NudgeMonitorService::class.java))
         }
 
         /**
-         * Guards [startLatch] AND the `startForegroundService` / `stopService` calls themselves, so
-         * the order the platform receives them in is the order the latch recorded. [start] runs on
-         * the watchdog's worker thread, [stop] on the main thread.
-         */
-        private val startStopLock = Any()
-        private val startLatch = MonitorStartLatch()
-
-        /** For the companion's own lines, which run before (or without) a service instance. */
-        private const val LOG_TAG = "NudgeMonitor"
-
-        /** Called by [onStartCommand] once its `startForeground` has been attempted. */
-        private fun onStartDelivered(): Boolean = synchronized(startStopLock) {
-            startLatch.onStartDelivered()
-        }
-
-        /**
-         * Start the service if monitoring should run, stop it if not.
+         * Start the service if Nudge is enabled, stop it if not.
          *
-         * Called from every place the answer can change (boot, app launch, the master toggle,
-         * onboarding finishing) so the service's existence tracks that answer instead of tracking
-         * whether the phone has been rebooted since install. Before this, `start` had exactly one
-         * caller ([BootReceiver]) and `stop` had none: a fresh install never ran the service at all
-         * until the next reboot, and once running it never stopped, so its "Nudge is active"
-         * notification outlived the toggle being switched off.
-         *
-         * [shouldMonitor] comes from `NudgePreferences.shouldMonitor` at every call site, never
-         * from the master toggle alone (`MonitorStartSitesContractTest`). The callers used to
-         * disagree: the accessibility service and [BootReceiver] passed the toggle, `MainActivity`
-         * passed toggle AND onboarding, so granting accessibility during onboarding started the
-         * service and the next `MainActivity` start stopped it again.
+         * Called from every place the answer can change — boot, app launch, the master toggle — so
+         * the service's existence tracks the master toggle instead of tracking whether the phone has
+         * been rebooted since install. Before this, `start` had exactly one caller ([BootReceiver])
+         * and `stop` had none: a fresh install never ran the service at all until the next reboot,
+         * and once running it never stopped, so its "Nudge is active" notification outlived the
+         * toggle being switched off.
          */
-        fun sync(context: Context, shouldMonitor: Boolean) {
-            if (shouldMonitor) start(context) else stop(context)
+        fun sync(context: Context, globalEnabled: Boolean) {
+            if (globalEnabled) start(context) else stop(context)
         }
     }
 
@@ -314,22 +269,10 @@ class NudgeMonitorService : Service() {
         val denied = tryStartForeground {
             startForeground(NOTIFICATION_ID, buildStatusNotification(startupCopy))
         }
-        // Whatever the platform said, this start is no longer pending: a stop can now be sent
-        // straight to the platform without crashing us.
-        val stopWasRequested = onStartDelivered()
         if (denied != null) {
             log.w("monitor startForeground refused by the platform, stopping startId=$startId", denied)
             // stopSelf(startId), not stopSelf(): a newer start that is already queued (one the
             // platform may allow) must not be cancelled by this older refusal.
-            stopSelf(startId)
-            return START_NOT_STICKY
-        }
-        if (stopWasRequested) {
-            // [stop] was called while this start was still queued and deferred itself to here.
-            // Foreground first (above) is what makes stopping legal; now honour the stop.
-            // stopSelf(startId), not stopSelf(): if a newer start is already queued it wins, and
-            // the latch keeps the stop owed to it if that start is older than the stop.
-            log.i("monitor stopping: a stop arrived while this start was pending startId=$startId")
             stopSelf(startId)
             return START_NOT_STICKY
         }

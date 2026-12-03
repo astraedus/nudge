@@ -22,6 +22,7 @@ import com.astraedus.nudge.ui.theme.NudgeTheme
 import com.astraedus.nudge.ui.navigation.NudgeNavGraph
 import com.astraedus.nudge.ui.widget.WidgetDeepLink
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -148,11 +149,16 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Should monitoring be running right now. `NudgePreferences.shouldMonitor` is the ONE answer:
-     * the accessibility service and `BootReceiver` read the same flow, so no caller can start the
-     * service that this Activity would stop (`MonitorStartSitesContractTest`).
+     * Should monitoring be running right now: the master toggle AND onboarding, in one place.
+     *
+     * Extracted rather than written out at both observers below. The two ask the same question for
+     * different reasons - one watches for the answer to change, the other wants today's answer on
+     * every resume - and two hand-written copies of it would be two things to keep in step.
      */
-    private fun shouldMonitor() = nudgePreferences.shouldMonitor
+    private fun shouldMonitor() = combine(
+        nudgePreferences.isGlobalEnabled,
+        nudgePreferences.isOnboardingComplete
+    ) { enabled, onboarded -> enabled && onboarded }
 
     /**
      * Brings the foreground service back on resume when the platform refused to let the watchdog
