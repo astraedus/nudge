@@ -107,9 +107,11 @@ class ServiceLifecycleContractTest {
     /** Both paths stay gated on the master toggle: never start monitoring the user turned off. */
     @Test
     fun `the receiver still refuses to start monitoring the user turned off`() {
+        // Through NudgePreferences.shouldMonitor, which is the master toggle AND onboarding; that
+        // flow reading the toggle is pinned in the MainActivity test below.
         assertTrue(
-            "$bootReceiver must gate the service start on isGlobalEnabled",
-            source(bootReceiver).contains("isGlobalEnabled")
+            "$bootReceiver must gate the service start on shouldMonitor (master toggle AND onboarding)",
+            source(bootReceiver).contains("shouldMonitor")
         )
     }
 
@@ -161,13 +163,22 @@ class ServiceLifecycleContractTest {
     fun `MainActivity keeps the service in sync with the master toggle and onboarding`() {
         val text = source(mainActivity)
 
+        // Both flags are read in ONE place, NudgePreferences.shouldMonitor, which MainActivity, the
+        // accessibility service and the boot receiver all use (MonitorStartSitesContractTest).
         assertTrue(
-            "$mainActivity must observe isGlobalEnabled",
-            text.contains("isGlobalEnabled")
+            "$mainActivity must observe nudgePreferences.shouldMonitor",
+            text.contains("nudgePreferences.shouldMonitor")
+        )
+        val preferences = source("main/java/com/astraedus/nudge/data/preferences/NudgePreferences.kt")
+        val shouldMonitor = Regex("""val shouldMonitor[\s\S]{0,300}?distinctUntilChanged""").find(preferences)?.value
+        assertTrue("NudgePreferences must define shouldMonitor", shouldMonitor != null)
+        assertTrue(
+            "shouldMonitor must read isGlobalEnabled",
+            shouldMonitor!!.contains("isGlobalEnabled")
         )
         assertTrue(
-            "$mainActivity must observe isOnboardingComplete",
-            text.contains("isOnboardingComplete")
+            "shouldMonitor must read isOnboardingComplete",
+            shouldMonitor.contains("isOnboardingComplete")
         )
         // The stop half moved into sync() in the 2026-09-07 merge, so "the service exists exactly
         // when monitoring is on" is decided in ONE place rather than at each of the four call

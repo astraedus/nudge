@@ -48,14 +48,15 @@ class BootReceiver : BroadcastReceiver() {
         // Check if monitoring was enabled before reboot.
         // runBlocking is acceptable here -- BroadcastReceiver.onReceive runs on main thread
         // and must complete quickly, but DataStore read is fast (cached on disk).
-        val globalEnabled = runBlocking {
-            entryPoint.nudgePreferences().isGlobalEnabled.first()
+        val shouldMonitor = runBlocking {
+            entryPoint.nudgePreferences().shouldMonitor.first()
         }
 
-        // sync(), not start(): the service's existence tracks the master toggle everywhere it can
-        // change, so a reboot with Nudge switched off does not resurrect a "Nudge is active"
-        // notification for an app that is enforcing nothing.
-        NudgeMonitorService.sync(context, globalEnabled)
+        // sync(), not start(): the service's existence tracks NudgePreferences.shouldMonitor (the
+        // master toggle AND onboarding) everywhere it can change, so a reboot with Nudge switched
+        // off, or not yet set up, does not resurrect a "Nudge is active" notification for an app
+        // that is enforcing nothing.
+        NudgeMonitorService.sync(context, shouldMonitor)
 
         // Re-arm the watchdog even when monitoring is off: the check no-ops on a disabled master
         // toggle, and it is what will notice if the user turns protection back on while the
