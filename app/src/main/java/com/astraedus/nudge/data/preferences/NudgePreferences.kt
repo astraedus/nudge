@@ -26,6 +26,7 @@ import com.astraedus.nudge.domain.nudge.PhoneNudge
 import com.astraedus.nudge.service.GlobalEnabledProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -127,6 +128,25 @@ class NudgePreferences internal constructor(
     val isOnboardingComplete: Flow<Boolean> = dataStore.data
         .map { prefs -> prefs[Keys.ONBOARDING_COMPLETE] ?: false }
         .distinctUntilChanged()
+
+    /**
+     * Should the monitor foreground service be running: the master toggle AND onboarding finished.
+     *
+     * The ONE answer every `NudgeMonitorService.sync` caller uses (`MainActivity`, the
+     * accessibility service, `BootReceiver`), pinned by `MonitorStartSitesContractTest`. They used
+     * to ask different questions: two passed the master toggle alone, so the accessibility grant
+     * made DURING onboarding started the service, and `MainActivity`, which already gated on
+     * onboarding, stopped it again the next time it came to the front. The user saw a "Nudge is
+     * active" notification flash before they had finished setting Nudge up.
+     *
+     * Gating on onboarding loses no existing user their monitor: `onboarding_complete` has existed
+     * since the first data layer (2026-05-15) and is written by finishing onboarding, so every user
+     * past onboarding has it; a backup restore deliberately does not carry it (`RuleExportData`),
+     * and an import only runs from an install that has already finished onboarding.
+     */
+    val shouldMonitor: Flow<Boolean> =
+        combine(isGlobalEnabled, isOnboardingComplete) { enabled, onboarded -> enabled && onboarded }
+            .distinctUntilChanged()
 
     suspend fun setOnboardingComplete(complete: Boolean) {
         dataStore.edit { prefs ->
