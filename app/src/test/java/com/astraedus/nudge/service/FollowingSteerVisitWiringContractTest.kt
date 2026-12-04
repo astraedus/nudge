@@ -70,10 +70,7 @@ class FollowingSteerVisitWiringContractTest {
      */
     @Test
     fun `the screen-off receiver cannot reach the steer's memory`() {
-        val receiver = bodyBetween(
-            "private val screenOffReceiver by lazy {",
-            "private val imeSettingObserver by lazy {"
-        )
+        val receiver = SourceScan.bodyOf(code, "private val screenOffReceiver by lazy {")
         assertTrue(
             "the receiver must still start the sitting's away clock - that is the #54 mechanism " +
                 "the steer now borrows its verdict from",

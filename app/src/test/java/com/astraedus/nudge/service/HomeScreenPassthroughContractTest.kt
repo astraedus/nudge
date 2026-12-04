@@ -39,10 +39,7 @@ class HomeScreenPassthroughContractTest {
     }
 
     private val clearForHomeBody: String by lazy {
-        val start = source.indexOf("private fun onWentHome(")
-        assertTrue("onWentHome must exist", start >= 0)
-        val end = source.indexOf("\n    private fun ", start + 1)
-        source.substring(start, if (end > start) end else source.length)
+        SourceScan.bodyOf(SourceScan.stripComments(source), "private fun onWentHome(")
     }
 
     /**
@@ -203,13 +200,17 @@ class HomeScreenPassthroughContractTest {
      */
     @Test
     fun `the launcher set is resolved from PackageManager at runtime`() {
+        // The resolution lives in DevicePackages; the service's part is to keep asking for it.
+        val devicePackages = SourceScan.code(
+            SourceScan.kotlinFile("com/astraedus/nudge/service/DevicePackages.kt")
+        )
         assertTrue(
             "home packages must come from a CATEGORY_HOME resolution",
-            source.contains("Intent.CATEGORY_HOME")
+            devicePackages.contains("Intent.CATEGORY_HOME")
         )
         assertTrue(
             "the resolution must be refreshed, not resolved once forever",
-            source.contains("refreshLauncherPackagesIfStale(")
+            source.contains("devicePackages.refreshLauncherPackagesIfStale(")
         )
     }
 }
