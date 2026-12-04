@@ -1,5 +1,7 @@
 package com.astraedus.nudge.domain.model
 
+import com.astraedus.nudge.domain.usage.LimitScope
+
 data class ActiveRule(
     val mode: BlockMode,
     val delaySeconds: Int,
@@ -29,5 +31,17 @@ data class ActiveRule(
      */
     val firstUnlockMinutes: Int? = null,
     /** Wall-clock ms of the last write that armed the rule (`RuleArming`). 0 = never armed. */
-    val armedAt: Long = 0L
+    val armedAt: Long = 0L,
+    /**
+     * What this rule's daily limit counts (#190), for the use case that reads the time. Null: the
+     * whole app's foreground time, as every limit counted before.
+     */
+    val limitScope: LimitScope? = null,
+    /**
+     * Where in the app this rule's daily limit applies, for [com.astraedus.nudge.domain.engine.BlockEngine]:
+     * null = wherever the rule applies; a set = only while one of these features is on screen
+     * ([LimitScope.appFeatures]). A website rule's limit applies on its site, so the web path leaves
+     * this null even when the limit is narrowed in the app.
+     */
+    val limitFeatures: Set<String>? = null
 )

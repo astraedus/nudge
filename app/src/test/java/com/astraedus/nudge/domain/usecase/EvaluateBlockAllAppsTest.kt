@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
@@ -75,6 +76,7 @@ class EvaluateBlockAllAppsTest {
     ) = EvaluateBlockUseCase(
         ruleSnapshots = snapshots,
         usageRepository = usageRepository,
+        surfaceTime = FakeSurfaceTime(),
         blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
         ruleEvaluator = RuleEvaluator(),
         scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),

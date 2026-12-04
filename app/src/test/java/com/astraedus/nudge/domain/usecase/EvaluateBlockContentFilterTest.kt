@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.domain.ContentFilterAllowlist
@@ -47,6 +48,7 @@ class EvaluateBlockContentFilterTest {
         useCase = EvaluateBlockUseCase(
             blockRuleRepository = FakeRuleDatabase().repository,
             usageRepository = FakeUsageRepository(),
+            surfaceTime = FakeSurfaceTime(),
             blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
             ruleEvaluator = RuleEvaluator(),
             scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),

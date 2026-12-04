@@ -55,9 +55,9 @@ class CounterCacheWebEntriesTest {
 
     /**
      * Deliberate omissions, documented on `webEntriesFor`. The counter is fed by events carrying the
-     * BROWSER's package, and the time-remaining overlay needs a daily web total that does not exist
-     * yet (`docs/BACKLOG.md`). Carrying either across would put a floating overlay on screen that
-     * measures nothing.
+     * BROWSER's package, and the "X left" overlay is drawn for the app in front (the browser).
+     * Carrying either across would put a floating overlay on screen that measures nothing. A rule
+     * with no daily limit passes none across either.
      */
     @Test
     fun `a web entry carries no counter and no time-remaining overlay`() {
@@ -91,8 +91,47 @@ class CounterCacheWebEntriesTest {
         )
     }
 
+    /**
+     * #190: a website's daily limit is clock-driven too. Its entry starts the web clock on the site,
+     * and the clock's tick is what blocks the site when the limit runs out mid-visit. Before #190 a
+     * limit-only rule got no web entry, so nothing re-read its budget while the user stayed on the
+     * page (the "Per-domain web time is not measured" backlog entry).
+     */
     @Test
-    fun `no minutes threshold means no clock and therefore no entry`() {
+    fun `a web rule with a daily limit gets an entry per domain carrying the limit`() {
+        val entries = CounterCacheRefresher.webEntriesFor(
+            webDomains = "instagram.com, facebook.com",
+            webEnforces = true,
+            autoKickAfterMinutes = null,
+            autoKickCooldownSeconds = 60,
+            dailyLimitMinutes = 20
+        )
+
+        assertEquals(listOf(instagramKey, WebSessionKey.forDomain("facebook.com")), entries.map { it.first })
+        entries.forEach { (key, entry) ->
+            assertEquals("$key", 20, entry.dailyLimitMinutes)
+            assertTrue("$key needs the clock", entry.needsForegroundTimeTick)
+            // A limit is not a kick: the web cooldown gate must still treat this site as kick-free.
+            assertFalse("$key", entry.configuresAutoKick)
+            assertNull("$key", entry.autoKickAfterMinutes)
+        }
+    }
+
+    @Test
+    fun `a daily limit on a rule that does not enforce on the web contributes nothing`() {
+        assertTrue(
+            CounterCacheRefresher.webEntriesFor(
+                webDomains = "instagram.com",
+                webEnforces = false,
+                autoKickAfterMinutes = null,
+                autoKickCooldownSeconds = 60,
+                dailyLimitMinutes = 20
+            ).isEmpty()
+        )
+    }
+
+    @Test
+    fun `no minutes threshold and no daily limit means no clock and therefore no entry`() {
         assertEquals(
             emptyList<Pair<String, CounterCacheEntry>>(),
             CounterCacheRefresher.webEntriesFor(

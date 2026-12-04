@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.overlay
 
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.usage.SurfaceKey
+import com.astraedus.nudge.domain.web.WebSessionKey
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -116,18 +118,72 @@ class OverlayBlockInfoTest {
         assertNull(OverlayBlockInfo.todayUsageLine(" ", 30 * minute))
     }
 
-    /** Over EVERY mode, so a mode added later has to be placed on one side deliberately. */
+    /**
+     * Over EVERY mode, so a mode added later has to be placed on one side deliberately. A website
+     * block reads it too since #190 (its number is the site's own time, [usageSubject]).
+     */
     @Test
-    fun `only the countdown screens read today's usage, and never for Nuke or a website`() {
+    fun `only the countdown screens read today's usage, and never for Nuke`() {
         val countdowns = setOf(BlockMode.DELAY, BlockMode.HOLD, BlockMode.BREATHING, BlockMode.MIRROR)
         BlockMode.values().forEach { mode ->
-            assertEquals(
-                "$mode",
-                mode in countdowns,
-                OverlayBlockInfo.readsTodayUsage(mode, nuke = false, isWebBlock = false)
-            )
-            assertFalse("$mode nuked", OverlayBlockInfo.readsTodayUsage(mode, nuke = true, isWebBlock = false))
-            assertFalse("$mode web", OverlayBlockInfo.readsTodayUsage(mode, nuke = false, isWebBlock = true))
+            assertEquals("$mode", mode in countdowns, OverlayBlockInfo.readsTodayUsage(mode, nuke = false))
+            assertFalse("$mode nuked", OverlayBlockInfo.readsTodayUsage(mode, nuke = true))
         }
+    }
+
+    // --- #190: the lines are about what the block is on ---
+
+    private val ig = "com.instagram.android"
+
+    @Test
+    fun `a feature block is about the feature and reads that feature's time in that app`() {
+        val subject = OverlayBlockInfo.usageSubject(
+            packageName = ig,
+            appLabel = "Instagram",
+            featureKey = "REELS",
+            featureLabel = "Instagram Reels",
+            webDomain = null
+        )
+        assertEquals("Instagram Reels", subject.label)
+        assertEquals(setOf(SurfaceKey.feature("REELS", ig)), subject.surfaces)
+        assertEquals(
+            "You've used Instagram Reels for 12m today",
+            OverlayBlockInfo.todayUsageLine(subject.label, 12 * minute)
+        )
+    }
+
+    /** The same key the service records under, so `www.` and `m.` read the one site's time. */
+    @Test
+    fun `a website block is about the site, normalised the way its time is recorded`() {
+        val subject = OverlayBlockInfo.usageSubject(
+            packageName = ig,
+            appLabel = "Instagram",
+            featureKey = null,
+            featureLabel = null,
+            webDomain = "www.instagram.com"
+        )
+        assertEquals("instagram.com", subject.label)
+        assertEquals(setOf(WebSessionKey.forDomain("instagram.com")), subject.surfaces)
+    }
+
+    @Test
+    fun `any other block is about the app and reads the app's whole time`() {
+        val plain = OverlayBlockInfo.usageSubject(ig, "Instagram", featureKey = null, featureLabel = null, webDomain = null)
+        assertEquals(OverlayBlockInfo.UsageSubject("Instagram", null), plain)
+        // A feature key we cannot name is not a subject we can name either.
+        assertEquals(
+            OverlayBlockInfo.UsageSubject("Instagram", null),
+            OverlayBlockInfo.usageSubject(ig, "Instagram", featureKey = "SOMETHING_NEW", featureLabel = null, webDomain = null)
+        )
+    }
+
+    @Test
+    fun `the left-today line names the surface only for a limit that counts only that surface`() {
+        assertEquals("12m left today", OverlayBlockInfo.leftTodayText(12 * minute, null))
+        assertEquals("12m left today on Instagram Reels", OverlayBlockInfo.leftTodayText(12 * minute, "Instagram Reels"))
+        assertEquals("12m left today on youtube.com", OverlayBlockInfo.leftTodayText(12 * minute, "youtube.com"))
+        assertEquals("12m left today", OverlayBlockInfo.leftTodayText(12 * minute, " "))
+        assertEquals("Daily limit reached", OverlayBlockInfo.limitReachedText(null))
+        assertEquals("Daily limit reached on Instagram Reels", OverlayBlockInfo.limitReachedText("Instagram Reels"))
     }
 }

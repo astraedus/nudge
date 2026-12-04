@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.events
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.RuleSnapshot
@@ -94,6 +95,7 @@ class GroupBrowserCaptureReplayTest {
             override suspend fun enabledRules() = snapshot.enabledRules
         },
         usageRepository = FakeUsageRepository(),
+        surfaceTime = FakeSurfaceTime(),
         blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
         ruleEvaluator = RuleEvaluator(),
         scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),

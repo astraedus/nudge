@@ -6,6 +6,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.groups.GroupMembershipResolver
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.usage.LimitScope
 import javax.inject.Inject
 
 class RuleEvaluator @Inject constructor() {
@@ -17,18 +18,23 @@ class RuleEvaluator @Inject constructor() {
      * [facts] are the device facts group and All apps coverage need; the caller reads only those
      * [RuleCoverage.factsNeeded] says can matter. An All apps rule's [ActiveRule.allApps] carries its
      * allowed apps (its own, then the CURRENT members of its allowed groups) for the block screen.
+     *
+     * [limitScopeOf] says what each rule's daily limit counts (#190, [LimitScope.of]); the default,
+     * null for every rule, is the whole app's time, every limit's meaning before #190.
      */
     fun resolveRulesForPackage(
         packageName: String,
         allRules: List<BlockRuleData>,
         membership: GroupMembershipResolver,
-        facts: CoverageFacts
+        facts: CoverageFacts,
+        limitScopeOf: (BlockRuleData) -> LimitScope? = { null }
     ): List<ActiveRule> {
         val groupIdsForPackage = RuleCoverage.groupIdsOf(packageName, membership, facts)
 
         return allRules.filter { rule ->
             RuleCoverage.covers(rule, packageName, groupIdsForPackage, facts)
         }.map { rule ->
+            val limitScope = limitScopeOf(rule)
             ActiveRule(
                 mode = rule.mode,
                 delaySeconds = rule.delaySeconds,
@@ -45,7 +51,9 @@ class RuleEvaluator @Inject constructor() {
                 keepPassOnShortTrips = rule.keepPassOnShortTrips,
                 allApps = allAppsBlockOf(rule, membership),
                 firstUnlockMinutes = rule.firstUnlockMinutes,
-                armedAt = rule.armedAt
+                armedAt = rule.armedAt,
+                limitScope = limitScope,
+                limitFeatures = limitScope?.appFeatures
             )
         }
     }

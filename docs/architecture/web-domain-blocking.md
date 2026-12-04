@@ -226,11 +226,26 @@ and `instagram.com` are one session rather than two.
   cooldown gets, keyed by domain.
 - **Deliberately NOT carried across to the web**: the interaction counter and the interaction-based
   auto-kick (tap/scroll events arrive carrying the *browser's* package, so they cannot be attributed to
-  a site), and the time-remaining overlay (it needs a DAILY web total, which does not exist, see
-  below). Neither is silently half-wired: `webEntriesFor` sets both flags false and
-  `CounterCacheWebEntriesTest` pins that.
+  a site). It is not silently half-wired: `webEntriesFor` sets the counter flag false and
+  `CounterCacheWebEntriesTest` pins that. The time-remaining line DOES carry across since #190, because
+  a daily web total now exists (below).
 
-### The daily budget on a web rule, one direction works, and the other is a BACKLOG feature
+### The daily budget on a web rule (#190: both directions work)
+
+**Since #190 web time spends a budget.** The browser path records time per website (`web:<domain>`,
+the same key as the session clock) into `surface_usage` while that website is in the URL bar, and
+only for websites some enabled rule names. A rule's daily limit then counts:
+
+- a rule set directly on a browser: only the time on its websites. Spent, those websites are blocked
+  for the rest of the day and the rest of the browser stays open;
+- an app rule with websites: the app's time PLUS the time on its websites, one budget for both.
+
+`CounterCacheRefresher.webEntriesFor` gives a website with a daily limit an entry of its own, so the
+30-second web tick checks the budget while the site stays open and the block lands mid-visit. The
+mechanism, the recorder and its crash bound: "Daily limits count only what they target, #190" in
+`counter-overlay-and-autokick.md`. The text below is the pre-#190 history.
+
+#### Before #190
 
 `dailyUsageMs(trackingPackage)` is the **app's** UsageStatsManager foreground time, so browsing
 instagram.com adds nothing to it. That is not fixable here and is deliberately not half-fixed:

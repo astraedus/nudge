@@ -4,6 +4,7 @@ import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.BlockDecision
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.logging.NudgeLog
+import com.astraedus.nudge.domain.usage.DailyBudget
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -48,6 +49,13 @@ class BlockEngine internal constructor(
      * "don't gate this app, but stop me after N minutes", and its counter/overlay settings still
      * apply. This is what lets a feature-scoped rule (Shorts, Reels) block while its host app
      * stays open.
+     *
+     * **Each limit counts its own time (#190).** [usageMsOf] answers, per rule, the time its limit is
+     * spent against: the whole app for a whole-app limit, the time on its features or websites for a
+     * narrowed one ([ActiveRule.limitScope]). It defaults to [dailyUsageMs] for every rule, which is
+     * every limit's meaning before #190. A limit narrowed to features ([ActiveRule.limitFeatures])
+     * applies only while one of them is [detectedFeature]: spent, it blocks THAT feature (the block
+     * carries it as [BlockDecision.Block.feature]) and leaves the rest of the app open.
      */
     fun evaluate(
         packageName: String,
@@ -55,7 +63,8 @@ class BlockEngine internal constructor(
         dailyUsageMs: Long,
         detectedFeature: String? = null,
         includeWholeAppRulesForFeature: Boolean = true,
-        nuked: Boolean = false
+        nuked: Boolean = false,
+        usageMsOf: (ActiveRule) -> Long = { dailyUsageMs }
     ): BlockDecision {
         if (nuked) {
             logger.i("block package=$packageName reason=nuke")
@@ -64,37 +73,35 @@ class BlockEngine internal constructor(
 
         logger.d(
             "evaluate package=$packageName rules=${activeRules.size} " +
-                "dailyUsageMs=$dailyUsageMs detectedFeature=$detectedFeature " +
+                "detectedFeature=$detectedFeature " +
                 "includeWholeAppRulesForFeature=$includeWholeAppRulesForFeature"
         )
 
         val now = clock()
-        val applicableRules = activeRules
+        val liveRules = activeRules
             .filter { it.enabled }
             .filter { scheduleEvaluator.isActiveAt(it, now) }
-            .filter { rule ->
-                if (detectedFeature != null) {
-                    // In-app detection active: match rules that target this feature
-                    // and, unless suppressed by passthrough, whole-app rules.
-                    val features = rule.inAppFeatures
-                    detectedFeature in (features ?: emptyList()) ||
-                        (includeWholeAppRulesForFeature && (features == null || features.isEmpty()))
-                } else {
-                    // No in-app detection: only apply whole-app rules
-                    rule.inAppFeatures == null || rule.inAppFeatures.isEmpty()
-                }
-            }
+        val applicableRules = liveRules.filter { appliesHere(it, detectedFeature, includeWholeAppRulesForFeature) }
+        val budgetRules = budgetRulesOf(liveRules, applicableRules, detectedFeature)
 
-        if (applicableRules.isEmpty()) {
+        if (applicableRules.isEmpty() && budgetRules.isEmpty()) {
             logger.d("allow package=$packageName reason=no_applicable_rules")
             return BlockDecision.Allow
         }
 
-        // Compute daily time remaining from the minimum daily limit among applicable rules
-        val minDailyLimit = applicableRules.mapNotNull { it.dailyLimitMinutes }.minOrNull()
-        val dailyTimeRemainingMs = if (minDailyLimit != null) {
-            (minDailyLimit.toLong() * 60L * 1000L - dailyUsageMs).coerceAtLeast(0L)
-        } else null
+        // The limit shown is the one with the least time left (each counting its own time); with
+        // equal time left, the smaller limit, which is the old "minimum limit" answer when every
+        // limit counted the same number.
+        val usageByRule = budgetRules.associateWith { usageMsOf(it) }
+        if (usageByRule.isNotEmpty()) {
+            logger.d("limits package=$packageName usedMs=${usageByRule.map { (rule, ms) -> "${rule.dailyLimitMinutes}m:$ms" }}")
+        }
+        val shownBudget = budgetRules.minWithOrNull(
+            compareBy<ActiveRule> { remainingMs(it, usageByRule.getValue(it)) }.thenBy { it.dailyLimitMinutes }
+        )
+        val minDailyLimit = shownBudget?.dailyLimitMinutes
+        val dailyTimeRemainingMs = shownBudget?.let { remainingMs(it, usageByRule.getValue(it)) }
+        val dailyLimitSurfaceOnly = shownBudget?.limitScope?.countsApp == false
 
         // Check whether any applicable rule wants grayscale
         val wantsGrayscale = applicableRules.any { it.grayscale }
@@ -111,6 +118,7 @@ class BlockEngine internal constructor(
                 ruleName = unconditionalHardBlockRule.ruleName,
                 dailyTimeRemainingMs = dailyTimeRemainingMs,
                 dailyLimitMinutes = minDailyLimit,
+                dailyLimitSurfaceOnly = dailyLimitSurfaceOnly,
                 tabVanish = unconditionalHardBlockRule.tabVanish,
                 feature = featureDecidedBy(unconditionalHardBlockRule, detectedFeature),
                 until = untilOf(unconditionalHardBlockRule, now),
@@ -119,9 +127,8 @@ class BlockEngine internal constructor(
         }
 
         // Check if any time budget is exceeded
-        val timeBudgetRule = applicableRules.firstOrNull { rule ->
-            rule.dailyLimitMinutes != null &&
-                dailyUsageMs >= rule.dailyLimitMinutes.toLong() * 60L * 1000L
+        val timeBudgetRule = budgetRules.firstOrNull { rule ->
+            remainingMs(rule, usageByRule.getValue(rule)) <= 0L
         }
         if (timeBudgetRule != null) {
             logger.i("block package=$packageName reason=time_budget_exceeded grayscale=$wantsGrayscale")
@@ -132,8 +139,11 @@ class BlockEngine internal constructor(
                 ruleName = budgetRuleName,
                 dailyTimeRemainingMs = dailyTimeRemainingMs,
                 dailyLimitMinutes = minDailyLimit,
+                dailyLimitSurfaceOnly = dailyLimitSurfaceOnly,
                 tabVanish = timeBudgetRule.tabVanish,
-                feature = featureDecidedBy(timeBudgetRule, detectedFeature),
+                // A limit narrowed to the feature on screen blocks that feature, not the app (#190).
+                feature = featureDecidedBy(timeBudgetRule, detectedFeature)
+                    ?: detectedFeature?.takeIf { limitNarrowedTo(timeBudgetRule, it) },
                 until = budgetUntilOf(timeBudgetRule, now),
                 allApps = timeBudgetRule.allApps,
                 budgetResetAt = nextMidnight(now)
@@ -157,6 +167,7 @@ class BlockEngine internal constructor(
                     ruleName = rule.ruleName,
                     dailyTimeRemainingMs = dailyTimeRemainingMs,
                     dailyLimitMinutes = minDailyLimit,
+                    dailyLimitSurfaceOnly = dailyLimitSurfaceOnly,
                     tabVanish = rule.tabVanish,
                     keepPassOnShortTrips = rule.keepPassOnShortTrips,
                     feature = featureDecidedBy(rule, detectedFeature),
@@ -169,6 +180,69 @@ class BlockEngine internal constructor(
         logger.d("allow package=$packageName reason=no_matching_block_mode")
         return BlockDecision.Allow
     }
+
+    /**
+     * The daily limit that applies to what is on screen, with its time left, or null when none does
+     * (#190): the same rules, schedules and per-rule time [evaluate] spends limits against, so the
+     * "42m left" readout and the daily-limit clock can never disagree with the block decision.
+     */
+    fun dailyBudget(
+        activeRules: List<ActiveRule>,
+        detectedFeature: String?,
+        usageMsOf: (ActiveRule) -> Long
+    ): DailyBudget? {
+        val now = clock()
+        val liveRules = activeRules.filter { it.enabled && scheduleEvaluator.isActiveAt(it, now) }
+        val applicable = liveRules.filter { appliesHere(it, detectedFeature, includeWhole = true) }
+        return DailyBudget.tightest(
+            budgetRulesOf(liveRules, applicable, detectedFeature).map { rule ->
+                DailyBudget(
+                    limitMinutes = rule.dailyLimitMinutes ?: return@map null,
+                    remainingMs = remainingMs(rule, usageMsOf(rule)),
+                    surfaceOnly = rule.limitScope?.countsApp == false
+                )
+            }
+        )
+    }
+
+    /**
+     * The rules whose daily limit applies to this evaluation: applicable rules with a limit that is
+     * not narrowed away from what is on screen, plus a rule whose limit is narrowed to the feature on
+     * screen even when whole-app rules are suppressed (a completed whole-app delay): its limit is a
+     * feature limit, and a passthrough for the app is not a pass for the limit. In rule order.
+     */
+    private fun budgetRulesOf(
+        liveRules: List<ActiveRule>,
+        applicableRules: List<ActiveRule>,
+        detectedFeature: String?
+    ): List<ActiveRule> =
+        (applicableRules + liveRules.filter { limitNarrowedTo(it, detectedFeature) })
+            .distinct()
+            .filter { it.dailyLimitMinutes != null && limitAppliesHere(it, detectedFeature) }
+
+    /**
+     * Whether [rule] is one the question asks about: with a feature on screen, rules naming that
+     * feature and (unless suppressed by a passthrough) whole-app rules; with none, whole-app rules.
+     */
+    private fun appliesHere(rule: ActiveRule, detectedFeature: String?, includeWhole: Boolean): Boolean {
+        val wholeApp = rule.inAppFeatures.isNullOrEmpty()
+        return if (detectedFeature != null) {
+            detectedFeature in rule.inAppFeatures.orEmpty() || (includeWhole && wholeApp)
+        } else {
+            wholeApp
+        }
+    }
+
+    /** Whether [rule]'s limit is narrowed to features and [detectedFeature] is one of them. */
+    private fun limitNarrowedTo(rule: ActiveRule, detectedFeature: String?): Boolean =
+        detectedFeature != null && rule.limitFeatures?.contains(detectedFeature) == true
+
+    /** Whether [rule]'s daily limit applies to what is on screen ([ActiveRule.limitFeatures]). */
+    private fun limitAppliesHere(rule: ActiveRule, detectedFeature: String?): Boolean =
+        rule.limitFeatures == null || limitNarrowedTo(rule, detectedFeature)
+
+    private fun remainingMs(rule: ActiveRule, usageMs: Long): Long =
+        ((rule.dailyLimitMinutes ?: 0).toLong() * 60_000L - usageMs).coerceAtLeast(0L)
 
     /**
      * [BlockDecision.Block.feature] for a block [rule] decided: the detected feature when [rule] is

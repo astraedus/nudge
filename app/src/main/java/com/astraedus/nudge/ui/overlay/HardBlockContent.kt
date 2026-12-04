@@ -31,6 +31,7 @@ fun HardBlockContent(
     appLabel: String? = null,
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
+    dailyLimitSurface: String? = null,
     messagePool: List<String> = NudgeMessages.hardBlockMessages,
     canUseEmergencyPass: Boolean = false,
     emergencyLocked: Boolean = false,
@@ -77,7 +78,7 @@ fun HardBlockContent(
             if (dailyTimeRemainingMs != null && dailyTimeRemainingMs <= 0L && dailyLimitMinutes != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Daily limit reached",
+                    text = OverlayBlockInfo.limitReachedText(dailyLimitSurface),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error
                 )

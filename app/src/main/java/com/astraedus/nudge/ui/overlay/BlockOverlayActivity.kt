@@ -30,9 +30,11 @@ import com.astraedus.nudge.domain.emergency.EmergencyPass
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.model.AllAppsBlock
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.usage.SurfaceTime
 import com.astraedus.nudge.domain.usecase.RecordWalkAwayUseCase
 import com.astraedus.nudge.service.BlockLaunchGuard
 import com.astraedus.nudge.service.EmergencyPassManager
+import com.astraedus.nudge.service.InAppDetector
 import com.astraedus.nudge.service.NudgeAccessibilityService
 import com.astraedus.nudge.service.PassthroughManager
 import com.astraedus.nudge.ui.redirect.FirstFrameLookup
@@ -61,6 +63,7 @@ class BlockOverlayActivity : ComponentActivity() {
     @Inject lateinit var recordWalkAway: RecordWalkAwayUseCase
     /** Today's use of the app being opened (#202): the reading the daily limits spend against. */
     @Inject lateinit var usageRepository: UsageRepository
+    @Inject lateinit var surfaceTime: SurfaceTime
     @Inject lateinit var rootLogger: NudgeLog
     private val nudgeLogger: NudgeLog by lazy { rootLogger.tagged("BlockOverlay") }
     @Inject lateinit var blockLaunchGuard: BlockLaunchGuard
@@ -101,6 +104,12 @@ class BlockOverlayActivity : ComponentActivity() {
         const val EXTRA_RULE_NAME = "rule_name"
         const val EXTRA_DAILY_TIME_REMAINING_MS = "daily_time_remaining_ms"
         const val EXTRA_DAILY_LIMIT_MINUTES = "daily_limit_minutes"
+
+        /**
+         * True when the block's daily limit counts only time on an in-app feature or a website, not
+         * the whole app (#190), so its lines name what it counts ("12m left today on Instagram Reels").
+         */
+        const val EXTRA_DAILY_LIMIT_SURFACE_ONLY = "daily_limit_surface_only"
 
         /**
          * The package the passthrough grant and the emergency pass belong to, when that is NOT the
@@ -355,11 +364,24 @@ class BlockOverlayActivity : ComponentActivity() {
             .let { if (it < 0) null else it }
         val dailyLimitMinutes = intent.getIntExtra(EXTRA_DAILY_LIMIT_MINUTES, -1)
             .let { if (it < 0) null else it }
+        val dailyLimitSurfaceOnly = intent.getBooleanExtra(EXTRA_DAILY_LIMIT_SURFACE_ONLY, false)
 
         val appLabel = try {
             val appInfo = packageManager.getApplicationInfo(packageName, 0)
             packageManager.getApplicationLabel(appInfo).toString()
         } catch (_: Exception) { null }
+
+        // What the time lines are about (#190): the website or the in-app feature the block is on,
+        // else the app. A limit that counts only that surface names it in its "left today" line.
+        val featureKey = intent.getStringExtra(EXTRA_FEATURE_KEY)
+        val usageSubject = OverlayBlockInfo.usageSubject(
+            packageName = packageName,
+            appLabel = appLabel,
+            featureKey = featureKey,
+            featureLabel = InAppDetector.Feature.entries.firstOrNull { it.key == featureKey }?.displayName,
+            webDomain = intent.getStringExtra(EXTRA_WEB_DOMAIN)
+        )
+        val dailyLimitSurface = if (dailyLimitSurfaceOnly) usageSubject.label else null
 
         // "You've used Instagram for 25m today" on the countdown screens (#202), from the same
         // reading the daily limits spend against (one queryEvents pass over today, a binder call).
@@ -368,12 +390,14 @@ class BlockOverlayActivity : ComponentActivity() {
         // a later answer fills the line in. One state per delivery, so a late answer for an earlier
         // block is never shown on this one.
         val todayUsageLookup = if (
-            OverlayBlockInfo.readsTodayUsage(mode, nuke, isWebBlock = intent.hasExtra(EXTRA_WEB_DOMAIN))
+            OverlayBlockInfo.readsTodayUsage(mode, nuke)
         ) {
             FirstFrameLookup(lifecycleScope, Dispatchers.IO) {
                 // Never allowed to stop the block from rendering: a failure is no line.
                 try {
-                    usageRepository.getDailyForegroundTimeMs(packageName)
+                    // A feature's or a website's own time (#190), else the app's.
+                    usageSubject.surfaces?.let { surfaceTime.todayMs(it) }
+                        ?: usageRepository.getDailyForegroundTimeMs(packageName)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -504,11 +528,11 @@ class BlockOverlayActivity : ComponentActivity() {
             isAllApps = isAllApps,
             exceptNames = if (isAllApps) resolveExceptNames(intent) else emptyList()
         )
-        val todayUsage = mutableStateOf(OverlayBlockInfo.todayUsageLine(appLabel, todayUsageFirstFrame?.value))
+        val todayUsage = mutableStateOf(OverlayBlockInfo.todayUsageLine(usageSubject.label, todayUsageFirstFrame?.value))
         if (todayUsageLookup != null && todayUsageFirstFrame == null) {
             nudgeLogger.w("today's usage not read within the first-frame budget, filling in")
             lifecycleScope.launch {
-                todayUsage.value = OverlayBlockInfo.todayUsageLine(appLabel, todayUsageLookup.await())
+                todayUsage.value = OverlayBlockInfo.todayUsageLine(usageSubject.label, todayUsageLookup.await())
             }
         }
 
@@ -578,6 +602,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            dailyLimitSurface = dailyLimitSurface,
                             onGoBack = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -596,6 +621,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
@@ -617,6 +643,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
@@ -637,6 +664,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },
@@ -659,6 +687,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             appLabel = appLabel,
                             dailyTimeRemainingMs = dailyTimeRemainingMs,
                             dailyLimitMinutes = dailyLimitMinutes,
+                            dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
                             onCancel = { navigateHome() },

@@ -67,6 +67,7 @@ class UnifiedAppConfigViewModelTest {
     private fun viewModel(
         rules: List<BlockRule> = emptyList(),
         strictMode: Boolean = false,
+        browsers: Set<String> = emptySet(),
         seed: suspend NudgePreferences.() -> Unit = {}
     ): UnifiedAppConfigViewModel {
         db = FakeRuleDatabase() // a fresh database per view model, so two in one test do not share rows
@@ -79,7 +80,7 @@ class UnifiedAppConfigViewModelTest {
             SavedStateHandle(mapOf("packageName" to packageName)),
             db.repository,
             installedApps,
-            FakeEssentialPackages(),
+            FakeEssentialPackages().apply { this.browsers = browsers },
             FakePackageFacts(),
             prefs,
             dayStartUseCase()
@@ -382,6 +383,16 @@ class UnifiedAppConfigViewModelTest {
 
         assertTrue(db.rules.isNotEmpty())
         db.rules.forEach { assertFalse(it.keepPassOnShortTrips) }
+    }
+
+    // ── Daily limit info (#190) ─────────────────────────────────────────────
+
+    @Test
+    fun `the screen knows whether the app is a browser, which decides what its limit counts`() = runTest {
+        assertFalse(viewModel().uiState.value.isBrowser)
+        val asBrowser = viewModel(browsers = setOf(packageName)).uiState.value
+        assertTrue(asBrowser.isBrowser)
+        assertTrue(asBrowser.dailyLimitInfo, asBrowser.dailyLimitInfo.contains("In a browser"))
     }
 
     // ── Tab Vanish / Following steer: registry-driven visibility ───────────

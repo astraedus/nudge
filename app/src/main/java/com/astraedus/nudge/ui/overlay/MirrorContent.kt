@@ -59,6 +59,7 @@ fun MirrorContent(
     appLabel: String? = null,
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
+    dailyLimitSurface: String? = null,
     todayUsage: String? = null,
     titlePool: List<String> = NudgeMessages.delayTitles,
     subtitlePool: List<String> = NudgeMessages.delaySubtitles,
@@ -104,6 +105,7 @@ fun MirrorContent(
             appLabel = appLabel,
             dailyTimeRemainingMs = dailyTimeRemainingMs,
             dailyLimitMinutes = dailyLimitMinutes,
+            dailyLimitSurface = dailyLimitSurface,
             todayUsage = todayUsage,
             canUseEmergencyPass = canUseEmergencyPass,
             emergencyLocked = emergencyLocked,
@@ -120,6 +122,7 @@ fun MirrorContent(
             appLabel = appLabel,
             dailyTimeRemainingMs = dailyTimeRemainingMs,
             dailyLimitMinutes = dailyLimitMinutes,
+            dailyLimitSurface = dailyLimitSurface,
             todayUsage = todayUsage,
             titlePool = titlePool,
             subtitlePool = subtitlePool,
@@ -147,6 +150,7 @@ private fun MirrorCameraBody(
     appLabel: String?,
     dailyTimeRemainingMs: Long?,
     dailyLimitMinutes: Int?,
+    dailyLimitSurface: String?,
     todayUsage: String?,
     canUseEmergencyPass: Boolean,
     emergencyLocked: Boolean,
@@ -208,7 +212,7 @@ private fun MirrorCameraBody(
                                         dailyLimitMinutes != null && dailyLimitMinutes > 0
                                     ) {
                                         Text(
-                                            text = "${formatDuration(dailyTimeRemainingMs)} left today",
+                                            text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
                                         )

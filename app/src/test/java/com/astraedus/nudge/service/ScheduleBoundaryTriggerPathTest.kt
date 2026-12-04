@@ -1,5 +1,6 @@
 package com.astraedus.nudge.service
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.toRuleData
 import com.astraedus.nudge.domain.engine.BlockEngine
@@ -69,6 +70,7 @@ class ScheduleBoundaryTriggerPathTest {
     private val useCase = EvaluateBlockUseCase(
         blockRuleRepository = db.repository,
         usageRepository = FakeUsageRepository(screenTime = FakeScreenTime()),
+        surfaceTime = FakeSurfaceTime(),
         blockEngine = BlockEngine(scheduleEvaluator, NudgeLog.NoOp) { calendarAt(clock.now) },
         ruleEvaluator = RuleEvaluator(),
         scheduleEvaluator = scheduleEvaluator,

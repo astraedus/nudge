@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.astraedus.nudge.data.db.NudgeDatabase
 import com.astraedus.nudge.data.db.dao.AppGroupDao
 import com.astraedus.nudge.data.db.dao.BlockRuleDao
+import com.astraedus.nudge.data.db.dao.SurfaceUsageDao
 import com.astraedus.nudge.data.db.dao.UsageEventDao
 import dagger.Module
 import dagger.Provides
@@ -39,7 +40,8 @@ object DatabaseModule {
             NudgeDatabase.MIGRATION_12_13,
             NudgeDatabase.MIGRATION_13_14,
             NudgeDatabase.MIGRATION_14_15,
-            NudgeDatabase.MIGRATION_15_16
+            NudgeDatabase.MIGRATION_15_16,
+            NudgeDatabase.MIGRATION_16_17
         ).build()
     }
 
@@ -51,4 +53,7 @@ object DatabaseModule {
 
     @Provides
     fun provideUsageEventDao(db: NudgeDatabase): UsageEventDao = db.usageEventDao()
+
+    @Provides
+    fun provideSurfaceUsageDao(db: NudgeDatabase): SurfaceUsageDao = db.surfaceUsageDao()
 }

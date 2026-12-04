@@ -6,6 +6,7 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ### Changed
 - **A Reels rule no longer covers Instagram's Home feed.** It now covers only the Reels tab and the full-screen Reels player (opened from anywhere); Home, even with reels playing in the feed, is left alone. (#190)
+- **Daily limits count only the time on what they target.** A limit on an app with "Block the whole app" off and Reels turned on counts only Reels time, and when it runs out only Reels is blocked; a website's limit counts time on that website and blocks only it; an app's limit now adds the time on its websites. Limits on a whole app work as before. The "time left" line and the countdown screens say what the limit is for, for example "12m left today on Instagram Reels". (#190)
 
 ## [1.33.1] - 2026-12-03
 

@@ -48,6 +48,7 @@ fun BreathingContent(
     appLabel: String? = null,
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
+    dailyLimitSurface: String? = null,
     todayUsage: String? = null,
     subtitlePool: List<String> = NudgeMessages.delaySubtitles,
     canUseEmergencyPass: Boolean = false,
@@ -157,7 +158,7 @@ fun BreathingContent(
                 TodayUsageText(todayUsage)
                 if (dailyTimeRemainingMs != null && dailyLimitMinutes != null && dailyLimitMinutes > 0) {
                     Text(
-                        text = "${formatDuration(dailyTimeRemainingMs)} left today",
+                        text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface),
                         style = MaterialTheme.typography.bodyMedium,
                         color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
                     )

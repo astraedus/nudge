@@ -1,6 +1,7 @@
 package com.astraedus.nudge.data.db
 
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.astraedus.nudge.data.db.entity.SurfaceUsageDay
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.testing.SourceScan
 import java.lang.reflect.InvocationHandler
@@ -268,6 +269,34 @@ class NudgeDatabaseMigrationTest {
         )
     }
 
+    /**
+     * #190: one new table and nothing else. An upgraded install keeps every rule, group and history
+     * row exactly; the new table starts empty, so every limit counts from the upgrade on.
+     */
+    @Test
+    fun `MIGRATION_16_17 creates the surface_usage table and touches nothing else`() {
+        val db = RecordingDatabase()
+
+        NudgeDatabase.MIGRATION_16_17.migrate(db.proxy)
+
+        assertEquals(listOf(NudgeDatabase.CREATE_SURFACE_USAGE), db.sql)
+        val create = db.sql.single()
+        assert(create.startsWith("CREATE TABLE IF NOT EXISTS `surface_usage`")) { create }
+        listOf("block_rules", "app_groups", "app_group_members", "usage_events").forEach { table ->
+            assert(!create.contains(table)) { "16->17 must not touch $table: $create" }
+        }
+        // The hand-written CREATE must be the table Room expects from the entity, or Room's
+        // validation throws on the first open after the upgrade. Column names from the entity's
+        // own fields, not retyped here (fixture honesty).
+        val columns = Regex("""`(\w+)` (TEXT|INTEGER)""").findAll(create).map { it.groupValues[1] }.toSet()
+        val fields = SurfaceUsageDay::class.java.declaredFields
+            .filterNot { java.lang.reflect.Modifier.isStatic(it.modifiers) }
+            .map { it.name }.toSet()
+        assertEquals(fields, columns)
+        assert(create.contains("PRIMARY KEY(`surface`, `dayStart`)")) { create }
+        assert(create.split("NOT NULL").size - 1 == fields.size) { "every column NOT NULL: $create" }
+    }
+
     @Test
     fun `every migration NudgeDatabase declares is registered in DatabaseModule`() {
         // The list in the test below is hand-kept, so it cannot see DatabaseModule. This reads both
@@ -304,7 +333,8 @@ class NudgeDatabaseMigrationTest {
             NudgeDatabase.MIGRATION_12_13,
             NudgeDatabase.MIGRATION_13_14,
             NudgeDatabase.MIGRATION_14_15,
-            NudgeDatabase.MIGRATION_15_16
+            NudgeDatabase.MIGRATION_15_16,
+            NudgeDatabase.MIGRATION_16_17
         )
 
         // Read from production, not hand-typed: a hand-kept constant here is exactly the

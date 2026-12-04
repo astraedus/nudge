@@ -58,7 +58,7 @@ class TodayUsageContractTest {
         )
         assertTrue(
             "a reading that missed the budget still fills the line in",
-            render.contains("OverlayBlockInfo.todayUsageLine(appLabel, todayUsageLookup.await())")
+            render.contains("OverlayBlockInfo.todayUsageLine(usageSubject.label, todayUsageLookup.await())")
         )
     }
 
