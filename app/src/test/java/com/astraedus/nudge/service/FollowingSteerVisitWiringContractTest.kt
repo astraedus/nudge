@@ -47,6 +47,11 @@ class FollowingSteerVisitWiringContractTest {
 
     private val code: String by lazy { stripComments(source) }
 
+    /** The class that runs the steer for the service. It shares the service's steer memory. */
+    private val actuatorCode: String by lazy {
+        SourceScan.code(SourceScan.kotlinFile("com/astraedus/nudge/service/HostSurfaceActuator.kt"))
+    }
+
     private fun bodyBetween(startMarker: String, endMarker: String): String {
         val start = source.indexOf(startMarker)
         assertTrue("could not find `$startMarker` - has it been renamed?", start >= 0)
@@ -152,12 +157,12 @@ class FollowingSteerVisitWiringContractTest {
         assertEquals(
             "exactly two writers: the shared visit-ended reset, and the per-rule toggle going off",
             2,
-            Regex(Regex.escape("followingSteer.reset()")).findAll(code).count()
+            Regex(Regex.escape("followingSteer.reset()")).findAll(code + actuatorCode).count()
         )
         assertEquals(
             "the synthetic-click record is cleared only by the shared visit-ended reset",
             1,
-            Regex(Regex.escape("syntheticClicks.reset()")).findAll(code).count()
+            Regex(Regex.escape("syntheticClicks.reset()")).findAll(code + actuatorCode).count()
         )
 
         val helper = bodyBetween("private fun resetHostAppActuation(", "private fun onGlobalDisabled(")
@@ -166,7 +171,7 @@ class FollowingSteerVisitWiringContractTest {
             helper.contains("followingSteer.reset()") && helper.contains("syntheticClicks.reset()")
         )
 
-        val steerPath = bodyBetween("private suspend fun maintainFollowingSteer(", "private fun completePendingSteer(")
+        val steerPath = SourceScan.bodyOf(actuatorCode, "private suspend fun maintainFollowingSteer(")
         assertTrue(
             "the other must be the per-rule toggle path, next to the toggle read that justifies it",
             steerPath.contains("isFollowingSteerEnabled(packageName)") &&

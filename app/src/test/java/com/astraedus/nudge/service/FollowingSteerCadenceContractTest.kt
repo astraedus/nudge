@@ -110,7 +110,7 @@ class FollowingSteerCadenceContractTest {
         assertTrue(
             "the pending-steer fast path must be guarded by isMenuPending so it costs nothing in " +
                 "the steady state",
-            Regex("""isMenuPending\)\s*completePendingSteer""").containsMatchIn(code)
+            Regex("""isMenuPending\)\s*hostSurfaces\.completePendingSteer""").containsMatchIn(code)
         )
     }
 
@@ -125,7 +125,11 @@ class FollowingSteerCadenceContractTest {
      */
     @Test
     fun `the give-up back press only fires with the menu actually in front of us`() {
-        val handler = code.substring(code.indexOf("SteerAction.CloseMenu"))
+        // The steer's actions are carried out by HostSurfaceActuator.
+        val actuator = stripComments(
+            read("main/java/com/astraedus/nudge/service/HostSurfaceActuator.kt")
+        )
+        val handler = actuator.substring(actuator.indexOf("SteerAction.CloseMenu"))
             .substringBefore("performSteerAction(")
             .take(2_000)
 

@@ -50,7 +50,7 @@ class GroupBrowserWiringContractTest {
         body(service, "private fun handleWindowContentChanged(", "private fun detectAndEvaluateFeature(")
     }
     private val featureDetection by lazy {
-        body(service, "private fun detectAndEvaluateFeature(", "private fun maintainHostSurfaces(")
+        SourceScan.bodyOf(service, "private fun detectAndEvaluateFeature(")
     }
     private val grantAlive by lazy {
         SourceScan.bodyOf(service, "private fun grantAliveFor(")
