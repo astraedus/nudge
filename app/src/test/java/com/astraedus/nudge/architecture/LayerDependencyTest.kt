@@ -12,8 +12,8 @@ import java.io.File
  *
  * A source scan because nothing else can see it: this is one Gradle module, so the compiler accepts
  * any import. It is a ratchet. The files that break a rule today are listed by name in
- * [DOMAIN_FILES_USING_DATA] and [DATA_FILES_USING_SERVICE]; a new offender fails, and so does a
- * listed file that has stopped offending, so the lists can only get shorter.
+ * [DOMAIN_FILES_USING_DATA]; a new offender fails, and so does a listed file that has stopped
+ * offending, so the list can only get shorter.
  *
  * `service -> ui` is not a rule here: the accessibility service starts the overlay activities, and
  * that edge is by design. Neither is `ui -> data`: view models inject repositories.
@@ -66,27 +66,18 @@ class LayerDependencyTest {
     }
 
     @Test
-    fun `data does not depend on ui`() {
+    fun `data does not depend on service or ui`() {
         assertEquals(
-            "data/ may not reach into ui/.",
+            "data/ may not reach into service/ or ui/. A type both need belongs in domain/.",
             emptySet<String>(),
-            offenders("data", ownPackage("ui"))
-        )
-    }
-
-    @Test
-    fun `only the listed data files depend on service`() {
-        assertExactly(
-            DATA_FILES_USING_SERVICE,
-            offenders("data", ownPackage("service")),
-            "data -> service"
+            offenders("data", ownPackage("service", "ui"))
         )
     }
 
     @Test
     fun `every listed exception is a real file`() {
         val base = SourceScan.kotlinFile(root)
-        (DOMAIN_FILES_USING_DATA + DATA_FILES_USING_SERVICE).forEach {
+        DOMAIN_FILES_USING_DATA.forEach {
             assertTrue("$it is listed as an exception but does not exist", File(base, it).isFile)
         }
     }
@@ -120,13 +111,6 @@ class LayerDependencyTest {
             "domain/usecase/RecordWalkAwayUseCase.kt",
             "domain/usecase/RemoveBlockRuleUseCase.kt",
             "domain/usecase/SetDayStartMinuteUseCase.kt"
-        )
-
-        /** Each imports an interface or helper that is declared in service/ and belongs in domain/. */
-        val DATA_FILES_USING_SERVICE = setOf(
-            "data/preferences/NudgePreferences.kt",
-            "data/repository/InstalledAppsRepository.kt",
-            "data/repository/UsageRepository.kt"
         )
     }
 }

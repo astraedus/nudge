@@ -1,6 +1,7 @@
 package com.astraedus.nudge.service
 
 import com.astraedus.nudge.domain.autokick.TimeKickEvaluator
+import com.astraedus.nudge.domain.usage.UsageProvider
 import com.astraedus.nudge.domain.web.WebSessionKey
 import org.junit.Assert.assertEquals
 import org.junit.Test

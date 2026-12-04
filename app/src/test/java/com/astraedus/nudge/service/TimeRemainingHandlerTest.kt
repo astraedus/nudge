@@ -1,6 +1,7 @@
 package com.astraedus.nudge.service
 
 import com.astraedus.nudge.MainDispatcherRule
+import com.astraedus.nudge.domain.health.GlobalEnabledProvider
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.usage.DailyBudget
 import kotlinx.coroutines.ExperimentalCoroutinesApi

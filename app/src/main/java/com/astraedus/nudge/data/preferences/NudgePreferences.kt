@@ -16,6 +16,7 @@ import com.astraedus.nudge.domain.engine.FirstUnlockWindow
 import com.astraedus.nudge.domain.ContentFilterAllowlist
 import com.astraedus.nudge.domain.ContentFilterBlocklist
 import com.astraedus.nudge.domain.ContentFilterUserList
+import com.astraedus.nudge.domain.health.GlobalEnabledProvider
 import com.astraedus.nudge.domain.nuke.NukeClockReading
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukeProfile
@@ -23,7 +24,6 @@ import com.astraedus.nudge.domain.nuke.NukeProfiles
 import com.astraedus.nudge.domain.nuke.NukeTimer
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.nudge.PhoneNudge
-import com.astraedus.nudge.service.GlobalEnabledProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

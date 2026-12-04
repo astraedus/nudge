@@ -4,15 +4,14 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.di.IoDispatcher
 import com.astraedus.nudge.domain.logging.NudgeLog
-import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.domain.packages.PackageFact
 import com.astraedus.nudge.domain.packages.PackageFacts
 import com.astraedus.nudge.domain.packages.PackageFactsCache
+import com.astraedus.nudge.util.categoryOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
@@ -127,16 +126,3 @@ internal fun isHomeScreenPackage(
 /** A HOME intent scoped to [packageName]: it resolves only if that package is a launcher. */
 internal fun homeIntentFor(packageName: String): Intent =
     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
-
-/** Maps `ApplicationInfo.category` to [AppCategory]; anything unlisted (incl. API 31+ ACCESSIBILITY) is UNDEFINED. */
-internal fun categoryOf(androidCategory: Int): AppCategory = when (androidCategory) {
-    ApplicationInfo.CATEGORY_GAME -> AppCategory.GAME
-    ApplicationInfo.CATEGORY_AUDIO -> AppCategory.AUDIO
-    ApplicationInfo.CATEGORY_VIDEO -> AppCategory.VIDEO
-    ApplicationInfo.CATEGORY_IMAGE -> AppCategory.IMAGE
-    ApplicationInfo.CATEGORY_SOCIAL -> AppCategory.SOCIAL
-    ApplicationInfo.CATEGORY_NEWS -> AppCategory.NEWS
-    ApplicationInfo.CATEGORY_MAPS -> AppCategory.MAPS
-    ApplicationInfo.CATEGORY_PRODUCTIVITY -> AppCategory.PRODUCTIVITY
-    else -> AppCategory.UNDEFINED
-}
