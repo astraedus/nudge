@@ -59,11 +59,9 @@ import com.astraedus.nudge.domain.web.WebSessionKey
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.domain.nuke.NukeEmergencyCode
 import com.astraedus.nudge.domain.nudge.PhoneNudge
-import com.astraedus.nudge.domain.nudge.PhoneNudgePolicy
 import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.ui.lock.StrictModeGuardActivity
 import com.astraedus.nudge.ui.overlay.BlockOverlayActivity
-import com.astraedus.nudge.ui.overlay.PhoneNudgeActivity
 import com.astraedus.nudge.ui.overlay.PipEscapeActivity
 import com.astraedus.nudge.domain.windows.FloatingCoverEffect
 import com.astraedus.nudge.domain.windows.FloatingVerdict
@@ -612,125 +610,22 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * The whole-phone pause (issue #123). A Handler, not an alarm or WorkManager: the pause only
-     * matters while the screen is on, and a Handler dies with the process, which is the same
-     * failure direction the bounce check-in takes. [phoneNudge] is the pure state machine; this
-     * class owns the Android half (the timer, the receiver, the activity launch).
+     * The whole-phone pause (issue #123): the session, its timer and the pause screen launch. See
+     * [PhoneNudgeController].
      */
-    private val phoneNudgeHandler: Handler by lazy { Handler(Looper.getMainLooper()) }
-    private val phoneNudgeRunnable: Runnable by lazy {
-        Runnable {
-            log.d("phone nudge timer fired")
-            phoneNudge.onTimerFired(canInterrupt = canPhoneNudgeInterrupt())
-        }
-    }
-    private val phoneNudge: PhoneNudge by lazy {
-        PhoneNudge(
-            clock = { android.os.SystemClock.elapsedRealtime() },
-            onPause = ::showPhoneNudgePause,
-            schedule = { delayMs ->
-                log.d("phone nudge armed in ${delayMs}ms")
-                phoneNudgeHandler.removeCallbacks(phoneNudgeRunnable)
-                phoneNudgeHandler.postDelayed(phoneNudgeRunnable, delayMs)
-            },
-            cancelSchedule = { phoneNudgeHandler.removeCallbacks(phoneNudgeRunnable) }
+    private val phoneNudge: PhoneNudgeController by lazy {
+        PhoneNudgeController(
+            context = this,
+            log = log,
+            foregroundPackage = { entryPoint.blockLaunchGuard().foregroundPackage },
+            pipOnlyPackages = { pipOnlyPackagesCached },
+            isBlockOverlayActive = { isOverlayActive },
+            isPipExplainerActive = { PipEscapeActivity.isActive },
+            isKeyguardLocked = ::isKeyguardLockedNow
         )
     }
 
     @Volatile private var phoneNudgeEnabledCached = false
-    @Volatile private var cameraInUse = false
-    private val navigationCategoryCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
-
-    /**
-     * The platform facts the pause policy needs (#136 review). Called only when the timer fires, so
-     * the binder reads (audio mode, keyguard, package category) stay off the event path.
-     */
-    private fun canPhoneNudgeInterrupt(): Boolean {
-        val audio =
-            getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager
-        val inCall = audio.mode == android.media.AudioManager.MODE_IN_CALL ||
-            audio.mode == android.media.AudioManager.MODE_IN_COMMUNICATION ||
-            audio.mode == android.media.AudioManager.MODE_RINGTONE
-        val uiMode =
-            getSystemService(android.content.Context.UI_MODE_SERVICE) as android.app.UiModeManager
-        val carMode = uiMode.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_CAR
-        val power =
-            getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
-        val foreground = entryPoint.blockLaunchGuard().foregroundPackage
-        val facts = PhoneNudgePolicy.Facts(
-            inCall = inCall,
-            // In front OR in PiP: driving with Maps over Spotify is the case that matters most.
-            navigationActive = (pipOnlyPackagesCached + listOfNotNull(foreground)).any { pkg ->
-                PhoneNudgePolicy.isNavigationPackage(pkg, isNavigationCategory(pkg))
-            },
-            carMode = carMode,
-            // The guard's sticky foreground plus the PiP explainer, which returns before the
-            // signal path and so never reaches it (#136 review).
-            ownUiInFront = foreground == packageName || PipEscapeActivity.isActive,
-            blockOverlayActive = isOverlayActive,
-            deviceLocked = isKeyguardLockedNow(),
-            screenInteractive = power.isInteractive,
-            cameraInUse = cameraInUse
-        )
-        val canInterrupt = PhoneNudgePolicy.canInterrupt(facts)
-        if (!canInterrupt) log.d("phone nudge deferred $facts")
-        return canInterrupt
-    }
-
-    private fun isNavigationCategory(packageName: String?): Boolean {
-        if (packageName == null) return false
-        navigationCategoryCache[packageName]?.let { return it }
-        val result = try {
-            packageManager.getApplicationInfo(packageName, 0).category ==
-                android.content.pm.ApplicationInfo.CATEGORY_MAPS
-        } catch (_: Exception) {
-            false
-        }
-        navigationCategoryCache[packageName] = result
-        return result
-    }
-
-    /** Camera availability for the pause policy. No CAMERA permission is needed for this callback. */
-    private val cameraAvailabilityCallback:
-        android.hardware.camera2.CameraManager.AvailabilityCallback by lazy {
-        object : android.hardware.camera2.CameraManager.AvailabilityCallback() {
-            private val unavailable =
-                java.util.Collections.synchronizedSet(mutableSetOf<String>())
-
-            override fun onCameraAvailable(cameraId: String) {
-                unavailable.remove(cameraId)
-                cameraInUse = unavailable.isNotEmpty()
-            }
-
-            override fun onCameraUnavailable(cameraId: String) {
-                unavailable.add(cameraId)
-                cameraInUse = true
-            }
-        }
-    }
-
-    /**
-     * Shows the pause. Not a block: no `UsageEvent`, no passthrough, no launch gate. The policy has
-     * already said it may interrupt; the overlay check is a belt-and-braces for a race.
-     */
-    private fun showPhoneNudgePause(pause: PhoneNudge.Pause) {
-        if (isOverlayActive) {
-            log.i("phone nudge skipped reason=overlay_active")
-            return
-        }
-        log.i("phone nudge pause minutes=${pause.minutes} seconds=${pause.seconds}")
-        try {
-            startActivity(
-                Intent(this, PhoneNudgeActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    putExtra(PhoneNudgeActivity.EXTRA_MINUTES, pause.minutes)
-                    putExtra(PhoneNudgeActivity.EXTRA_PAUSE_SECONDS, pause.seconds)
-                }
-            )
-        } catch (t: Throwable) {
-            log.e("phone nudge launch failed", t)
-        }
-    }
 
     /**
      * Nuke Mode, cached for the synchronous hot path exactly like [strictModeEnabledCached]:
@@ -1799,15 +1694,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             // Degrades to re-arming at the next rule change, screen-on or boundary, never to a block.
             log.w("failed to register time change receiver", e)
         }
-        try {
-            (getSystemService(android.content.Context.CAMERA_SERVICE) as
-                android.hardware.camera2.CameraManager).registerAvailabilityCallback(
-                cameraAvailabilityCallback,
-                Handler(Looper.getMainLooper())
-            )
-        } catch (e: Exception) {
-            log.w("failed to register camera availability callback", e)
-        }
+        phoneNudge.registerCameraCallback()
 
         // The first-unlock stamp can move AFTER the app in front was already decided: the app opened
         // straight after an unlock can be evaluated before the DataStore write returns, and after a
@@ -4267,19 +4154,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         teardown.step("unregister_shutdown_receiver") { unregisterReceiver(shutdownReceiver) }
         teardown.step("unregister_time_change_receiver") { unregisterReceiver(timeChangeReceiver) }
         teardown.step("cancel_schedule_boundary_watch") { boundaryWatch.cancel() }
-        teardown.step("phone_nudge_stop") {
-            phoneNudgeHandler.removeCallbacks(phoneNudgeRunnable)
-            phoneNudge.reset()
-        }
-        teardown.step("unregister_camera_callback") {
-            try {
-                (getSystemService(android.content.Context.CAMERA_SERVICE) as
-                    android.hardware.camera2.CameraManager).unregisterAvailabilityCallback(
-                    cameraAvailabilityCallback
-                )
-            } catch (_: Exception) {
-            }
-        }
+        teardown.step("phone_nudge_stop") { phoneNudge.stop() }
+        teardown.step("unregister_camera_callback") { phoneNudge.unregisterCameraCallback() }
         teardown.step("clear_sitting_reaction") { entryPoint.passthroughManager().setSittingReaction(null) }
         teardown.step("clear_hand_back_reaction") { entryPoint.passthroughManager().setHandBackReaction(null) }
         teardown.step("clear_counter_overlay") { entryPoint.counterOverlayManager().clearServiceContext() }
