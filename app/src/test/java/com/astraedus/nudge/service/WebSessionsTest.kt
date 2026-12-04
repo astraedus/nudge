@@ -1,5 +1,6 @@
 package com.astraedus.nudge.service
 
+import com.astraedus.nudge.MainDispatcherRule
 import com.astraedus.nudge.data.repository.SurfaceTimeRecorder
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.usage.SurfaceKey
@@ -8,20 +9,17 @@ import com.astraedus.nudge.domain.web.WebSessionKey
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 /**
@@ -51,13 +49,11 @@ class WebSessionsTest {
     private val kicked = mutableListOf<String>()
     private var wentHome = 0
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+    /** Main shares the test's virtual time: `runTest` takes its scheduler from the Main dispatcher. */
+    @get:Rule
+    val mainRule = MainDispatcherRule(StandardTestDispatcher())
 
     private fun TestScope.sessions(): WebSessions {
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         every { emergencyPass.isPassActive(any()) } returns false
         return WebSessions(
             scope = backgroundScope,
