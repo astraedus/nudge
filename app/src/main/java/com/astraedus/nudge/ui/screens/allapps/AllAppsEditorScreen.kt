@@ -1,7 +1,6 @@
 package com.astraedus.nudge.ui.screens.allapps
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,26 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.astraedus.nudge.ui.components.AppPicker
+import com.astraedus.nudge.ui.components.rule.HowAndWhenFields
+import com.astraedus.nudge.ui.components.rule.scheduleKindOf
 import com.astraedus.nudge.ui.components.StrictModeChallengeHost
-import com.astraedus.nudge.ui.components.blockModeDescription
-import com.astraedus.nudge.ui.components.rule.BlockModePicker
-import com.astraedus.nudge.ui.components.rule.DayStartDialog
 import com.astraedus.nudge.ui.components.rule.EditorAddRow
 import com.astraedus.nudge.ui.components.rule.EditorSectionTitle
-import com.astraedus.nudge.ui.components.rule.EditorSubsectionTitle
-import com.astraedus.nudge.ui.components.rule.ScheduleKind
-import com.astraedus.nudge.ui.components.rule.WaitTimeChips
-import com.astraedus.nudge.ui.components.rule.WhenSection
 
 /**
  * The All apps editor (spec 3.4), top to bottom: is it on and how big it is, what it leaves alone
@@ -212,67 +202,26 @@ internal fun HowAndWhen(
     startsAtNextUnlock: Boolean,
     onDayStartMinuteChange: (Int) -> Unit
 ) {
-    var showDayStartDialog by remember { mutableStateOf(false) }
-
-    Column(
-        modifier = Modifier.padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Spacer(Modifier.height(0.dp))
-        EditorSubsectionTitle("How")
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            BlockModePicker(
-                selected = form.mode,
-                onSelect = { mode -> onFormChange { it.copy(mode = mode) } },
-                compact = true
-            )
-            Text(
-                blockModeDescription(form.mode, manyApps = true),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        if (form.showsWaitTime) {
-            WaitTimeChips(
-                seconds = form.waitSeconds,
-                onSelect = { seconds -> onFormChange { it.copy(waitSeconds = seconds) } },
-                customDialogTitle = "Custom wait"
-            )
-        }
-
-        Spacer(Modifier.height(0.dp))
-        EditorSubsectionTitle("When")
-        WhenSection(
-            kind = when {
-                form.firstUnlock -> ScheduleKind.FIRST_UNLOCK
-                form.scheduled -> ScheduleKind.DAYS_TIMES
-                else -> ScheduleKind.ALL_TIME
-            },
-            onKindChange = { kind -> onFormChange { it.withKind(kind) } },
-            days = form.scheduleDays,
-            onDaysChange = { days -> onFormChange { it.copy(scheduleDays = days, daysTouched = true) } },
-            startHour = form.startMinute / 60,
-            startMinute = form.startMinute % 60,
-            onStartTimeChange = { h, m -> onFormChange { it.copy(startMinute = h * 60 + m) } },
-            endHour = form.endMinute / 60,
-            endMinute = form.endMinute % 60,
-            onEndTimeChange = { h, m -> onFormChange { it.copy(endMinute = h * 60 + m) } },
-            firstUnlockMinutes = form.firstUnlockMinutes,
-            onFirstUnlockMinutesChange = { minutes ->
-                onFormChange { it.copy(firstUnlockMinutes = minutes) }
-            },
-            dayStartMinute = dayStartMinute,
-            onDayStartClick = { showDayStartDialog = true },
-            startsAtNextUnlock = startsAtNextUnlock
-        )
-    }
-
-    if (showDayStartDialog) {
-        DayStartDialog(
-            minute = dayStartMinute,
-            onPick = onDayStartMinuteChange,
-            onDismiss = { showDayStartDialog = false }
-        )
-    }
+    HowAndWhenFields(
+        mode = form.mode,
+        onModeChange = { mode -> onFormChange { it.copy(mode = mode) } },
+        waitSeconds = form.waitSeconds,
+        onWaitSecondsChange = { seconds -> onFormChange { it.copy(waitSeconds = seconds) } },
+        kind = scheduleKindOf(scheduled = form.scheduled, firstUnlock = form.firstUnlock),
+        onKindChange = { kind -> onFormChange { it.withKind(kind) } },
+        days = form.scheduleDays,
+        onDaysChange = { days -> onFormChange { it.copy(scheduleDays = days, daysTouched = true) } },
+        startMinute = form.startMinute,
+        onStartMinuteChange = { minute -> onFormChange { it.copy(startMinute = minute) } },
+        endMinute = form.endMinute,
+        onEndMinuteChange = { minute -> onFormChange { it.copy(endMinute = minute) } },
+        firstUnlockMinutes = form.firstUnlockMinutes,
+        onFirstUnlockMinutesChange = { minutes ->
+            onFormChange { it.copy(firstUnlockMinutes = minutes) }
+        },
+        dayStartMinute = dayStartMinute,
+        startsAtNextUnlock = startsAtNextUnlock,
+        onDayStartMinuteChange = onDayStartMinuteChange
+    )
 }
 
