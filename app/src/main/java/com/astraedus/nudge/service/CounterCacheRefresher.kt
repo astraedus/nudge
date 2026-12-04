@@ -169,7 +169,11 @@ class CounterCacheRefresher(
         /**
          * The cache entries a rule's WEBSITES contribute, one per configured domain, keyed by
          * [WebSessionKey]. Empty unless the rule actually enforces on the web AND wants something
-         * clock-driven there.
+         * clock-driven there: a time auto-kick, or a daily limit (#190).
+         *
+         * A daily limit's entry is what starts the web clock on that site, and the clock's tick is
+         * what blocks the site the moment the limit runs out mid-visit, as an app's does. The time
+         * itself is recorded per website whether or not an entry exists (`SurfaceTimeRecorder`).
          *
          * Why per domain and not per browser package: a cooldown or a kick armed on
          * `com.android.chrome` would lock the entire browser. Why not per app package: time on
@@ -182,9 +186,10 @@ class CounterCacheRefresher(
          *
          * The counter and the time-remaining overlay are deliberately NOT carried across. The
          * counter is fed by tap/scroll events, which arrive carrying the browser's package rather
-         * than a domain; the time-remaining overlay needs a DAILY web total, which needs persisted
-         * per-domain records (`docs/BACKLOG.md`). Promising either here would put a control in the
-         * UI that silently does nothing, which is the defect class this whole area exists to fix.
+         * than a domain; the "X left" overlay is drawn for the app in front, which on a website is
+         * the browser, and a browser with a limit of its own already draws it for its websites.
+         * Promising either here would put a control in the UI that silently does nothing, which is
+         * the defect class this whole area exists to fix.
          *
          * @param webEnforces whether the rule's resolved web mode actually blocks
          *   ([com.astraedus.nudge.domain.model.WebBlockMode.resolve] != NONE). A rule that blocks
@@ -194,11 +199,11 @@ class CounterCacheRefresher(
             webDomains: String?,
             webEnforces: Boolean,
             autoKickAfterMinutes: Int?,
-            autoKickCooldownSeconds: Int
+            autoKickCooldownSeconds: Int,
+            dailyLimitMinutes: Int? = null
         ): List<Pair<String, CounterCacheEntry>> {
-            if (!webEnforces || autoKickAfterMinutes == null || webDomains.isNullOrBlank()) {
-                return emptyList()
-            }
+            if (!webEnforces || webDomains.isNullOrBlank()) return emptyList()
+            if (autoKickAfterMinutes == null && dailyLimitMinutes == null) return emptyList()
             return webDomains.split(',')
                 .mapNotNull { WebSessionKey.forDomain(it) }
                 .distinct()
@@ -207,7 +212,7 @@ class CounterCacheRefresher(
                         showCounter = false,
                         autoKickAfter = null,
                         showTimeRemaining = false,
-                        dailyLimitMinutes = null,
+                        dailyLimitMinutes = dailyLimitMinutes,
                         autoKickCooldownSeconds = autoKickCooldownSeconds,
                         autoKickAfterMinutes = autoKickAfterMinutes
                     )

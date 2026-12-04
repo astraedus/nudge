@@ -34,6 +34,12 @@ data class UnifiedAppConfigState(
     val showTimeRemaining: Boolean = false,
     val grayscale: Boolean = false,
 
+    /**
+     * On the device's browser list. A browser's own rule is websites-only (its daily limit counts
+     * and blocks only its websites, #190), which [dailyLimitInfo] has to say.
+     */
+    val isBrowser: Boolean = false,
+
     // Web domain blocking
     val webDomainEnabled: Boolean = false,
     val webDomains: String = "",
@@ -169,6 +175,39 @@ data class UnifiedAppConfigState(
             durationMode.usesDuration
         } else {
             webDomainEnabled && durationMode.usesDuration
+        }
+
+    /**
+     * The Daily Time Limit info text: what the limit counts and what it blocks once spent, the same
+     * cases `LimitScope.of` decides (#190), so the editor never promises a different limit from the
+     * one enforced. Read off what this screen saves: a feature turned on is a feature override with
+     * a mode ([FeatureMode.toBlockMode] non-null), the only overrides written as rules.
+     */
+    val dailyLimitInfo: String
+        get() {
+            val counts = when {
+                isBrowser -> if (webDomainEnabled) {
+                    "It counts only time on the websites below. When it runs out, those websites " +
+                        "are blocked for the rest of the day. The rest of the browser stays open."
+                } else {
+                    "In a browser it counts only time on websites you add below. With none added, " +
+                        "it has nothing to count."
+                }
+                !blocksWholeApp && featureOverrides.values.any { it.mode.toBlockMode() != null } ->
+                    "With \"Block the whole app\" off, it counts only time on the features turned " +
+                        "on below. When it runs out, those features are blocked for the rest of the " +
+                        "day. The rest of the app stays open."
+                else ->
+                    "It counts all your time in the app. When it runs out, the app is blocked for " +
+                        "the rest of the day."
+            }
+            val websites = if (webDomainEnabled && !isBrowser) {
+                "\n\nTime on the websites below counts too, and they are blocked when it runs out."
+            } else {
+                ""
+            }
+            val rightAway = if (isBrowser && !webDomainEnabled) "" else " This happens right away, even mid-use."
+            return "Set how much time you can spend here each day.\n\n$counts$rightAway$websites"
         }
 
     /**

@@ -10,12 +10,14 @@ import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.ContentFilterRepository
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.ScreenTimeProvider
+import com.astraedus.nudge.data.repository.SurfaceTimeRecorder
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.domain.engine.BlockEngine
 import com.astraedus.nudge.domain.engine.RuleEvaluator
 import com.astraedus.nudge.domain.engine.ScheduleEvaluator
 import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.domain.logging.NudgeLog
+import com.astraedus.nudge.domain.usage.SurfaceTime
 import com.astraedus.nudge.ui.screens.stats.StatsCalculator
 import com.astraedus.nudge.util.NudgeLogger
 import dagger.Module
@@ -88,4 +90,8 @@ object RepositoryModule {
         @ApplicationContext context: Context,
         timeTracker: TimeTracker
     ): ScreenTimeProvider = ScreenTimeProvider(context, timeTracker)
+
+    /** Feature and website time for daily limits (#190): the one recorder, read through its interface. */
+    @Provides
+    fun provideSurfaceTime(recorder: SurfaceTimeRecorder): SurfaceTime = recorder
 }

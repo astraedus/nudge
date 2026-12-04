@@ -4,6 +4,7 @@ import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.BlockRuleRepository
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.RepositoryRuleSnapshots
+import com.astraedus.nudge.data.repository.RuleSnapshot
 import com.astraedus.nudge.data.repository.RuleSnapshots
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.domain.ContentFilterAllowlist
@@ -25,10 +26,14 @@ import com.astraedus.nudge.domain.model.WebBlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import com.astraedus.nudge.domain.packages.PackageFacts
+import com.astraedus.nudge.domain.usage.DailyBudget
+import com.astraedus.nudge.domain.usage.LimitScope
+import com.astraedus.nudge.domain.usage.SurfaceTime
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import java.util.Calendar
+import java.util.IdentityHashMap
 import javax.inject.Inject
 
 class EvaluateBlockUseCase @Inject constructor(
@@ -38,6 +43,12 @@ class EvaluateBlockUseCase @Inject constructor(
      */
     private val ruleSnapshots: RuleSnapshots,
     private val usageRepository: UsageRepository,
+    /**
+     * Recorded time on features and websites (#190), what a narrowed daily limit is spent against.
+     * No default: a defaulted "nothing recorded" would make every feature and website limit
+     * silently unspendable.
+     */
+    private val surfaceTime: SurfaceTime,
     private val blockEngine: BlockEngine,
     private val ruleEvaluator: RuleEvaluator,
     private val scheduleEvaluator: ScheduleEvaluator,
@@ -65,6 +76,7 @@ class EvaluateBlockUseCase @Inject constructor(
     constructor(
         blockRuleRepository: BlockRuleRepository,
         usageRepository: UsageRepository,
+        surfaceTime: SurfaceTime,
         blockEngine: BlockEngine,
         ruleEvaluator: RuleEvaluator,
         scheduleEvaluator: ScheduleEvaluator,
@@ -76,6 +88,7 @@ class EvaluateBlockUseCase @Inject constructor(
     ) : this(
         ruleSnapshots = RepositoryRuleSnapshots(blockRuleRepository),
         usageRepository = usageRepository,
+        surfaceTime = surfaceTime,
         blockEngine = blockEngine,
         ruleEvaluator = ruleEvaluator,
         scheduleEvaluator = scheduleEvaluator,
@@ -120,14 +133,16 @@ class EvaluateBlockUseCase @Inject constructor(
         }
 
         val activeRules = resolveActiveRules(packageName, excludeDirectRules)
-        val dailyUsageMs = dailyUsageMs(packageName, activeRules)
+        val usage = UsageReads()
+        val usageMsOf = usage.prefetch(activeRules, packageName)
 
         return blockEngine.evaluate(
             packageName = packageName,
             activeRules = activeRules,
-            dailyUsageMs = dailyUsageMs,
+            dailyUsageMs = 0L, // every limit is read per rule through usageMsOf
             detectedFeature = detectedFeature,
-            includeWholeAppRulesForFeature = includeWholeAppRulesForFeature
+            includeWholeAppRulesForFeature = includeWholeAppRulesForFeature,
+            usageMsOf = usageMsOf
         )
     }
 
@@ -171,16 +186,21 @@ class EvaluateBlockUseCase @Inject constructor(
      *     makes. A spent limit blocks it only if it is one of the rule's sites. An unreadable or
      *     missing URL is [BlockDecision.Allow]: no evidence, no block, the clock's failure direction.
      *
+     * An app is asked WITH the feature on screen (#190): a limit narrowed to Reels is spent only by
+     * time on Reels, and blocks only Reels (the decision carries the feature).
+     *
      * @param browser whether [packageName] is a browser (`WebDomainDetector.isBrowser`).
      * @param urlBarText the browser's URL bar text right now; ignored for an app.
+     * @param detectedFeature the in-app feature on screen, or null; ignored for a browser.
      */
     suspend fun evaluateSpentBudget(
         packageName: String,
         browser: Boolean,
-        urlBarText: String?
+        urlBarText: String?,
+        detectedFeature: String? = null
     ): SpentBudgetDecision {
         if (!browser || nukeEnforcement.isNuked(packageName)) {
-            return SpentBudgetDecision(invoke(packageName))
+            return SpentBudgetDecision(invoke(packageName, detectedFeature = detectedFeature))
         }
         if (BrowserRouting.route(isCoveredWhole(packageName)) == BrowserRouting.Route.APP_FIRST) {
             val app = invoke(packageName, excludeDirectRules = true)
@@ -196,6 +216,42 @@ class EvaluateBlockUseCase @Inject constructor(
             webDomain = domain,
             trackingPackage = web.trackingPackage
         )
+    }
+
+    /**
+     * The daily limit that applies to what is on screen in [packageName] right now, with its time
+     * left, or null when none does (#190). What the "42m left" readout draws and what the daily-limit
+     * clock enforces (`TimeRemainingHandler`), read the way [evaluateSpentBudget] decides, so the
+     * clock fires when that decision would block:
+     *  - an app: its rules, with [detectedFeature]. A limit narrowed to Reels has no budget on the
+     *    Home feed, so nothing counts down and nothing is enforced there;
+     *  - a browser: the group or All apps rules covering it whole, and the website rules matching
+     *    [urlBarText].
+     * Nuked: null (Nuke is not a limit).
+     */
+    suspend fun budgetOnScreen(
+        packageName: String,
+        browser: Boolean,
+        detectedFeature: String?,
+        urlBarText: String?
+    ): DailyBudget? {
+        if (nukeEnforcement.isNuked(packageName)) return null
+        val usage = UsageReads()
+        if (!browser) {
+            val rules = resolveActiveRules(packageName)
+            return blockEngine.dailyBudget(rules, detectedFeature, usage.prefetch(rules, packageName))
+        }
+        val asApp = if (BrowserRouting.route(isCoveredWhole(packageName)) == BrowserRouting.Route.APP_FIRST) {
+            val rules = resolveActiveRules(packageName, excludeDirectRules = true)
+            blockEngine.dailyBudget(rules, null, usage.prefetch(rules, packageName))
+        } else {
+            null
+        }
+        val web = urlBarText?.let { url ->
+            val rules = webRulesMatching(url, ruleSnapshots.current())
+            blockEngine.dailyBudget(rules.map { it.active }, null, usage.prefetchWeb(rules))
+        }
+        return DailyBudget.tightest(listOf(asApp, web))
     }
 
     /**
@@ -217,7 +273,13 @@ class EvaluateBlockUseCase @Inject constructor(
             snapshot.ruleData
         }
         val facts = coverageFacts(packageName, rules, snapshot.membership)
-        return ruleEvaluator.resolveRulesForPackage(packageName, rules, snapshot.membership, facts)
+        // Browser-ness is read only when a rule set directly on this package has a limit: it is the
+        // one thing that makes such a limit websites-only (LimitScope case 2).
+        val isBrowser = rules.any { it.packageName == packageName && it.dailyLimitMinutes != null } &&
+            packageName in essentialPackages.browsers()
+        return ruleEvaluator.resolveRulesForPackage(packageName, rules, snapshot.membership, facts) { rule ->
+            LimitScope.of(rule, packageName, snapshot.ruleData) { it == packageName && isBrowser }
+        }
     }
 
     /**
@@ -284,16 +346,7 @@ class EvaluateBlockUseCase @Inject constructor(
      * @return BlockDecision and the matching rule's associated packageName (for usage tracking)
      */
     suspend fun evaluateWebDomain(urlBarText: String): WebDomainBlockResult {
-        val allRules = ruleSnapshots.enabledRules()
-
-        // Find rules with webDomains that match the detected URL AND actually enforce something.
-        val matchingRules = allRules.mapNotNull { rule ->
-            if (rule.webDomains == null || !WebDomainMatcher.matches(urlBarText, rule.webDomains)) {
-                return@mapNotNull null
-            }
-            val webMode = WebBlockMode.resolve(rule.mode, rule.webBlockMode)
-            if (webMode == BlockMode.NONE) null else rule to webMode
-        }
+        val matchingRules = webRulesMatching(urlBarText, ruleSnapshots.current())
 
         if (matchingRules.isEmpty()) {
             // No enforcing per-rule web domain match. Fall through to the generic
@@ -301,38 +354,76 @@ class EvaluateBlockUseCase @Inject constructor(
             return evaluateContentFilter(urlBarText)
         }
 
-        // Convert matching rules to ActiveRules for BlockEngine evaluation
-        val activeRules = matchingRules.map { (rule, webMode) ->
-            ActiveRule(
-                mode = webMode,
-                delaySeconds = rule.delaySeconds,
-                dailyLimitMinutes = rule.dailyLimitMinutes,
-                enabled = rule.enabled,
-                scheduleDays = rule.scheduleDays?.split(",")?.mapNotNull { it.trim().toIntOrNull() },
-                scheduleStartMinute = rule.scheduleStartMinute,
-                scheduleEndMinute = rule.scheduleEndMinute,
-                inAppFeatures = null, // Web domain rules apply as whole-app rules
-                grayscale = rule.grayscale,
-                ruleName = buildWebDomainRuleName(rule.packageName, webMode),
-                // A website rule's window is the app rule's, first-unlock included: the same rule
-                // row carries both, and on a browser the whole-app window is what decides.
-                firstUnlockMinutes = rule.firstUnlockMinutes,
-                armedAt = rule.armedAt
-            )
-        }
-
-        // Use the first matching rule's package for usage stats lookup
-        val trackingPackage = matchingRules.first().first.packageName ?: "web"
-        val dailyUsageMs = dailyUsageMs(trackingPackage, activeRules)
+        // The first matching rule's package names the block (its app, for the overlay). Each rule's
+        // LIMIT counts its own time (#190): its websites, plus its app or its features.
+        val trackingPackage = matchingRules.first().packageName ?: "web"
+        val usageMsOf = UsageReads().prefetchWeb(matchingRules)
 
         val decision = blockEngine.evaluate(
             packageName = trackingPackage,
-            activeRules = activeRules,
-            dailyUsageMs = dailyUsageMs
+            activeRules = matchingRules.map { it.active },
+            dailyUsageMs = 0L, // every limit is read per rule through usageMsOf
+            usageMsOf = usageMsOf
         )
 
         return WebDomainBlockResult(decision, trackingPackage)
     }
+
+    /**
+     * The enabled rules whose websites include the site in [urlBarText] and that enforce something
+     * there, as [ActiveRule]s at their WEB mode.
+     *
+     * Each matching rule enforces at its OWN web mode ([WebBlockMode.resolve]) rather than the
+     * app-level mode (issue #21): that is what lets a rule leave the app open while still blocking
+     * the site. A rule whose web mode resolves to [BlockMode.NONE] enforces nothing and is dropped
+     * here, so a URL covered only by such rules still falls through to the generic content filter
+     * instead of being treated as "handled, allowed".
+     *
+     * A website rule's limit applies on the site whatever it is narrowed to in the app
+     * ([ActiveRule.limitFeatures] stays null) and counts what the rule targets
+     * ([ActiveRule.limitScope], [LimitScope.of]): the site's time is in it in every case.
+     */
+    private suspend fun webRulesMatching(urlBarText: String, snapshot: RuleSnapshot): List<WebRule> {
+        val matching = snapshot.enabledRules.zip(snapshot.ruleData).mapNotNull { (rule, data) ->
+            if (rule.webDomains == null || !WebDomainMatcher.matches(urlBarText, rule.webDomains)) {
+                return@mapNotNull null
+            }
+            val webMode = WebBlockMode.resolve(rule.mode, rule.webBlockMode)
+            if (webMode == BlockMode.NONE) null else Triple(rule, data, webMode)
+        }
+        if (matching.isEmpty()) return emptyList()
+        val browsers = if (matching.any { it.first.dailyLimitMinutes != null && it.first.packageName != null }) {
+            essentialPackages.browsers()
+        } else {
+            emptySet()
+        }
+        return matching.map { (rule, data, webMode) ->
+            WebRule(
+                packageName = rule.packageName,
+                active = ActiveRule(
+                    mode = webMode,
+                    delaySeconds = rule.delaySeconds,
+                    dailyLimitMinutes = rule.dailyLimitMinutes,
+                    enabled = rule.enabled,
+                    scheduleDays = rule.scheduleDays?.split(",")?.mapNotNull { it.trim().toIntOrNull() },
+                    scheduleStartMinute = rule.scheduleStartMinute,
+                    scheduleEndMinute = rule.scheduleEndMinute,
+                    inAppFeatures = null, // Web domain rules apply as whole-app rules
+                    grayscale = rule.grayscale,
+                    ruleName = buildWebDomainRuleName(rule.packageName, webMode),
+                    // A website rule's window is the app rule's, first-unlock included: the same rule
+                    // row carries both, and on a browser the whole-app window is what decides.
+                    firstUnlockMinutes = rule.firstUnlockMinutes,
+                    armedAt = rule.armedAt,
+                    limitScope = LimitScope.of(data, rule.packageName, snapshot.ruleData) { it in browsers },
+                    limitFeatures = null
+                )
+            )
+        }
+    }
+
+    /** A rule matched on a website: its own package (null for a group rule) and its web-mode rule. */
+    private class WebRule(val packageName: String?, val active: ActiveRule)
 
     /**
      * Generic content-filter evaluation: when enabled, blocks [urlBarText] if it
@@ -378,41 +469,71 @@ class EvaluateBlockUseCase @Inject constructor(
             ruleName = "Restricted content"
         )
 
+        // The content filter has no limit, so there is no usage to read.
         val decision = blockEngine.evaluate(
             packageName = trackingPackage,
             activeRules = listOf(activeRule),
-            dailyUsageMs = dailyUsageMs(trackingPackage, listOf(activeRule))
+            dailyUsageMs = 0L
         )
 
         return WebDomainBlockResult(decision, trackingPackage)
     }
 
     /**
-     * Today's foreground time for [packageName], the number the daily budget is spent against.
+     * Today's time for each daily limit, read once per evaluation (#190).
      *
-     * This MUST come from `UsageStatsManager` (issue #14). The obvious-looking alternative — the
-     * Room `usage_events` table — cannot work: that table logs block/allow *decisions* and holds no
-     * foreground duration at all. It once carried a `durationMs` column that was never written, so
-     * summing it returned 0 for every package forever (column deleted in issue #22).
-     * Feeding that 0 to [BlockEngine] made `dailyUsageMs >= limit` permanently false, so the
-     * daily-limit HARD_BLOCK never fired and the "X left today" line on the overlay was pinned at
-     * the full limit. `TimeRemainingHandler` already reads the correct source, which is why the
-     * limit appeared to work — but only for rules that had opted into the time-remaining overlay.
+     * **A whole app's time MUST come from `UsageStatsManager`** (issue #14). The obvious-looking
+     * alternative, the Room `usage_events` table, cannot work: that table logs block/allow
+     * *decisions* and holds no foreground duration at all. It once carried a `durationMs` column that
+     * was never written, so summing it returned 0 for every package forever (column deleted in issue
+     * #22), and the daily-limit HARD_BLOCK never fired. The read is a synchronous binder call, hence
+     * [Dispatchers.IO]; it returns 0 without throwing when Usage Access has not been granted, which
+     * fails toward *allowing* the app: a permission the user has not granted must not manufacture a
+     * block.
      *
-     * The read is a synchronous binder call, hence [Dispatchers.IO]; it returns 0 without throwing
-     * when Usage Access has not been granted, which fails toward *allowing* the app. That is the
-     * right direction: a permission the user has not granted must not manufacture a block.
+     * **Time on features and websites comes from [surfaceTime]**: the `surface_usage` table plus
+     * what is counted but not yet written. A limit narrowed to them ([LimitScope.countsApp] false)
+     * never reads the app's time at all.
      *
-     * Skipped entirely when no rule in [rules] carries a daily limit, because then [BlockEngine]
-     * cannot consult the number. That matters: unlike the local Room `SUM()` this replaced,
-     * `queryEvents` returns the whole device's event log for the day and is filtered in Kotlin, and
-     * this runs on the accessibility hot path (debounced to ~1/s per package, re-entered on every
-     * content change while a feed is being scrolled). Paying for it on a 3GB Pixel 3 when the
-     * result is provably discarded is the kind of cost that shows up as jank.
+     * Nothing is read for a rule without a limit, because [BlockEngine] cannot consult the number.
+     * That matters: `queryEvents` returns the whole device's event log for the day and is filtered in
+     * Kotlin, and this runs on the accessibility hot path (re-entered on every debounced content
+     * change while a feed is being scrolled). Each app and each set of surfaces is read at most once
+     * per evaluation.
      */
-    private suspend fun dailyUsageMs(packageName: String, rules: List<ActiveRule>): Long {
-        if (rules.none { it.dailyLimitMinutes != null }) return 0L
-        return withContext(Dispatchers.IO) { usageRepository.getDailyForegroundTimeMs(packageName) }
+    private inner class UsageReads {
+        private val appMsByPackage = HashMap<String, Long>()
+        private val surfaceMsBySet = HashMap<Set<String>, Long>()
+
+        private suspend fun appMs(packageName: String): Long = appMsByPackage.getOrPut(packageName) {
+            withContext(Dispatchers.IO) { usageRepository.getDailyForegroundTimeMs(packageName) }
+        }
+
+        private suspend fun surfaceMs(surfaces: Set<String>): Long =
+            if (surfaces.isEmpty()) 0L else surfaceMsBySet.getOrPut(surfaces) { surfaceTime.todayMs(surfaces) }
+
+        /** [rule]'s limit's time today, its app time counted in [appPackage] (null: no app to count). */
+        private suspend fun limitMs(rule: ActiveRule, appPackage: String?): Long {
+            val scope = rule.limitScope ?: LimitScope.WHOLE_APP
+            val app = if (scope.countsApp && appPackage != null) appMs(appPackage) else 0L
+            return app + surfaceMs(scope.surfaces)
+        }
+
+        /** Every limit in [rules], counted in [packageName], read now; the engine asks synchronously. */
+        suspend fun prefetch(rules: List<ActiveRule>, packageName: String): (ActiveRule) -> Long =
+            prefetchAll(rules.map { it to packageName })
+
+        /** The same for website rules, each counted in its own app (none for a group rule). */
+        suspend fun prefetchWeb(rules: List<WebRule>): (ActiveRule) -> Long =
+            prefetchAll(rules.map { it.active to it.packageName })
+
+        private suspend fun prefetchAll(rules: List<Pair<ActiveRule, String?>>): (ActiveRule) -> Long {
+            val byRule = IdentityHashMap<ActiveRule, Long>()
+            rules.forEach { (rule, pkg) ->
+                if (rule.dailyLimitMinutes != null) byRule[rule] = limitMs(rule, pkg)
+            }
+            return { rule -> byRule[rule] ?: 0L }
+        }
     }
 
     private fun buildWebDomainRuleName(packageName: String?, mode: BlockMode): String {

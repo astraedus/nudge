@@ -137,13 +137,14 @@ object CounterCacheCoverage {
         return out
     }
 
-    /** [CounterCacheRefresher.webEntriesFor] over every rule, unchanged by #146. */
+    /** [CounterCacheRefresher.webEntriesFor] over every rule, unchanged by #146; daily limits since #190. */
     fun webEntries(rules: List<BlockRule>): List<Pair<String, CounterCacheEntry>> = rules.flatMap { rule ->
         CounterCacheRefresher.webEntriesFor(
             webDomains = rule.webDomains,
             webEnforces = WebBlockMode.resolve(rule.mode, rule.webBlockMode) != BlockMode.NONE,
             autoKickAfterMinutes = rule.autoKickAfterMinutes,
-            autoKickCooldownSeconds = rule.autoKickCooldownSeconds
+            autoKickCooldownSeconds = rule.autoKickCooldownSeconds,
+            dailyLimitMinutes = rule.dailyLimitMinutes
         )
     }
 

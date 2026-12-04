@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.repository.BlockRuleRepository
 import com.astraedus.nudge.data.repository.ContentFilter
@@ -99,6 +100,7 @@ class EvaluateBlockSnapshotTest {
     private fun useCase(snapshots: RuleSnapshots) = EvaluateBlockUseCase(
         ruleSnapshots = snapshots,
         usageRepository = usageRepository,
+        surfaceTime = FakeSurfaceTime(),
         blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
         ruleEvaluator = RuleEvaluator(),
         scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),

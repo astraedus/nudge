@@ -6,10 +6,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.astraedus.nudge.data.db.dao.AppGroupDao
 import com.astraedus.nudge.data.db.dao.BlockRuleDao
+import com.astraedus.nudge.data.db.dao.SurfaceUsageDao
 import com.astraedus.nudge.data.db.dao.UsageEventDao
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
+import com.astraedus.nudge.data.db.entity.SurfaceUsageDay
 import com.astraedus.nudge.data.db.entity.UsageEvent
 
 /**
@@ -28,14 +30,15 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
  * keeps passing forever after a bump nobody remembered to make twice. One constant, two readers, and
  * the compiler holds them together.
  */
-internal const val NUDGE_DB_VERSION = 16
+internal const val NUDGE_DB_VERSION = 17
 
 @Database(
     entities = [
         BlockRule::class,
         AppGroup::class,
         AppGroupMember::class,
-        UsageEvent::class
+        UsageEvent::class,
+        SurfaceUsageDay::class
     ],
     version = NUDGE_DB_VERSION,
     exportSchema = false
@@ -44,6 +47,7 @@ abstract class NudgeDatabase : RoomDatabase() {
     abstract fun blockRuleDao(): BlockRuleDao
     abstract fun appGroupDao(): AppGroupDao
     abstract fun usageEventDao(): UsageEventDao
+    abstract fun surfaceUsageDao(): SurfaceUsageDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -246,5 +250,28 @@ abstract class NudgeDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE block_rules ADD COLUMN armedAt INTEGER NOT NULL DEFAULT 0")
             }
         }
+
+        /**
+         * Time per surface per day (#190), backing
+         * [com.astraedus.nudge.data.db.entity.SurfaceUsageDay]: what a daily limit on in-app features
+         * or websites is spent against.
+         *
+         * A new table only, so every existing rule, group and usage row is untouched. It starts
+         * empty: an upgraded phone's feature and website limits count from the moment the new
+         * version runs, which on the day of the upgrade can only give more time, never less. The
+         * statement is Room's own `CREATE TABLE` for the entity (`exportSchema` is off, so
+         * `NudgeDatabaseMigrationTest` pins it against the entity's columns), or Room's validation
+         * throws on the next open.
+         */
+        val MIGRATION_16_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(CREATE_SURFACE_USAGE)
+            }
+        }
+
+        internal const val CREATE_SURFACE_USAGE =
+            "CREATE TABLE IF NOT EXISTS `surface_usage` (" +
+                "`surface` TEXT NOT NULL, `dayStart` INTEGER NOT NULL, `ms` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`surface`, `dayStart`))"
     }
 }

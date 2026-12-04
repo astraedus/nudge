@@ -17,6 +17,7 @@ import com.astraedus.nudge.data.repository.BlockRuleRepository
 import com.astraedus.nudge.data.repository.FirstUnlockStateCache
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.RuleSnapshotSource
+import com.astraedus.nudge.data.repository.SurfaceTimeRecorder
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.domain.WebDomainMatcher
 import com.astraedus.nudge.domain.engine.BrowserRouting
@@ -74,6 +75,10 @@ import com.astraedus.nudge.domain.windows.WindowSnapshot
 import com.astraedus.nudge.util.CrashSafeScope
 import com.astraedus.nudge.util.InputMethods
 import com.astraedus.nudge.domain.logging.NudgeLog
+import com.astraedus.nudge.domain.model.BlockRuleData
+import com.astraedus.nudge.domain.usage.DailyBudget
+import com.astraedus.nudge.domain.usage.LimitScope
+import com.astraedus.nudge.domain.usage.SurfaceKey
 import com.astraedus.nudge.util.NudgeLogger
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -120,6 +125,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         fun packageFacts(): PackageFacts
         fun firstUnlockStateCache(): FirstUnlockStateCache
         fun nukeTimerCheckpoint(): NukeTimerCheckpoint
+        fun surfaceTimeRecorder(): SurfaceTimeRecorder
     }
 
     /**
@@ -1034,6 +1040,60 @@ class NudgeAccessibilityService : AccessibilityService() {
      * `by lazy`, not lateinit, so the teardown step that cancels it can never throw on a service
      * that never connected.
      */
+    /**
+     * Time on in-app features and websites, for the daily limits that count only those (#190).
+     * Told what is on screen by [observeSurface], when the user leaves by [clearOverlays],
+     * [evaluateForegroundPackage], [onWentHome] and [hideAllOverlays], and confirmed by both clocks'
+     * ticks. Every call is a few map operations; the recorder writes in batches off this thread.
+     */
+    private val surfaceTime by lazy { entryPoint.surfaceTimeRecorder() }
+
+    /** [recordedSurfacesFor]'s answer for the last rule list it saw, by identity. */
+    private var recordedSurfacesCache: Pair<List<BlockRuleData>, Set<String>>? = null
+
+    /**
+     * The surfaces some enabled rule names (`LimitScope.recordedSurfaces`), worked out once per rule
+     * snapshot. Before the first snapshot nothing is recorded, which can only under-count.
+     */
+    private fun recordedSurfaces(): Set<String> {
+        val rules = entryPoint.ruleSnapshotSource().snapshot.value?.ruleData ?: return emptySet()
+        recordedSurfacesCache?.let { (cachedFor, keys) -> if (cachedFor === rules) return keys }
+        return LimitScope.recordedSurfaces(rules).also { recordedSurfacesCache = rules to it }
+    }
+
+    /**
+     * [key] (a [SurfaceKey]; null: nothing a rule names) is on screen in [owner]. A surface no rule
+     * names is recorded as nothing. When what is counting changes, the daily-limit readout and its
+     * enforcement are re-read at once rather than on the next 30-second tick, so moving from the
+     * Home feed onto Reels with that limit spent blocks Reels straight away.
+     */
+    private fun observeSurface(key: String?, owner: String) {
+        if (!surfaceTime.observe(key?.takeIf { it in recordedSurfaces() }, owner)) return
+        serviceScope.launch(Dispatchers.Main) {
+            if (!::timeRemainingHandler.isInitialized) return@launch
+            timeRemainingHandler.resetDebounce()
+            timeRemainingHandler.maybeUpdate(owner)
+        }
+    }
+
+    /** The in-app feature on screen in [packageName], as far as limits care, or null. */
+    private fun featureOnScreen(packageName: String): String? =
+        SurfaceKey.featureOf(surfaceTime.currentSurfaceIn(packageName), packageName)
+
+    /**
+     * The daily limit that applies to what is on screen in [packageName] now, with its time left
+     * (#190): the feature on screen in an app, the website in a browser's URL bar.
+     */
+    private suspend fun dailyBudgetOnScreen(packageName: String): DailyBudget? {
+        val browser = entryPoint.webDomainDetector().isBrowser(packageName)
+        return entryPoint.evaluateBlockUseCase().budgetOnScreen(
+            packageName = packageName,
+            browser = browser,
+            detectedFeature = if (browser) null else featureOnScreen(packageName),
+            urlBarText = if (browser) currentUrlBarText(packageName) else null
+        )
+    }
+
     private val boundaryWatch by lazy {
         ScheduleBoundaryWatch(
             scheduler = HandlerScheduler(),
@@ -1512,6 +1572,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                 "keepPassOnShortTrips=${entryPoint.passthroughManager().keepsPassOnShortTrips}"
         )
         endWebSession("went_home")
+        surfaceTime.stop()
     }
 
     private fun refreshCurrentImePackage() {
@@ -1572,7 +1633,9 @@ class NudgeAccessibilityService : AccessibilityService() {
 
         timeRemainingHandler = TimeRemainingHandler(
             timeRemainingOverlayManager = entryPoint.timeRemainingOverlayManager(),
-            usageRepository = entryPoint.usageRepository(),
+            // The limit that applies to what is on screen (#190): a limit on Reels counts and
+            // enforces only on Reels, a browser's only on its websites.
+            budgets = { dailyBudgetOnScreen(it) },
             preferences = entryPoint.nudgePreferences(),
             counterCache = counterCache,
             logger = entryPoint.nudgeLogger(),
@@ -2616,6 +2679,8 @@ class NudgeAccessibilityService : AccessibilityService() {
     private fun evaluateForegroundPackage(packageName: String) {
         val now = System.currentTimeMillis()
         val passthrough = entryPoint.passthroughManager()
+        // Another app in front ends the feature or website being counted (#190).
+        surfaceTime.leaveUnlessIn(packageName)
 
         val grayscalePkg = grayscaleActiveForPackage
         if (grayscalePkg != null && grayscalePkg != packageName) {
@@ -2836,6 +2901,9 @@ class NudgeAccessibilityService : AccessibilityService() {
      * ticker only exists while it can do something.
      */
     private suspend fun onWebDomainForeground(browserPackage: String, domain: String?) {
+        // Counted whatever the clock below does: a website's time counts towards a daily limit
+        // whether or not any rule also gives it an auto-kick (#190).
+        observeSurface(domain?.let { SurfaceKey.web(it) }, browserPackage)
         val key = domain
             ?.let { WebSessionKey.forDomain(it) }
             ?.takeIf { counterCache.getEntry(it) != null }
@@ -2956,9 +3024,23 @@ class NudgeAccessibilityService : AccessibilityService() {
         if (!globalEnabledCached) return
         if (activeWebSessionKey != key) return
         val browser = webSessionUsageProvider.browserPackage ?: return
+        surfaceTime.confirm(browser)
         if (entryPoint.emergencyPassManager().isPassActive(browser)) return
 
-        if (!autoKickWebTimeHandler.shouldKick(key)) return
+        val entry = counterCache.getEntry(key)
+        // A website's own daily limit (#190), enforced mid-visit like an app's. Only when the
+        // browser has no limit of its own: then the browser's app clock already asks
+        // [TimeRemainingHandler], which reads the same budget, and asking twice would block twice.
+        if (entry?.dailyLimitMinutes != null &&
+            counterCache.getEntry(browser)?.dailyLimitMinutes == null &&
+            dailyBudgetOnScreen(browser)?.spent == true
+        ) {
+            log.i("block package=$browser reason=daily_limit_reached site=$key source=web_clock")
+            enforceExhaustedBudget(browser)
+            return
+        }
+
+        if (entry?.configuresAutoKick != true || !autoKickWebTimeHandler.shouldKick(key)) return
 
         withContext(Dispatchers.Main) {
             autoKickExecutor.kick(key, reason = "web session time")
@@ -2999,6 +3081,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         interactionHandler.onAppChanged(packageName)
         if (stopClocks) {
             stopForegroundTimeTicker(reason)
+            surfaceTime.leaveUnlessIn(packageName)
             // The web clock is separate precisely so a browser's own events don't tear it down —
             // a browser IS in front while a blocked site is open. Everything else (our own overlay,
             // another app) means the user is no longer looking at that site.
@@ -3030,6 +3113,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         stopForegroundTimeTicker("globally_disabled")
         endWebSession("globally_disabled")
         try {
+            surfaceTime.stop()
             if (::interactionHandler.isInitialized) interactionHandler.hideCounter()
             if (::timeRemainingHandler.isInitialized) timeRemainingHandler.hide()
             // The cover is enforcement, so it goes with the rest of it: a globally-disabled Nudge
@@ -3246,6 +3330,9 @@ class NudgeAccessibilityService : AccessibilityService() {
         // cannot recognise (`docs/BACKLOG.md`: "counter doesn't increment on YouTube swipes"). This
         // reuses the tree read that was already happening here rather than adding one.
         interactionHandler.noteDetectedFeature(packageName, feature)
+        // The surface a daily limit may count (#190), told even when null: leaving Reels for the
+        // Home feed must stop Reels' time.
+        observeSurface(feature?.let { SurfaceKey.feature(it.key, packageName) }, packageName)
         if (feature == null) return
 
         val passthrough = entryPoint.passthroughManager()
@@ -3840,6 +3927,9 @@ class NudgeAccessibilityService : AccessibilityService() {
                     decision.dailyLimitMinutes?.let {
                         putExtra(BlockOverlayActivity.EXTRA_DAILY_LIMIT_MINUTES, it)
                     }
+                    if (decision.dailyLimitSurfaceOnly) {
+                        putExtra(BlockOverlayActivity.EXTRA_DAILY_LIMIT_SURFACE_ONLY, true)
+                    }
                     decision.until?.let { putExtra(BlockOverlayActivity.EXTRA_UNTIL, it) }
                     // When the block ends by the clock (#170): the screen closes itself then.
                     decision.endsAt?.let { putExtra(BlockOverlayActivity.EXTRA_ENDS_AT, it) }
@@ -3949,8 +4039,14 @@ class NudgeAccessibilityService : AccessibilityService() {
         // every other package through `invoke`, exactly as before.
         val browser = entryPoint.webDomainDetector().isBrowser(packageName)
         val urlBarText = if (browser) currentUrlBarText(packageName) else null
-        val spent = entryPoint.evaluateBlockUseCase()
-            .evaluateSpentBudget(packageName, browser = browser, urlBarText = urlBarText)
+        val spent = entryPoint.evaluateBlockUseCase().evaluateSpentBudget(
+            packageName,
+            browser = browser,
+            urlBarText = urlBarText,
+            // A limit narrowed to a feature blocks that feature (#190), so the engine is told
+            // which one is on screen.
+            detectedFeature = if (browser) null else featureOnScreen(packageName)
+        )
         val decision = spent.decision
         if (decision !is BlockDecision.Block || decision.mode != BlockMode.HARD_BLOCK) {
             log.i(
@@ -4064,6 +4160,9 @@ class NudgeAccessibilityService : AccessibilityService() {
         // it already overrides rule evaluation and the auto-kick cooldown.
         if (entryPoint.emergencyPassManager().isPassActive(packageName)) return
 
+        // Still in front: the feature being counted, if any, still is too (#190).
+        surfaceTime.confirm(packageName)
+
         when (val verdict = autoKickTimeHandler.tick(packageName)) {
             AutoKickTimeHandler.Verdict.Kick -> {
                 withContext(Dispatchers.Main) {
@@ -4156,6 +4255,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         teardown.step("connection_signal") { AccessibilityConnectionSignal.onConnectionChanged() }
         teardown.step("stop_foreground_clock") { stopForegroundTimeTicker("service_destroyed") }
         teardown.step("end_web_session") { endWebSession("service_destroyed") }
+        // Writes what was counted; at worst the last batch is lost, which only gives time back.
+        teardown.step("stop_surface_time") { surfaceTime.stop() }
         // The observer and receiver may never have registered (registration failed, or the connect
         // never happened) — unregistering an unregistered one throws, and is nothing to report.
         teardown.step("unregister_ime_observer") {

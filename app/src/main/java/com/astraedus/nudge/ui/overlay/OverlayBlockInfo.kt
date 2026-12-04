@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.overlay
 
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.usage.SurfaceKey
+import com.astraedus.nudge.domain.web.WebSessionKey
 import com.astraedus.nudge.ui.components.rule.RuleSummary
 
 /**
@@ -64,16 +66,64 @@ internal object OverlayBlockInfo {
         setOf(BlockMode.DELAY, BlockMode.HOLD, BlockMode.BREATHING, BlockMode.MIRROR)
 
     /**
-     * Whether this block reads today's use at all. Not for a WEB block: that screen is about a
-     * website, and the only number there is is an app's (the rule's app, or the browser), which is
-     * not the time spent on that site. Asked before the read, so a screen that will never show the
-     * line never pays for the usage query.
+     * Whether this block reads today's use at all. Asked before the read, so a screen that will
+     * never show the line never pays for the usage query. A WEB block reads it too since #190: its
+     * number is the time on that website ([usageSubject]), which before #190 was not recorded, so
+     * that screen used to show no line rather than the browser's or the app's time.
      */
-    fun readsTodayUsage(mode: BlockMode, nuke: Boolean, isWebBlock: Boolean): Boolean =
-        mode in TODAY_USAGE_MODES && !nuke && !isWebBlock
+    fun readsTodayUsage(mode: BlockMode, nuke: Boolean): Boolean =
+        mode in TODAY_USAGE_MODES && !nuke
 
     /**
-     * "You've used Instagram for 1h 12m today", or null (no line): with no app name, with no reading
+     * What the block screen's time lines are about (#190).
+     *
+     * @property label the name the lines use ("Instagram Reels", "youtube.com", "Instagram"); null:
+     *   no "used today" line.
+     * @property surfaces the recorded surfaces ([SurfaceKey]) whose time today the "used today" line
+     *   reads; null: the app's whole foreground time, as before #190.
+     */
+    data class UsageSubject(val label: String?, val surfaces: Set<String>?)
+
+    /**
+     * The block's subject: the website for a web block, the in-app feature for a feature block,
+     * otherwise the app. A block on Reels says how long was spent on Reels today, not in Instagram.
+     *
+     * @param featureLabel the feature's display name, or null when [featureKey] is not one we know
+     *   (the block is then about the app).
+     */
+    fun usageSubject(
+        packageName: String,
+        appLabel: String?,
+        featureKey: String?,
+        featureLabel: String?,
+        webDomain: String?
+    ): UsageSubject {
+        if (!webDomain.isNullOrBlank()) {
+            val key = SurfaceKey.web(webDomain) ?: return UsageSubject(null, null)
+            return UsageSubject(WebSessionKey.domainOf(key), setOf(key))
+        }
+        if (!featureKey.isNullOrBlank() && !featureLabel.isNullOrBlank() && packageName.isNotBlank()) {
+            return UsageSubject(featureLabel, setOf(SurfaceKey.feature(featureKey, packageName)))
+        }
+        return UsageSubject(appLabel, null)
+    }
+
+    /**
+     * "12m left today", or "12m left today on Instagram Reels" when the limit counts only time on
+     * [surfaceLabel] (#190), so the number is not read as the whole app's.
+     */
+    fun leftTodayText(remainingMs: Long, surfaceLabel: String?): String =
+        "${formatDuration(remainingMs)} left today" + surfaceSuffix(surfaceLabel)
+
+    /** "Daily limit reached", or "Daily limit reached on Instagram Reels" for a limit on [surfaceLabel] alone. */
+    fun limitReachedText(surfaceLabel: String?): String = "Daily limit reached" + surfaceSuffix(surfaceLabel)
+
+    private fun surfaceSuffix(surfaceLabel: String?): String =
+        if (surfaceLabel.isNullOrBlank()) "" else " on $surfaceLabel"
+
+    /**
+     * "You've used Instagram for 1h 12m today", or null (no line). [appLabel] is the block's subject
+     * ([UsageSubject.label]): the app, the feature ("Instagram Reels") or the website. Null: with no name, with no reading
      * ([usageMs] null: not read, or the read failed), or under [TODAY_USAGE_MIN_SHOWN_MS]. Usage
      * Access not granted reads as 0, so it lands under the minimum and shows nothing. The time is in
      * the block screen's own duration format, the one its "X left today" line uses.

@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.repository.ContentFilter
@@ -55,6 +56,7 @@ class EvaluateBlockCategoryBrowserTest {
             override suspend fun enabledRules() = snapshot.enabledRules
         },
         usageRepository = FakeUsageRepository(),
+        surfaceTime = FakeSurfaceTime(),
         blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
         ruleEvaluator = RuleEvaluator(),
         scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),

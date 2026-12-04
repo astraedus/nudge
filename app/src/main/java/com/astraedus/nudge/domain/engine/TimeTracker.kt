@@ -23,6 +23,20 @@ class TimeTracker @Inject constructor() {
     }
 
     /**
+     * Local midnight that starts the day containing [epochMs], in the default timezone. The day a
+     * moment belongs to, for anything that files time under a day (`SurfaceTimeClock`).
+     */
+    fun startOfDay(epochMs: Long): Long {
+        val cal = Calendar.getInstance(TimeZone.getDefault())
+        cal.timeInMillis = epochMs
+        cal.set(Calendar.HOUR_OF_DAY, 0)
+        cal.set(Calendar.MINUTE, 0)
+        cal.set(Calendar.SECOND, 0)
+        cal.set(Calendar.MILLISECOND, 0)
+        return cal.timeInMillis
+    }
+
+    /**
      * Returns epoch millis for midnight [days] days before the day starting at [dayStartMs].
      * Calendar day arithmetic, so the result is true local midnight even when a DST
      * transition falls inside the window (raw `days * 86_400_000` subtraction is off by

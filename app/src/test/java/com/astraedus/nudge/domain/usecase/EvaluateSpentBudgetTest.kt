@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.RuleSnapshot
@@ -71,6 +72,13 @@ class EvaluateSpentBudgetTest {
         todayMs[instagram] = spentMs
     }
 
+    /**
+     * Chrome's own rule counts time on its site (#190, `LimitScope` case 2), so the site's time is
+     * spent too. Chrome is on the browser list, as on a device: without it the rule would count the
+     * browser's whole time, a shape production never evaluates.
+     */
+    private val surfaceTime = FakeSurfaceTime().apply { setWeb("example.com", spentMs) }
+
     private fun useCase(
         vararg rules: BlockRule,
         nuke: NukeEnforcement = NukeEnforcement.NEVER
@@ -86,13 +94,14 @@ class EvaluateSpentBudgetTest {
                 override suspend fun enabledRules() = snapshot.enabledRules
             },
             usageRepository = FakeUsageRepository(screenTime = screenTime),
+            surfaceTime = surfaceTime,
             blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
             ruleEvaluator = RuleEvaluator(),
             scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),
             preferences = FakeNudgePreferences(),
             contentFilter = mockk<ContentFilter>(),
             nukeEnforcement = nuke,
-            essentialPackages = FakeEssentialPackages(),
+            essentialPackages = FakeEssentialPackages().apply { browsers = setOf(chrome) },
             packageFacts = FakePackageFacts()
         )
     }
@@ -113,10 +122,12 @@ class EvaluateSpentBudgetTest {
     }
 
     @Test
-    fun `the app-level answer for the same rule is the whole-browser block the clock used to enforce`() = runTest {
-        // Why the old clock blocked all of Chrome: `invoke` evaluates the direct rule as an app, and
-        // a spent daily limit hard-blocks whatever the rule's mode. Kept as the record of the defect.
-        useCase(chromeWebOnly).invoke(chrome).hardBlock()
+    fun `the app-level answer for the same rule no longer blocks the browser either`() = runTest {
+        // Why the old clock blocked all of Chrome: `invoke` evaluated the direct rule as an app, and
+        // a spent daily limit hard-blocked whatever the rule's mode. Since #190 the limit of a
+        // browser's own rule applies nowhere in the browser as an app, only on its sites, so even
+        // the app-level question no longer answers with a whole-browser block.
+        assertEquals(BlockDecision.Allow, useCase(chromeWebOnly).invoke(chrome))
     }
 
     @Test
@@ -131,7 +142,7 @@ class EvaluateSpentBudgetTest {
 
     @Test
     fun `under the limit the rule's own site is not hard-blocked by the clock`() = runTest {
-        screenTime.todayMs[chrome] = 30_000L
+        surfaceTime.setWeb("example.com", 30_000L)
         val spent = useCase(chromeWebOnly)
             .evaluateSpentBudget(chrome, browser = true, urlBarText = "example.com")
         // The site's own (DELAY) mode: not a HARD_BLOCK, so the service does nothing with it.

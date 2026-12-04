@@ -1,5 +1,6 @@
 package com.astraedus.nudge.service
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.RuleSnapshot
@@ -132,6 +133,7 @@ class CounterCacheCoverageDriftTest {
                 override suspend fun enabledRules() = snapshot.enabledRules
             },
             usageRepository = FakeUsageRepository(screenTime = screenTime),
+            surfaceTime = FakeSurfaceTime(),
             blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE), NudgeLog.NoOp) {
                 Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = FIXED_EPOCH_MS }
             },

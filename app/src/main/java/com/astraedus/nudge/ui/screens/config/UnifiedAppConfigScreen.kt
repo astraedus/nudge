@@ -184,22 +184,8 @@ fun UnifiedAppConfigScreen(
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
-                        InfoButton(
-                            "Set a daily usage budget for this app.\n\n" +
-                            "Once you've used the app for this many minutes today, it switches to a hard block for the rest of the day. " +
-                            "The block lands as soon as the budget runs out, even if you're still inside the app." +
-                            // Honest about the one direction that does not work rather than letting
-                            // the budget silently never count web time. The reverse DOES work and is
-                            // worth saying: spending the budget in the app closes the website too.
-                            if (state.webDomainEnabled) {
-                                "\n\nThis budget counts time in the app only. Once it runs out the " +
-                                    "websites below are hard-blocked as well, but time spent on " +
-                                    "them does not yet count towards it -- use Auto-kick's time " +
-                                    "trigger to limit the websites."
-                            } else {
-                                ""
-                            }
-                        )
+                        // What the limit counts and blocks depends on the rest of the screen (#190).
+                        InfoButton(state.dailyLimitInfo)
                     }
                     Switch(
                         checked = state.dailyLimitEnabled,

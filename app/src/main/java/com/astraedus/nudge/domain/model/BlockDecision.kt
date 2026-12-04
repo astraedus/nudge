@@ -67,7 +67,12 @@ sealed class BlockDecision {
          * time, which is what [until] (a display value) deliberately leaves null. Null for every
          * other block. Read it through [endsAt].
          */
-        val budgetResetAt: Long? = null
+        val budgetResetAt: Long? = null,
+        /**
+         * The daily limit behind [dailyTimeRemainingMs] counts only time on the feature or website
+         * on screen, not the whole app (#190), so the screen says where the time is left.
+         */
+        val dailyLimitSurfaceOnly: Boolean = false
     ) : BlockDecision() {
         /**
          * When this block stops being in force by the clock alone, as wall-clock epoch ms: the

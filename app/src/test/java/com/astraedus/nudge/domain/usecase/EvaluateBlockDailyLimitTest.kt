@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.ContentFilter
@@ -52,6 +53,7 @@ class EvaluateBlockDailyLimitTest {
         useCase = EvaluateBlockUseCase(
             blockRuleRepository = db.repository,
             usageRepository = FakeUsageRepository(screenTime = screenTime),
+            surfaceTime = FakeSurfaceTime(),
             blockEngine = BlockEngine(ScheduleEvaluator(FirstUnlockState.NONE)),
             ruleEvaluator = RuleEvaluator(),
             scheduleEvaluator = ScheduleEvaluator(FirstUnlockState.NONE),
