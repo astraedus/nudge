@@ -1,6 +1,6 @@
 Nudge is a free, open-source app blocker for Android. It puts a short pause between you and the apps you open on autopilot: Instagram Reels, YouTube Shorts, TikTok, games, news, any website. Built by someone with ADHD, for the moment before you start doomscrolling.
 
-Blockers use Accessibility Service, the most powerful permission on Android: it can see what is on your screen. Nudge uses it only to notice which app or screen is open, and it has no internet permission at all, so nothing can leave your phone. No ads, no analytics, no account.
+Blockers use Accessibility Service, the most powerful permission on Android: it can see what is on your screen. Nudge uses it only to notice which app, screen or website is open, and it has no internet permission at all, so nothing can leave your phone. No ads, no analytics, no account.
 
 WHAT NUDGE CAN DO
 • Delay to open: wait through a countdown or a breathing exercise before a blocked app opens, or tap "I changed my mind" and walk away.
@@ -21,7 +21,7 @@ WHAT NUDGE CAN DO
 • Back up and restore your rules and settings to a file on your phone.
 
 WHY A PAUSE
-A hard lock is easy to switch off. A short, deliberate wait is enough to break the autopilot, and most people walk away.
+A hard lock is easy to switch off. A short, deliberate wait is often enough to break the autopilot, and Nudge shows you how often you walked away instead.
 
 PRIVACY YOU CAN CHECK
 Nudge declares no internet permission in its manifest, so it cannot connect to anything. There are no servers, no tracking and no data collection. Your rules and statistics stay on your device. The code is on GitHub (github.com/astraedus/nudge) under GPL-3.0, and the same app is on F-Droid.
