@@ -3,6 +3,8 @@ package com.astraedus.nudge.service
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import com.astraedus.nudge.BuildConfig
+import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.apps.SupportedApps
 import com.astraedus.nudge.domain.surfaces.ReelPlayerOnScreen
 import com.astraedus.nudge.domain.surfaces.ScreenBounds
 import com.astraedus.nudge.domain.logging.NudgeLog
@@ -35,21 +37,9 @@ class InAppDetector @Inject constructor(
     @Volatile
     private var lastDiagnosticMs = 0L
 
-    enum class Feature(val displayName: String, val key: String) {
-        REELS("Instagram Reels", "REELS"),
-        SHORTS("YouTube Shorts", "SHORTS"),
-        EXPLORE("Instagram Explore", "EXPLORE"),
-        TIKTOK_FEED("TikTok Feed", "TIKTOK_FEED")
-    }
-
     companion object {
         /** Packages that support in-app feature detection. */
-        val SUPPORTED_PACKAGES = setOf(
-            "com.instagram.android",
-            "com.google.android.youtube",
-            "com.zhiliaoapp.musically",
-            "com.ss.android.ugc.trill"
-        )
+        val SUPPORTED_PACKAGES: Set<String> = SupportedApps.packages
 
         /** Cap for the debug-only view-id harvest; keeps the walk off the hot path's budget. */
         private const val DIAGNOSTIC_NODE_LIMIT = 800
@@ -120,19 +110,19 @@ class InAppDetector @Inject constructor(
     /**
      * Attempt to detect which in-app feature is active for the given package.
      *
-     * @return The detected [Feature], or null if no specific feature is detected
+     * @return The detected [InAppFeature], or null if no specific feature is detected
      *   (user is in a non-feature part of the app, or detection failed).
      */
-    override fun detectFeature(packageName: String, rootNode: AccessibilityNodeInfo?): Feature? {
+    override fun detectFeature(packageName: String, rootNode: AccessibilityNodeInfo?): InAppFeature? {
         if (rootNode == null) {
             logger.d("feature detection skipped package=$packageName reason=null_root")
             return null
         }
         return try {
             val feature = when (packageName) {
-                "com.instagram.android" -> detectInstagram(rootNode)
-                "com.google.android.youtube" -> detectYouTube(rootNode)
-                "com.zhiliaoapp.musically", "com.ss.android.ugc.trill" -> Feature.TIKTOK_FEED
+                SupportedApps.INSTAGRAM -> detectInstagram(rootNode)
+                SupportedApps.YOUTUBE -> detectYouTube(rootNode)
+                SupportedApps.TIKTOK, SupportedApps.TIKTOK_TRILL -> InAppFeature.TIKTOK_FEED
                 else -> null
             }
             if (feature == null) dumpViewIdsForDiagnosis(packageName, rootNode)
@@ -188,7 +178,7 @@ class InAppDetector @Inject constructor(
         logger.d("undetected surface package=$packageName nodes=$visited viewIds=$signature")
     }
 
-    private fun detectInstagram(root: AccessibilityNodeInfo): Feature? {
+    private fun detectInstagram(root: AccessibilityNodeInfo): InAppFeature? {
         // The reel PLAYER first, before any tab reasoning. A reel opened from a DM (or a share
         // link, or a profile) runs in com.instagram.modal.ModalActivity, which has NO bottom nav
         // at all — so tab-based detection cannot see it even in principle, and the user scrolled
@@ -198,7 +188,7 @@ class InAppDetector @Inject constructor(
         // framework also returns nodes with these ids that the user cannot see.
         if (findsOnScreenPlayer(root, INSTAGRAM_CLIPS_VIEWER_IDS)) {
             logger.d("instagram clips viewer detected")
-            return Feature.REELS
+            return InAppFeature.REELS
         }
 
         // Use resource IDs for reliable tab detection. Instagram's bottom nav tabs:
@@ -208,8 +198,8 @@ class InAppDetector @Inject constructor(
         val activeTab = findActiveInstagramTab(root)
         logger.d("instagram active tab: $activeTab")
         return when (activeTab) {
-            "clips_tab" -> Feature.REELS
-            "search_tab" -> Feature.EXPLORE
+            "clips_tab" -> InAppFeature.REELS
+            "search_tab" -> InAppFeature.EXPLORE
             // Home is deliberately NOT a feature (#190, owner decision 2026-12-04): a Reels rule
             // covers the Reels tab and the full-screen player, not the Home feed with its inline
             // reels. Explicit null so Home never falls into the text fallback below.
@@ -263,13 +253,13 @@ class InAppDetector @Inject constructor(
     }
 
     /** Fallback text-based detection for older Instagram versions. */
-    private fun detectInstagramByText(root: AccessibilityNodeInfo): Feature? {
+    private fun detectInstagramByText(root: AccessibilityNodeInfo): InAppFeature? {
         val reelsNodes = root.findAccessibilityNodeInfosByText("Reels")
         if (reelsNodes.isNotEmpty()) {
             for (node in reelsNodes) {
                 if (node.isSelected || isInSelectedTab(node)) {
                     recycleNodes(reelsNodes)
-                    return Feature.REELS
+                    return InAppFeature.REELS
                 }
             }
         }
@@ -280,7 +270,7 @@ class InAppDetector @Inject constructor(
             for (node in exploreNodes) {
                 if (node.isSelected || isInSelectedTab(node)) {
                     recycleNodes(exploreNodes)
-                    return Feature.EXPLORE
+                    return InAppFeature.EXPLORE
                 }
             }
         }
@@ -289,14 +279,14 @@ class InAppDetector @Inject constructor(
         return null
     }
 
-    private fun detectYouTube(root: AccessibilityNodeInfo): Feature? {
+    private fun detectYouTube(root: AccessibilityNodeInfo): InAppFeature? {
         // Method 1: Check if Shorts tab is selected (user navigated via bottom tab)
         val shortsNodes = root.findAccessibilityNodeInfosByText("Shorts")
         if (shortsNodes.isNotEmpty()) {
             for (node in shortsNodes) {
                 if (node.isSelected || isInSelectedTab(node) || hasSelectedChild(node)) {
                     recycleNodes(shortsNodes)
-                    return Feature.SHORTS
+                    return InAppFeature.SHORTS
                 }
             }
         }
@@ -308,7 +298,7 @@ class InAppDetector @Inject constructor(
         )
         if (reelRecycler.isNotEmpty()) {
             recycleNodes(reelRecycler)
-            return Feature.SHORTS
+            return InAppFeature.SHORTS
         }
 
         // Method 3: Check for reel player page (another common Shorts container ID)
@@ -317,7 +307,7 @@ class InAppDetector @Inject constructor(
         )
         if (reelPlayer.isNotEmpty()) {
             recycleNodes(reelPlayer)
-            return Feature.SHORTS
+            return InAppFeature.SHORTS
         }
 
         return null

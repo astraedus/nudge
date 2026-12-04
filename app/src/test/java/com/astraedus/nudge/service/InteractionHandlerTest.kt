@@ -1,6 +1,7 @@
 package com.astraedus.nudge.service
 
 import android.view.accessibility.AccessibilityNodeInfo
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.events.A11yEventType
 import com.astraedus.nudge.domain.events.AccessibilityEventRecord
 import com.astraedus.nudge.domain.interaction.InteractionCounter
@@ -310,9 +311,9 @@ class InteractionHandlerTest {
         // surviving half of that claim — EXPLORE is not a feature we put a name to — is asserted
         // directly on noteDetectedFeature, where it now lives.
         enablePackage("com.instagram.android")
-        inAppDetector.featureToReturn = InAppDetector.Feature.EXPLORE
+        inAppDetector.featureToReturn = InAppFeature.EXPLORE
 
-        handler.noteDetectedFeature("com.instagram.android", InAppDetector.Feature.EXPLORE)
+        handler.noteDetectedFeature("com.instagram.android", InAppFeature.EXPLORE)
         scrollOnce("com.instagram.android")
 
         assertNull(tracker.snapshot("com.instagram.android").label)
@@ -561,7 +562,7 @@ class InteractionHandlerTest {
         scrollOnce("com.instagram.android")
         assertEquals("scrolls", overlayManager.visibleLabel)
 
-        handler.noteDetectedFeature("com.instagram.android", InAppDetector.Feature.REELS)
+        handler.noteDetectedFeature("com.instagram.android", InAppFeature.REELS)
 
         assertEquals("reels", overlayManager.visibleLabel)
     }
@@ -621,7 +622,7 @@ class InteractionHandlerTest {
     @Test
     fun `a null detection drops the caption at the next counted item`() {
         enablePackage("com.google.android.youtube")
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
         scrollOnce("com.google.android.youtube")
         assertEquals("shorts", overlayManager.visibleLabel)
 
@@ -649,11 +650,11 @@ class InteractionHandlerTest {
     @Test
     fun `a transient null between detections does not disturb the caption`() {
         enablePackage("com.google.android.youtube")
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
         scrollOnce("com.google.android.youtube")
 
         handler.noteDetectedFeature("com.google.android.youtube", null)
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
         scrollOnce("com.google.android.youtube")
 
         assertEquals("shorts", overlayManager.visibleLabel)
@@ -664,10 +665,10 @@ class InteractionHandlerTest {
     @Test
     fun `detecting a different feature switches the caption`() {
         enablePackage("com.google.android.youtube")
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
         scrollOnce("com.google.android.youtube")
 
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.REELS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.REELS)
         now += InteractionCounter.DEFAULT_HANDOVER_MS + 1
         scrollOnce("com.google.android.youtube", windowId = 2)
 
@@ -683,7 +684,7 @@ class InteractionHandlerTest {
     @Test
     fun `a counted item from a different scroll source drops the caption`() {
         enablePackage("com.google.android.youtube")
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
         // Binds the caption to the Shorts pager.
         scrollOnce("com.google.android.youtube", className = "com.google.android.youtube:reel_pager")
 
@@ -698,7 +699,7 @@ class InteractionHandlerTest {
     @Test
     fun `more items on the same scroll source keep the caption`() {
         enablePackage("com.google.android.youtube")
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
 
         repeat(4) { scrollOnce("com.google.android.youtube") }
 
@@ -718,7 +719,7 @@ class InteractionHandlerTest {
     @Test
     fun `a counted tap after a null detection also drops the caption`() {
         enablePackage("com.google.android.youtube")
-        handler.noteDetectedFeature("com.google.android.youtube", InAppDetector.Feature.SHORTS)
+        handler.noteDetectedFeature("com.google.android.youtube", InAppFeature.SHORTS)
         clickOnce("com.google.android.youtube")
         assertEquals("shorts", overlayManager.visibleLabel)
 
@@ -764,13 +765,13 @@ class InteractionHandlerTest {
     }
 
     private class FakeInAppDetector : InAppDetectorApi {
-        var featureToReturn: InAppDetector.Feature? = null
+        var featureToReturn: InAppFeature? = null
         var detectCallCount: Int = 0
 
         override fun detectFeature(
             packageName: String,
             rootNode: AccessibilityNodeInfo?
-        ): InAppDetector.Feature? {
+        ): InAppFeature? {
             detectCallCount++
             return featureToReturn
         }

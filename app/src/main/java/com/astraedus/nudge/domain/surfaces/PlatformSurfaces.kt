@@ -19,7 +19,7 @@ interface PlatformSurfaces {
     val packageName: String
 
     /**
-     * Feature key (matches `InAppDetector.Feature.key`, e.g. `"REELS"`) -> the bottom-nav tab that
+     * Feature key (matches `InAppFeature.key`, e.g. `"REELS"`) -> the bottom-nav tab that
      * opens it.
      *
      * Keyed by the feature string rather than by the enum because the enum lives in `service/` and

@@ -22,6 +22,7 @@ import com.astraedus.nudge.data.repository.DeviceGroupMembers
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.RedirectAppRepository
 import com.astraedus.nudge.data.repository.UsageRepository
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.block.BlockInForce
 import com.astraedus.nudge.domain.block.OverlayLifecycle
 import com.astraedus.nudge.domain.block.OverlayWindowMode
@@ -378,7 +379,7 @@ class BlockOverlayActivity : ComponentActivity() {
             packageName = packageName,
             appLabel = appLabel,
             featureKey = featureKey,
-            featureLabel = InAppDetector.Feature.entries.firstOrNull { it.key == featureKey }?.displayName,
+            featureLabel = InAppFeature.forKey(featureKey)?.displayName,
             webDomain = intent.getStringExtra(EXTRA_WEB_DOMAIN)
         )
         val dailyLimitSurface = if (dailyLimitSurfaceOnly) usageSubject.label else null

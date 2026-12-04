@@ -1,5 +1,6 @@
 package com.astraedus.nudge.service
 
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.domain.block.BlockLaunchGate
 import com.astraedus.nudge.domain.block.BlockLaunchGate.BlockIdentity
@@ -51,7 +52,7 @@ class DuplicateBlockLaunchReplayTest {
     private val ime = "com.google.android.inputmethod.latin"
 
     /** Derived, never retyped: what the detector reports for Shorts (rule (b)). */
-    private val shorts = InAppDetector.Feature.SHORTS.key
+    private val shorts = InAppFeature.SHORTS.key
 
     /** The bench fixture's rule: YouTube, whole app, a 5-second Delay. */
     private val rules = listOf(
