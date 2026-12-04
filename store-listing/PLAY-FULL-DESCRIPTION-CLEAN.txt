@@ -21,7 +21,7 @@ WHAT NUDGE CAN DO
 • Back up and restore your rules and settings to a file on your phone.
 
 WHY A PAUSE
-A hard lock is easy to switch off. A short, deliberate wait is enough to break the autopilot, and most people walk away.
+A hard lock is easy to switch off. A short, deliberate wait is often enough to break the autopilot, and Nudge shows you how often you walked away instead.
 
 PRIVACY YOU CAN CHECK
 Nudge declares no internet permission in its manifest, so it cannot connect to anything. There are no servers, no tracking and no data collection. Your rules and statistics stay on your device. The code is on GitHub (github.com/astraedus/nudge) under GPL-3.0, and the same app is on F-Droid.
