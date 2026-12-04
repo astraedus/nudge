@@ -1,13 +1,19 @@
 package com.astraedus.nudge.ui.gallery
 
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import androidx.core.app.ActivityOptionsCompat
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
@@ -332,10 +338,27 @@ class ScreenGalleryTest {
         }
     }
 
+    /**
+     * The mode picker registers a camera-permission launcher (Mirror), which needs an activity's
+     * result registry. There is no activity here, so it gets one that launches nothing.
+     */
     @Composable
     private fun editorSection(content: @Composable () -> Unit) {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            Column { content() }
+        CompositionLocalProvider(LocalActivityResultRegistryOwner provides NoActivityResults) {
+            Surface(color = MaterialTheme.colorScheme.background) {
+                Column { content() }
+            }
+        }
+    }
+
+    private object NoActivityResults : ActivityResultRegistryOwner {
+        override val activityResultRegistry = object : ActivityResultRegistry() {
+            override fun <I, O> onLaunch(
+                requestCode: Int,
+                contract: ActivityResultContract<I, O>,
+                input: I,
+                options: ActivityOptionsCompat?
+            ) = Unit
         }
     }
 
