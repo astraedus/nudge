@@ -371,7 +371,7 @@ private fun RemovedByYouSection(
 
 /** How and When, shown only while "Block these apps" is on. */
 @Composable
-private fun BlockingFields(
+internal fun BlockingFields(
     form: GroupRuleForm,
     onFormChange: ((GroupRuleForm) -> GroupRuleForm) -> Unit,
     dayStartMinute: Int,

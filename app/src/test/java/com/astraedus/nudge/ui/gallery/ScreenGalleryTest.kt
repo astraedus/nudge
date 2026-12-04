@@ -20,7 +20,12 @@ import com.astraedus.nudge.ui.overlay.HardBlockContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
 import com.astraedus.nudge.ui.redirect.RedirectAppBubbles
 import com.astraedus.nudge.ui.redirect.RedirectAppPickerBody
+import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.ui.screens.allapps.AllAppsForm
+import com.astraedus.nudge.ui.screens.allapps.HowAndWhen
 import com.astraedus.nudge.ui.screens.apps.AppListContent
+import com.astraedus.nudge.ui.screens.groups.BlockingFields
+import com.astraedus.nudge.ui.screens.groups.GroupRuleForm
 import com.astraedus.nudge.ui.screens.home.HomeContent
 import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationFields
 import com.astraedus.nudge.ui.screens.nuke.NukeStatusCard
@@ -261,6 +266,76 @@ class ScreenGalleryTest {
     private fun nukeCard(content: @Composable () -> Unit) {
         Surface(color = MaterialTheme.colorScheme.background) {
             Column(Modifier.padding(16.dp)) { content() }
+        }
+    }
+
+    // The How / When block of the two "many apps" editors. Both are drawn here so that sharing
+    // one implementation between them can be proved not to move a pixel in either.
+
+    @Test
+    fun allAppsEditor_howAndWhen_delay_daysTimes_light() = snapshot(dark = false) {
+        editorSection {
+            HowAndWhen(
+                form = AllAppsForm(mode = BlockMode.DELAY, waitSeconds = 30, scheduled = true),
+                onFormChange = {},
+                dayStartMinute = 4 * 60,
+                startsAtNextUnlock = false,
+                onDayStartMinuteChange = {}
+            )
+        }
+    }
+
+    @Test
+    fun allAppsEditor_howAndWhen_hardBlock_allTime_dark() = snapshot(dark = true) {
+        editorSection {
+            HowAndWhen(
+                form = AllAppsForm(mode = BlockMode.HARD_BLOCK),
+                onFormChange = {},
+                dayStartMinute = 4 * 60,
+                startsAtNextUnlock = false,
+                onDayStartMinuteChange = {}
+            )
+        }
+    }
+
+    @Test
+    fun groupEditor_blockingFields_dailyLimit_firstUnlock_light() = snapshot(dark = false) {
+        editorSection {
+            BlockingFields(
+                form = GroupRuleForm(
+                    mode = BlockMode.DELAY,
+                    waitSeconds = 15,
+                    dailyLimitEnabled = true,
+                    dailyLimitMinutes = 30,
+                    firstUnlock = true,
+                    firstUnlockMinutes = 30,
+                    scheduleDays = GroupRuleForm.ALL_DAYS
+                ),
+                onFormChange = {},
+                dayStartMinute = 4 * 60,
+                startsAtNextUnlock = true,
+                onDayStartMinuteChange = {}
+            )
+        }
+    }
+
+    @Test
+    fun groupEditor_blockingFields_hold_daysTimes_dark() = snapshot(dark = true) {
+        editorSection {
+            BlockingFields(
+                form = GroupRuleForm(mode = BlockMode.HOLD, waitSeconds = 5, scheduled = true),
+                onFormChange = {},
+                dayStartMinute = 4 * 60,
+                startsAtNextUnlock = false,
+                onDayStartMinuteChange = {}
+            )
+        }
+    }
+
+    @Composable
+    private fun editorSection(content: @Composable () -> Unit) {
+        Surface(color = MaterialTheme.colorScheme.background) {
+            Column { content() }
         }
     }
 

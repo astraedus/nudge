@@ -205,7 +205,7 @@ fun AllAppsEditorScreen(
 
 /** How (the mode, and its wait when it has one) and When (all the time, days/times, first unlock). */
 @Composable
-private fun HowAndWhen(
+internal fun HowAndWhen(
     form: AllAppsForm,
     onFormChange: ((AllAppsForm) -> AllAppsForm) -> Unit,
     dayStartMinute: Int,
