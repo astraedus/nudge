@@ -1,0 +1,2 @@
+• A Reels rule no longer fires on Instagram's Home feed. It covers the Reels tab and full-screen reels only.
+• A daily limit on Reels, Shorts or websites now counts only the time spent there. When it runs out, only that part is blocked; the rest of the app or browser stays open.

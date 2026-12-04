@@ -2,7 +2,7 @@
 
 All notable changes to Nudge are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.34.0] - 2026-12-04
 
 ### Changed
 - **A Reels rule no longer covers Instagram's Home feed.** It now covers only the Reels tab and the full-screen Reels player (opened from anywhere); Home, even with reels playing in the feed, is left alone. (#190)
