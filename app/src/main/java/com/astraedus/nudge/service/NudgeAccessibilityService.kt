@@ -8,7 +8,6 @@ import android.os.Looper
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import android.view.accessibility.AccessibilityWindowInfo
 import com.astraedus.nudge.BuildConfig
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.preferences.NudgePreferences
@@ -63,11 +62,7 @@ import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.ui.lock.StrictModeGuardActivity
 import com.astraedus.nudge.ui.overlay.BlockOverlayActivity
 import com.astraedus.nudge.ui.overlay.PipEscapeActivity
-import com.astraedus.nudge.domain.windows.FloatingCoverEffect
 import com.astraedus.nudge.domain.windows.FloatingVerdict
-import com.astraedus.nudge.domain.windows.FloatingWindowCover
-import com.astraedus.nudge.domain.windows.FloatingWindowSettle
-import com.astraedus.nudge.domain.windows.WindowBounds
 import com.astraedus.nudge.domain.windows.WindowKind
 import com.astraedus.nudge.domain.windows.WindowSnapshot
 import com.astraedus.nudge.util.CrashSafeScope
@@ -202,7 +197,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             imePackages = { devicePackages.inputMethodPackages },
             frameworkPackage = FRAMEWORK_PACKAGE,
             awarenessOverlayClassNames = AwarenessOverlayWindow.CLASS_NAMES,
-            windows = { windowSnapshot }
+            windows = { floatingWindows.snapshot }
         )
     }
 
@@ -699,54 +694,23 @@ class NudgeAccessibilityService : AccessibilityService() {
     @Volatile private var pipEscapePromptedCached: Set<String> = emptySet()
 
     /**
-     * The accessibility window list, as of the last window-change event (issues #76, #71, and #19's
-     * picture-in-picture before them). Null until first read, and whenever the read fails: every
-     * consumer treats null as "no window evidence", i.e. the behaviour this service had before.
-     * Main thread writes; the classifier and the launch site read.
+     * The accessibility window list and everything decided from it about floating windows (#71,
+     * #119): the throttled read, the settle history and the cover. See [FloatingWindows].
      */
-    @Volatile private var windowSnapshot: WindowSnapshot? = null
-
-    /** Builds [windowSnapshot]; owns the per-window owner cache. Main thread only. */
-    private val windowSnapshotReader by lazy {
-        WindowSnapshotReader(readRawWindows = ::readRawWindows, readDisplaySize = ::readDisplaySize)
-    }
-
-    /** Main-thread only: when [windowSnapshot] was last read, for the `WINDOWS_CHANGED` throttle. */
-    private var lastWindowReadAt: Long = WindowSnapshotReader.NEVER
-    private var trailingWindowReadPosted = false
-    private var lastWindowDescription: String? = null
-    private val windowReadHandler by lazy { Handler(Looper.getMainLooper()) }
-
-    /**
-     * How long each package has been floating-sized (issue #119). Fed on every window read, before
-     * [windowSnapshot] is published, and asked by every floating decision: one window list cannot
-     * tell a floating window from a fullscreen app still animating into place.
-     */
-    private val floatingSettle = FloatingWindowSettle()
-
-    /**
-     * A blocked package that was floating-SIZED when its block launched but not yet settled
-     * (#119). The ordinary overlay went up instead; [confirmPendingFloating] re-reads the window
-     * list once the window has had time to settle and adds the #71 cover only if it really is a
-     * floating window. Written from the launch path (background) and the main thread.
-     */
-    @Volatile private var pendingFloatingTarget: String? = null
-    private val confirmPendingFloatingRead = Runnable { refreshWindowState(force = true) }
-
-    /**
-     * The cover over a blocked app's floating window (issue #71). A plain instance rather than an
-     * injected singleton: it has one owner, this service, and needs this service's context and its
-     * global BACK action.
-     */
-    private val floatingCover by lazy {
-        FloatingWindowCoverManager(
+    private val floatingWindows: FloatingWindows by lazy {
+        FloatingWindows(
+            service = this,
+            log = log,
             logger = entryPoint.nudgeLogger(),
-            onCloseRequested = {
-                log.i("floating cover close requested, pressing BACK")
-                performGlobalAction(GLOBAL_ACTION_BACK)
-            }
+            handler = windowReadHandler,
+            grantAlive = ::grantAliveFor,
+            isBlockOverlayActive = { isOverlayActive },
+            onWindowsRead = ::refreshPipOnlyPackages
         )
     }
+
+    /** Main-thread posts that follow the window list: trailing reads and the overlay arrival check. */
+    private val windowReadHandler by lazy { Handler(Looper.getMainLooper()) }
 
     /**
      * Packages whose ONLY presence on screen is a floating picture-in-picture window (issue #19).
@@ -1053,101 +1017,6 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * The Android half of [WindowSnapshotReader]: the raw window list. Throws on failure; the reader
-     * turns that into "no snapshot".
-     *
-     * Owners are resolved lazily through [RawWindow.resolvePackage] and only for application
-     * windows the reader has not seen before (`getRoot` is a binder read per window).
-     * `isInPictureInPictureMode` is API 26, the minSdk.
-     */
-    private fun readRawWindows(): List<RawWindow> = windows.orEmpty().map { window ->
-        val rect = android.graphics.Rect()
-        window.getBoundsInScreen(rect)
-        RawWindow(
-            windowId = window.id,
-            kind = when (window.type) {
-                AccessibilityWindowInfo.TYPE_APPLICATION -> WindowKind.APPLICATION
-                AccessibilityWindowInfo.TYPE_INPUT_METHOD -> WindowKind.INPUT_METHOD
-                AccessibilityWindowInfo.TYPE_SYSTEM -> WindowKind.SYSTEM
-                AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY -> WindowKind.ACCESSIBILITY_OVERLAY
-                else -> WindowKind.OTHER
-            },
-            isActive = window.isActive,
-            isFocused = window.isFocused,
-            isPictureInPicture = window.isInPictureInPictureMode,
-            bounds = WindowBounds(rect.left, rect.top, rect.right, rect.bottom),
-            resolvePackage = { window.root?.packageName?.toString() }
-        )
-    }
-
-    /** The physical display size in the CURRENT orientation, or null if it cannot be read. */
-    @Suppress("DEPRECATION")
-    private fun readDisplaySize(): Pair<Int, Int>? {
-        val wm = getSystemService(WINDOW_SERVICE) as? android.view.WindowManager ?: return null
-        return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            val b = wm.maximumWindowMetrics.bounds
-            b.width() to b.height()
-        } else {
-            val p = android.graphics.Point()
-            wm.defaultDisplay.getRealSize(p)
-            p.x to p.y
-        }.takeIf { it.first > 0 && it.second > 0 }
-    }
-
-    /**
-     * Re-read the window list and run everything that hangs off it: picture-in-picture (#19) and
-     * the floating-window cover (#71). The classifier reads the result on this same event.
-     *
-     * @param force re-read even inside the throttle. True for `TYPE_WINDOW_STATE_CHANGED`: the
-     *   platform recomputes the window list right before dispatching that event, so a fresh read is
-     *   the only one guaranteed to show the window it is about (the classifier's evidence depends on
-     *   it). `TYPE_WINDOWS_CHANGED` arrives in bursts, so it is throttled, with ONE trailing read so
-     *   the last change of a burst (a floating window closing) is never missed.
-     */
-    private fun refreshWindowState(force: Boolean) {
-        val now = android.os.SystemClock.uptimeMillis()
-        if (!WindowSnapshotReader.shouldRead(force, lastWindowReadAt, now)) {
-            if (!trailingWindowReadPosted) {
-                trailingWindowReadPosted = true
-                windowReadHandler.postDelayed({
-                    trailingWindowReadPosted = false
-                    refreshWindowState(force = true)
-                }, WindowSnapshotReader.THROTTLE_MS)
-            }
-            return
-        }
-        lastWindowReadAt = now
-        val snapshot = windowSnapshotReader.read()
-        // Observed BEFORE it is published, so any snapshot a floating decision reads has a history.
-        floatingSettle.observe(snapshot, now)
-        windowSnapshot = snapshot
-        val description = WindowSnapshotReader.describe(snapshot)
-        if (description != lastWindowDescription) {
-            lastWindowDescription = description
-            log.d("windows changed $description")
-        }
-        refreshPipOnlyPackages(snapshot)
-        maintainFloatingCover(snapshot)
-        confirmPendingFloating(snapshot, now)
-    }
-
-    /**
-     * Keep the floating-window cover honest after the window list changed (issue #71): move it with
-     * the window, and take it off when the window is gone or fullscreen, or the user has earned
-     * their way in. Decided by [FloatingWindowCover.maintain]; nothing here re-states the rule.
-     */
-    private fun maintainFloatingCover(snapshot: WindowSnapshot?) {
-        val covered = floatingCover.coveredPackage() ?: return
-        val effect = FloatingWindowCover.maintain(
-            snapshot = snapshot,
-            covered = covered,
-            shownBounds = floatingCover.shownBounds(),
-            grantAlive = grantAliveFor(covered)
-        )
-        floatingCover.apply(effect)
-    }
-
-    /**
      * Has the user earned their way into [packageName] (a completed delay, or the daily emergency
      * pass)? Read-only: unlike [grantLetsThrough] this launches nothing. Nuke skips every grant, so a
      * nuked package never has one here either.
@@ -1159,99 +1028,6 @@ class NudgeAccessibilityService : AccessibilityService() {
         if (isNukedNow(packageName)) return false
         return passthroughEarned(packageName, entryPoint.passthroughManager()) ||
             entryPoint.emergencyPassManager().isPassActive(packageName)
-    }
-
-    /**
-     * The settled floating verdict for [packageName] against the current window list (#119). Every
-     * floating decision in this service goes through here, never through a bare
-     * `WindowSnapshot.isFloating`: one list cannot tell a floating window from a launch animation.
-     */
-    private fun floatingVerdictFor(packageName: String, snapshot: WindowSnapshot? = windowSnapshot): FloatingVerdict =
-        floatingSettle.verdict(
-            snapshot = snapshot,
-            packageName = packageName,
-            nowMs = android.os.SystemClock.uptimeMillis(),
-            covered = floatingCover.coveredPackage() == packageName
-        )
-
-    /**
-     * A block is about to be shown for [targetPackage]. If it is FLOATING (issue #71), the overlay
-     * alone cannot block it: cover the window, and press BACK on it once while it holds focus.
-     *
-     * Only once the window has SETTLED at a floating size (#119). A window that is merely
-     * floating-sized right now may be a fullscreen app caught mid-launch-animation, and BACK on that
-     * destroys the activity the user is waiting to enter. That case gets the ordinary overlay, and
-     * [confirmPendingFloating] adds the cover later if the window turns out to be floating after all.
-     *
-     * @return true when the target is floating, so the caller can skip relaunching an overlay that
-     *   is already up underneath it.
-     */
-    private fun coverIfFloating(targetPackage: String): Boolean {
-        val snapshot = windowSnapshot
-        val bounds = when (val verdict = floatingVerdictFor(targetPackage, snapshot)) {
-            FloatingVerdict.NotFloating -> return false
-            is FloatingVerdict.Unsettled -> {
-                deferFloatingCover(targetPackage, verdict)
-                return false
-            }
-            is FloatingVerdict.Settled -> verdict.bounds
-        }
-        // BACK FIRST, before the cover and before any overlay launch: it goes to the window with
-        // input focus, and the overlay activity will take focus the moment it starts. Pressed on
-        // the overlay instead, BACK would read as a walk-away.
-        FloatingWindowCover.backTarget(snapshot, targetPackage, floatingCover.backPressedWindows())?.let { id ->
-            floatingCover.noteBackPressed(id)
-            log.i("floating window blocked, pressing BACK once package=$targetPackage window=$id")
-            performGlobalAction(GLOBAL_ACTION_BACK)
-        }
-        floatingCover.apply(FloatingCoverEffect.Show(targetPackage, bounds))
-        return true
-    }
-
-    /**
-     * [targetPackage] is floating-sized but unsettled: block it as fullscreen now, and re-read the
-     * window list once it has had time to settle. Safe from any thread (Handler posts are).
-     */
-    private fun deferFloatingCover(targetPackage: String, verdict: FloatingVerdict.Unsettled) {
-        pendingFloatingTarget = targetPackage
-        log.i(
-            "floating-sized window not settled, blocking as fullscreen package=$targetPackage " +
-                "bounds=${verdict.bounds.width}x${verdict.bounds.height} recheckInMs=${verdict.recheckInMs}"
-        )
-        windowReadHandler.removeCallbacks(confirmPendingFloatingRead)
-        windowReadHandler.postDelayed(confirmPendingFloatingRead, verdict.recheckInMs)
-    }
-
-    /**
-     * Settle the question [deferFloatingCover] left open, on every window read until it is answered.
-     *
-     *  - No longer floating: it was a fullscreen app animating in (#119's Clock, which our own overlay
-     *    then occluded). The ordinary overlay was the right block. Nothing to do.
-     *  - Still unsettled: ask again later.
-     *  - Settled: it is a real floating window (#71). Cover it, if its block is still up and the
-     *    user has not earned their way in meanwhile.
-     */
-    private fun confirmPendingFloating(snapshot: WindowSnapshot?, nowMs: Long) {
-        val target = pendingFloatingTarget ?: return
-        when (val verdict = floatingSettle.verdict(snapshot, target, nowMs)) {
-            FloatingVerdict.NotFloating -> {
-                pendingFloatingTarget = null
-                log.i("floating-sized window settled as not floating package=$target")
-            }
-            is FloatingVerdict.Unsettled -> {
-                windowReadHandler.removeCallbacks(confirmPendingFloatingRead)
-                windowReadHandler.postDelayed(confirmPendingFloatingRead, verdict.recheckInMs)
-            }
-            is FloatingVerdict.Settled -> {
-                pendingFloatingTarget = null
-                if (isOverlayActive && !grantAliveFor(target)) {
-                    log.i("floating-sized window settled as floating, covering package=$target")
-                    coverIfFloating(target)
-                } else {
-                    log.d("floating window settled with no live block package=$target")
-                }
-            }
-        }
     }
 
     /**
@@ -1420,7 +1196,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         entryPoint.counterOverlayManager().setServiceContext(this)
         entryPoint.timeRemainingOverlayManager().setServiceContext(this)
         entryPoint.tabCoverOverlayManager().setServiceContext(this)
-        floatingCover.setServiceContext(this)
+        floatingWindows.cover.setServiceContext(this)
 
         val passthrough = entryPoint.passthroughManager()
         passthroughManagerInstance = passthrough
@@ -1829,7 +1605,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         // moved (issue #71). The window list is the one thing it is evidence about, so read it
         // first. Not a return, and nothing is classified from it: there is no package to classify.
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED && event.packageName == null) {
-            refreshWindowState(force = false)
+            floatingWindows.refresh(force = false)
         }
         val packageName = event.packageName?.toString() ?: return
 
@@ -1871,7 +1647,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         // a `TYPE_WINDOW_STATE_CHANGED` always re-reads: the platform recomputes the list right
         // before dispatching one, so only a fresh read shows the window this event is about.
         if (record.type.isWindowChange) {
-            refreshWindowState(force = record.type == A11yEventType.WINDOW_STATE_CHANGED)
+            floatingWindows.refresh(force = record.type == A11yEventType.WINDOW_STATE_CHANGED)
         }
 
         // CLASSIFY ONCE, AND APPLY THE SITTING ONCE, AHEAD OF EVERY EARLY RETURN BELOW.
@@ -1941,7 +1717,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             // back in over the overlay is floating-sized for a few frames; reading that as "not a
             // bypass" would leave the user in the app with the overlay gone and the flag still up.
             val floating = signal is ForegroundSignal.AppWindow &&
-                floatingVerdictFor(signal.packageName) is FloatingVerdict.Settled
+                floatingWindows.verdictFor(signal.packageName) is FloatingVerdict.Settled
             if (entryPoint.blockLaunchGuard().isGenuineBypass(record.type, signal, floating)) {
                 markOverlayInactive()
                 log.i(
@@ -2892,7 +2668,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             entryPoint.tabCoverOverlayManager().hide()
             // Same reasoning for the floating-window cover (issue #71). After a screen-off the
             // window may still be there; the next touch on it re-evaluates and re-covers it.
-            floatingCover.hide()
+            floatingWindows.cover.hide()
         } catch (e: Exception) {
             log.w("overlay hide-all failed", e)
         }
@@ -3497,7 +3273,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         // block for it is a cover over its window. Asked here, at the one launch site, so every
         // kind of block (rule, cooldown, daily limit, web) gets it. Ahead of the gate on purpose:
         // the cover must go up even when the gate refuses a duplicate launch.
-        if (coverIfFloating(targetPackage) && isOverlayActive) {
+        if (floatingWindows.coverIfFloating(targetPackage) && isOverlayActive) {
             // The overlay is already on screen underneath. Relaunching it would only re-deliver it
             // (the visible "refresh" in the report) and claim a confrontation nobody walked into.
             log.i(
@@ -3768,7 +3544,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             is BlockDecision.Allow -> {
                 // The rules no longer block it (a rule turned off, a schedule ended): a cover left
                 // over its floating window would be a block nothing asked for (issue #71).
-                floatingCover.hideIfCovering(web?.browserPackage ?: packageName)
+                floatingWindows.cover.hideIfCovering(web?.browserPackage ?: packageName)
                 entryPoint.usageRepository().logEvent(
                     UsageEvent(packageName = packageName)
                 )
@@ -4045,13 +3821,11 @@ class NudgeAccessibilityService : AccessibilityService() {
             entryPoint.timeRemainingOverlayManager().clearServiceContext()
         }
         teardown.step("clear_tab_cover_overlay") { entryPoint.tabCoverOverlayManager().clearServiceContext() }
-        teardown.step("clear_floating_cover") { floatingCover.clearServiceContext() }
+        teardown.step("clear_floating_cover") { floatingWindows.cover.clearServiceContext() }
         // A trailing WINDOWS_CHANGED read may still be queued; it must not run against a dead service.
         teardown.step("cancel_window_reads") {
             windowReadHandler.removeCallbacksAndMessages(null)
-            trailingWindowReadPosted = false
-            pendingFloatingTarget = null
-            floatingSettle.reset()
+            floatingWindows.reset()
         }
         teardown.step("clear_passthrough_instance") { passthroughManagerInstance = null }
         teardown.step("disable_grayscale") {
