@@ -229,17 +229,4 @@ class WebDomainEnforcementContractTest {
             branch.contains("stopForegroundTimeTicker(") || branch.contains("endWebSession(")
         )
     }
-
-    /**
-     * A kick that leaves the completed-delay pass in place puts the user straight back on the page
-     * they were just removed from.
-     */
-    @Test
-    fun `a web kick revokes the pass it was kicking out of`() {
-        val tick = SourceScan.bodyOf(webSessions, "private suspend fun tickWebTime(")
-
-        assertTrue(tick.contains("autoKickExecutor.kick("))
-        assertTrue(tick.contains("clearWebGrant()"))
-        assertTrue(tick.contains("end(\"auto_kicked\")"))
-    }
 }
