@@ -66,11 +66,16 @@ Nudge is open source, requests zero internet permissions, and keeps all your dat
 ### Core blocking
 
 - **Delay-to-open** -- Before opening a blocked app, you wait through a breathing exercise or countdown timer. Not a hard lock -- a moment of friction that breaks the autopilot habit loop. This is the feature no other open-source blocker has.
+- **Hold to open** -- The same wait as Delay, but the clock only runs while you keep a finger on the screen. Let go and it starts over.
 - **Hard blocking** -- Completely block apps you don't want to access at all.
 - **Mirror mode** -- Instead of a block screen, the wait shows you your own face through the front camera. Same wait times and exits as Delay. Preview only, never recorded or saved; without the camera it falls back to the normal countdown.
 - **Camera on block screens** -- An optional switch in Settings puts your front camera behind every block screen, so you see yourself instead of a plain screen when you get kept out.
-- **Daily time budgets** -- Allow 30 minutes of Instagram per day, then block. You choose the limit.
+- **Daily time budgets** -- Allow 30 minutes of Instagram per day, then block. You choose the limit. A limit counts only the time on what it targets: a Reels limit counts Reels time and blocks only Reels, a website's limit counts time on that website.
+- **Website blocking** -- Rules for sites in your browser, with the same block modes and daily limits, plus a bundled content filter with strict keyword matching that you can tune with your own allowed and blocked words.
 - **App groups** -- Create a "Social Media" group, configure once, apply to all.
+- **Redirect apps** -- Pick up to four apps you would rather be using (a to-do list, Wikipedia). They sit as bubbles on every block screen, one tap away.
+- **Usage line** -- The countdown screens say how long you have used the app today ("You've used Instagram for 1h 12m today").
+- **Daily two-minute pass** -- A once-a-day "Use for 2 minutes" button on a block screen, for the moment you really need the app. It never appears while Strict Mode is on.
 
 ### In-app feature blocking
 
@@ -78,18 +83,24 @@ Block addictive feeds without blocking the whole app:
 - **YouTube Shorts** -- block the Shorts feed, keep everything else
 - **Instagram Reels** -- block the Reels player wherever it opens (Reels tab, a reel from a DM or the feed, a profile, Explore), keep DMs and posts. Where Nudge can read Instagram's active tab, Explore rules work and the Reels tab is detected; the Home feed is not treated as Reels. On some newer devices and builds it can't, and only the full-screen Reels viewer is detected ([#18](https://github.com/astraedus/nudge/issues/18))
 - **TikTok For You** -- block the algorithm, keep the app
+- **Tab Vanish** -- while a Reels rule is hard-blocking, Nudge covers Instagram's Reels tab, so there is nothing to tap
 
 Uses Accessibility Service to detect in-app navigation to these screens.
 
 ### Smart features
 
-- **Schedule rules** -- Block apps on specific days and times (e.g. block social media 9-5 on weekdays). Supports overnight schedules that span midnight.
+- **Schedule rules** -- Block apps on specific days and times (e.g. block social media 9-5 on weekdays), overnight across midnight, or for a set time after your first unlock of the day.
+- **Nuke Mode** -- A separate list of apps that do not open at all while it is on: no delay, no daily pass. You turn it off by scanning a QR code or barcode you keep somewhere inconvenient. Save lists as named profiles, and lock the code away for a set time, up to 7 days. A typed emergency code always works.
+- **Strict Mode** -- Anything that weakens your protection (turning Nudge off, deleting a rule, shortening a delay) needs a random unlock code first. Adding protection is never gated.
+- **Phone nudge and usage reminders** -- Optional. A full-screen pause after a long stretch on your phone, and a gentle per-app notification after N minutes in one sitting.
+- **Bounce check-in** -- Optional. If you hit a few blocks in a row and hop between apps, one notification asks if you want a break.
+- **Home-screen widgets** -- Today at a glance, most-blocked apps this week, and a Protection switch that shows when blocking has stopped.
 - **Interaction counter** -- Floating overlay showing reels/shorts scrolled per session. Escalating colors warn you as the count rises.
 - **Auto-kick** -- Automatically sends you home after N scrolls. Configurable threshold with cooldown.
 - **Grayscale mode** -- Force your screen to grayscale to make apps less appealing.
 - **Motivational messages** -- Rotating messages on overlay screens to reinforce your intent.
 - **"Walked Away" tracking** -- Every time you choose to leave instead of waiting, Nudge counts it.
-- **Export/Import** -- Back up your rules and share configurations.
+- **Export/Import** -- Back up your rules, settings and history to a file on your phone, and share configurations.
 
 ### Dashboard
 
@@ -183,9 +194,9 @@ No internet permission. No contacts. No location. No storage. The camera is used
 - [x] Usage stats dashboard with charts
 - [x] Export/import rules
 - [x] Grayscale mode
-- [ ] QR code unlock (physical friction)
+- [x] QR code unlock (physical friction): Nuke Mode
 - [ ] NFC tag unlock
-- [ ] Widget support
+- [x] Widget support
 
 ## Contributing
 

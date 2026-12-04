@@ -1,17 +1,29 @@
-App blockers ask for Accessibility Service permissions — the most powerful permission on Android. It can see everything on your screen. Most app blockers are closed-source with vague privacy policies. Nudge is different.
+Nudge is a free, open-source app blocker for Android. It puts a short pause between you and the apps you open on autopilot: Instagram Reels, YouTube Shorts, TikTok, games, news, any website. Built by someone with ADHD, for the moment before you start doomscrolling.
 
-Nudge is open source, requests zero internet permissions, and keeps all your data on your device. No analytics. No telemetry. No data leaving your phone. Ever.
+Blockers use Accessibility Service, the most powerful permission on Android: it can see what is on your screen. Nudge uses it only to notice which app or screen is open, and it has no internet permission at all, so nothing can leave your phone. No ads, no analytics, no account.
 
-Features:
-* Delay-to-open — wait through a breathing exercise or countdown before opening distracting apps
-* Hard blocking — completely block apps you don't want to access
-* Daily time budgets — allow 30 minutes of Instagram per day, then block
-* App groups — create a "Social Media" group, configure once, apply to all
-* Schedule-based rules — block social media 9-5 on weekdays
-* In-app blocking — block Instagram Reels and YouTube Shorts without blocking the whole app
-* Grayscale mode — make blocked apps less appealing by forcing grayscale display
-* Usage stats — see where your screen time actually goes
+WHAT NUDGE CAN DO
+• Delay to open: wait through a countdown or a breathing exercise before a blocked app opens, or tap "I changed my mind" and walk away.
+• Hold to open: keep your finger on the screen for the whole wait. Let go and it starts over.
+• Hard block: the app does not open.
+• Daily time limits: allow 30 minutes of Instagram a day, then block it. A limit counts only the time on what it targets, so a Reels limit counts Reels, not your messages.
+• Block Reels, YouTube Shorts and TikTok's For You feed without blocking the whole app. Instagram Home and messages stay usable.
+• Block websites in your browser, with their own limits, plus a keyword filter you can tune with your own allowed and blocked words.
+• Schedules: block social media 9 to 5 on weekdays, overnight, or for a set time after your first unlock of the day.
+• App groups: make a "Social media" group once and apply one rule to all of it.
+• Nuke mode: a separate list of apps that do not open at all until you scan a code you keep somewhere inconvenient. You can lock the code away for a set time, up to 7 days.
+• Strict Mode: anything that weakens your protection (turning Nudge off, deleting a rule, shortening a delay) needs a random unlock code first.
+• Mirror mode: the wait shows your own face on the front camera instead of a block screen. Never recorded or saved.
+• Redirect apps: put up to four apps you would rather use, like a to-do list or Wikipedia, on every block screen, one tap away.
+• A line on the countdown screen: "You've used Instagram for 1h 12m today".
+• Optional phone nudge and usage reminders: a pause after a long stretch on your phone.
+• Grayscale mode, a once-a-day two-minute pass for the times you really need an app, home-screen widgets, and stats on where your time goes.
+• Back up and restore your rules and settings to a file on your phone.
 
-The delay/breathing modes are the core idea. They don't lock you out — they insert a moment of intentional friction that breaks the automatic habit loop driving most mindless phone usage.
+WHY A PAUSE
+A hard lock is easy to switch off. A short, deliberate wait is enough to break the autopilot, and most people walk away.
 
-Zero internet permission is declared in the manifest — verifiable, not a promise.
+PRIVACY YOU CAN CHECK
+Nudge declares no internet permission in its manifest, so it cannot connect to anything. There are no servers, no tracking and no data collection. Your rules and statistics stay on your device. The code is on GitHub (github.com/astraedus/nudge) under GPL-3.0, and the same app is on F-Droid.
+
+Nudge is free, with no ads and no subscription.
