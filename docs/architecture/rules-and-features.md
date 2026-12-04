@@ -23,6 +23,14 @@ Covers what a *rule* can express beyond a plain block: schedules, in-app feature
   `BlockRule.keepPassOnShortTrips` (DB 12->13), read off the rule that DECIDED the block like `tabVanish`, carried by
   the grant into the sitting. Off is the shipped behaviour exactly. Mechanism, the device capture and why it is
   per rule: `accessibility-event-pipeline.md`, "Per-rule opt-in: a launcher window as an ABSENCE".
+- **What a daily limit counts (#190)** — the time on what its rule targets, and once spent it blocks only that.
+  `domain/usage/LimitScope` is the one definition, four cases: a rule on in-app features counts those features; a
+  rule set directly on a browser counts only its websites; an app rule with "Block the whole app" off and features
+  turned on below counts those features (read off the sibling feature rows the editor writes); everything else
+  (whole app blocked, groups, All apps) counts the whole app from UsageStats as before. A rule's websites always add
+  their time. The editor's Daily Time Limit info is `UnifiedAppConfigState.dailyLimitInfo`, which says the same four
+  cases in plain words; `DailyLimitInfoTest` checks it against `LimitScope.of` over every combination the editor saves.
+  Counting and storage: "Daily limits count only what they target, #190" in `counter-overlay-and-autokick.md`.
 - **Rule editor UX** — info tooltips on all sections, block mode descriptions, per-app rules summary with enable/disable.
   `UnifiedAppConfigScreen` is the only per-app editor (the old `RuleEditorScreen` was deleted). Its reusable, stateless
   pieces live in `ui/components/rule/`: `InfoButton`, `TimeSelector`, `BlockModePicker` (+ `BLOCKING_MODES`),
