@@ -1104,6 +1104,30 @@ class NudgeAccessibilityService : AccessibilityService() {
         entryPoint.tabCoverOverlayManager().setServiceContext(this)
         floatingWindows.cover.setServiceContext(this)
 
+        buildHandlers()
+
+        log.i("accessibility service connected")
+
+        // Track the active keyboard so its window events are recognised as transient (issue #5),
+        // and keep it fresh if the user switches keyboards.
+        devicePackages.refreshCurrentImePackage()
+
+        // Which packages are the home screen — needed to tell "the user went home" (clears
+        // passthrough) apart from the rest of SYSTEM_PACKAGES (transient, must not clear).
+        devicePackages.refreshLauncherPackagesIfStale(System.currentTimeMillis())
+        devicePackages.observeKeyboardSettings()
+
+        registerReceivers()
+        phoneNudge.registerCameraCallback()
+
+        startStateCollectors()
+    }
+
+    /**
+     * Build the handlers that need a connected service. Each is a `lateinit` field, so anything
+     * [onDestroy] can reach must ask `isInitialized` first (ServiceTeardownContractTest).
+     */
+    private fun buildHandlers() {
         val passthrough = entryPoint.passthroughManager()
         passthroughManagerInstance = passthrough
 
@@ -1210,18 +1234,13 @@ class NudgeAccessibilityService : AccessibilityService() {
             logger = entryPoint.nudgeLogger(),
             autoKickExecutor = autoKickExecutor
         )
+    }
 
-        log.i("accessibility service connected")
-
-        // Track the active keyboard so its window events are recognised as transient (issue #5),
-        // and keep it fresh if the user switches keyboards.
-        devicePackages.refreshCurrentImePackage()
-
-        // Which packages are the home screen — needed to tell "the user went home" (clears
-        // passthrough) apart from the rest of SYSTEM_PACKAGES (transient, must not clear).
-        devicePackages.refreshLauncherPackagesIfStale(System.currentTimeMillis())
-        devicePackages.observeKeyboardSettings()
-
+    /**
+     * Register the runtime broadcast receivers. Each registration fails on its own: one that cannot
+     * register must not take the others, or the connect, with it.
+     */
+    private fun registerReceivers() {
         // Backlog F5: a completed delay must not survive a locked phone. Registered here rather
         // than in the manifest because ACTION_SCREEN_OFF is a protected broadcast the system only
         // delivers to runtime-registered receivers.
@@ -1262,8 +1281,10 @@ class NudgeAccessibilityService : AccessibilityService() {
             // Degrades to re-arming at the next rule change, screen-on or boundary, never to a block.
             log.w("failed to register time change receiver", e)
         }
-        phoneNudge.registerCameraCallback()
+    }
 
+    /** Start the collectors that keep the service's cached settings and rule state current. */
+    private fun startStateCollectors() {
         // The first-unlock stamp can move AFTER the app in front was already decided: the app opened
         // straight after an unlock can be evaluated before the DataStore write returns, and after a
         // reboot the fallback writes on the same event that evaluates. When the stamp the evaluator
