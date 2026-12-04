@@ -274,14 +274,15 @@ check "grant off entirely: unbound" \
 # ─── 7. group-limit-midsession (#146): the case is real, cleans up, and tests the right app ────
 echo "group-limit-midsession:"
 # daily_usage_ms <pkg> serves both mid-session cases. The oracle for "the budget is the member's
-# OWN" is that two packages' evaluation lines interleave in one capture and each is read separately.
+# OWN" is that two packages' `limits` lines interleave in one capture and each is read separately.
 LC="$TMP/logcat.txt"
 cat >"$LC" <<'EOF'
-01-01 10:00:00.000 D BlockEngine: evaluate package=com.google.android.calculator rules=1 dailyUsageMs=111
-01-01 10:00:01.000 D BlockEngine: evaluate package=com.google.android.deskclock rules=1 dailyUsageMs=60000
-01-01 10:00:02.000 D BlockEngine: evaluate package=com.google.android.deskclock rules=1 dailyUsageMs=75000
-01-01 10:00:03.000 D BlockEngine: evaluate package=com.google.android.calculator rules=2 dailyUsageMs=222
-01-01 10:00:04.000 D BlockEngine: evaluate package=com.google.android.deskclock.beta rules=1 dailyUsageMs=999
+01-01 10:00:00.000 D BlockEngine: limits package=com.google.android.calculator usedMs=[1m:111]
+01-01 10:00:01.000 D BlockEngine: limits package=com.google.android.deskclock usedMs=[120m:60000]
+01-01 10:00:02.000 D BlockEngine: limits package=com.google.android.deskclock usedMs=[3m:75000]
+01-01 10:00:03.000 D BlockEngine: limits package=com.google.android.calculator usedMs=[2m:222, 120m:5]
+01-01 10:00:04.000 D BlockEngine: limits package=com.google.android.deskclock.beta usedMs=[1m:999]
+01-01 10:00:05.000 D BlockEngine: evaluate package=com.google.android.deskclock rules=1 detectedFeature=null includeWholeAppRulesForFeature=false
 EOF
 usage() { # <pkg> -> daily_usage_ms output
   run_qa "$OUT" -- "LOGCAT_FILE='$LC'; daily_usage_ms $1" && tr -d '\n' <"$OUT"

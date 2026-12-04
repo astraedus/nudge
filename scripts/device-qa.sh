@@ -1560,7 +1560,10 @@ type_custom_minutes() { # dialog-title minutes
 restore_daily_limit() { set_daily_limit_minutes 1; }
 
 # Today's foreground total for Calculator in ms, read off the SERVICE'S OWN evaluation log
-# (`evaluate package=… dailyUsageMs=…`, BlockEngine, debug level — `setup` turns debug logging on).
+# (`limits package=… usedMs=[<limit>m:<ms>, …]`, BlockEngine, debug level — `setup` turns debug
+# logging on). Since 1.34.0 (#190) each limit counts its own time, so the engine logs one
+# `<limit>m:<ms>` pair per rule with a limit instead of one `dailyUsageMs`. Both cases that read this
+# put exactly one limit on the package, so the first pair is the one they set.
 #
 # Not `dumpsys usagestats`: the number that matters is the one the block engine compares against
 # the limit, and that is a `queryEvents` pairing walk through `ScreenTimeProvider`. Reading a
@@ -1571,8 +1574,8 @@ restore_daily_limit() { set_daily_limit_minutes 1; }
 # can never pick up a longer name that merely starts with it. The LAST line wins: usage only grows
 # during a case, and the newest evaluation is the one the clock compares against.
 daily_usage_ms() { # package
-  grep -o "evaluate package=${1} rules=[0-9]* dailyUsageMs=[0-9]*" "$LOGCAT_FILE" 2>/dev/null |
-    grep -o 'dailyUsageMs=[0-9]*' | tail -1 | cut -d= -f2
+  grep -o "limits package=${1} usedMs=\[[^]]*\]" "$LOGCAT_FILE" 2>/dev/null |
+    tail -1 | grep -o ':[0-9]*' | head -1 | cut -c2-
 }
 
 calculator_daily_usage_ms() { daily_usage_ms "$LIMIT_PKG"; }
@@ -1590,7 +1593,7 @@ calculator_daily_usage_ms() { daily_usage_ms "$LIMIT_PKG"; }
 # reset between runs. This case needs the opposite precondition to `daily-limit-refresh`: it must
 # open the app with budget REMAINING and watch it run out. On any second run of the day the
 # fixture's 1 minute is long gone, and a fixed number cannot express "a bit more than whatever
-# Android has already recorded". So it reads the engine's own `dailyUsageMs` and sets the limit to
+# Android has already recorded". So it reads the engine's own logged usage (`limits … usedMs=`) and sets the limit to
 # `usage + 2 minutes` — always 60-120 seconds of real budget, whatever the phone has been doing.
 #
 # ## Why the wait is one TICK longer than the budget, not "+20s"
@@ -1632,7 +1635,7 @@ case_daily_limit_midsession() {
     sleep 1
   done
   if [[ -z "$usage_ms" ]]; then
-    fail "no 'evaluate package=${LIMIT_PKG} … dailyUsageMs=' line — is debug logging on? run 'setup'"
+    fail "no 'limits package=${LIMIT_PKG} usedMs=' line — is debug logging on? run 'setup'"
     stop_logcat; return 1
   fi
   info "Android has recorded ${usage_ms}ms of Calculator today"
@@ -1811,7 +1814,7 @@ case_daily_limit_midsession() {
 # a group rule the engine reads back with its limit.
 #
 # ## Why the limit is set in a SECOND step, after measuring
-# Same reason as `daily-limit-midsession` plus one: the engine logs `dailyUsageMs` only when a
+# Same reason as `daily-limit-midsession` plus one: the engine logs `limits … usedMs=` only when a
 # covering rule HAS a limit. So the group is created with a limit that cannot trip (the 2h preset),
 # the member is launched once to make the engine report today's usage, and only then does the group
 # get `usage + 2` minutes through the custom dialog. The 2h preset keeps the first save a plain chip
@@ -2027,7 +2030,7 @@ group_limit_midsession_body() {
     sleep 1
   done
   if [[ -z "$usage_ms" ]]; then
-    fail "no 'evaluate package=${GROUP_LIMIT_PKG} … dailyUsageMs=' line — is debug logging on (run 'setup'), and did the group's limit save?"
+    fail "no 'limits package=${GROUP_LIMIT_PKG} usedMs=' line — is debug logging on (run 'setup'), and did the group's limit save?"
     return 1
   fi
   info "Android has recorded ${usage_ms}ms of ${GROUP_LIMIT_LABEL} today"
