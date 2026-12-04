@@ -62,7 +62,7 @@ class GroupBrowserWiringContractTest {
         body(service, "private fun passthroughEarned(", "private fun evaluateForegroundPackage(")
     }
     private val coverage by lazy {
-        body(service, "private fun isCoveredWholeNow(", "private var currentImePackage")
+        SourceScan.bodyOf(service, "private fun isCoveredWholeNow(")
     }
 
     @Test
