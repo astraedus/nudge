@@ -116,8 +116,14 @@ class NukeWiringContractTest {
 
     @Test
     fun `Nuke engages the OS escape-route guard`() {
-        val guard = body(service, "private fun maybeGuardSettingsEscape(", "private fun harvestWindowText(")
-        assertTrue(guard.contains("if (!strictModeEnabledCached && !nukeGuarding) return"))
+        val settingsEscape = code(read("com/astraedus/nudge/service/SettingsEscapeGuard.kt"))
+        val guard = SourceScan.bodyOf(settingsEscape, "fun maybeGuardSettingsEscape(")
+        assertTrue(guard.contains("val nukeGuarding = isNukeActive()"))
+        assertTrue(guard.contains("if (!isStrictModeEnabled() && !nukeGuarding) return"))
+        assertTrue(
+            "the guard's Nuke flag must be the service's cached Nuke state",
+            service.contains("isNukeActive = { nukeActiveCached }")
+        )
         assertTrue(guard.contains("putExtra(StrictModeGuardActivity.EXTRA_NUKE, nukeGuarding)"))
         assertTrue(guard.contains("NukeEmergencyCode.LENGTH"))
     }
