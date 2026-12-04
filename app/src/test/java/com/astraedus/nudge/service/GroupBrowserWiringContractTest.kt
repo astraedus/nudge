@@ -53,7 +53,7 @@ class GroupBrowserWiringContractTest {
         body(service, "private fun detectAndEvaluateFeature(", "private fun maintainHostSurfaces(")
     }
     private val grantAlive by lazy {
-        body(service, "private fun grantAliveFor(", "private fun floatingVerdictFor(")
+        SourceScan.bodyOf(service, "private fun grantAliveFor(")
     }
     private val grantLets by lazy {
         body(service, "private fun grantLetsThrough(", "private fun passthroughEarned(")
