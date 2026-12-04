@@ -20,6 +20,7 @@ import com.astraedus.nudge.data.repository.RuleSnapshotSource
 import com.astraedus.nudge.data.repository.SurfaceTimeRecorder
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.domain.WebDomainMatcher
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.engine.BrowserRouting
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.packages.PackageFacts
@@ -3607,7 +3608,7 @@ class NudgeAccessibilityService : AccessibilityService() {
      * already has one (`docs/TESTING.md`, fixture honesty).
      */
     private fun coverLabel(featureKey: String?): String {
-        val feature = InAppDetector.Feature.entries.firstOrNull { it.key == featureKey }
+        val feature = InAppFeature.forKey(featureKey)
         return "${feature?.displayName ?: "This tab"} blocked by $ownAppLabel"
     }
 

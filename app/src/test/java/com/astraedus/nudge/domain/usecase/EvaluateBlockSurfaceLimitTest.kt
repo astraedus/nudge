@@ -4,6 +4,7 @@ import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.ContentFilter
 import com.astraedus.nudge.data.repository.RuleSnapshot
 import com.astraedus.nudge.data.repository.RuleSnapshots
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.engine.BlockEngine
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.engine.FirstUnlockState
@@ -48,8 +49,8 @@ class EvaluateBlockSurfaceLimitTest {
 
     private val ig = "com.instagram.android"
     private val chrome = "com.android.chrome"
-    private val reels = InAppDetector.Feature.REELS.key
-    private val explore = InAppDetector.Feature.EXPLORE.key
+    private val reels = InAppFeature.REELS.key
+    private val explore = InAppFeature.EXPLORE.key
     private val minute = 60_000L
 
     /** Two hours in Instagram today, almost all of it on the Home feed. */

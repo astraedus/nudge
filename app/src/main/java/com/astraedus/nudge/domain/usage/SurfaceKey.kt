@@ -19,7 +19,7 @@ object SurfaceKey {
 
     const val FEATURE_PREFIX = "feature:"
 
-    /** The key for [featureKey] (an `InAppDetector.Feature.key`) inside [packageName]. */
+    /** The key for [featureKey] (an `InAppFeature.key`) inside [packageName]. */
     fun feature(featureKey: String, packageName: String): String =
         "$FEATURE_PREFIX$featureKey@$packageName"
 

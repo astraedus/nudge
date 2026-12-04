@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.screens.config
 
 import androidx.compose.runtime.Immutable
+import com.astraedus.nudge.domain.apps.SupportedApps
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.surfaces.PlatformSurfacesRegistry
@@ -249,31 +250,16 @@ data class UnifiedAppConfigState(
         }
 
     companion object {
-        val FEATURES_BY_PACKAGE: Map<String, List<FeatureInfo>> = mapOf(
-            "com.instagram.android" to listOf(
-                FeatureInfo("REELS", "Reels"),
-                FeatureInfo("EXPLORE", "Explore")
-            ),
-            "com.google.android.youtube" to listOf(
-                FeatureInfo("SHORTS", "Shorts")
-            ),
-            "com.zhiliaoapp.musically" to listOf(
-                FeatureInfo("TIKTOK_FEED", "Feed")
-            ),
-            "com.ss.android.ugc.trill" to listOf(
-                FeatureInfo("TIKTOK_FEED", "Feed")
-            )
-        )
+        /** The features a rule for each supported app can target. Derived from [SupportedApps]. */
+        val FEATURES_BY_PACKAGE: Map<String, List<FeatureInfo>> = SupportedApps.all.associate { app ->
+            app.packageName to app.features.map { FeatureInfo(it.key, it.shortLabel) }
+        }
 
         /**
          * Default web domains for common social apps.
          * Used to auto-populate when "Block on web too" is toggled on.
          */
-        val DEFAULT_WEB_DOMAINS: Map<String, String> = mapOf(
-            "com.instagram.android" to "instagram.com,www.instagram.com",
-            "com.google.android.youtube" to "youtube.com,www.youtube.com,m.youtube.com",
-            "com.zhiliaoapp.musically" to "tiktok.com,www.tiktok.com",
-            "com.ss.android.ugc.trill" to "tiktok.com,www.tiktok.com"
-        )
+        val DEFAULT_WEB_DOMAINS: Map<String, String> =
+            SupportedApps.all.associate { it.packageName to it.defaultWebDomains }
     }
 }

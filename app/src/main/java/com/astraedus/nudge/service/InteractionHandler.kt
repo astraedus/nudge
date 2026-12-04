@@ -1,6 +1,7 @@
 package com.astraedus.nudge.service
 
 import android.view.accessibility.AccessibilityNodeInfo
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.events.A11yEventType
 import com.astraedus.nudge.domain.events.AccessibilityEventRecord
 import com.astraedus.nudge.domain.interaction.CountMode
@@ -159,13 +160,8 @@ class InteractionHandler(
      * surface. Called from the service's content-change path, which already owns a debounced tree
      * read — the counter itself must never trigger one, because scroll events arrive in bursts.
      */
-    fun noteDetectedFeature(packageName: String, feature: InAppDetector.Feature?) {
-        val label = when (feature) {
-            InAppDetector.Feature.SHORTS -> "shorts"
-            InAppDetector.Feature.REELS -> "reels"
-            InAppDetector.Feature.TIKTOK_FEED -> "videos"
-            InAppDetector.Feature.EXPLORE, null -> null
-        }
+    fun noteDetectedFeature(packageName: String, feature: InAppFeature?) {
+        val label = feature?.countNoun
 
         if (label == null) {
             // Detection ran and did not recognise this surface. That is evidence the caption no

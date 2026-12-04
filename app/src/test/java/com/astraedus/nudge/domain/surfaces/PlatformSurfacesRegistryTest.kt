@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.surfaces
 
+import com.astraedus.nudge.domain.apps.InAppFeature
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -156,7 +157,7 @@ class PlatformSurfacesRegistryTest {
     }
 
     /**
-     * The tab-vanish keys must be real `InAppDetector.Feature` keys.
+     * The tab-vanish keys must be real `InAppFeature` keys.
      *
      * The map is keyed by string because `domain` may not import `service` (the dependency direction
      * in `CLAUDE.md`), which means nothing at compile time stops a typo like `"REEL"` — and a typo
@@ -165,11 +166,11 @@ class PlatformSurfacesRegistryTest {
      */
     @Test
     fun `every vanishable tab key is a real in-app feature key`() {
-        val featureKeys = com.astraedus.nudge.service.InAppDetector.Feature.entries.map { it.key }.toSet()
+        val featureKeys = InAppFeature.entries.map { it.key }.toSet()
         PlatformSurfacesRegistry.adapters.forEach { adapter ->
             adapter.vanishableTabs.keys.forEach { key ->
                 assertTrue(
-                    "'$key' is not an InAppDetector.Feature key ($featureKeys) — tab vanish would " +
+                    "'$key' is not an InAppFeature key ($featureKeys) — tab vanish would " +
                         "never match a blocked feature",
                     key in featureKeys
                 )

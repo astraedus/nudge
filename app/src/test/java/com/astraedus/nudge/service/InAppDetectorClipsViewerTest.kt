@@ -1,6 +1,7 @@
 package com.astraedus.nudge.service
 
 import android.view.accessibility.AccessibilityNodeInfo
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.surfaces.ScreenBounds
 import com.astraedus.nudge.util.NudgeLogger
 import io.mockk.every
@@ -74,7 +75,7 @@ class InAppDetectorClipsViewerTest {
             )
         )
 
-        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+        assertEquals(InAppFeature.REELS, detector.detectFeature(ig, root))
     }
 
     /**
@@ -90,7 +91,7 @@ class InAppDetectorClipsViewerTest {
         ).forEach { id ->
             assertEquals(
                 "expected REELS from $id alone",
-                InAppDetector.Feature.REELS,
+                InAppFeature.REELS,
                 detector.detectFeature(ig, rootWith(setOf(id)))
             )
         }
@@ -167,7 +168,7 @@ class InAppDetectorClipsViewerTest {
     fun `the Reels tab player above the nav bar is REELS`() {
         val root = rootWithNodes(mapOf(pager to listOf(node(ScreenBounds(0, 0, 1080, 1896)))))
 
-        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+        assertEquals(InAppFeature.REELS, detector.detectFeature(ig, root))
     }
 
     /** One off-screen copy must not hide the real player: any on-screen match is enough. */
@@ -182,7 +183,7 @@ class InAppDetectorClipsViewerTest {
             )
         )
 
-        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+        assertEquals(InAppFeature.REELS, detector.detectFeature(ig, root))
     }
 
     /** Any of the three ids still suffices: a small media node does not veto a full-screen pager. */
@@ -195,7 +196,7 @@ class InAppDetectorClipsViewerTest {
             )
         )
 
-        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+        assertEquals(InAppFeature.REELS, detector.detectFeature(ig, root))
     }
 
     /** Fails toward the old behaviour: bounds that cannot be read never turn the player into a miss. */
@@ -203,7 +204,7 @@ class InAppDetectorClipsViewerTest {
     fun `a visible player whose bounds cannot be read is still REELS`() {
         val root = rootWithNodes(mapOf(pager to listOf(node(null))))
 
-        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+        assertEquals(InAppFeature.REELS, detector.detectFeature(ig, root))
     }
 
     // -----------------------------------------------------------------------------------------
@@ -259,7 +260,7 @@ class InAppDetectorClipsViewerTest {
     @Test
     fun `the Reels tab is still REELS`() {
         assertEquals(
-            InAppDetector.Feature.REELS,
+            InAppFeature.REELS,
             detector.detectFeature(ig, rootWithActiveTab("clips_tab"))
         )
     }
@@ -269,6 +270,6 @@ class InAppDetectorClipsViewerTest {
     fun `the full-screen player is still REELS`() {
         val root = rootWithActiveTab("feed_tab", found = mapOf(pager to listOf(node(window))))
 
-        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+        assertEquals(InAppFeature.REELS, detector.detectFeature(ig, root))
     }
 }
