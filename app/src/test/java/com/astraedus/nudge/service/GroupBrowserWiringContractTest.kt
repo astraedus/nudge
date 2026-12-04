@@ -44,7 +44,7 @@ class GroupBrowserWiringContractTest {
         body(service, "private fun evaluateForegroundPackage(", "private suspend fun evaluateWebDomain(")
     }
     private val evaluateBrowser by lazy {
-        body(service, "private suspend fun evaluateBrowser(", "private suspend fun onWebDomainForeground(")
+        body(service, "private suspend fun evaluateBrowser(", "private fun enforceWebCooldown(")
     }
     private val contentChanged by lazy {
         body(service, "private fun handleWindowContentChanged(", "private fun detectAndEvaluateFeature(")

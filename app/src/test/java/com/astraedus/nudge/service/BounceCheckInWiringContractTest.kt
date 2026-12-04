@@ -79,7 +79,7 @@ class BounceCheckInWiringContractTest {
             .substringBefore("autoKickTimeHandler = AutoKickTimeHandler(")
         assertTrue(
             "the executor's onKicked must hand the key and the browser to the check-in",
-            wiring.contains("bounceCheckIn.onKicked(key, webSessionUsageProvider.browserPackage)")
+            wiring.contains("bounceCheckIn.onKicked(key, webSessions.browserPackage)")
         )
         val executor = SourceScan.code(
             SourceScan.kotlinFile("com/astraedus/nudge/service/AutoKickExecutor.kt")

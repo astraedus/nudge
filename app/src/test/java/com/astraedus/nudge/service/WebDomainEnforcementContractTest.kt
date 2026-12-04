@@ -31,6 +31,11 @@ class WebDomainEnforcementContractTest {
         read("com/astraedus/nudge/service/NudgeAccessibilityService.kt")
     }
 
+    /** The website session, its clock and its auto-kick, moved out of the service as written. */
+    private val webSessions: String by lazy {
+        read("com/astraedus/nudge/service/WebSessions.kt")
+    }
+
     private val overlay: String by lazy {
         read("com/astraedus/nudge/ui/overlay/BlockOverlayActivity.kt")
     }
@@ -150,8 +155,7 @@ class WebDomainEnforcementContractTest {
      */
     @Test
     fun `the web cooldown is keyed by domain, never by the browser package`() {
-        val cooldown = service.substringAfter("private fun enforceWebCooldown(")
-            .substringBefore("private fun startWebTimeTicker(")
+        val cooldown = SourceScan.bodyOf(service, "private fun enforceWebCooldown(")
 
         assertTrue(
             "the cooldown must be looked up under the domain's session key",
@@ -172,8 +176,9 @@ class WebDomainEnforcementContractTest {
     fun `the web clock is not the app-level ticker`() {
         assertTrue(
             "the web clock must be its own ForegroundClock, separate from the app one",
-            service.contains("private lateinit var webClock: ForegroundClock") &&
-                service.contains("private lateinit var foregroundClock: ForegroundClock")
+            webSessions.contains("private val webClock = ForegroundClock(") &&
+                service.contains("private lateinit var foregroundClock: ForegroundClock") &&
+                !webSessions.contains("foregroundClock")
         )
         assertTrue(
             "clearOverlays must not end a web session while a browser is still in front",
@@ -194,8 +199,12 @@ class WebDomainEnforcementContractTest {
             "clock loops belong in ForegroundClock, not inlined here",
             service.contains("while (isActive)")
         )
+        assertFalse(
+            "clock loops belong in ForegroundClock, not inlined here",
+            webSessions.contains("while (isActive)")
+        )
         assertTrue(service.contains("foregroundClock.start("))
-        assertTrue(service.contains("webClock.start("))
+        assertTrue(webSessions.contains("webClock.start("))
     }
 
     /**
@@ -227,11 +236,10 @@ class WebDomainEnforcementContractTest {
      */
     @Test
     fun `a web kick revokes the pass it was kicking out of`() {
-        val tick = service.substringAfter("private suspend fun tickWebTime(")
-            .substringBefore("/** Identifies a block that happened on a website")
+        val tick = SourceScan.bodyOf(webSessions, "private suspend fun tickWebTime(")
 
         assertTrue(tick.contains("autoKickExecutor.kick("))
         assertTrue(tick.contains("clearWebGrant()"))
-        assertTrue(tick.contains("endWebSession("))
+        assertTrue(tick.contains("end(\"auto_kicked\")"))
     }
 }

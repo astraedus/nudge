@@ -194,28 +194,8 @@ class NudgeAccessibilityService : AccessibilityService() {
     /** Per-package throttle for the issue #7 content-change app-switch check. */
     private val lastSwitchCheckTime = mutableMapOf<String, Long>()
 
-    /**
-     * The [WebSessionKey] of the blocked domain currently in the foreground, or null when the user
-     * is not on one. This is the web equivalent of "which app is in front" and is what the web
-     * foreground-time clock, the auto-kick and its cooldown are keyed by.
-     */
-    @Volatile
-    private var activeWebSessionKey: String? = null
-
-    /**
-     * The web foreground-time clock. Deliberately a SECOND job rather than a reuse of
-     * [foregroundTimeJob]: browsers are not in the counter cache, so every browser window event runs
-     * `clearOverlays` -> `stopForegroundTimeTicker()` and the shared job would be torn down and
-     * restarted (re-reading usage) on each one. Keeping them separate also means nothing on the
-     * app-level hot path changes shape.
-     */
-    private lateinit var webClock: ForegroundClock
-
-    /** Resolves a `web:` key to the browser's clock. See [WebSessionUsageProvider]. */
-    private lateinit var webSessionUsageProvider: WebSessionUsageProvider
-
-    /** The time-based auto-kick, reading the web clock. Same class, same evaluator, same executor. */
-    private lateinit var autoKickWebTimeHandler: AutoKickTimeHandler
+    /** The website in front, its foreground-time clock and its time-based auto-kick. */
+    private lateinit var webSessions: WebSessions
 
     @Volatile
     private var grayscaleActiveForPackage: String? = null
@@ -1171,7 +1151,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             logger = entryPoint.nudgeLogger(),
             // A kick is a wall too. A web kick is keyed by `web:<domain>`, not a package, so it is
             // reported as the browser the user was actually in, plus the site that was kicked.
-            onKicked = { key -> bounceCheckIn.onKicked(key, webSessionUsageProvider.browserPackage) },
+            onKicked = { key -> bounceCheckIn.onKicked(key, webSessions.browserPackage) },
             // Prefer the accessibility global action, exactly as EmergencyPassManager does: a HOME
             // intent is not always honoured from inside another app's task, and a kick that leaves
             // the user sitting in the app they were meant to be removed from is a silent failure.
@@ -1202,21 +1182,23 @@ class NudgeAccessibilityService : AccessibilityService() {
             logger = entryPoint.nudgeLogger(),
             label = "app"
         )
-        webClock = ForegroundClock(
+        // The same time-based auto-kick, for websites, on a clock of its own.
+        webSessions = WebSessions(
             scope = serviceScope,
             tickIntervalMs = FOREGROUND_TICK_MS,
+            log = log,
             logger = entryPoint.nudgeLogger(),
-            label = "web"
-        )
-
-        // The same time-based auto-kick, for websites. Only the clock differs: a `web:` key has no
-        // UsageStatsManager stream of its own, so it reads the browser's.
-        webSessionUsageProvider = WebSessionUsageProvider(entryPoint.usageRepository())
-        autoKickWebTimeHandler = AutoKickTimeHandler(
             counterCache = counterCache,
             interactionTracker = entryPoint.interactionTracker(),
-            usageProvider = webSessionUsageProvider,
-            logger = entryPoint.nudgeLogger()
+            usage = entryPoint.usageRepository(),
+            surfaceTime = surfaceTime,
+            emergencyPass = entryPoint.emergencyPassManager(),
+            passthrough = entryPoint.passthroughManager(),
+            autoKickExecutor = autoKickExecutor,
+            isGloballyEnabled = { globalEnabledCached },
+            observeSurface = ::observeSurface,
+            dailyBudgetOnScreen = ::dailyBudgetOnScreen,
+            enforceExhaustedBudget = ::enforceExhaustedBudget
         )
 
         interactionHandler = InteractionHandler(
@@ -2191,7 +2173,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             // everything that measures that visit used to sit AFTER this return, which is why a
             // blocked website tracked nothing at all once you were on it.
             WebDomainGate.Action.PASSTHROUGH -> {
-                onWebDomainForeground(browserPackage, extractedDomain)
+                webSessions.onWebDomainForeground(browserPackage, extractedDomain)
                 log.d(
                     "web domain: passthrough for already-blocked domain=$extractedDomain"
                 )
@@ -2201,7 +2183,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             WebDomainGate.Action.EVALUATE -> passthrough.clearWebGrant()
         }
 
-        onWebDomainForeground(browserPackage, extractedDomain)
+        webSessions.onWebDomainForeground(browserPackage, extractedDomain)
 
         // The 2-minute daily pass is scoped to the app the user is IN -- the browser -- exactly as
         // the overlay grants it. Checked here for the same reason evaluateForegroundPackage checks
@@ -2275,49 +2257,6 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Record that [domain] is the website in the foreground of [browserPackage], starting or
-     * continuing its session.
-     *
-     * This is the web equivalent of the `counterCache.hasEntry` / `onAppChanged` /
-     * `updateForegroundTimeTicker` block at the top of [evaluateForegroundPackage], and it is called
-     * from BOTH the passthrough branch and the evaluate branch of [evaluateWebDomain] for the reason
-     * that block sits above that function's own early returns: a user who has just completed a delay
-     * is exactly who a time-based auto-kick is for, and their minutes must keep accruing.
-     *
-     * A domain with no cache entry (no rule wants a clock on it) ends any running session, so the
-     * ticker only exists while it can do something.
-     */
-    private suspend fun onWebDomainForeground(browserPackage: String, domain: String?) {
-        // Counted whatever the clock below does: a website's time counts towards a daily limit
-        // whether or not any rule also gives it an auto-kick (#190).
-        observeSurface(domain?.let { SurfaceKey.web(it) }, browserPackage)
-        val key = domain
-            ?.let { WebSessionKey.forDomain(it) }
-            ?.takeIf { counterCache.getEntry(it) != null }
-
-        if (key == null) {
-            endWebSession("not_a_tracked_domain")
-            return
-        }
-        // Cheap guard first: this runs on every debounced content change for the whole visit, and
-        // everything below it only has to happen when the domain actually changes.
-        if (key == activeWebSessionKey && webClock.isRunning) return
-
-        activeWebSessionKey = key
-        webSessionUsageProvider.browserPackage = browserPackage
-        // Same session semantics as an app: a short hop away and back CONTINUES the session (a
-        // detour must not refill a time budget), a real break restarts it.
-        //
-        // On Main because InteractionTracker holds plain (non-concurrent) maps and its other
-        // structural writer, `interactionHandler.onAppChanged`, always runs on the accessibility
-        // event thread. This function runs on the service's IO scope, so without the hop the two
-        // would interleave on `currentPackage` / `lastLeftAt` whenever a browser window event and a
-        // domain change land together — which is exactly when they both fire.
-        withContext(Dispatchers.Main) { entryPoint.interactionTracker().onAppChanged(key) }
-        startWebTimeTicker(key)
-    }
-
-    /**
      * After a web auto-kick, returning to the same site inside the cooldown gets the same DELAY
      * overlay the app-level cooldown gets. Keyed by DOMAIN, never by the browser package -- a
      * cooldown on `com.android.chrome` would lock every website the user has.
@@ -2376,66 +2315,15 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Start (or keep) the 30s web foreground-time clock for [key].
-     *
-     * Idempotent per key for the same reason [updateForegroundTimeTicker] is: this is re-entered on
-     * every debounced content change while the user browses, and restarting the job each time would
-     * keep resetting the `delay` so the clock would never tick.
-     */
-    private fun startWebTimeTicker(key: String) {
-        webClock.start(key) { tickWebTime(it) }
-    }
-
-    /**
      * End the current web session: no domain is in front, so nothing should be on its clock.
      *
-     * Guarded for the same reason as [stopForegroundTimeTicker], and it was the same latent crash:
-     * [onDestroy] calls this, and `webClock.isRunning` is read even when `activeWebSessionKey` is
-     * already null, so a teardown before [onServiceConnected] would have thrown here too the moment
-     * the clock above it was fixed ([#57](https://github.com/astraedus/nudge/issues/57)).
+     * Guarded for the same reason as [stopForegroundTimeTicker]: [onDestroy] calls this, and a
+     * teardown before [onServiceConnected] has no [webSessions] yet
+     * ([#57](https://github.com/astraedus/nudge/issues/57)).
      */
     private fun endWebSession(reason: String) {
-        if (!::webClock.isInitialized || !::webSessionUsageProvider.isInitialized) return
-        if (activeWebSessionKey == null && !webClock.isRunning) return
-        activeWebSessionKey = null
-        webSessionUsageProvider.browserPackage = null
-        webClock.stop(reason)
-    }
-
-    /**
-     * One pass of the web foreground-time clock. Mirrors [tickForegroundTime]: re-check the master
-     * toggle and the emergency pass (a timer is not covered by the synchronous event gate), then
-     * feed the same [AutoKickTimeHandler] / [AutoKickExecutor] the app path uses.
-     */
-    private suspend fun tickWebTime(key: String) {
-        if (!globalEnabledCached) return
-        if (activeWebSessionKey != key) return
-        val browser = webSessionUsageProvider.browserPackage ?: return
-        surfaceTime.confirm(browser)
-        if (entryPoint.emergencyPassManager().isPassActive(browser)) return
-
-        val entry = counterCache.getEntry(key)
-        // A website's own daily limit (#190), enforced mid-visit like an app's. Only when the
-        // browser has no limit of its own: then the browser's app clock already asks
-        // [TimeRemainingHandler], which reads the same budget, and asking twice would block twice.
-        if (entry?.dailyLimitMinutes != null &&
-            counterCache.getEntry(browser)?.dailyLimitMinutes == null &&
-            dailyBudgetOnScreen(browser)?.spent == true
-        ) {
-            log.i("block package=$browser reason=daily_limit_reached site=$key source=web_clock")
-            enforceExhaustedBudget(browser)
-            return
-        }
-
-        if (entry?.configuresAutoKick != true || !autoKickWebTimeHandler.shouldKick(key)) return
-
-        withContext(Dispatchers.Main) {
-            autoKickExecutor.kick(key, reason = "web session time")
-        }
-        // The kick is only real if the site re-blocks on return: leaving the completed-delay pass
-        // in place would put the user straight back on the page they were just removed from.
-        entryPoint.passthroughManager().clearWebGrant()
-        endWebSession("auto_kicked")
+        if (!::webSessions.isInitialized) return
+        webSessions.end(reason)
     }
 
     /** Identifies a block that happened on a website rather than in an app. */
