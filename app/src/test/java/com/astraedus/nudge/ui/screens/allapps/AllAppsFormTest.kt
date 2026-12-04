@@ -110,12 +110,18 @@ class AllAppsFormTest {
 
     @Test
     fun `the group editor shows the wait time through the same shared predicate`() {
-        // The two editors once disagreed on Breathing; both must ask the one function.
-        val src = java.io.File(
-            "src/main/java/com/astraedus/nudge/ui/screens/groups/GroupEditorScreen.kt"
+        // The two editors once disagreed on Breathing. They now draw one shared block, and that
+        // block asks the one function.
+        val shared = java.io.File(
+            "src/main/java/com/astraedus/nudge/ui/components/rule/HowAndWhenFields.kt"
         ).readText()
-        assertTrue(src.contains("if (showsWaitTime(form.mode))"))
-        assertFalse(src.contains("form.mode != BlockMode.HARD_BLOCK"))
+        assertTrue(shared.contains("if (showsWaitTime(mode))"))
+        for (editor in listOf("groups/GroupEditorScreen.kt", "allapps/AllAppsEditorScreen.kt")) {
+            val src = java.io.File("src/main/java/com/astraedus/nudge/ui/screens/$editor").readText()
+            assertTrue(editor, src.contains("HowAndWhenFields("))
+            assertFalse(editor, src.contains("mode != BlockMode.HARD_BLOCK"))
+            assertFalse(editor, src.contains("WaitTimeChips("))
+        }
     }
 
     @Test
