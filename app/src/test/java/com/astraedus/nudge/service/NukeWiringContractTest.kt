@@ -89,7 +89,7 @@ class NukeWiringContractTest {
         val browserAt = contentChanged.indexOf("webDomainDetector().isBrowser(packageName)")
         assertTrue("a nuked browser must not reach the URL-bar path first", nukeAt in 0 until browserAt)
 
-        val feature = body(service, "private fun detectAndEvaluateFeature(", "private fun maintainHostSurfaces(")
+        val feature = SourceScan.bodyOf(service, "private fun detectAndEvaluateFeature(")
         assertTrue(
             "feature detection must stand down for a nuked app, which the foreground path blocks whole",
             feature.trimStart().contains("if (isNukedNow(packageName)) return")

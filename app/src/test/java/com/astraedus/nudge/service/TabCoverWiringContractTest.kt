@@ -116,9 +116,9 @@ class TabCoverWiringContractTest {
     fun `surface maintenance rides the existing tree read`() {
         val body = bodyOf("private fun detectAndEvaluateFeature(packageName: String)")
         assertTrue(
-            "detectAndEvaluateFeature must call maintainHostSurfaces with the rootNode it already " +
+            "detectAndEvaluateFeature must call hostSurfaces.maintain with the rootNode it already " +
                 "read. Got:\n$body",
-            Regex("""maintainHostSurfaces\s*\(\s*packageName\s*,\s*rootNode\s*\)""").containsMatchIn(body)
+            Regex("""hostSurfaces\.maintain\s*\(\s*packageName\s*,\s*rootNode\s*\)""").containsMatchIn(body)
         )
         assertTrue(
             "detectAndEvaluateFeature must read rootInActiveWindow exactly once and share it; a " +
