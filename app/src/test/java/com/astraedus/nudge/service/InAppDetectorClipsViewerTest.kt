@@ -205,4 +205,70 @@ class InAppDetectorClipsViewerTest {
 
         assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
     }
+
+    // -----------------------------------------------------------------------------------------
+    // Issue #190 (owner decision 2026-12-04): Home is not Reels
+    // -----------------------------------------------------------------------------------------
+
+    /**
+     * A root whose bottom nav reads [activeTab] as selected (via the tab node's child, as on the
+     * recorded `home.xml`), plus the given [found] id nodes. [selectedReelsText] additionally makes
+     * the text fallback ("Reels" found, selected) return a hit, to prove Home never reaches it.
+     */
+    private fun rootWithActiveTab(
+        activeTab: String,
+        found: Map<String, List<AccessibilityNodeInfo>> = emptyMap(),
+        selectedReelsText: Boolean = false
+    ): AccessibilityNodeInfo {
+        val icon = mockk<AccessibilityNodeInfo>(relaxed = true)
+        every { icon.isSelected } returns true
+        every { icon.childCount } returns 0
+        val tab = mockk<AccessibilityNodeInfo>(relaxed = true)
+        every { tab.isSelected } returns false
+        every { tab.childCount } returns 1
+        every { tab.getChild(0) } returns icon
+        val root = rootWithNodes(found + ("com.instagram.android:id/$activeTab" to listOf(tab)))
+        if (selectedReelsText) {
+            val reels = mockk<AccessibilityNodeInfo>(relaxed = true)
+            every { reels.isSelected } returns true
+            every { root.findAccessibilityNodeInfosByText("Reels") } returns listOf(reels)
+        }
+        return root
+    }
+
+    /** Home with a reel playing inline in the feed (63-65% of the window): no feature at all. */
+    @Test
+    fun `Home feed with an inline reel is not REELS`() {
+        val root = rootWithActiveTab(
+            "feed_tab",
+            found = mapOf(media to listOf(node(ScreenBounds(0, 611, 1080, 1896))))
+        )
+
+        assertNull(detector.detectFeature(ig, root))
+    }
+
+    /** Home must not fall through to the text fallback, even with a selected "Reels" label around. */
+    @Test
+    fun `Home feed does not reach the text fallback`() {
+        val root = rootWithActiveTab("feed_tab", selectedReelsText = true)
+
+        assertNull(detector.detectFeature(ig, root))
+    }
+
+    /** The Reels tab (no player id exposed yet) is still REELS by its tab. */
+    @Test
+    fun `the Reels tab is still REELS`() {
+        assertEquals(
+            InAppDetector.Feature.REELS,
+            detector.detectFeature(ig, rootWithActiveTab("clips_tab"))
+        )
+    }
+
+    /** The full-screen player wins whatever the nav bar says, as before. */
+    @Test
+    fun `the full-screen player is still REELS`() {
+        val root = rootWithActiveTab("feed_tab", found = mapOf(pager to listOf(node(window))))
+
+        assertEquals(InAppDetector.Feature.REELS, detector.detectFeature(ig, root))
+    }
 }

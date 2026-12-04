@@ -76,7 +76,7 @@ Nudge is open source, requests zero internet permissions, and keeps all your dat
 
 Block addictive feeds without blocking the whole app:
 - **YouTube Shorts** -- block the Shorts feed, keep everything else
-- **Instagram Reels** -- block the Reels player wherever it opens (Reels tab, a reel from a DM or the feed, a profile, Explore), keep DMs and posts. Where Nudge can read Instagram's active tab, Explore rules work and a Reels rule also covers the Home feed (treated as Reels-equivalent). On some newer devices and builds it can't, and only the full-screen Reels viewer is detected ([#18](https://github.com/astraedus/nudge/issues/18))
+- **Instagram Reels** -- block the Reels player wherever it opens (Reels tab, a reel from a DM or the feed, a profile, Explore), keep DMs and posts. Where Nudge can read Instagram's active tab, Explore rules work and the Reels tab is detected; the Home feed is not treated as Reels. On some newer devices and builds it can't, and only the full-screen Reels viewer is detected ([#18](https://github.com/astraedus/nudge/issues/18))
 - **TikTok For You** -- block the algorithm, keep the app
 
 Uses Accessibility Service to detect in-app navigation to these screens.
