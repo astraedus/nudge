@@ -3,7 +3,6 @@ package com.astraedus.nudge.service
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
@@ -72,7 +71,6 @@ import com.astraedus.nudge.domain.windows.WindowBounds
 import com.astraedus.nudge.domain.windows.WindowKind
 import com.astraedus.nudge.domain.windows.WindowSnapshot
 import com.astraedus.nudge.util.CrashSafeScope
-import com.astraedus.nudge.util.InputMethods
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.usage.DailyBudget
@@ -201,7 +199,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         EventClassifier(
             ownPackageName = applicationContext.packageName,
             systemPackages = SYSTEM_PACKAGES,
-            imePackages = { inputMethodPackagesCached },
+            imePackages = { devicePackages.inputMethodPackages },
             frameworkPackage = FRAMEWORK_PACKAGE,
             awarenessOverlayClassNames = AwarenessOverlayWindow.CLASS_NAMES,
             windows = { windowSnapshot }
@@ -318,7 +316,8 @@ class NudgeAccessibilityService : AccessibilityService() {
 
         /**
          * Static soft-keyboard packages. A floor only: the classifier also treats the default
-         * keyboard ([currentImePackage]) and every ENABLED input method ([inputMethodPackagesCached])
+         * keyboard ([DevicePackages.currentImePackage]) and every ENABLED input method
+         * ([DevicePackages.inputMethodPackages])
          * as transient, which is what covers third-party keyboards (FUTO, SwiftKey, …) that are on
          * no list. The rule itself lives in ONE place, `EventClassifier.isTransient`; the companion
          * copy of it that `TransientWindowTest` used to pin was deleted (issue #76), because a test
@@ -333,16 +332,6 @@ class NudgeAccessibilityService : AccessibilityService() {
             "com.sec.android.inputmethod",
             "com.samsung.android.honeyboard",
         )
-
-        /**
-         * How long a resolved launcher set is trusted before it is re-read from PackageManager.
-         *
-         * The default home app can change (the user picks a new launcher, or installs one), and the
-         * set is only consulted when a system package is already in front, so a lazy throttled
-         * refresh costs one small binder query every few minutes at worst. A stale set degrades to
-         * the OLD behaviour (passthrough simply isn't cleared) — never to a false "user left".
-         */
-        private const val LAUNCHER_REFRESH_MS = 5 * 60_000L
 
         /**
          * Packages that answer a `CATEGORY_HOME` query but are NOT the user's home screen, and must
@@ -594,13 +583,13 @@ class NudgeAccessibilityService : AccessibilityService() {
 
     /**
      * "Is this an app the user opened?" for the bounce count (#181): launchable and not a home
-     * screen, from the cached facts plus [launcherPackagesCached]. A cache miss answers "not known
+     * screen, from the cached facts plus [DevicePackages.launcherPackages]. A cache miss answers "not known
      * yet" and reads the facts here on IO; when they land, the streak is re-checked.
      */
     private val bounceCountability: AppCountability by lazy {
         AppCountability(
             facts = entryPoint.packageFacts(),
-            homePackages = { launcherPackagesCached },
+            homePackages = { devicePackages.launcherPackages },
             requestLookup = { pkg ->
                 serviceScope.launch {
                     entryPoint.packageFacts().factsFor(pkg)
@@ -695,26 +684,12 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Package of the currently-selected default keyboard (IME), read from
-     * [Settings.Secure.DEFAULT_INPUT_METHOD]. Cached so the hot accessibility path can recognise
-     * ANY keyboard's window events as transient (issue #5) without a hardcoded list. Kept fresh via
-     * [imeSettingObserver] so switching keyboards is picked up.
+     * The default keyboard, every enabled keyboard and the home-screen packages, cached for the hot
+     * path. See [DevicePackages].
      */
-    @Volatile private var currentImePackage: String? = null
-
-    /**
-     * Packages that count as the HOME SCREEN, resolved from PackageManager (`CATEGORY_HOME`) rather
-     * than hardcoded, because the default launcher is user-choosable and OEM-specific. Cached like
-     * the other hot-path flags so [onAccessibilityEvent] answers "did the user go home?" with a set
-     * lookup and no binder call; refreshed lazily by [refreshLauncherPackagesIfStale].
-     *
-     * Empty until resolved (and on any failure), which degrades to the pre-fix behaviour: nothing is
-     * treated as home, so nothing is cleared.
-     */
-    @Volatile private var launcherPackagesCached: Set<String> = emptySet()
-
-    /** Main-thread only: when [launcherPackagesCached] was last read from PackageManager. */
-    private var lastLauncherResolveTime: Long = 0L
+    private val devicePackages: DevicePackages by lazy {
+        DevicePackages(context = applicationContext, log = log, scope = serviceScope)
+    }
 
     /**
      * Packages we have already shown the picture-in-picture escape explainer for (issue #19), cached
@@ -722,13 +697,6 @@ class NudgeAccessibilityService : AccessibilityService() {
      * check "have we already explained this app?" synchronously.
      */
     @Volatile private var pipEscapePromptedCached: Set<String> = emptySet()
-
-    /**
-     * Every keyboard to treat as transient right now: [IME_PACKAGES] plus the default and every
-     * ENABLED input method (issue #76). Read off the main thread (it is a binder call) on connect
-     * and whenever the keyboard settings change, and read on the hot path as a set lookup.
-     */
-    @Volatile private var inputMethodPackagesCached: Set<String> = IME_PACKAGES
 
     /**
      * The accessibility window list, as of the last window-change event (issues #76, #71, and #19's
@@ -1084,15 +1052,6 @@ class NudgeAccessibilityService : AccessibilityService() {
         )
     }
 
-    /** Refreshes [currentImePackage] whenever the default keyboard changes. */
-    private val imeSettingObserver by lazy {
-        object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                refreshCurrentImePackage()
-            }
-        }
-    }
-
     /**
      * The Android half of [WindowSnapshotReader]: the raw window list. Throws on failure; the reader
      * turns that into "no snapshot".
@@ -1373,46 +1332,6 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Re-read the home-screen packages if the cached set is older than [LAUNCHER_REFRESH_MS].
-     *
-     * Called from [onAccessibilityEvent] on every `TYPE_WINDOW_STATE_CHANGED`, because the
-     * classifier needs the launcher set to answer "is this Home?" and now runs BEFORE the branch
-     * that used to own this call. The per-event cost is one `Long` comparison; the throttle means
-     * the worst case is still one small `queryIntentActivities` every five minutes.
-     */
-    private fun refreshLauncherPackagesIfStale(now: Long) {
-        if (now - lastLauncherResolveTime < LAUNCHER_REFRESH_MS) return
-        lastLauncherResolveTime = now
-        launcherPackagesCached = resolveLauncherPackages()
-    }
-
-    /**
-     * Ask PackageManager which packages can act as the home screen: the CURRENT default first (the
-     * one Home actually goes to), plus every installed home-capable app so switching launchers is
-     * covered between refreshes. `QUERY_ALL_PACKAGES` in the manifest makes the query complete on
-     * API 30+.
-     *
-     * Fails soft to an empty set — an unresolvable launcher means "we cannot tell when the user goes
-     * home", which is exactly how this service behaved before, not a licence to guess.
-     */
-    private fun resolveLauncherPackages(): Set<String> = try {
-        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val candidates = mutableListOf<String?>()
-        candidates += packageManager
-            .resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName
-        packageManager
-            .queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            .mapTo(candidates) { it.activityInfo?.packageName }
-        sanitizeLauncherPackages(candidates, applicationContext.packageName).also {
-            log.d("launcher packages resolved packages=$it")
-        }
-    } catch (e: Exception) {
-        log.w("failed to resolve launcher packages", e)
-        emptySet()
-    }
-
-    /**
      * A Delay for [packageName] was just completed, but the overlay finished onto the home screen:
      * the app's task was gone underneath it (#119). Open the app, as a tap on its icon would, so the
      * pass the user waited for is spent where they meant to spend it. Decided by
@@ -1469,27 +1388,6 @@ class NudgeAccessibilityService : AccessibilityService() {
         )
         endWebSession("went_home")
         surfaceTime.stop()
-    }
-
-    private fun refreshCurrentImePackage() {
-        currentImePackage = try {
-            Settings.Secure.getString(
-                contentResolver,
-                Settings.Secure.DEFAULT_INPUT_METHOD
-            )?.substringBefore('/')?.takeIf { it.isNotBlank() }
-        } catch (_: Exception) {
-            null
-        }
-        // Every ENABLED keyboard too (issue #76). `getEnabledInputMethodList` is a binder call, so
-        // it is read off the main thread; until it lands the static floor plus the default
-        // keyboard above still apply, and a failed read keeps whatever was last known.
-        serviceScope.launch {
-            try {
-                inputMethodPackagesCached = IME_PACKAGES + InputMethods.enabledPackages(applicationContext)
-            } catch (e: Exception) {
-                log.w("failed to read enabled input methods", e)
-            }
-        }
     }
 
     override fun onServiceConnected() {
@@ -1633,27 +1531,12 @@ class NudgeAccessibilityService : AccessibilityService() {
 
         // Track the active keyboard so its window events are recognised as transient (issue #5),
         // and keep it fresh if the user switches keyboards.
-        refreshCurrentImePackage()
+        devicePackages.refreshCurrentImePackage()
 
         // Which packages are the home screen — needed to tell "the user went home" (clears
         // passthrough) apart from the rest of SYSTEM_PACKAGES (transient, must not clear).
-        refreshLauncherPackagesIfStale(System.currentTimeMillis())
-        try {
-            contentResolver.registerContentObserver(
-                Settings.Secure.getUriFor(Settings.Secure.DEFAULT_INPUT_METHOD),
-                false,
-                imeSettingObserver
-            )
-            // The ENABLED list too (issue #76): every enabled keyboard is transient, not only the
-            // default. One observer for both; `unregisterContentObserver` drops both registrations.
-            contentResolver.registerContentObserver(
-                Settings.Secure.getUriFor(Settings.Secure.ENABLED_INPUT_METHODS),
-                false,
-                imeSettingObserver
-            )
-        } catch (e: Exception) {
-            log.w("failed to observe default IME setting", e)
-        }
+        devicePackages.refreshLauncherPackagesIfStale(System.currentTimeMillis())
+        devicePackages.observeKeyboardSettings()
 
         // Backlog F5: a completed delay must not survive a locked phone. Registered here rather
         // than in the manifest because ACTION_SCREEN_OFF is a protected broadcast the system only
@@ -2006,12 +1889,12 @@ class NudgeAccessibilityService : AccessibilityService() {
         // re-create this bug class: there is nothing left below it to skip.
         // Pinned at source level by `EventDispatchOrderContractTest`.
         if (record.type == A11yEventType.WINDOW_STATE_CHANGED) {
-            refreshLauncherPackagesIfStale(System.currentTimeMillis())
+            devicePackages.refreshLauncherPackagesIfStale(System.currentTimeMillis())
         }
         val signal = eventClassifier.classify(
             record = record,
-            currentImePackage = currentImePackage,
-            launcherPackages = launcherPackagesCached,
+            currentImePackage = devicePackages.currentImePackage,
+            launcherPackages = devicePackages.launcherPackages,
             pipOnlyPackages = pipOnlyPackagesCached
         )
         applyForegroundSignal(signal)
@@ -3527,8 +3410,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         // on screen" answered twice, on the one entry point where the two answers could disagree.
         val signal = eventClassifier.classifyVerifiedContentChangeAsSwitch(
             record = record,
-            currentImePackage = currentImePackage,
-            launcherPackages = launcherPackagesCached,
+            currentImePackage = devicePackages.currentImePackage,
+            launcherPackages = devicePackages.launcherPackages,
             pipOnlyPackages = pipOnlyPackagesCached
         )
         // The two signals that make a claim about what is in front, and no others. Home joins
@@ -4147,9 +4030,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         teardown.step("stop_surface_time") { surfaceTime.stop() }
         // The observer and receiver may never have registered (registration failed, or the connect
         // never happened) — unregistering an unregistered one throws, and is nothing to report.
-        teardown.step("unregister_ime_observer") {
-            contentResolver.unregisterContentObserver(imeSettingObserver)
-        }
+        teardown.step("unregister_ime_observer") { devicePackages.stopObservingKeyboardSettings() }
         teardown.step("unregister_screen_off_receiver") { unregisterReceiver(screenOffReceiver) }
         teardown.step("unregister_unlock_receiver") { unregisterReceiver(unlockReceiver) }
         teardown.step("unregister_shutdown_receiver") { unregisterReceiver(shutdownReceiver) }
