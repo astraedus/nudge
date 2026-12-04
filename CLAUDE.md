@@ -127,7 +127,7 @@ com.astraedus.nudge/
 └── di/             # Hilt modules
 ```
 
-**Dependency direction**: `ui` -> `domain` <- `data`, `service` -> `domain`. Domain has no Android imports.
+**Dependency direction**: `ui` -> `domain` <- `data`, `service` -> `domain`. Domain has no Android imports. Enforced by `LayerDependencyTest`, a ratchet: today's exceptions are listed in it by file, and the lists may only shrink.
 
 ### Core flow
 
