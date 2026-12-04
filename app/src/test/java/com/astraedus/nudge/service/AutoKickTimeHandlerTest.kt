@@ -1,6 +1,7 @@
 package com.astraedus.nudge.service
 
 import com.astraedus.nudge.domain.logging.NudgeLog
+import com.astraedus.nudge.domain.usage.UsageProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

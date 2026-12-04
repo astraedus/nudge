@@ -1,4 +1,4 @@
-package com.astraedus.nudge.service
+package com.astraedus.nudge.domain.health
 
 import kotlinx.coroutines.flow.Flow
 

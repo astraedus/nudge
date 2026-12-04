@@ -1,4 +1,4 @@
-package com.astraedus.nudge.service
+package com.astraedus.nudge.domain.usage
 
 /** Provides usage data. Extracted for testability. */
 interface UsageProvider {

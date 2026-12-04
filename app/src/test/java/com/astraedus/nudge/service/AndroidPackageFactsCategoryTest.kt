@@ -2,6 +2,7 @@ package com.astraedus.nudge.service
 
 import android.content.pm.ApplicationInfo
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.util.categoryOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

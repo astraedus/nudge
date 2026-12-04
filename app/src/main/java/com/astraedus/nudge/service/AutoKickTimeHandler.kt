@@ -3,6 +3,7 @@ package com.astraedus.nudge.service
 import com.astraedus.nudge.domain.autokick.TimeKickEvaluator
 import com.astraedus.nudge.domain.autokick.UseReminderEvaluator
 import com.astraedus.nudge.domain.logging.NudgeLog
+import com.astraedus.nudge.domain.usage.UsageProvider
 
 /**
  * The TIME-based auto-kick trigger: "use this app for 30 minutes, then it kicks you out"

@@ -8,7 +8,7 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.db.entity.UsageEventKey
 import com.astraedus.nudge.data.export.HistoryMerge
 import com.astraedus.nudge.domain.engine.TimeTracker
-import com.astraedus.nudge.service.UsageProvider
+import com.astraedus.nudge.domain.usage.UsageProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject

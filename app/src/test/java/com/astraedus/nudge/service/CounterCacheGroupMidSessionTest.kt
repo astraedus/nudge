@@ -1,5 +1,6 @@
 package com.astraedus.nudge.service
 
+import com.astraedus.nudge.domain.health.GlobalEnabledProvider
 import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.MainDispatcherRule
 import com.astraedus.nudge.data.repository.ContentFilter

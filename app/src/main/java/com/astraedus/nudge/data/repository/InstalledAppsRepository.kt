@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.graphics.drawable.Drawable
 import com.astraedus.nudge.domain.packages.AppCategory
-import com.astraedus.nudge.service.categoryOf
+import com.astraedus.nudge.util.categoryOf
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
