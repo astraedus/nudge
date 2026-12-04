@@ -210,7 +210,10 @@ class InAppDetector @Inject constructor(
         return when (activeTab) {
             "clips_tab" -> Feature.REELS
             "search_tab" -> Feature.EXPLORE
-            "feed_tab" -> Feature.REELS  // Home feed = reels-equivalent
+            // Home is deliberately NOT a feature (#190, owner decision 2026-12-04): a Reels rule
+            // covers the Reels tab and the full-screen player, not the Home feed with its inline
+            // reels. Explicit null so Home never falls into the text fallback below.
+            "feed_tab" -> null
             else -> {
                 // Fallback: text-based detection for older Instagram versions
                 detectInstagramByText(root)
