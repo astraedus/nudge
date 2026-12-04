@@ -47,15 +47,11 @@ import com.astraedus.nudge.domain.surfaces.FollowingSteer
 import com.astraedus.nudge.domain.web.WebDomainGate
 import com.astraedus.nudge.domain.web.WebSessionKey
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
-import com.astraedus.nudge.domain.nuke.NukeEmergencyCode
 import com.astraedus.nudge.domain.nudge.PhoneNudge
 import com.astraedus.nudge.domain.nuke.NukePolicy
-import com.astraedus.nudge.ui.lock.StrictModeGuardActivity
 import com.astraedus.nudge.ui.overlay.BlockOverlayActivity
 import com.astraedus.nudge.ui.overlay.PipEscapeActivity
 import com.astraedus.nudge.domain.windows.FloatingVerdict
-import com.astraedus.nudge.domain.windows.WindowKind
-import com.astraedus.nudge.domain.windows.WindowSnapshot
 import com.astraedus.nudge.util.CrashSafeScope
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.model.BlockRuleData
@@ -286,9 +282,6 @@ class NudgeAccessibilityService : AccessibilityService() {
          * measured in minutes, and cheaper than a tighter poll on the 3GB Pixel 3.
          */
         private const val FOREGROUND_TICK_MS = 30_000L
-
-        /** Upper bound on nodes scanned when harvesting Settings window text (bounded traversal). */
-        private const val MAX_NODES_SCANNED = 800
 
         /**
          * Minimum gap between active-window reads for the issue #7 content-change switch check.
@@ -533,8 +526,18 @@ class NudgeAccessibilityService : AccessibilityService() {
         }
     }
 
-    /** Debounce: don't re-launch the guard overlay repeatedly for the same Settings window burst. */
-    private var lastStrictGuardLaunchTime: Long = 0L
+    /** Strict Mode's and Nuke's guard over the Settings screens that switch Nudge off. */
+    private val settingsEscape: SettingsEscapeGuard by lazy {
+        SettingsEscapeGuard(
+            service = this,
+            log = log,
+            escapeManager = entryPoint.strictModeEscapeManager(),
+            ownAppLabel = { ownAppLabel },
+            isStrictModeEnabled = { strictModeEnabledCached },
+            isNukeActive = { nukeActiveCached },
+            strictModeChallengeLength = { strictModeChallengeLengthCached }
+        )
+    }
 
     /**
      * Cached Strict Mode state, collected off-main so the hot accessibility-event path never blocks
@@ -607,7 +610,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             context = this,
             log = log,
             foregroundPackage = { entryPoint.blockLaunchGuard().foregroundPackage },
-            pipOnlyPackages = { pipOnlyPackagesCached },
+            pipOnlyPackages = { pip.pipOnlyPackages },
             isBlockOverlayActive = { isOverlayActive },
             isPipExplainerActive = { PipEscapeActivity.isActive },
             isKeyguardLocked = ::isKeyguardLockedNow
@@ -691,13 +694,6 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
-     * Packages we have already shown the picture-in-picture escape explainer for (issue #19), cached
-     * off-main from DataStore exactly like the Strict Mode / global-enabled flags so the hot path can
-     * check "have we already explained this app?" synchronously.
-     */
-    @Volatile private var pipEscapePromptedCached: Set<String> = emptySet()
-
-    /**
      * The accessibility window list and everything decided from it about floating windows (#71,
      * #119): the throttled read, the settle history and the cover. See [FloatingWindows].
      */
@@ -709,21 +705,24 @@ class NudgeAccessibilityService : AccessibilityService() {
             handler = windowReadHandler,
             grantAlive = ::grantAliveFor,
             isBlockOverlayActive = { isOverlayActive },
-            onWindowsRead = ::refreshPipOnlyPackages
+            onWindowsRead = { pip.refresh(it) }
         )
     }
 
     /** Main-thread posts that follow the window list: trailing reads and the overlay arrival check. */
     private val windowReadHandler by lazy { Handler(Looper.getMainLooper()) }
 
-    /**
-     * Packages whose ONLY presence on screen is a floating picture-in-picture window (issue #19).
-     *
-     * Refreshed on window-change events (a PiP window can only appear or vanish via one) and read on
-     * EVERY event as a zero-cost set lookup — which is what makes it affordable to gate the whole
-     * event pipeline on it rather than one branch of it.
-     */
-    @Volatile private var pipOnlyPackagesCached: Set<String> = emptySet()
+    /** Which apps are on screen only as a picture-in-picture window, and the one-time explainer (#19). */
+    private val pip: PipEscapeTracker by lazy {
+        PipEscapeTracker(
+            context = applicationContext,
+            log = log,
+            scope = serviceScope,
+            preferences = entryPoint.nudgePreferences(),
+            activeWindowPackage = ::activeWindowPackageOrNull,
+            hasBlockedThisSession = ::hasBlockedThisSession
+        )
+    }
 
     /**
      * Starts the away clock on the user's sitting when the screen goes off (backlog F5, issue
@@ -1032,83 +1031,6 @@ class NudgeAccessibilityService : AccessibilityService() {
         if (isNukedNow(packageName)) return false
         return passthroughEarned(packageName, entryPoint.passthroughManager()) ||
             entryPoint.emergencyPassManager().isPassActive(packageName)
-    }
-
-    /**
-     * Recompute [pipOnlyPackagesCached] (issue #19) from [snapshot]. Called on every window read.
-     *
-     * The active-window read happens only when something is actually in PiP, so the steady-state
-     * cost of this is nothing beyond the window read itself.
-     *
-     * When the set CHANGES we log it and run the explainer decision. Doing both here rather than
-     * per-event is what keeps the logging bounded — and the log line is unconditional, which the
-     * previous implementation got wrong: it logged only in the branch that actually showed the
-     * explainer, so the field failure produced total silence with no way to tell whether detection
-     * had fired and been suppressed, or never fired at all.
-     */
-    private fun refreshPipOnlyPackages(snapshot: WindowSnapshot?) {
-        // The same filter #19's field failure produced (application windows only, a set), now fed
-        // from the one window read instead of a second `getWindows()` of its own. An unreadable list
-        // is "nothing in PiP", exactly as before.
-        val inPip = PipWindowProbe.pipPackages(
-            snapshot?.windows.orEmpty().map {
-                PipWindow(
-                    packageName = it.packageName,
-                    isPictureInPicture = it.isPictureInPicture,
-                    isApplicationWindow = it.kind == WindowKind.APPLICATION
-                )
-            }
-        )
-        val next = if (inPip.isEmpty()) {
-            emptySet()
-        } else {
-            PipWindowProbe.pipOnlyPackages(inPip, activeWindowPackageOrNull())
-        }
-        if (next == pipOnlyPackagesCached) return
-
-        pipOnlyPackagesCached = next
-        log.i("picture-in-picture windows changed pipOnly=$next")
-        next.forEach { maybeExplainPipEscape(it) }
-    }
-
-    /**
-     * Show the picture-in-picture explainer for [packageName], at most once ever (issue #19).
-     *
-     * Gated on [hasBlockedThisSession]: an app floating in PiP is unremarkable, an app we were
-     * blocking floating in PiP is the escape worth explaining. Both suppression reasons are logged,
-     * because "detection fired but stayed silent" and "detection never fired" are indistinguishable
-     * from the outside and that ambiguity cost a whole release cycle.
-     */
-    private fun maybeExplainPipEscape(packageName: String) {
-        if (!hasBlockedThisSession(packageName)) {
-            log.d(
-                "pip escape not explained package=$packageName reason=never_blocked_this_session"
-            )
-            return
-        }
-        if (packageName in pipEscapePromptedCached) {
-            log.d(
-                "pip escape not explained package=$packageName reason=already_explained"
-            )
-            return
-        }
-
-        // Mark before the DataStore write and before starting the activity, so a burst of window
-        // changes cannot stack explainers while the write is in flight.
-        pipEscapePromptedCached = pipEscapePromptedCached + packageName
-        serviceScope.launch {
-            entryPoint.nudgePreferences().recordPipEscapePrompted(packageName)
-        }
-
-        log.i(
-            "picture-in-picture escape detected package=$packageName — explaining once"
-        )
-
-        val intent = Intent(applicationContext, PipEscapeActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra(PipEscapeActivity.EXTRA_PACKAGE_NAME, packageName)
-        }
-        applicationContext.startActivity(intent)
     }
 
     /**
@@ -1488,7 +1410,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         // off-main so the check is synchronous on the event path.
         serviceScope.launch {
             entryPoint.nudgePreferences().pipEscapePromptedPackages.collect { raw ->
-                pipEscapePromptedCached = PipEscapeLedger.parse(raw)
+                pip.setPrompted(PipEscapeLedger.parse(raw))
             }
         }
 
@@ -1675,7 +1597,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             record = record,
             currentImePackage = devicePackages.currentImePackage,
             launcherPackages = devicePackages.launcherPackages,
-            pipOnlyPackages = pipOnlyPackagesCached
+            pipOnlyPackages = pip.pipOnlyPackages
         )
         applyForegroundSignal(signal)
 
@@ -1781,7 +1703,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         // lock, not a spurious re-block. Widening the classifier to carry it would put an
         // enforcement concern inside the thing that decides what is on screen.
         if (packageName in StrictModeEscapeGuard.SETTINGS_PACKAGES && record.type.isWindowChange) {
-            maybeGuardSettingsEscape(packageName)
+            settingsEscape.maybeGuardSettingsEscape(packageName)
             // fall through to the system-surface handling below (clears any stale counter overlays)
         }
 
@@ -2039,92 +1961,6 @@ class NudgeAccessibilityService : AccessibilityService() {
             eventType = event.eventType,
             className = event.className?.toString()
         )
-    }
-
-    /**
-     * Strict Mode Phase 2: if the user has landed on a protected Settings escape route (the Nudge
-     * accessibility-service toggle, or Nudge's App Info / Force-stop / Uninstall page), intercept
-     * with the unlock challenge. Reads the foreground node tree to harvest visible text, runs the
-     * pure [StrictModeEscapeGuard.shouldGuardSettingsScreen] matcher, and launches
-     * [StrictModeGuardActivity] on a match.
-     *
-     * Safety: Strict Mode OFF or an active grace window short-circuits inside the matcher; the
-     * node read is wrapped so an exception can never crash the service or trap the user.
-     */
-    private fun maybeGuardSettingsEscape(packageName: String) {
-        // Cheap, non-blocking gates BEFORE touching the node tree (the expensive part). State is
-        // read from the cached flags so this hot path never blocks on DataStore.
-        // Nuke engages the same guard as Strict Mode: disabling the accessibility service or
-        // uninstalling is the one exit Nuke cannot otherwise see. Its unlock there costs the Nuke
-        // emergency code's length (see below), and the guard's own invariants are unchanged:
-        // cancel always goes home, the challenge is always solvable.
-        val nukeGuarding = nukeActiveCached
-        if (!strictModeEnabledCached && !nukeGuarding) return
-        val escapeManager = entryPoint.strictModeEscapeManager()
-        if (escapeManager.isWithinGrace()) return
-        // The guard overlay is itself a Nudge activity; don't re-guard while it's up.
-        if (StrictModeGuardActivity.isActive) return
-
-        val now = System.currentTimeMillis()
-        if ((now - lastStrictGuardLaunchTime) < DEBOUNCE_MS) return
-
-        val windowText = harvestWindowText()
-        if (windowText.isEmpty()) return
-
-        val shouldGuard = StrictModeEscapeGuard.shouldGuardSettingsScreen(
-            foregroundPkg = packageName,
-            windowText = windowText,
-            appLabel = ownAppLabel,
-            strictEnabled = true,
-            withinGrace = false
-        )
-        if (!shouldGuard) return
-
-        lastStrictGuardLaunchTime = now
-        log.i("strict mode: guarding settings escape screen package=$packageName")
-
-        val intent = Intent(applicationContext, StrictModeGuardActivity::class.java).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            // While Nuke is on, getting past this screen is a way out of Nuke, so it costs what
-            // ending Nuke without the key costs. Never LESS than the Strict Mode difficulty.
-            putExtra(
-                StrictModeGuardActivity.EXTRA_CHALLENGE_LENGTH,
-                if (nukeGuarding) {
-                    maxOf(NukeEmergencyCode.LENGTH, strictModeChallengeLengthCached)
-                } else {
-                    strictModeChallengeLengthCached
-                }
-            )
-            putExtra(StrictModeGuardActivity.EXTRA_NUKE, nukeGuarding)
-        }
-        applicationContext.startActivity(intent)
-    }
-
-    /**
-     * Concatenate the visible text + content descriptions of the foreground window's node tree into
-     * one lowercase-able blob for the escape matcher. Bounded traversal (≤ [MAX_NODES_SCANNED]) so a
-     * pathological tree can't stall the service. Returns "" on any failure (fail closed: no guard).
-     */
-    private fun harvestWindowText(): String {
-        val root = try { rootInActiveWindow } catch (_: Exception) { null } ?: return ""
-        val sb = StringBuilder()
-        var scanned = 0
-        val queue = ArrayDeque<AccessibilityNodeInfo>()
-        queue.add(root)
-        try {
-            while (queue.isNotEmpty() && scanned < MAX_NODES_SCANNED) {
-                val node = queue.removeFirst()
-                scanned++
-                node.text?.let { if (it.isNotBlank()) sb.append(it).append('\n') }
-                node.contentDescription?.let { if (it.isNotBlank()) sb.append(it).append('\n') }
-                for (i in 0 until node.childCount) {
-                    node.getChild(i)?.let { queue.add(it) }
-                }
-            }
-        } catch (_: Exception) {
-            return ""
-        }
-        return sb.toString()
     }
 
     /**
@@ -2936,7 +2772,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             record = record,
             currentImePackage = devicePackages.currentImePackage,
             launcherPackages = devicePackages.launcherPackages,
-            pipOnlyPackages = pipOnlyPackagesCached
+            pipOnlyPackages = pip.pipOnlyPackages
         )
         // The two signals that make a claim about what is in front, and no others. Home joins
         // AppWindow here for issue #58: the launcher sometimes arrives as a content change and
