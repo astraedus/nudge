@@ -16,4 +16,4 @@ rejected on) and where the listing assets live.
 
 ## Store listing
 
-Assets at `store-listing/` — feature graphic, screenshots, listing copy, batch config (`screenshots.json`).
+Assets at `store-listing/`: the feature graphic (also the README banner) and listing copy. The README pictures and the banner are drawn from code: `ReadmeShots.kt` renders the screens from fixtures, then `store-listing/readme/build.py` frames them (its header has the two commands). The store screenshots are `fastlane/metadata/android/en-US/images/phoneScreenshots/`.
