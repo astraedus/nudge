@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/astraedus/nudge/releases/latest"><img src="https://img.shields.io/github/v/release/astraedus/nudge?style=flat-square&color=8b1a2b" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/astraedus/nudge?style=flat-square&color=8b1a2b" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/astraedus/nudge/releases/latest"><img src="https://img.shields.io/github/v/release/astraedus/nudge?style=flat-square&color=1b6b5a" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/astraedus/nudge?style=flat-square&color=1b6b5a" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/platform-Android%208.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Platform: Android 8.0+">
   <img src="https://img.shields.io/badge/internet-none-2e8b57?style=flat-square" alt="Zero Internet Permission">
 </p>
@@ -17,10 +17,10 @@
 ---
 
 <p align="center">
-  <img src="store-listing/screenshots/01-take-back-your-time.png" width="24%" alt="Dashboard">
-  <img src="store-listing/screenshots/02-delay-to-open.png" width="24%" alt="Delay to open">
-  <img src="store-listing/screenshots/04-breathing-exercise.png" width="24%" alt="Breathing exercise">
-  <img src="store-listing/screenshots/03-block-shorts.png" width="24%" alt="Block YouTube Shorts">
+  <img src="store-listing/readme/01-dashboard.png" width="24%" alt="Dashboard: screen time, blocks and walk-aways">
+  <img src="store-listing/readme/02-delay.png" width="24%" alt="Delay: a countdown before the app opens">
+  <img src="store-listing/readme/03-breathing.png" width="24%" alt="Breathing exercise before the app opens">
+  <img src="store-listing/readme/04-redirect.png" width="24%" alt="Block screen with better apps to go to instead">
 </p>
 
 <p align="center">
@@ -114,7 +114,7 @@ Uses Accessibility Service to detect in-app navigation to these screens.
 - Open source under GPL-3.0. Read the [privacy policy](PRIVACY.md).
 
 <p align="center">
-  <img src="store-listing/screenshots/05-zero-tracking.png" width="30%" alt="Zero tracking -- settings screen">
+  <img src="store-listing/readme/05-privacy.png" width="45%" alt="Privacy: no internet permission, no account, no analytics">
 </p>
 
 ## Install
