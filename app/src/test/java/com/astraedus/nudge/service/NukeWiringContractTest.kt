@@ -100,7 +100,7 @@ class NukeWiringContractTest {
     fun `turning Nuke on re-evaluates the app in front`() {
         val collector = service.substring(service.indexOf("nukeState.collect"))
         assertTrue(collector.contains("reevaluateForegroundForNuke("))
-        val reevaluate = body(service, "private suspend fun reevaluateForegroundForNuke(", "override fun onAccessibilityEvent(")
+        val reevaluate = body(service, "private fun reevaluateForegroundForNuke(", "override fun onAccessibilityEvent(")
         assertTrue("the debounce must be spent", reevaluate.contains("lastEvalTime = 0L"))
         assertTrue(reevaluate.contains("evaluateForegroundPackage(front)"))
     }

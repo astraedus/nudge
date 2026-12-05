@@ -222,7 +222,7 @@ class ScheduleBoundaryTriggerPathTest {
     @Test
     fun `the boundary re-check is the ordinary evaluation, so every grant is honoured`() {
         val code = SourceScan.code(service)
-        val recheck = SourceScan.bodyOf(code, "private suspend fun recheckForegroundAtBoundary()")
+        val recheck = SourceScan.bodyOf(code, "private fun recheckForegroundAtBoundary()")
         assertTrue("goes through ScheduleBoundaryWatch.recheckTarget", "ScheduleBoundaryWatch.recheckTarget(" in recheck)
         assertTrue("spends the debounce like the Nuke re-check", "lastEvalTime = 0L" in recheck)
         assertTrue("goes through evaluateForegroundPackage", "evaluateForegroundPackage(front)" in recheck)
@@ -244,7 +244,7 @@ class ScheduleBoundaryTriggerPathTest {
             "boundaryWatch.onScreenOn()",
             "boundaryWatch.onUnlocked()",
             "boundaryWatch.onClockChanged(reason)",
-            "onBoundary = { serviceScope.launch { recheckForegroundAtBoundary() } }",
+            "onBoundary = { recheckForegroundAtBoundary() }",
             "Intent.ACTION_TIME_CHANGED",
             "Intent.ACTION_TIMEZONE_CHANGED",
             "Intent.ACTION_DATE_CHANGED",

@@ -34,7 +34,6 @@ import com.astraedus.nudge.domain.block.CooldownGate
 import com.astraedus.nudge.domain.events.A11yEventType
 import com.astraedus.nudge.domain.events.AccessibilityEventRecord
 import com.astraedus.nudge.domain.events.EventClassifier
-import com.astraedus.nudge.domain.events.ForegroundGeneration
 import com.astraedus.nudge.domain.events.ForegroundSignal
 import com.astraedus.nudge.domain.interaction.SyntheticClickWindow
 import com.astraedus.nudge.domain.lock.StrictModeEscapeGuard
@@ -922,8 +921,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                 }
             },
             deviceReady = { isPastKeyguardNow() },
-            // The watch fires on the main looper; the re-check reads the window off it (K021).
-            onBoundary = { serviceScope.launch { recheckForegroundAtBoundary() } },
+            onBoundary = { recheckForegroundAtBoundary() },
             logger = entryPoint.nudgeLogger()
         )
     }
@@ -1297,10 +1295,11 @@ class NudgeAccessibilityService : AccessibilityService() {
             firstUnlockState.stamp.collect { stamp ->
                 if (FirstUnlockWindow.stampChanged(previous, stamp)) {
                     previous = stamp
-                    // The window is read OFF the main thread, then evaluated on it (K021).
-                    reevaluateForegroundForFirstUnlock()
-                    // A first-unlock window's END moved with its anchor (#170).
-                    withContext(Dispatchers.Main) { boundaryWatch.rearm("first_unlock") }
+                    withContext(Dispatchers.Main) {
+                        reevaluateForegroundForFirstUnlock()
+                        // A first-unlock window's END moved with its anchor (#170).
+                        boundaryWatch.rearm("first_unlock")
+                    }
                 }
             }
         }
@@ -1405,8 +1404,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                         "newlyNuked=${newlyNuked.size}"
                 )
                 if (newlyNuked.isNotEmpty()) {
-                    // Reads the window off the main thread, evaluates on it (K021).
-                    reevaluateForegroundForNuke(newlyNuked)
+                    withContext(Dispatchers.Main) { reevaluateForegroundForNuke(newlyNuked) }
                 }
             }
         }
@@ -1444,9 +1442,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             // user did anything (`PassthroughManager.onObservationResumed` makes the same call for
             // the same reason), so this restores observation and lets the ordinary tick decide,
             // gated and counted like any other block, rather than re-blocking on reconnect.
-            //
-            // The window is read OFF the main thread and the clock started on it (K021).
-            restartForegroundClockAfterRebind()
+            withContext(Dispatchers.Main) { restartForegroundClockAfterRebind() }
         }
     }
 
@@ -1461,13 +1457,17 @@ class NudgeAccessibilityService : AccessibilityService() {
      * package nothing clock-driven is configured for. [updateForegroundTimeTicker] makes that last
      * call itself.
      */
-    private suspend fun restartForegroundClockAfterRebind() {
-        readFrontThenOnMain("rebind") { front ->
-            if (front.isBlank() || front == packageName) return@readFrontThenOnMain
-            if (counterCache.getEntry(front)?.needsForegroundTimeTick != true) return@readFrontThenOnMain
-            log.i("foreground clock restarted after rebind package=$front")
-            updateForegroundTimeTicker(front)
+    private fun restartForegroundClockAfterRebind() {
+        val front = try {
+            rootInActiveWindow?.packageName?.toString()
+        } catch (e: Exception) {
+            log.w("could not read the active window after rebind", e)
+            null
         }
+        if (front.isNullOrBlank() || front == packageName) return
+        if (counterCache.getEntry(front)?.needsForegroundTimeTick != true) return
+        log.i("foreground clock restarted after rebind package=$front")
+        updateForegroundTimeTicker(front)
     }
 
     /**
@@ -1486,28 +1486,22 @@ class NudgeAccessibilityService : AccessibilityService() {
      * anchor. Same shape as [reevaluateForegroundForNuke]: the active window, the debounce spent, and
      * the ordinary evaluation on Main so the launch gate and the row are the usual ones.
      */
-    private suspend fun reevaluateForegroundForFirstUnlock() {
-        // Checked before the read only to skip a binder call nobody needs; the answer that counts
-        // is the one on main, below.
+    private fun reevaluateForegroundForFirstUnlock() {
         if (!globalEnabledCached) return
-        readFrontThenOnMain("first_unlock") { front ->
-            if (!globalEnabledCached || front == packageName) return@readFrontThenOnMain
-            log.i("first-unlock stamp moved, re-evaluating package=$front")
-            lastEvalTime = 0L
-            evaluateForegroundPackage(front)
-        }
+        val front = activeWindowPackageOrNull() ?: return
+        if (front == packageName) return
+        log.i("first-unlock stamp moved, re-evaluating package=$front")
+        lastEvalTime = 0L
+        evaluateForegroundPackage(front)
     }
 
-    private suspend fun reevaluateForegroundForNuke(newlyNuked: Set<String>) {
+    private fun reevaluateForegroundForNuke(newlyNuked: Set<String>) {
         if (!globalEnabledCached) return
-        readFrontThenOnMain("nuke") { front ->
-            if (!globalEnabledCached || front == packageName || front !in newlyNuked) {
-                return@readFrontThenOnMain
-            }
-            log.i("nuke started over the app in front package=$front")
-            lastEvalTime = 0L
-            evaluateForegroundPackage(front)
-        }
+        val front = activeWindowPackageOrNull() ?: return
+        if (front == packageName || front !in newlyNuked) return
+        log.i("nuke started over the app in front package=$front")
+        lastEvalTime = 0L
+        evaluateForegroundPackage(front)
     }
 
     /**
@@ -1521,35 +1515,16 @@ class NudgeAccessibilityService : AccessibilityService() {
      * (groups spec 534-537). Gated by [ScheduleBoundaryWatch.recheckTarget]: a block screen that is
      * up owns its own end (`BlockOverlayActivity.scheduleBlockEnd`).
      */
-    private suspend fun recheckForegroundAtBoundary() {
-        if (!globalEnabledCached) return
-        readFrontThenOnMain("boundary") { read ->
-            val front = ScheduleBoundaryWatch.recheckTarget(
-                globalEnabled = globalEnabledCached,
-                overlayActive = isOverlayActive,
-                frontPackage = read,
-                ownPackage = packageName
-            ) ?: return@readFrontThenOnMain
-            log.i("schedule boundary re-check package=$front")
-            lastEvalTime = 0L
-            evaluateForegroundPackage(front)
-        }
-    }
-
-    /**
-     * The four re-evaluators that look at the app in front with no window event of their own
-     * (first unlock, Nuke, a schedule boundary, a rebind) read it HERE: off the main thread, with
-     * [act] run on main only if no foreground-moving window event was handled during the read
-     * (K021, [OffMainForegroundRead]). Unreadable means do nothing, as it always did.
-     */
-    private suspend fun readFrontThenOnMain(reason: String, act: (String) -> Unit) {
-        val outcome = offMainForegroundRead.thenOnMain(act)
-        if (outcome is OffMainForegroundRead.Outcome.Superseded) {
-            log.i(
-                "window read superseded by a window event, not re-evaluating reason=$reason " +
-                    "package=${outcome.packageName}"
-            )
-        }
+    private fun recheckForegroundAtBoundary() {
+        val front = ScheduleBoundaryWatch.recheckTarget(
+            globalEnabled = globalEnabledCached,
+            overlayActive = isOverlayActive,
+            frontPackage = activeWindowPackageOrNull(),
+            ownPackage = packageName
+        ) ?: return
+        log.i("schedule boundary re-check package=$front")
+        lastEvalTime = 0L
+        evaluateForegroundPackage(front)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -1865,8 +1840,6 @@ class NudgeAccessibilityService : AccessibilityService() {
      * one somewhere else -- and the third one did arrive, right here.
      */
     private fun applyForegroundSignal(signal: ForegroundSignal) {
-        // First: an off-main window read in flight is superseded by this signal (K021).
-        foregroundGeneration.onSignal(signal)
         // The fallback half of the first-unlock anchor: observe it before anything can return
         // early. It writes only when `shouldStamp` says the anchor is missing or stale; the
         // decision path below is untouched.
@@ -2192,8 +2165,7 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     private suspend fun evaluateWebDomain(browserPackage: String) {
-        // Off the main thread: a synchronous binder call into system_server (K021).
-        val rootNode = withContext(Dispatchers.IO) {
+        val rootNode = withContext(Dispatchers.Main) {
             try { rootInActiveWindow } catch (_: Exception) { null }
         }
         val urlBarText = entryPoint.webDomainDetector().detectUrl(rootNode, browserPackage)
@@ -2769,19 +2741,6 @@ class NudgeAccessibilityService : AccessibilityService() {
     @Volatile
     private var activeWindowRead: () -> String? = { rootInActiveWindow?.packageName?.toString() }
 
-    /** Window events that could have moved the foreground; see [OffMainForegroundRead]. */
-    private val foregroundGeneration = ForegroundGeneration()
-
-    /** The non-event re-evaluators' window read: off the main thread, acted on on it (K021). */
-    private val offMainForegroundRead by lazy {
-        OffMainForegroundRead(
-            readDispatcher = Dispatchers.IO,
-            mainDispatcher = Dispatchers.Main,
-            generation = foregroundGeneration,
-            read = ::activeWindowPackageOrNull
-        )
-    }
-
     /**
      * THE ONE PLACE THIS APP PUTS A BLOCK OVERLAY ON SCREEN.
      *
@@ -3172,8 +3131,7 @@ class NudgeAccessibilityService : AccessibilityService() {
 
     /** The URL bar text of [browserPackage] on screen now, null when it cannot be read. */
     private suspend fun currentUrlBarText(browserPackage: String): String? {
-        // Off the main thread: a synchronous binder call into system_server (K021).
-        val rootNode = withContext(Dispatchers.IO) {
+        val rootNode = withContext(Dispatchers.Main) {
             try { rootInActiveWindow } catch (_: Exception) { null }
         }
         return entryPoint.webDomainDetector().detectUrl(rootNode, browserPackage)
