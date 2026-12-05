@@ -19,9 +19,9 @@ on:
   workflow_dispatch:
     inputs:
       case:
-        description: "block = the Hard-block smoke; redirect-lookup = the block-screen ANR case (slow installed-apps listing, debug-only seam); monitor-start-stop = the first-launch FGS crash (start then stop in one main-thread turn, debug-only seam)"
+        description: "block = the Hard-block smoke; redirect-lookup = the block-screen ANR case (slow installed-apps listing, debug-only seam); monitor-start-stop = the first-launch FGS crash (start then stop in one main-thread turn, debug-only seam); window-read-stall = K021, the monitor start while a first-unlock window read is stalled (debug-only seam)"
         type: choice
-        options: [block, redirect-lookup, monitor-start-stop]
+        options: [block, redirect-lookup, monitor-start-stop, window-read-stall]
         default: block
       api_levels:
         description: "API levels, JSON list"

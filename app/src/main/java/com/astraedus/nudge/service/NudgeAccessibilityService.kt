@@ -2722,10 +2722,24 @@ class NudgeAccessibilityService : AccessibilityService() {
      * verified", which callers must treat as "do not act" — never as a match.
      */
     private fun activeWindowPackageOrNull(): String? = try {
-        rootInActiveWindow?.packageName?.toString()
+        activeWindowRead()
     } catch (_: Exception) {
         null
     }
+
+    /**
+     * THE read behind [activeWindowPackageOrNull]: which package owns the active window. A
+     * synchronous binder call into system_server (`AccessibilityInteractionClient` waits up to 5 s
+     * for the answer), so whichever thread makes it is parked until system_server replies.
+     *
+     * A field rather than a method body only so the debug `window-read-stall` seam
+     * (`src/debug/.../WindowReadStallDebugReceiver.kt`, `scripts/emulator-smoke.sh
+     * SMOKE_CASE=window-read-stall`) can make it as slow as a busy system_server by reflection
+     * (K021: Play ANR e54cdce48146, the main thread parked here right after a boot). Nothing in
+     * `src/main` reassigns it; `WindowReadStallSeamScopeContractTest` pins the name.
+     */
+    @Volatile
+    private var activeWindowRead: () -> String? = { rootInActiveWindow?.packageName?.toString() }
 
     /**
      * THE ONE PLACE THIS APP PUTS A BLOCK OVERLAY ON SCREEN.
