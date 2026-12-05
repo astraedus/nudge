@@ -2,6 +2,11 @@
 
 All notable changes to Nudge are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Fixed
+- **Fixed Nudge freezing for a moment and sometimes crashing right after the phone starts.** When the day's first unlock was recorded, Nudge looked at which app was in front, and that question goes to Android's own system process. On a slow phone straight after a restart Android can take seconds to answer, and Nudge asked on its main thread, so everything else Nudge had to do waited, including starting the "Nudge is active" status service, which Android gives only a few seconds to start. It missed that deadline, Android reported Nudge as not responding and then closed it (one Play report, Infinix HOT 30i, Android 12, 1.33.1). Nudge now asks that question in the background and only acts on the answer on the main thread, in every place that looks at the app in front without a new screen event (first unlock, Nuke turning on, a schedule starting or ending, reconnecting after Android restarts the service), plus the website check in browsers. If you switch apps while the answer is on its way, the new app's own check wins, as before. Reproduced by a new emulator case that makes the answer slow on purpose.
+
 ## [1.34.0] - 2026-12-04
 
 ### Changed

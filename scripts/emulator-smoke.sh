@@ -30,6 +30,16 @@
 #                    startForeground, the process is the same one afterwards, and the monitor is NOT
 #                    running at the end (the stop was honoured). On code where stop() is a bare
 #                    stopService it crashes on the first round, and the case says so.
+#                    window-read-stall: the ONE targeted case for K021 (Play ANR e54cdce48146 + crash
+#                    d8241f2d6ddc, 1.33.1, Android 12): the debug-only seam
+#                    (src/debug/.../WindowReadStallDebugReceiver.kt) makes the first-unlock
+#                    re-evaluation's active-window read STALL_MS slow (a busy system_server after a
+#                    boot), moves the first-unlock stamp through the production preference, and once
+#                    the stalled read has begun calls the production NudgeMonitorService.start. Passes
+#                    when the main looper and the monitor's startForeground both answer within
+#                    STALL_BUDGET_MS of that start, the re-evaluation still completes, and the process
+#                    lives. On code that reads the window on the main thread both clocks are about
+#                    STALL_MS, and the case says so.
 #
 # Oracle (same philosophy as device-qa.sh, see docs/TESTING.md L6):
 #   · `dumpsys accessibility`  -> the service is BOUND, not merely enabled in settings
@@ -48,13 +58,19 @@ LOGCAT="${OUT}/logcat.txt"
 FIXTURE_DEVICE_PATH="/sdcard/Download/nudge-smoke-rules.json"
 T_START="$(date +%s)"
 CASE="${SMOKE_CASE:-block}"
-case "$CASE" in block|redirect-lookup|monitor-start-stop) ;; *) echo "unknown SMOKE_CASE '${CASE}'" >&2; exit 2 ;; esac
+case "$CASE" in block|redirect-lookup|monitor-start-stop|window-read-stall) ;; *) echo "unknown SMOKE_CASE '${CASE}'" >&2; exit 2 ;; esac
 # redirect-lookup: how slow the installed-apps listing is made, and how late the first frame may be.
 # 5000 ms is the platform's input-dispatch ANR limit: a block screen later than that is an ANR-class
 # freeze on a real phone. The seam is twice that, so code that waits for the lookup cannot squeeze
 # under the budget by luck.
 SEAM_DELAY_MS="${SEAM_DELAY_MS:-10000}"
 FIRST_FRAME_BUDGET_MS="${FIRST_FRAME_BUDGET_MS:-5000}"
+# window-read-stall: how long the stalled window read sleeps, and how late the main looper / the
+# monitor's startForeground may answer a start made while it sleeps. The stall stays under every API
+# level's startForeground deadline, so code that reads on the main thread fails on the clocks (late by
+# about the stall), not on a crash that would take the seam's own result line with it.
+STALL_MS="${STALL_MS:-4000}"
+STALL_BUDGET_MS="${STALL_BUDGET_MS:-1500}"
 
 log() { printf '[smoke %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 
@@ -326,6 +342,90 @@ for attempt in 1 2 3; do
 done
 (( bound == 1 )) || fail "accessibility service never reached 'Bound services' in dumpsys accessibility"
 log "accessibility service bound"
+
+# ── 6c. window-read-stall: K021, the main thread parked in rootInActiveWindow (SMOKE_CASE=window-read-stall) ──
+# Replaces step 6 for this case. The accessibility service is bound (step 5) and the launcher is in
+# front, so the first-unlock re-evaluation reads a real, non-Nudge window and goes on to evaluate it.
+# Oracle: logcat. The seam's own lines (tag WindowReadStallSeam: stall begin/end with the thread that
+# made the read, and one `result` line with the two clocks), the service's re-evaluation line, and any
+# FATAL / ANR / startForeground failure for our process; plus `pidof` before and after.
+if [[ "$CASE" == window-read-stall ]]; then
+  SEAM_ACTION="dev.astraedus.nudge.debug.WINDOW_READ_STALL"
+  SEAM_COMPONENT="$(adb shell dumpsys package "$APP_ID" | tr -d '\r' |
+    grep -A3 "${SEAM_ACTION}:" | grep -o "${APP_ID}/[A-Za-z0-9_.]*" | head -1)"
+  [[ -n "$SEAM_COMPONENT" ]] || fail "no receiver for ${SEAM_ACTION} in ${APP_ID} (not a debug build?)"
+
+  adb shell input keyevent KEYCODE_HOME; sleep 4
+  PID0="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+  [[ -n "$PID0" ]] || fail "no ${APP_ID} process before the case"
+  MARK=$(( $(wc -l <"$LOGCAT") + 1 ))
+  log "launcher in front, pid ${PID0}; stalling the first-unlock window read ${STALL_MS}ms"
+  adb shell am broadcast -a "$SEAM_ACTION" -n "$SEAM_COMPONENT" --el stall_ms "$STALL_MS" \
+    >"${OUT}/seam-broadcast.txt" 2>&1
+  for ((i = 0; i < 60; i++)); do
+    tail -n +"$MARK" "$LOGCAT" | grep -q 'WindowReadStallSeam.*result ' && break
+    [[ -z "$(adb shell pidof "$APP_ID" | tr -d '\r')" ]] && break
+    sleep 1
+  done
+  sleep 4 # the re-evaluation finishes after the stalled read returns
+  tail -n +"$MARK" "$LOGCAT" >"${OUT}/case-logcat.txt"
+  PID1="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+
+  result="$(grep -m1 'WindowReadStallSeam.*result ' "${OUT}/case-logcat.txt" | sed 's/.*result //')"
+  field() { sed -n "s/.*\b$1=\([^ ]*\).*/\1/p" <<<"$result"; }
+  stall_thread="$(field stall_thread)"; main_ms="$(field main_ms)"; fg_ms="$(field foreground_ms)"
+  started="$(field start)"
+  stall_begin="$(grep -m1 'WindowReadStallSeam.*stall begin' "${OUT}/case-logcat.txt")"
+  reeval="$(grep -m1 -E 'first-unlock stamp moved, re-evaluating package=|window read superseded by a window event' "${OUT}/case-logcat.txt")"
+
+  reasons=()
+  fatal="$(grep -A2 'FATAL EXCEPTION' "${OUT}/case-logcat.txt" | grep -m1 -F "Process: ${APP_ID}")"
+  fgs="$(grep -m1 -E 'ForegroundServiceDidNotStartInTimeException|did not then call Service\.startForeground' "${OUT}/case-logcat.txt")"
+  anr="$(grep -m1 -E "ANR in ${APP_ID}|Application Not Responding: ${APP_ID}" "${OUT}/case-logcat.txt")"
+  if [[ -z "$result" ]]; then
+    reasons+=("the seam never reported a result (process gone? see case-logcat.txt)")
+  elif [[ "$result" != fired* ]]; then
+    reasons+=("vacuous: the seam did not fire: ${result:0:200}")
+  else
+    [[ -n "$stall_begin" ]] || reasons+=("vacuous: no 'stall begin' line, the read was never stalled")
+    [[ "$started" == true ]] || reasons+=("vacuous: NudgeMonitorService.start returned ${started:-nothing}")
+    if [[ -z "$main_ms" || "$main_ms" -lt 0 || "$main_ms" -gt "$STALL_BUDGET_MS" ]]; then
+      reasons+=("the main looper was blocked by the stalled window read: a runnable posted at the start ran +${main_ms}ms later (budget ${STALL_BUDGET_MS}ms, stall ${STALL_MS}ms on thread ${stall_thread})")
+    fi
+    if [[ -z "$fg_ms" || "$fg_ms" -lt 0 || "$fg_ms" -gt "$STALL_BUDGET_MS" ]]; then
+      reasons+=("NudgeMonitorService reached startForeground +${fg_ms}ms after its start (budget ${STALL_BUDGET_MS}ms): onStartCommand was queued behind the stalled read on thread ${stall_thread}")
+    fi
+    [[ -n "$reeval" ]] || reasons+=("the first-unlock re-evaluation never completed after the stalled read (no re-evaluating/superseded line)")
+  fi
+  [[ -n "$fgs" ]] && reasons+=("startForeground deadline missed: ${fgs:0:220}")
+  [[ -n "$fatal" && -z "$fgs" ]] && reasons+=("FATAL EXCEPTION in ${APP_ID}")
+  [[ -n "$anr" ]] && reasons+=("ANR for ${APP_ID}: ${anr:0:200}")
+  [[ "$PID1" == "$PID0" ]] || reasons+=("process changed: pid ${PID0} before, '${PID1}' after (it died)")
+
+  {
+    echo "STALL_MS=${STALL_MS}"
+    echo "STALL_THREAD=${stall_thread}"
+    echo "MAIN_MS=${main_ms}"
+    echo "FOREGROUND_MS=${fg_ms}"
+    echo "REEVAL_LINE=$(cut -c1-160 <<<"$reeval")"
+  } >"${OUT}/timings.env"
+  cat "${OUT}/timings.env"
+  if (( ${#reasons[@]} > 0 )); then
+    cp "${OUT}/timings.env" "${OUT}/timings-fail.env"
+    fail "$(IFS=';'; echo "${reasons[*]}")"
+  fi
+  TOTAL_S=$(( $(date +%s) - T_START ))
+  {
+    echo "RESULT=pass"
+    echo "CASE=${CASE}"
+    echo "API=${SDK}"
+    echo "BOOT_S=${BOOT_S}"
+    echo "SMOKE_S=${TOTAL_S}"
+    cat "${OUT}/timings.env"
+  } >"${OUT}/result.env"
+  log "PASS window-read-stall (API ${SDK}): $(paste -sd ' ' "${OUT}/timings.env")"
+  exit 0
+fi
 
 # ── 6b. redirect-lookup: the targeted case for the block-screen ANR (SMOKE_CASE=redirect-lookup) ──
 # Replaces step 6 for this case. Everything but the installed-apps listing is the production path:
