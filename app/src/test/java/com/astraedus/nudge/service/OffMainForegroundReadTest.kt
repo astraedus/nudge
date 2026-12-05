@@ -51,15 +51,18 @@ class OffMainForegroundReadTest {
     private val actedOn = AtomicReference<String?>(null)
     private val actThread = AtomicReference<String>()
 
+    /** The thread's own name: coroutine debug mode appends " @coroutine#N" while one runs on it. */
+    private fun threadName(): String = Thread.currentThread().name.substringBefore(" @coroutine")
+
     private fun stalledRead(answer: String?): () -> String? = {
-        readThread.set(Thread.currentThread().name)
+        readThread.set(threadName())
         readStarted.countDown()
         check(releaseRead.await(10, TimeUnit.SECONDS)) { "the test never released the read" }
         answer
     }
 
     private fun act(pkg: String) {
-        actThread.set(Thread.currentThread().name)
+        actThread.set(threadName())
         actedOn.set(pkg)
     }
 
