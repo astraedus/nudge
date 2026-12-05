@@ -1,0 +1,1 @@
+• Fixed Nudge freezing for a moment, and sometimes closing, right after the phone starts. Nudge no longer waits on Android while it checks which app is open.
