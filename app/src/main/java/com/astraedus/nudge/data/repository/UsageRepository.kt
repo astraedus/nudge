@@ -76,12 +76,18 @@ class UsageRepository @Inject constructor(
      * Going through the one tracker buys the guarantees back: only one app is foreground at a time,
      * screen-off / keyguard / shutdown end a span, and an INFERRED open tail is capped while a
      * measured span never is.
+     *
+     * **A failed read THROWS here (K022), on purpose.** This is the enforcement read, so it goes
+     * through [ScreenTimeProvider.readPerAppSessionStats], not the screens' guarded read: turning a
+     * failure into 0 ms would read as "nothing used today", and every limit decision and "time
+     * left" line would be made on that false number. Every caller already handles the throw with
+     * its own meaning (see that KDoc).
      */
     override fun getDailyForegroundTimeMs(packageName: String): Long {
         val todayStart = timeTracker.startOfToday()
         val now = System.currentTimeMillis()
         return screenTimeProvider
-            .getPerAppSessionStats(todayStart, now)[packageName]
+            .readPerAppSessionStats(todayStart, now)[packageName]
             ?.totalMs
             ?: 0L
     }
