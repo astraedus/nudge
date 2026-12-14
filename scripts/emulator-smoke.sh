@@ -82,9 +82,11 @@ FIRST_FRAME_BUDGET_MS="${FIRST_FRAME_BUDGET_MS:-5000}"
 # about the stall), not on a crash that would take the seam's own result line with it.
 STALL_MS="${STALL_MS:-4000}"
 STALL_BUDGET_MS="${STALL_BUDGET_MS:-1500}"
-# rotation-countdown: the block's delay. 30 s is one of the rule editor's own choices and long enough
-# for two turns with a slow uiautomator dump (1-3 s each on the API 26 image) before it runs out.
-ROTATION_DELAY_S="${ROTATION_DELAY_S:-30}"
+# rotation-countdown: the block's delay. 60 s, one of the rule editor's own choices. 30 s was tried
+# first and is too short: a uiautomator dump takes 4-6 s on the CI API 26/31 images, so the wait
+# for the first read plus two bracketed reads used the whole 30 s, the count legitimately reached 0
+# and the app opened before the turn-back read (run 49284995125, fix branch, RECREATED_LINES=0).
+ROTATION_DELAY_S="${ROTATION_DELAY_S:-60}"
 
 log() { printf '[smoke %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 
