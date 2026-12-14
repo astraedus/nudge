@@ -88,8 +88,9 @@ object RepositoryModule {
     @Singleton
     fun provideScreenTimeProvider(
         @ApplicationContext context: Context,
-        timeTracker: TimeTracker
-    ): ScreenTimeProvider = ScreenTimeProvider(context, timeTracker)
+        timeTracker: TimeTracker,
+        nudgeLog: NudgeLog
+    ): ScreenTimeProvider = ScreenTimeProvider(context, timeTracker, nudgeLog)
 
     /** Feature and website time for daily limits (#190): the one recorder, read through its interface. */
     @Provides

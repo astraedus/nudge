@@ -32,7 +32,8 @@ fun FakeUsageRepository(
     screenTime: FakeScreenTime = FakeScreenTime()
 ): UsageRepository {
     val provider = mockk<ScreenTimeProvider> {
-        every { getPerAppSessionStats(any(), any()) } answers { screenTime.read() }
+        // The enforcement read (K022): UsageRepository reads the strict variant, never the screens' one.
+        every { readPerAppSessionStats(any(), any()) } answers { screenTime.read() }
     }
     return UsageRepository(mockk<Context>(), events, TimeTracker(), provider)
 }
