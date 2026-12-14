@@ -44,11 +44,13 @@
 #                    block screen's countdown): a DELAY rule of ROTATION_DELAY_S on the target, the
 #                    blocked app launched, the countdown read off the real screen (uiautomator), the
 #                    display turned to landscape and back, and the countdown read again after each
-#                    turn. Passes when the count never goes UP across a turn, the block screen is
-#                    still in front after both turns, the turns really happened (the dump's rotation
-#                    and the root bounds both change), and the app opens only once the count has run
-#                    out (no early exit). On code that rebuilds the screen on a turn the count jumps
-#                    back to the full delay, and the case says so.
+#                    turn. Passes when each count is what the wall clock predicts from the one before
+#                    (not higher = no restart, not lower = no skip), the block screen was never rebuilt
+#                    ('block overlay recreated' absent), it is still in front after both turns, the
+#                    turns really happened (the dump's rotation and the root bounds both change), and
+#                    the app opens only once the count has run out (no early exit). On code that
+#                    rebuilds the screen on a turn the count jumps back to the full delay, and the
+#                    case says so.
 #
 # Oracle (same philosophy as device-qa.sh, see docs/TESTING.md L6):
 #   · `dumpsys accessibility`  -> the service is BOUND, not merely enabled in settings
@@ -628,8 +630,15 @@ if root:
 nums = re.findall(r'\btext="(\d+)"', xml)
 print(rot.group(1) if rot else "-", w, h, nums[0] if len(nums) == 1 else "-")
 PYEOF
-  # One read: "<rotation> <w> <h> <count>" from a fresh dump of whatever is on screen.
-  read_screen() { snapshot; python3 "${OUT}/countdown.py" "$UI"; }
+  # One read: "<before> <after> <rotation> <w> <h> <count>" from a fresh dump of whatever is on
+  # screen, bracketed by the epoch second before the dump began and after it was parsed. The count
+  # was captured somewhere inside that bracket; a dump can take 1-3 s on these images, so the judge
+  # below works with the bracket instead of pretending the read had one instant.
+  read_screen() {
+    local b; b=$(date +%s)
+    snapshot
+    echo "$b $(date +%s) $(python3 "${OUT}/countdown.py" "$UI")"
+  }
   is_num() { [[ "$1" =~ ^[0-9]+$ ]]; }
   fg_activity() {
     adb shell dumpsys activity activities | tr -d '\r' |
@@ -654,29 +663,34 @@ PYEOF
   (( decided == 1 )) || { grep -F "evaluate package=${TARGET}" "$LOGCAT" | tail -3; fail "no '${want}' in logcat"; }
   log "BlockEngine decided: ${want}"
 
-  # The first read is taken once the count has visibly moved off the full delay, so a screen whose
-  # clock is not running at all fails here as vacuous instead of passing every later comparison.
-  # 4 s off the full delay leaves a restart (back to ~30) clearly distinguishable from a slow tick.
+  # The first read is taken once the count is at least RESTART_GAP_S below the full delay. That gap
+  # is what separates the two outcomes: a rebuilt screen starts again from the full delay, so after
+  # a turn it reads about RESTART_GAP_S HIGHER than the clock predicts, while one that kept its count
+  # reads what the clock predicts give or take a dump. The first version of this case waited for only
+  # 4 s off the delay and judged "never went up": on API 26/31 the post-turn dump landed ~5 s after
+  # the rebuild, the restarted count had already ticked back down to the pre-turn reading, and main's
+  # code PASSED while logging two rebuilds (run 49282974102). Hence the clock-based judge below.
+  RESTART_GAP_S=10
   R0="-"; ROT0="-"; W0="-"; H0="-"
-  for ((i = 0; i < 20; i++)); do
-    read -r ROT0 W0 H0 R0 < <(read_screen)
-    is_num "$R0" && (( R0 <= ROTATION_DELAY_S - 4 )) && break
+  for ((i = 0; i < 30; i++)); do
+    read -r B0 A0 ROT0 W0 H0 R0 < <(read_screen)
+    is_num "$R0" && (( R0 <= ROTATION_DELAY_S - RESTART_GAP_S )) && break
     sleep 1
   done
   evidence "before-turn"
   is_num "$R0" || fail "vacuous: no countdown number on screen (fg $(fg_activity)); see before-turn.png"
-  (( R0 <= ROTATION_DELAY_S - 4 )) || fail "vacuous: the countdown never moved off ${R0} of ${ROTATION_DELAY_S}s"
-  log "before turn: rotation=${ROT0} ${W0}x${H0} count=${R0}"
+  (( R0 <= ROTATION_DELAY_S - RESTART_GAP_S )) || fail "vacuous: the countdown never moved off ${R0} of ${ROTATION_DELAY_S}s"
+  log "before turn: rotation=${ROT0} ${W0}x${H0} count=${R0} (read ${B0}..${A0})"
 
-  turn 1; sleep 3
-  read -r ROT1 W1 H1 R1 < <(read_screen)
+  turn 1; sleep 2
+  read -r B1 A1 ROT1 W1 H1 R1 < <(read_screen)
   FG1="$(fg_activity)"
   evidence "after-turn-1"
-  log "after turn 1: rotation=${ROT1} ${W1}x${H1} count=${R1} fg=${FG1}"
+  log "after turn 1: rotation=${ROT1} ${W1}x${H1} count=${R1} fg=${FG1} (read ${B1}..${A1})"
 
-  turn 0; sleep 3
-  read -r ROT2 W2 H2 R2 < <(read_screen)
-  T_R2=$(date +%s) # the completion clock starts at the read, so dump/evidence time is not counted as waiting
+  turn 0; sleep 2
+  read -r B2 A2 ROT2 W2 H2 R2 < <(read_screen)
+  T_R2=$A2 # the completion clock starts at the read, so dump/evidence time is not counted as waiting
   FG2="$(fg_activity)"
   evidence "after-turn-2"
   log "after turn 2: rotation=${ROT2} ${W2}x${H2} count=${R2} fg=${FG2}"
@@ -692,19 +706,29 @@ PYEOF
   # The bypass direction first: a turn must never take the block screen away.
   [[ "$FG1" == *BlockOverlayActivity ]] || reasons+=("the block screen was not in front after the turn (fg '${FG1}')")
   [[ "$FG2" == *BlockOverlayActivity ]] || reasons+=("the block screen was not in front after the turn back (fg '${FG2}')")
-  # #231 itself: the count never goes back up across a turn.
-  if ! is_num "$R1"; then
-    reasons+=("no countdown on screen after the turn")
-  elif (( R1 > R0 )); then
-    reasons+=("the countdown restarted on the turn: ${R0} before, ${R1} after (full delay ${ROTATION_DELAY_S}s)")
-  fi
-  if ! is_num "$R2"; then
-    reasons+=("no countdown on screen after the turn back")
-  elif is_num "$R1" && (( R2 > R1 )); then
-    reasons+=("the countdown restarted on the turn back: ${R1} before, ${R2} after (full delay ${ROTATION_DELAY_S}s)")
-  fi
-  # Context only (not judged): the app's own line for a rebuilt block screen.
+  # #231 itself, judged against the clock. Between two reads at most (after_n - before_m) and at
+  # least (before_n - after_m) seconds passed, so a count that carried on lies in
+  # [prev - max - SLACK, prev - min + SLACK]. Above that window = the count went back up (a restart,
+  # #231); below it = the wait was cut short (the bypass direction, never acceptable either).
+  # SLACK 2: one tick of staleness on each side of a dump.
+  SLACK=2
+  judge_step() { # label prev Bprev Aprev cur Bcur Acur
+    local label=$1 prev=$2 bp=$3 ap=$4 cur=$5 bc=$6 ac=$7
+    local lo=$(( prev - (ac - bp) - SLACK )) hi=$(( prev - (bc - ap) + SLACK ))
+    if ! is_num "$cur"; then
+      reasons+=("no countdown on screen after the ${label}")
+    elif (( cur > hi )); then
+      reasons+=("the countdown restarted on the ${label}: ${prev} before, ${cur} after, expected at most ${hi} by the clock (full delay ${ROTATION_DELAY_S}s)")
+    elif (( cur < lo )); then
+      reasons+=("the countdown jumped ahead on the ${label}: ${prev} before, ${cur} after, expected at least ${lo} by the clock")
+    fi
+  }
+  judge_step "turn" "$R0" "$B0" "$A0" "$R1" "$B1" "$A1"
+  is_num "$R1" && judge_step "turn back" "$R1" "$B1" "$A1" "$R2" "$B2" "$A2"
+  # The mechanism, from the app's own line (BlockOverlayActivity.onCreate logs it for a recreation):
+  # a turn must not rebuild the block screen at all.
   RECREATED="$(grep -c 'block overlay recreated' "$LOGCAT")"
+  (( RECREATED == 0 )) || reasons+=("the block screen was rebuilt ${RECREATED}x by the turns ('block overlay recreated' in logcat)")
 
   # Completion: once the count runs out the app opens, and not before. Polled through dumpsys only
   # (a uiautomator dump every second would load the emulator under the clock it is judging).
