@@ -265,9 +265,10 @@ class BlockOverlayActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // A recreation (a configuration change: rotation, or a window resize when the platform put
-        // us in multi-window anyway) re-renders the whole block. Logged so a "the block screen
-        // refreshes" report (#71) carries its own mechanism.
+        // A recreation re-renders the whole block from the full delay. Turning the phone and window
+        // resizes no longer cause one (the manifest's configChanges, #231: a turn restarted the
+        // countdown); a configuration change we do not handle (a language or dark-mode switch)
+        // still does. Logged so a "the block screen refreshes" report (#71) carries its mechanism.
         if (savedInstanceState != null) {
             nudgeLogger.i("block overlay recreated multiWindow=$isInMultiWindowMode")
         }
@@ -786,7 +787,8 @@ class BlockOverlayActivity : ComponentActivity() {
      * delay, and no orphaned overlay task can linger.
      *
      * [isFinishing] guard: [onTimerComplete] / [navigateHome] / the emergency pass already finished us.
-     * [isChangingConfigurations] guard: a rotation must NOT dismiss a live block.
+     * [isChangingConfigurations] guard: a recreation must NOT dismiss a live block (a turn of the
+     * phone no longer recreates it, #231; a language or dark-mode switch still does).
      */
     /**
      * The overlay is now genuinely ON SCREEN, which is a different fact from "we started it".
@@ -808,8 +810,9 @@ class BlockOverlayActivity : ComponentActivity() {
     /**
      * Issue #71: the manifest's `resizeableActivity="false"` is ignored by OEM floating windows and
      * by large screens on Android 12+, so the block screen checks for itself on every resume and on
-     * every windowing-mode change. A recreated instance (the usual result of entering multi-window,
-     * since this activity does not handle configuration changes) is caught by [onResume].
+     * every windowing-mode change. The size change that comes with entering multi-window is handled
+     * in place (manifest configChanges, #231), so this callback is the usual path; an instance
+     * recreated by a configuration change we do not handle is caught by [onResume].
      */
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)

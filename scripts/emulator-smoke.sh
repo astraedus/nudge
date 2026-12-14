@@ -40,6 +40,17 @@
 #                    STALL_BUDGET_MS of that start, the re-evaluation still completes, and the process
 #                    lives. On code that reads the window on the main thread both clocks are about
 #                    STALL_MS, and the case says so.
+#                    rotation-countdown: the ONE targeted case for #231 (a turned phone restarted the
+#                    block screen's countdown): a DELAY rule of ROTATION_DELAY_S on the target, the
+#                    blocked app launched, the countdown read off the real screen (uiautomator), the
+#                    display turned to landscape and back, and the countdown read again after each
+#                    turn. Passes when each count is what the wall clock predicts from the one before
+#                    (not higher = no restart, not lower = no skip), the block screen was never rebuilt
+#                    ('block overlay recreated' absent), it is still in front after both turns, the
+#                    turns really happened (the dump's rotation and the root bounds both change), and
+#                    the app opens only once the count has run out (no early exit). On code that
+#                    rebuilds the screen on a turn the count jumps back to the full delay, and the
+#                    case says so.
 #
 # Oracle (same philosophy as device-qa.sh, see docs/TESTING.md L6):
 #   · `dumpsys accessibility`  -> the service is BOUND, not merely enabled in settings
@@ -58,7 +69,7 @@ LOGCAT="${OUT}/logcat.txt"
 FIXTURE_DEVICE_PATH="/sdcard/Download/nudge-smoke-rules.json"
 T_START="$(date +%s)"
 CASE="${SMOKE_CASE:-block}"
-case "$CASE" in block|redirect-lookup|monitor-start-stop|window-read-stall) ;; *) echo "unknown SMOKE_CASE '${CASE}'" >&2; exit 2 ;; esac
+case "$CASE" in block|redirect-lookup|monitor-start-stop|window-read-stall|rotation-countdown) ;; *) echo "unknown SMOKE_CASE '${CASE}'" >&2; exit 2 ;; esac
 # redirect-lookup: how slow the installed-apps listing is made, and how late the first frame may be.
 # 5000 ms is the platform's input-dispatch ANR limit: a block screen later than that is an ANR-class
 # freeze on a real phone. The seam is twice that, so code that waits for the lookup cannot squeeze
@@ -71,6 +82,11 @@ FIRST_FRAME_BUDGET_MS="${FIRST_FRAME_BUDGET_MS:-5000}"
 # about the stall), not on a crash that would take the seam's own result line with it.
 STALL_MS="${STALL_MS:-4000}"
 STALL_BUDGET_MS="${STALL_BUDGET_MS:-1500}"
+# rotation-countdown: the block's delay. 60 s, one of the rule editor's own choices. 30 s was tried
+# first and is too short: a uiautomator dump takes 4-6 s on the CI API 26/31 images, so the wait
+# for the first read plus two bracketed reads used the whole 30 s, the count legitimately reached 0
+# and the app opened before the turn-back read (run 49284995125, fix branch, RECREATED_LINES=0).
+ROTATION_DELAY_S="${ROTATION_DELAY_S:-60}"
 
 log() { printf '[smoke %s] %s\n' "$(date +%H:%M:%S)" "$*"; }
 
@@ -273,16 +289,19 @@ fi
 # redirect-lookup adds ONE enabled rule on a group that checks a category (Games: none on these
 # images, so it blocks nothing here). That is what makes the redirect lookup list every installed
 # app (RedirectAppRepository.excluded -> DeviceGroupMembers.of), as on the moto g32.
-python3 - "$TARGET" "$CASE" >"${OUT}/rules.json" <<'PYEOF'
+# rotation-countdown seeds a DELAY rule instead of the Hard block: the countdown is what it watches.
+python3 - "$TARGET" "$CASE" "$ROTATION_DELAY_S" >"${OUT}/rules.json" <<'PYEOF'
 import json, sys
-def rule(package, group):
-    return {"packageName": package, "groupName": group, "mode": "HARD_BLOCK", "delaySeconds": 15,
+def rule(package, group, mode="HARD_BLOCK", delay=15):
+    return {"packageName": package, "groupName": group, "mode": mode, "delaySeconds": delay,
             "dailyLimitMinutes": None, "enabled": True, "scheduleDays": None, "scheduleStartMinute": None,
             "scheduleEndMinute": None, "inAppFeatures": None, "grayscale": False, "showCounter": False,
             "autoKickAfter": None, "showTimeRemaining": False, "autoKickCooldownSeconds": 60,
             "webDomains": None, "autoKickAfterMinutes": None, "webBlockMode": None, "tabVanish": False,
             "followingSteer": False}
 rules, groups = [rule(sys.argv[1], None)], []
+if sys.argv[2] == "rotation-countdown":
+    rules = [rule(sys.argv[1], None, "DELAY", int(sys.argv[3]))]
 if sys.argv[2] == "redirect-lookup":
     groups.append({"name": "Smoke games", "members": [], "categories": ["GAME"], "includes": [], "excluded": []})
     rules.append(rule(None, "Smoke games"))
@@ -313,7 +332,7 @@ wait_text "Import" 20 || fail "import preview never appeared"
 tap_text "Import"
 wait_text "Import Complete" 25 || fail "import did not complete"
 tap_text "OK"
-log "rule seeded: HARD_BLOCK ${TARGET}"
+log "rule seeded: $([[ "$CASE" == rotation-countdown ]] && echo "DELAY ${ROTATION_DELAY_S}s" || echo HARD_BLOCK) ${TARGET}"
 
 # ── 5. enable the accessibility service and prove it BOUND ────────────────────
 # Ordering is load-bearing (device-qa.sh ensure_grants): AccessibilityManagerService prunes a
@@ -585,6 +604,178 @@ if [[ "$CASE" == redirect-lookup ]]; then
     cat "${OUT}/timings.env"
   } >"${OUT}/result.env"
   log "PASS redirect-lookup (API ${SDK}): $(paste -sd ' ' "${OUT}/timings.env")"
+  exit 0
+fi
+
+# ── 6d. rotation-countdown: #231, turning the phone restarted the block screen's countdown ──
+# Replaces step 6 for this case. Production path end to end: the engine decides DELAY, the service
+# launches BlockOverlayActivity, the countdown runs. The oracle is the SCREEN, not a log line: the
+# number in the ring, read from a uiautomator dump (the only all-digits text on the delay screen), so
+# no seam or log line had to be added to the app. The turn is the platform's own user rotation
+# (accelerometer off + user_rotation), and the dump's root `rotation` attribute plus the root node's
+# bounds prove it happened, so a turn the image ignored cannot pass as "the count survived".
+if [[ "$CASE" == rotation-countdown ]]; then
+  cat >"${OUT}/countdown.py" <<'PYEOF'
+"""Print "<rotation> <root-w> <root-h> <count>" from a uiautomator dump; count is '-' if none shown.
+
+The count is the delay screen's ring number: the one node whose text is all digits. More than one
+such node would make the read ambiguous, so that prints '-' as well (the case then fails, loudly).
+Every field is printed as '-' when absent so the shell's `read` never shifts a later field left."""
+import re, sys
+xml = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+rot = re.search(r'<hierarchy[^>]*\brotation="(\d)"', xml)
+root = re.search(r'<node[^>]*\bbounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml)
+w = h = "-"
+if root:
+    x1, y1, x2, y2 = (int(g) for g in root.groups())
+    w, h = x2 - x1, y2 - y1
+nums = re.findall(r'\btext="(\d+)"', xml)
+print(rot.group(1) if rot else "-", w, h, nums[0] if len(nums) == 1 else "-")
+PYEOF
+  # One read: "<before> <after> <rotation> <w> <h> <count>" from a fresh dump of whatever is on
+  # screen, bracketed by the epoch second before the dump began and after it was parsed. The count
+  # was captured somewhere inside that bracket; a dump can take 1-3 s on these images, so the judge
+  # below works with the bracket instead of pretending the read had one instant.
+  read_screen() {
+    local b; b=$(date +%s)
+    snapshot
+    echo "$b $(date +%s) $(python3 "${OUT}/countdown.py" "$UI")"
+  }
+  is_num() { [[ "$1" =~ ^[0-9]+$ ]]; }
+  fg_activity() {
+    adb shell dumpsys activity activities | tr -d '\r' |
+      sed -n 's/.*ResumedActivity.* u0 \([^ ]*\)\/\([^ }]*\).*/\1\/\2/p' | head -1
+  }
+  turn() { # 0 = natural, 1 = landscape
+    adb shell settings put system accelerometer_rotation 0
+    adb shell settings put system user_rotation "$1"
+  }
+  turn 0; sleep 1
+
+  adb shell input keyevent KEYCODE_HOME; sleep 2
+  kill "$LOGCAT_PID" 2>/dev/null || true
+  wait "$LOGCAT_PID" 2>/dev/null || true
+  adb logcat -c
+  adb logcat -v time >"$LOGCAT" 2>&1 &
+  LOGCAT_PID=$!
+  adb shell monkey -p "$TARGET" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  want="block package=${TARGET} reason=delay_rule"
+  decided=0
+  for ((i = 0; i < 30; i++)); do grep -qF "$want" "$LOGCAT" && { decided=1; break; }; sleep 1; done
+  (( decided == 1 )) || { grep -F "evaluate package=${TARGET}" "$LOGCAT" | tail -3; fail "no '${want}' in logcat"; }
+  log "BlockEngine decided: ${want}"
+
+  # The first read is taken once the count is at least RESTART_GAP_S below the full delay. That gap
+  # is what separates the two outcomes: a rebuilt screen starts again from the full delay, so after
+  # a turn it reads about RESTART_GAP_S HIGHER than the clock predicts, while one that kept its count
+  # reads what the clock predicts give or take a dump. The first version of this case waited for only
+  # 4 s off the delay and judged "never went up": on API 26/31 the post-turn dump landed ~5 s after
+  # the rebuild, the restarted count had already ticked back down to the pre-turn reading, and main's
+  # code PASSED while logging two rebuilds (run 49282974102). Hence the clock-based judge below.
+  RESTART_GAP_S=10
+  R0="-"; ROT0="-"; W0="-"; H0="-"
+  for ((i = 0; i < 30; i++)); do
+    read -r B0 A0 ROT0 W0 H0 R0 < <(read_screen)
+    is_num "$R0" && (( R0 <= ROTATION_DELAY_S - RESTART_GAP_S )) && break
+    sleep 1
+  done
+  evidence "before-turn"
+  is_num "$R0" || fail "vacuous: no countdown number on screen (fg $(fg_activity)); see before-turn.png"
+  (( R0 <= ROTATION_DELAY_S - RESTART_GAP_S )) || fail "vacuous: the countdown never moved off ${R0} of ${ROTATION_DELAY_S}s"
+  log "before turn: rotation=${ROT0} ${W0}x${H0} count=${R0} (read ${B0}..${A0})"
+
+  turn 1; sleep 2
+  read -r B1 A1 ROT1 W1 H1 R1 < <(read_screen)
+  FG1="$(fg_activity)"
+  evidence "after-turn-1"
+  log "after turn 1: rotation=${ROT1} ${W1}x${H1} count=${R1} fg=${FG1} (read ${B1}..${A1})"
+
+  turn 0; sleep 2
+  read -r B2 A2 ROT2 W2 H2 R2 < <(read_screen)
+  T_R2=$A2 # the completion clock starts at the read, so dump/evidence time is not counted as waiting
+  FG2="$(fg_activity)"
+  evidence "after-turn-2"
+  log "after turn 2: rotation=${ROT2} ${W2}x${H2} count=${R2} fg=${FG2}"
+
+  reasons=()
+  # Vacuity: both turns really reached the window (rotation attribute AND a changed root size).
+  if [[ "$ROT1" == "$ROT0" || "$W1" == "-" || "$W1" == "$W0" ]]; then
+    reasons+=("vacuous: the first turn did not happen (rotation ${ROT0}->${ROT1}, root ${W0}x${H0}->${W1}x${H1})")
+  fi
+  if [[ "$ROT2" != "$ROT0" || "$W2" != "$W0" ]]; then
+    reasons+=("vacuous: the turn back did not happen (rotation ${ROT1}->${ROT2}, root ${W1}x${H1}->${W2}x${H2})")
+  fi
+  # The bypass direction first: a turn must never take the block screen away.
+  [[ "$FG1" == *BlockOverlayActivity ]] || reasons+=("the block screen was not in front after the turn (fg '${FG1}')")
+  [[ "$FG2" == *BlockOverlayActivity ]] || reasons+=("the block screen was not in front after the turn back (fg '${FG2}')")
+  # #231 itself, judged against the clock. Between two reads at most (after_n - before_m) and at
+  # least (before_n - after_m) seconds passed, so a count that carried on lies in
+  # [prev - max - SLACK, prev - min + SLACK]. Above that window = the count went back up (a restart,
+  # #231); below it = the wait was cut short (the bypass direction, never acceptable either).
+  # SLACK 2: one tick of staleness on each side of a dump.
+  SLACK=2
+  judge_step() { # label prev Bprev Aprev cur Bcur Acur
+    local label=$1 prev=$2 bp=$3 ap=$4 cur=$5 bc=$6 ac=$7
+    local lo=$(( prev - (ac - bp) - SLACK )) hi=$(( prev - (bc - ap) + SLACK ))
+    if ! is_num "$cur"; then
+      reasons+=("no countdown on screen after the ${label}")
+    elif (( cur > hi )); then
+      reasons+=("the countdown restarted on the ${label}: ${prev} before, ${cur} after, expected at most ${hi} by the clock (full delay ${ROTATION_DELAY_S}s)")
+    elif (( cur < lo )); then
+      reasons+=("the countdown jumped ahead on the ${label}: ${prev} before, ${cur} after, expected at least ${lo} by the clock")
+    fi
+  }
+  judge_step "turn" "$R0" "$B0" "$A0" "$R1" "$B1" "$A1"
+  is_num "$R1" && judge_step "turn back" "$R1" "$B1" "$A1" "$R2" "$B2" "$A2"
+  # The mechanism, from the app's own line (BlockOverlayActivity.onCreate logs it for a recreation):
+  # a turn must not rebuild the block screen at all.
+  RECREATED="$(grep -c 'block overlay recreated' "$LOGCAT")"
+  (( RECREATED == 0 )) || reasons+=("the block screen was rebuilt ${RECREATED}x by the turns ('block overlay recreated' in logcat)")
+
+  # Completion: once the count runs out the app opens, and not before. Polled through dumpsys only
+  # (a uiautomator dump every second would load the emulator under the clock it is judging).
+  OPENED_AFTER_S=""
+  if (( ${#reasons[@]} == 0 )); then
+    for ((i = 0; i < R2 + 25; i++)); do
+      fg="$(fg_activity)"
+      if [[ "$fg" == "${TARGET}/"* ]]; then OPENED_AFTER_S=$(( $(date +%s) - T_R2 )); break; fi
+      sleep 1
+    done
+    evidence "after-countdown"
+    if [[ -z "$OPENED_AFTER_S" ]]; then
+      reasons+=("the app never opened after the countdown (last count ${R2}, fg '$(fg_activity)')")
+    # 3 s of slack: the count on screen can be up to a tick stale when dumped, plus dumpsys polling.
+    elif (( OPENED_AFTER_S + 3 < R2 )); then
+      reasons+=("the app opened early: ${OPENED_AFTER_S}s after the screen still showed ${R2}")
+    fi
+  fi
+
+  {
+    echo "DELAY_S=${ROTATION_DELAY_S}"
+    echo "COUNT_BEFORE=${R0}"
+    echo "COUNT_AFTER_TURN=${R1}"
+    echo "COUNT_AFTER_TURN_BACK=${R2}"
+    echo "ROTATION=${ROT0}>${ROT1}>${ROT2}"
+    echo "ROOT=${W0}x${H0}>${W1}x${H1}>${W2}x${H2}"
+    echo "RECREATED_LINES=${RECREATED}"
+    echo "OPENED_AFTER_S=${OPENED_AFTER_S}"
+  } >"${OUT}/timings.env"
+  cat "${OUT}/timings.env"
+  if (( ${#reasons[@]} > 0 )); then
+    cp "${OUT}/timings.env" "${OUT}/timings-fail.env"
+    fail "$(IFS=';'; echo "${reasons[*]}")"
+  fi
+  TOTAL_S=$(( $(date +%s) - T_START ))
+  {
+    echo "RESULT=pass"
+    echo "CASE=${CASE}"
+    echo "API=${SDK}"
+    echo "TARGET=${TARGET}"
+    echo "BOOT_S=${BOOT_S}"
+    echo "SMOKE_S=${TOTAL_S}"
+    cat "${OUT}/timings.env"
+  } >"${OUT}/result.env"
+  log "PASS rotation-countdown (API ${SDK}): $(paste -sd ' ' "${OUT}/timings.env")"
   exit 0
 fi
 
