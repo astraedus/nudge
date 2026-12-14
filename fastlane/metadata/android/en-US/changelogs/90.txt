@@ -1,0 +1,2 @@
+• Turning your phone no longer restarts the countdown on the block screen. The countdown now carries on from where it was. The phone break screen and the Strict Mode screen also stay the same when the phone turns.
+• Fixed a crash on the Home screen on some Android 16 phones.

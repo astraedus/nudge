@@ -2,7 +2,7 @@
 
 All notable changes to Nudge are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.34.2] - 2026-12-14
 
 ### Fixed
 - **Turning your phone no longer restarts the countdown on the block screen (#231).** Turning the phone sideways rebuilt the block screen, and the rebuilt screen started its wait again from the beginning, so a 30-second wait could take much longer on a phone that turns its screen. The block screen now stays put when the phone turns, and the countdown carries on from where it was. The same applies to the screen that asks you to take a break from your phone (its pause no longer starts over) and to the Strict Mode guard screen (its code no longer changes when the phone turns). Thanks to raklyon for the report.
