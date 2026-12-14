@@ -92,10 +92,11 @@ class ScreenTimeProvider @Inject constructor(
      *
      * Why the difference: today's foreground time is what a daily limit is spent against, and
      * every enforcement caller already decides for itself what a failed read means (the block
-     * evaluation is abandoned for that event, the auto-kick verdict is None, the countdown's usage
-     * line is left off). Reading a failure as 0 ms here would quietly change that into "nothing
-     * used today", i.e. let an app past a limit that is spent. K022 changes what screens show,
-     * not what enforcement decides.
+     * evaluation is abandoned for that one event and the next event evaluates afresh, the
+     * auto-kick verdict is None, the "time left" overlay skips that tick, the countdown's usage
+     * line is left off). Reading a failure as 0 ms here would replace all of that with a confident
+     * "nothing used today": decisions made on a false number, and a "time left" line showing the
+     * whole limit. K022 changes what screens show, not what enforcement decides.
      */
     fun readPerAppSessionStats(rangeStartMs: Long, rangeEndMs: Long): Map<String, SessionStats> {
         return try {

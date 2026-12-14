@@ -17,10 +17,11 @@ import org.junit.Test
  * ([ScreenTimeProviderReadFailureTest]); this pins that the ENFORCEMENT read did not follow.
  *
  * Today's foreground time is what a daily limit is spent against. If a failed read came back as
- * 0 ms, every limit would read as unspent for that read and the app would open past a limit the
- * user had already used up. So the real [UsageRepository] over the real [ScreenTimeProvider] must
+ * 0 ms, every limit would read as unspent for that read: decisions and the "time left" line would
+ * be made on a false number. So the real [UsageRepository] over the real [ScreenTimeProvider] must
  * still throw, leaving each enforcement caller's own failure meaning in place (block evaluation
- * abandoned for that event, auto-kick verdict None, the countdown's usage line left off).
+ * abandoned for that one event, auto-kick verdict None, the time-left tick skipped, the
+ * countdown's usage line left off).
  *
  * Layer: L1, the platform read stood in by a mocked `UsageStatsManager` (the only seam below us).
  */
@@ -41,7 +42,7 @@ class UsageReadFailureEnforcementTest {
         val badParcel = BadParcelableException("Failed to retrieve parcelable list slice")
         try {
             val ms = repository { throw badParcel }.getDailyForegroundTimeMs("com.example.app")
-            fail("a failed usage read came back as $ms ms: a spent daily limit would read as unspent")
+            fail("a failed usage read came back as $ms ms: every daily limit would read as unspent")
         } catch (e: BadParcelableException) {
             assertSame(badParcel, e)
         }

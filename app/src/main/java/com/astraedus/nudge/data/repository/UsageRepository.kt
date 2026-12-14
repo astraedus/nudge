@@ -79,8 +79,9 @@ class UsageRepository @Inject constructor(
      *
      * **A failed read THROWS here (K022), on purpose.** This is the enforcement read, so it goes
      * through [ScreenTimeProvider.readPerAppSessionStats], not the screens' guarded read: turning a
-     * failure into 0 ms would read as "nothing used today" and let an app past a spent limit.
-     * Every caller already handles the throw with its own meaning (see that KDoc).
+     * failure into 0 ms would read as "nothing used today", and every limit decision and "time
+     * left" line would be made on that false number. Every caller already handles the throw with
+     * its own meaning (see that KDoc).
      */
     override fun getDailyForegroundTimeMs(packageName: String): Long {
         val todayStart = timeTracker.startOfToday()
