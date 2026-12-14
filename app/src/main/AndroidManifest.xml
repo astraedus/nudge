@@ -85,7 +85,14 @@
              beside or behind it. OEM floating windows and Android 12+ large screens can ignore
              resizeableActivity, so BlockOverlayActivity also relaunches itself fullscreen
              (OverlayWindowMode), hence the two lint suppressions on all three. Pinned by
-             OverlayManifestContractTest. -->
+             OverlayManifestContractTest.
+             Issue #231: every Theme.Nudge.Overlay screen also handles a turn of the phone itself
+             (configChanges) instead of being destroyed and rebuilt. A rebuild threw away the screen's
+             state, so the block screen's countdown started again from the full delay, the phone
+             pause's countdown restarted, and the Strict Mode guard drew a new code. The content is
+             Compose and size-driven, so it re-lays itself out; a move into multi-window still
+             reaches onMultiWindowModeChanged, which is what relaunches the block fullscreen (#71).
+             Also pinned by OverlayManifestContractTest. -->
         <activity
             android:name=".ui.overlay.BlockOverlayActivity"
             android:excludeFromRecents="true"
@@ -94,6 +101,7 @@
             android:resizeableActivity="false"
             android:supportsPictureInPicture="false"
             android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.Nudge.Overlay"
             tools:ignore="DiscouragedApi,NonResizeableActivity" />
 
@@ -107,6 +115,7 @@
             android:resizeableActivity="false"
             android:supportsPictureInPicture="false"
             android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.Nudge.Overlay"
             tools:ignore="DiscouragedApi,NonResizeableActivity" />
 
@@ -120,6 +129,7 @@
             android:resizeableActivity="false"
             android:supportsPictureInPicture="false"
             android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.Nudge.Overlay"
             tools:ignore="DiscouragedApi,NonResizeableActivity" />
 
@@ -133,6 +143,7 @@
             android:resizeableActivity="false"
             android:supportsPictureInPicture="false"
             android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.Nudge.Overlay"
             tools:ignore="DiscouragedApi,NonResizeableActivity" />
 
