@@ -22,6 +22,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.Accessibility
 import androidx.compose.material.icons.outlined.Code
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocalCafe
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Save
@@ -84,7 +87,11 @@ import com.astraedus.nudge.ui.backup.BackupViewModel
 import com.astraedus.nudge.ui.backup.rememberBackupActions
 import com.astraedus.nudge.ui.components.AccessibilityDisclosureDialog
 import com.astraedus.nudge.ui.components.ChallengeDialog
+import com.astraedus.nudge.ui.guide.GUIDE_TITLE
 import com.astraedus.nudge.ui.hasGrayscalePermission
+import com.astraedus.nudge.ui.whatsnew.WHATS_NEW_TITLE
+import com.astraedus.nudge.ui.whatsnew.WhatsNew
+import com.astraedus.nudge.ui.whatsnew.WhatsNewSheet
 import com.astraedus.nudge.ui.redirect.RedirectAppSettingsRow
 import com.astraedus.nudge.ui.redirect.RedirectAppSettingsViewModel
 import com.astraedus.nudge.ui.widget.ProtectionWidgetReceiver
@@ -102,6 +109,7 @@ fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToGrayscaleGuide: () -> Unit = {},
     onNavigateToMessagesEditor: () -> Unit = {},
+    onNavigateToGuide: () -> Unit = {},
     backupViewModel: BackupViewModel = hiltViewModel(),
     redirectAppViewModel: RedirectAppSettingsViewModel = hiltViewModel()
 ) {
@@ -128,6 +136,7 @@ fun SettingsScreen(
     var versionTapCount by rememberSaveable { mutableIntStateOf(0) }
     var developerOptionsVisible by rememberSaveable { mutableStateOf(false) }
     var showAccessibilityDisclosure by remember { mutableStateOf(false) }
+    var showWhatsNew by rememberSaveable { mutableStateOf(false) }
     // Strict Mode gates every protection-WEAKENING flip on this screen behind the unlock challenge.
     // One pending slot serves them all: the freshly generated target, the dialog prompt, and the
     // action to run once the user types it. Null = no dialog up.
@@ -182,6 +191,11 @@ fun SettingsScreen(
         )
     }
 
+    if (showWhatsNew) {
+        // Every note, not only the unseen ones, and no guide button: its row is on this screen.
+        WhatsNewSheet(notes = WhatsNew.releases, onDismiss = { showWhatsNew = false })
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -200,6 +214,20 @@ fun SettingsScreen(
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
+            // First, above every setting: it is where someone who is lost looks.
+            ListItem(
+                headlineContent = { Text(GUIDE_TITLE) },
+                leadingContent = {
+                    Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null)
+                },
+                trailingContent = {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                },
+                modifier = Modifier.clickable(onClick = onNavigateToGuide)
+            )
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
             Text(
                 "Permissions",
                 style = MaterialTheme.typography.titleSmall,
@@ -563,6 +591,12 @@ fun SettingsScreen(
                         }
                     }
                 }
+            )
+
+            ListItem(
+                headlineContent = { Text(WHATS_NEW_TITLE) },
+                leadingContent = { Icon(Icons.Outlined.NewReleases, contentDescription = null) },
+                modifier = Modifier.clickable { showWhatsNew = true }
             )
 
             ListItem(

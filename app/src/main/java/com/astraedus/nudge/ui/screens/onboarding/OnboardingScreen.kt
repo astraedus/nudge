@@ -34,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,12 +43,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.ui.components.AccessibilityDisclosureDialog
+import com.astraedus.nudge.ui.guide.TourScreen
 import kotlinx.coroutines.launch
 
+/**
+ * First-run setup: welcome, permissions, ready, then the tour ([TourScreen]).
+ *
+ * [onComplete] runs when the tour ends, not at "Get Started": setup is only marked done once the
+ * user is leaving this screen, so there is no moment where it is "done" while they are still
+ * inside it. `openApps` is true when they chose the tour's last button, which goes straight to
+ * the app list. Skip at any point ends it with `openApps` false.
+ */
 @Composable
 fun OnboardingScreen(
-    onComplete: () -> Unit
+    onComplete: (openApps: Boolean) -> Unit
 ) {
+    // Saved, so turning the phone mid-tour does not drop back to the welcome page.
+    var showTour by rememberSaveable { mutableStateOf(false) }
+    if (showTour) {
+        TourScreen(
+            firstRun = true,
+            onDone = { onComplete(false) },
+            onPickApps = { onComplete(true) }
+        )
+        return
+    }
+
     val pagerState = rememberPagerState(pageCount = { 3 })
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -96,7 +117,7 @@ fun OnboardingScreen(
                 }
             } else {
                 Button(
-                    onClick = onComplete,
+                    onClick = { showTour = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Get Started")

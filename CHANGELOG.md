@@ -2,6 +2,16 @@
 
 All notable changes to Nudge are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.35.0] - 2026-12-15
+
+### Added
+- **A guide: Settings → How Nudge works.** One row per topic (block modes, what happens after the wait, daily limits, schedules, Shorts/Reels/feeds, websites, blocking several apps at once, the daily 2-minute pass, Strict Mode, Nuke Mode, more tools). A row is only a title; tapping it opens a few plain sentences. The guide changes no setting and no rule.
+- **A five-page tour** at the end of first-run setup, after "Get Started", and replayable from the guide. Each page is a small drawing, a title and a sentence. "Skip" is on every page; at the end of setup the last page's button opens the app list. The welcome, permissions and ready pages are unchanged.
+- **"What's new".** After an update that adds something, a short note opens once on the Home screen, and closes with "Got it", a swipe or back. Bug-fix updates show nothing, and a new install is not shown notes for the version it installed. The notes are also under Settings → About → What's new. Which notes an install has seen is kept on the device and is not part of a backup.
+
+### Internal
+- Notes live in `ui/whatsnew/WhatsNew.kt`; a release that adds something gets an entry there (`docs/releasing.md`). `GuideContentTest` fails when a control the guide names is renamed on its screen, and when the setup scripts stop matching the tour's first title or its Skip button.
+
 ## [1.34.2] - 2026-12-14
 
 ### Fixed

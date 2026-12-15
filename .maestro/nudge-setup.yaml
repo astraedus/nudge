@@ -22,7 +22,7 @@
 #     and duplicate rules are skipped — so this is idempotent.
 appId: dev.astraedus.nudge
 ---
-# ─── Onboarding: three pages, Next / Next / Get Started ───────────────────────
+# ─── Onboarding: three pages, Next / Next / Get Started, then Skip the tour ───────────────────────
 - launchApp:
     stopApp: true
 - extendedWaitUntil:
@@ -43,6 +43,12 @@ appId: dev.astraedus.nudge
     timeout: 15000
 - takeScreenshot: 03-onboarding-ready
 - tapOn: "Get Started"
+# The tour follows setup (1.35.0). Skip is on every page and ends setup.
+- extendedWaitUntil:
+    visible: "Pick the apps that pull you in"
+    timeout: 15000
+- takeScreenshot: 03b-tour
+- tapOn: "Skip"
 - extendedWaitUntil:
     visible: "Screen Time"
     timeout: 20000

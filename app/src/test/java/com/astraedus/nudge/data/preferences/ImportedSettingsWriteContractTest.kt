@@ -114,7 +114,10 @@ class ImportedSettingsWriteContractTest {
             "NUKE_TIMER_CONSUMED_MS",
             "NUKE_TIMER_BOOT_COUNT",
             "NUKE_TIMER_SEGMENT_START_MS",
-            "NUKE_TIMER_CHOICE_MINUTES"
+            "NUKE_TIMER_CHOICE_MINUTES",
+            // Which "What's new" notes THIS install has seen. Restored, it would hide the note on
+            // a phone that never showed it, or bring it back on one that did.
+            "WHATS_NEW_SEEN_VERSION"
         ).forEach { key ->
             assertTrue(
                 "$key must not be restorable from a backup file",

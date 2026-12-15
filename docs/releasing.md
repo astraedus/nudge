@@ -68,6 +68,10 @@ Submit ONLY the release being promoted — the superseded one drops off the trac
 
 The script pulls the CI-built AAB from the GitHub Release (or `SOURCE=run` for a `workflow_dispatch` artifact), runs `gplay preflight` (offline secret/compliance scan), then `gplay release` to the chosen track with the store notes below.
 
+### In-app "What's new" note: only when the release adds something
+
+A release that adds or changes something a user would look for gets a `ReleaseNote` at the top of `WhatsNew.releases` (`app/src/main/java/com/astraedus/nudge/ui/whatsnew/WhatsNew.kt`) with the new `versionCode`: a short title and one plain sentence per item. It opens once on Home after the update and is listed under Settings → About → What's new. A bug-fix release gets no entry and shows nothing. `WhatsNewTest` holds the lengths and fails on a note whose `versionCode` is above the build's. If the release changes how a rule behaves, update the matching topic in `ui/guide/GuideContent.kt` too.
+
 ### Store release notes (user-facing) — write them before tagging
 
 **`CHANGELOG.md` is the DEV-facing record. The store notes are a separate artefact**, written by hand at `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` — the fastlane path IzzyOnDroid and F-Droid already read, so one file serves all three stores. Plain text, ≤ 500 bytes, one item per line starting with `• `: what was fixed and what the user will notice. No markdown, no issue numbers, no URLs, no "What's new" header (Play adds its own). Derived notes are how v1.18.1 shipped LIVE with a raw `[#54](https://…)` in it.

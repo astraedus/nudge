@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.astraedus.nudge.BuildConfig
 import com.astraedus.nudge.data.export.ExportedSettings
 import com.astraedus.nudge.domain.engine.FirstUnlockWindow
 import com.astraedus.nudge.domain.ContentFilterAllowlist
@@ -88,6 +89,7 @@ class NudgePreferences internal constructor(
         val NUKE_KEY_HASH = stringPreferencesKey("nuke_key_hash")
         val NUKE_KEY_KIND = stringPreferencesKey("nuke_key_kind")
         val NUKE_INTRO_SEEN = booleanPreferencesKey("nuke_intro_seen")
+        val WHATS_NEW_SEEN_VERSION = intPreferencesKey("whats_new_seen_version")
 
         // Nuke profiles (#183) and the timer (#184). Same rule: device-local, never in a backup.
         val NUKE_PROFILES = stringPreferencesKey("nuke_profiles")
@@ -148,9 +150,49 @@ class NudgePreferences internal constructor(
         combine(isGlobalEnabled, isOnboardingComplete) { enabled, onboarded -> enabled && onboarded }
             .distinctUntilChanged()
 
-    suspend fun setOnboardingComplete(complete: Boolean) {
+    /**
+     * Finishing setup also stamps [whatsNewSeenVersion] with the running build, once. Someone who
+     * installed this version has nothing "new" to be told about; only an install that finished
+     * setup on an OLDER build (stamp missing or lower) gets the note after an update. Both keys go
+     * in one edit so there is no moment where setup is done and the stamp is missing.
+     */
+    suspend fun setOnboardingComplete(complete: Boolean, appVersionCode: Int = BuildConfig.VERSION_CODE) {
         dataStore.edit { prefs ->
             prefs[Keys.ONBOARDING_COMPLETE] = complete
+            if (complete && prefs[Keys.WHATS_NEW_SEEN_VERSION] == null) {
+                prefs[Keys.WHATS_NEW_SEEN_VERSION] = appVersionCode
+            }
+        }
+    }
+
+    /**
+     * The newest versionCode whose "What's new" note this install has seen or never needed, 0 when
+     * there is no stamp (an install from before the note existed). Which releases that leaves to
+     * show is `WhatsNew.unseen`'s decision. Device-local, not exported.
+     */
+    val whatsNewSeenVersion: Flow<Int> = dataStore.data
+        .map { prefs -> prefs[Keys.WHATS_NEW_SEEN_VERSION] ?: 0 }
+        .distinctUntilChanged()
+
+    /**
+     * [whatsNewSeenVersion] for the screen that shows the note: null until setup is finished.
+     *
+     * Home is on screen a moment before the write that finishes setup lands. Read then, the plain
+     * stamp is still missing (0), which is also what an old install looks like, and a brand-new
+     * user would be shown a "What's new" sheet. Setup and the stamp are written in one edit and
+     * read here from one snapshot, so this is never "set up, stamp not there yet".
+     */
+    val whatsNewSeenAfterSetup: Flow<Int?> = dataStore.data
+        .map { prefs ->
+            if (prefs[Keys.ONBOARDING_COMPLETE] == true) prefs[Keys.WHATS_NEW_SEEN_VERSION] ?: 0 else null
+        }
+        .distinctUntilChanged()
+
+    /** Never lowers the stamp, so a late write from an older screen cannot bring a note back. */
+    suspend fun setWhatsNewSeenVersion(versionCode: Int) {
+        dataStore.edit { prefs ->
+            val current = prefs[Keys.WHATS_NEW_SEEN_VERSION] ?: 0
+            if (versionCode > current) prefs[Keys.WHATS_NEW_SEEN_VERSION] = versionCode
         }
     }
 
