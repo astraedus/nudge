@@ -41,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.ui.components.ProportionalBar
 import com.astraedus.nudge.ui.components.blockModeLabel
 
 /**
@@ -253,20 +254,8 @@ private fun LimitsPicture() {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
                 PictureHeading(Icons.Outlined.Timer, "30 minutes a day")
                 Spacer(Modifier.height(12.dp))
-                // 18 of 30 minutes used.
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(8.dp)
-                        .background(MaterialTheme.colorScheme.outlineVariant, CircleShape)
-                ) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth(0.6f)
-                            .height(8.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape)
-                    )
-                }
+                // 18 of 30 minutes used. The same bar the real screens draw.
+                ProportionalBar(fraction = 0.6f, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "12m left today",
