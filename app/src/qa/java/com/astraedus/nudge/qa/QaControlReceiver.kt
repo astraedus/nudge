@@ -133,6 +133,8 @@ class QaControlReceiver : BroadcastReceiver() {
         prefs.setNukeActive(false)
         prefs.setGlobalEnabled(true)
         prefs.setOnboardingComplete(true)
+        // No "What's new" sheet over Home: the cases that follow tap Home by text.
+        prefs.setWhatsNewSeenVersion(com.astraedus.nudge.BuildConfig.VERSION_CODE)
         prefs.setDebugLoggingEnabled(true)
         return JSONObject().put("rules", deps.blockRuleRepository().getAllRules().first().size)
     }

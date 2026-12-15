@@ -317,6 +317,9 @@ wait_text "Permissions" 15 || fail "onboarding permissions page never appeared"
 tap_text "Next"
 wait_text "You're all set" 15 || fail "onboarding ready page never appeared"
 tap_text "Get Started"
+# The tour follows setup (1.35.0). Skip is on every page and ends setup.
+wait_text "Pick the apps that pull you in" 15 || fail "the tour never appeared after Get Started"
+tap_text "Skip"
 wait_text "Screen Time" 20 || fail "dashboard never appeared after onboarding"
 tap_text "Settings" 20 1
 tap_text "Import backup" 20 1

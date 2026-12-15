@@ -20,6 +20,12 @@ import com.android.resources.Density
 import com.android.resources.NightMode
 import com.android.resources.ScreenOrientation
 import com.astraedus.nudge.ui.components.rule.ScheduleKind
+import com.astraedus.nudge.ui.guide.GuideContent
+import com.astraedus.nudge.ui.guide.GuideContentList
+import com.astraedus.nudge.ui.guide.GuideTopicBody
+import com.astraedus.nudge.ui.guide.TourScreen
+import com.astraedus.nudge.ui.whatsnew.WhatsNew
+import com.astraedus.nudge.ui.whatsnew.WhatsNewBody
 import com.astraedus.nudge.ui.components.rule.WhenSection
 import com.astraedus.nudge.ui.overlay.DelayContent
 import com.astraedus.nudge.ui.overlay.HardBlockContent
@@ -360,6 +366,57 @@ class ScreenGalleryTest {
                 options: ActivityOptionsCompat?
             ) = Unit
         }
+    }
+
+    // ── The tour, the guide and "What's new" (1.35.0) ──────────────────────────────────────────
+
+    @Test
+    fun tour_pickApps_light() = snapshot(dark = false) { TourScreen(firstRun = true, onDone = {}, initialPage = 0) }
+
+    @Test
+    fun tour_modes_light() = snapshot(dark = false) { TourScreen(firstRun = true, onDone = {}, initialPage = 1) }
+
+    @Test
+    fun tour_waitOrLeave_dark() = snapshot(dark = true) { TourScreen(firstRun = true, onDone = {}, initialPage = 2) }
+
+    @Test
+    fun tour_limits_light() = snapshot(dark = false) { TourScreen(firstRun = true, onDone = {}, initialPage = 3) }
+
+    /** The last page at the end of setup: its button goes to the app list. */
+    @Test
+    fun tour_feeds_lastPage_firstRun_light() = snapshot(dark = false) {
+        TourScreen(firstRun = true, onDone = {}, initialPage = GuideContent.tour.lastIndex)
+    }
+
+    /** The tallest picture on the narrowest phone at 1.3x font: nothing may clip or overlap. */
+    @Test
+    fun tour_modes_360dp() = snapshot(dark = false, deviceConfig = phone360) {
+        TourScreen(firstRun = false, onDone = {}, initialPage = 1)
+    }
+
+    @Test
+    fun guide_light() = snapshot(dark = false) {
+        GuideContentList(onNavigateBack = {}, onStartTour = {}, onOpenTopic = {})
+    }
+
+    /** One topic's sheet contents: names above their sentences. */
+    @Test
+    fun guide_topic_blockModes_light() = snapshot(dark = false) {
+        Surface { GuideTopicBody(GuideContent.topics.first()) }
+    }
+
+    /** The after-update sheet for the release that added the guide, with its button to it. */
+    @Test
+    fun whatsNew_afterUpdate_light() = snapshot(dark = false) {
+        Surface {
+            WhatsNewBody(notes = WhatsNew.releases.take(1), onDismiss = {}, onOpenGuide = {})
+        }
+    }
+
+    /** Settings > What's new: every note, version labels shown, no guide button. */
+    @Test
+    fun whatsNew_history_dark() = snapshot(dark = true) {
+        Surface { WhatsNewBody(notes = WhatsNew.releases, onDismiss = {}) }
     }
 
     private fun snapshot(

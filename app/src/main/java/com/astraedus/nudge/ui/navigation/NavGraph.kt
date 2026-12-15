@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavType
@@ -11,7 +14,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.astraedus.nudge.BuildConfig
 import com.astraedus.nudge.data.preferences.NudgePreferences
+import com.astraedus.nudge.ui.guide.GuideScreen
+import com.astraedus.nudge.ui.guide.TourScreen
+import com.astraedus.nudge.ui.whatsnew.WhatsNewAfterUpdate
 import com.astraedus.nudge.ui.screens.apps.AppListScreen
 import com.astraedus.nudge.ui.screens.apps.AppListViewModel
 import com.astraedus.nudge.ui.screens.allapps.AllAppsEditorScreen
@@ -48,6 +55,12 @@ sealed class Screen(val route: String) {
     data object Onboarding : Screen("onboarding")
     data object GrayscaleGuide : Screen("grayscale_guide")
     data object MessagesEditor : Screen("messages_editor")
+
+    /** Settings > How Nudge works: the topic list. */
+    data object Guide : Screen("guide")
+
+    /** The tour, replayed from the guide. The first-run tour is part of [Onboarding] instead. */
+    data object Tour : Screen("tour")
     data object AppConfig : Screen("app_config/{packageName}") {
         fun createRoute(packageName: String) = "app_config/$packageName"
     }
@@ -92,6 +105,12 @@ fun NudgeNavGraph(
     onDeepLinkConsumed: () -> Unit = {}
 ) {
     val navController = rememberNavController()
+    // Lives as long as the graph. Preference writes that go with a navigation use this one: a
+    // scope remembered inside a destination is cancelled when that destination leaves the screen,
+    // which is exactly when these writes are launched.
+    val graphScope = rememberCoroutineScope()
+    // Where to go once setup is marked done: set when the first-run tour ends on "Pick my apps".
+    var afterOnboardingRoute by remember { mutableStateOf<String?>(null) }
 
     // Determine start destination
     val onboardingComplete = if (nudgePreferences != null) {
@@ -113,12 +132,24 @@ fun NudgeNavGraph(
         }
     }
 
+    // The same wait as the deep link above, for the same reason. Finishing setup flips
+    // `onboardingComplete`, which changes the start destination, and NavHost answers a new start
+    // destination by rebuilding its back stack from it. A screen pushed before that has settled
+    // would be thrown away, so the push waits for the flip and lands on top of Home.
+    LaunchedEffect(afterOnboardingRoute, onboardingComplete) {
+        val route = afterOnboardingRoute
+        if (route != null && onboardingComplete) {
+            afterOnboardingRoute = null
+            navController.navigate(route) { launchSingleTop = true }
+        }
+    }
+
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Screen.Onboarding.route) {
-            val scope = rememberCoroutineScope()
             OnboardingScreen(
-                onComplete = {
-                    scope.launch {
+                onComplete = { openApps ->
+                    if (openApps) afterOnboardingRoute = Screen.Apps.route
+                    graphScope.launch {
                         nudgePreferences?.setOnboardingComplete(true)
                     }
                     navController.navigate(Screen.Home.route) {
@@ -144,6 +175,36 @@ fun NudgeNavGraph(
                 onOpenAllAppsRule = { ruleId ->
                     navController.navigate(Screen.AllAppsEditor.createRoute(ruleId))
                 }
+            )
+
+            // After an update that has a note, once. Only here, so it never opens over setup or
+            // over a screen a notification or widget asked for.
+            if (nudgePreferences != null) {
+                val seenVersion by remember(nudgePreferences) { nudgePreferences.whatsNewSeenAfterSetup }
+                    .collectAsStateWithLifecycle(initialValue = null as Int?)
+                WhatsNewAfterUpdate(
+                    seenVersion = seenVersion,
+                    onSeen = {
+                        graphScope.launch {
+                            nudgePreferences.setWhatsNewSeenVersion(BuildConfig.VERSION_CODE)
+                        }
+                    },
+                    onOpenGuide = { navController.navigate(Screen.Guide.route) { launchSingleTop = true } }
+                )
+            }
+        }
+
+        composable(Screen.Guide.route) {
+            GuideScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onStartTour = { navController.navigate(Screen.Tour.route) { launchSingleTop = true } }
+            )
+        }
+
+        composable(Screen.Tour.route) {
+            TourScreen(
+                firstRun = false,
+                onDone = { navController.popBackStack() }
             )
         }
 
@@ -275,6 +336,9 @@ fun NudgeNavGraph(
                 },
                 onNavigateToMessagesEditor = {
                     navController.navigate(Screen.MessagesEditor.route)
+                },
+                onNavigateToGuide = {
+                    navController.navigate(Screen.Guide.route) { launchSingleTop = true }
                 }
             )
         }

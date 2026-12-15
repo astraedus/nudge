@@ -1,0 +1,3 @@
+• New guide: Settings, then How Nudge works. A short tour and a plain explanation of each kind of rule.
+• New installs get the same short tour after setup. You can skip it.
+• After an update that adds something, a short "What's new" note opens once. It is also in Settings, under About.

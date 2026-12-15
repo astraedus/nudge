@@ -79,6 +79,15 @@ AccessibilityService: TYPE_WINDOW_STATE_CHANGED
 - ViewModels use `@HiltViewModel` and inject use cases/repositories.
 - No internet permission. No analytics. No telemetry. `allowBackup="false"` + `res/xml/data_extraction_rules.xml` / `backup_rules.xml` excluding every domain on both transports: Auto Backup would otherwise upload the database to Google Drive, and running a backup force-kills the process. Export/import is the only backup path.
 
+## Guide, tour and "What's new" (1.35.0)
+
+Explanation only: none of it reads or writes a rule or a setting other than its own seen-stamp.
+
+- `ui/guide/GuideContent.kt` holds every word of the tour (5 pages) and the guide (Settings → How Nudge works, topics that open in a sheet). **Change how a rule behaves or rename a control, and the matching topic changes in the same PR**; `GuideContentTest` scans the screens for each label the guide quotes.
+- The first-run tour is a second stage INSIDE the Onboarding destination (`OnboardingScreen` → `TourScreen`), and setup is marked complete only when the tour ends or is skipped. Do not push a screen at the moment setup completes: `startDestination` flips and NavHost rebuilds the back stack. `NudgeNavGraph`'s `afterOnboardingRoute` waits for the flip (same pattern as the widget deep link).
+- The setup walks (`scripts/emulator-smoke.sh`, `.maestro/nudge-setup.yaml`) wait for the tour's first title and tap "Skip".
+- `ui/whatsnew/WhatsNew.kt`: one `ReleaseNote` per release that adds something (see `docs/releasing.md`). Shown once on Home via `NudgePreferences.whatsNewSeenAfterSetup` (null until setup is done, so a new install never sees it; setup stamps the running build). Tour pictures clear their semantics so no script or screen reader finds their mock text.
+
 ## Block modes
 
 - `HARD_BLOCK` — cannot open the app at all
