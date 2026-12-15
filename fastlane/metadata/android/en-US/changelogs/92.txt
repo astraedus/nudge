@@ -1,0 +1,2 @@
+• The tour pages can be read with the phone on its side.
+• Fixed a rare crash with the keyboard open on some Android 16 phones.

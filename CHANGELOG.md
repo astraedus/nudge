@@ -2,6 +2,15 @@
 
 All notable changes to Nudge are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.35.1] - 2026-12-15
+
+### Fixed
+- **The tour pages can be read with the phone on its side.** In landscape the words slid under the page dots and could not be read. Now the picture sits on the left and the words on the right (found while testing 1.35.0).
+- **Fixed a rare crash with the keyboard open in a text box** on some Android 16 phones (one Play crash report, 1.34.1). The bug was inside Jetpack Compose, the Android UI library Nudge is built with, and was fixed there in Compose 1.7.5. Nudge now uses Compose 1.7.8.
+
+### Internal
+- Compose BOM 2024.09.03 -> 2025.02.00 (Compose 1.7.3 -> 1.7.8, material3 1.3.0 -> 1.3.1). Three screenshot goldens were re-recorded on CI: only the anti-aliasing on the card corners changed.
+
 ## [1.35.0] - 2026-12-15
 
 ### Added
