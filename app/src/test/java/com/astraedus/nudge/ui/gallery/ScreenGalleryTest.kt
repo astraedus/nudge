@@ -394,6 +394,18 @@ class ScreenGalleryTest {
         TourScreen(firstRun = false, onDone = {}, initialPage = 1)
     }
 
+    /**
+     * The phone on its side, on the page with the tallest picture. Stacked, the words slid under
+     * the dots and could not be read (found on the Pixel, 1.35.0 QA): picture left, words right.
+     */
+    @Test
+    fun tour_waitOrLeave_landscape() = snapshot(
+        dark = false,
+        deviceConfig = DeviceConfig.PIXEL_3.copy(orientation = ScreenOrientation.LANDSCAPE)
+    ) {
+        TourScreen(firstRun = true, onDone = {}, initialPage = 2)
+    }
+
     @Test
     fun guide_light() = snapshot(dark = false) {
         GuideContentList(onNavigateBack = {}, onStartTour = {}, onOpenTopic = {})

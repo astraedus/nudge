@@ -33,6 +33,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -68,6 +70,8 @@ fun TourScreen(
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { pages.size })
     val scope = rememberCoroutineScope()
     val isLast = pagerState.currentPage == pages.lastIndex
+    // A phone on its side: the height goes to the page, not to the space around the button.
+    val short = LocalConfiguration.current.screenHeightDp < 480
 
     // Back steps to the previous page. On the first page it is not handled here, so it does what
     // back did before on that screen.
@@ -116,7 +120,12 @@ fun TourScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 24.dp)
+                    .padding(
+                        start = 24.dp,
+                        end = 24.dp,
+                        top = if (short) 8.dp else 20.dp,
+                        bottom = if (short) 8.dp else 24.dp
+                    )
             ) {
                 Text(
                     when {
@@ -131,40 +140,72 @@ fun TourScreen(
 }
 
 /**
- * One page: picture, title, sentence, centred when they fit and scrolling when they do not (large
- * font, landscape, a small phone).
+ * One page: picture, title, sentence. Upright they stack, centred when they fit and scrolling when
+ * they do not (large font, a small phone). On its side the phone has no height for a stack, so the
+ * picture goes on the left and the words on the right.
+ *
+ * Clipped to its own box: a page taller than its slot scrolls inside it and must not draw over
+ * the dots and the button below.
  */
 @Composable
 fun TourPageBody(page: TourPage) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            TourPictureBox(page.picture, modifier = Modifier.widthIn(max = 360.dp))
-            Spacer(Modifier.height(36.dp))
-            Text(
-                page.title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() }
-            )
-            Spacer(Modifier.height(12.dp))
-            Text(
-                page.body,
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.widthIn(max = 360.dp)
-            )
+    BoxWithConstraints(
+        Modifier
+            .fillMaxSize()
+            .clipToBounds()
+    ) {
+        if (maxWidth > maxHeight) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 24.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(32.dp)
+            ) {
+                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                    TourPictureBox(page.picture, modifier = Modifier.widthIn(max = 320.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    TourPageWords(page, TextAlign.Start)
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                TourPictureBox(page.picture, modifier = Modifier.widthIn(max = 360.dp))
+                Spacer(Modifier.height(36.dp))
+                TourPageWords(page, TextAlign.Center)
+            }
         }
     }
+}
+
+@Composable
+private fun TourPageWords(page: TourPage, align: TextAlign) {
+    Text(
+        page.title,
+        style = MaterialTheme.typography.headlineSmall,
+        fontWeight = FontWeight.SemiBold,
+        textAlign = align,
+        modifier = Modifier.semantics { heading() }
+    )
+    Spacer(Modifier.height(12.dp))
+    Text(
+        page.body,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = align,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.widthIn(max = 360.dp)
+    )
 }
 
 @Composable
