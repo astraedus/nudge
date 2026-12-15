@@ -118,7 +118,11 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2024.09.03")
+    // 2025.02.00 = Compose 1.7.8 / material3 1.3.1, the last patch of the 1.7 line we were on.
+    // 2024.09.03 (Compose 1.7.3) crashed from a focused text field with an NPE inside
+    // LegacyCursorAnchorInfoController.updateCursorAnchorInfo (decorationBoxBounds!!, Play vitals,
+    // vc89 on Android 16, K023). Upstream fixed it in 1.7.5 (androidx 0ab8f69952, b/313010266).
+    val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
