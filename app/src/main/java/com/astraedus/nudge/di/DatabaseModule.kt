@@ -41,7 +41,8 @@ object DatabaseModule {
             NudgeDatabase.MIGRATION_13_14,
             NudgeDatabase.MIGRATION_14_15,
             NudgeDatabase.MIGRATION_15_16,
-            NudgeDatabase.MIGRATION_16_17
+            NudgeDatabase.MIGRATION_16_17,
+            NudgeDatabase.MIGRATION_17_18
         ).build()
     }
 

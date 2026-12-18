@@ -1,6 +1,7 @@
 package com.astraedus.nudge.data.db
 
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.db.entity.SurfaceUsageDay
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.testing.SourceScan
@@ -297,6 +298,26 @@ class NudgeDatabaseMigrationTest {
         assert(create.split("NOT NULL").size - 1 == fields.size) { "every column NOT NULL: $create" }
     }
 
+    /**
+     * #187: one nullable column. NULL is "one window", so every upgraded rule keeps exactly the
+     * schedule it had (window 1 stays in the existing columns). A non-null default would invent a
+     * second window on every rule.
+     */
+    @Test
+    fun `MIGRATION_17_18 adds the extra schedule windows column, inert for every existing rule`() {
+        val db = RecordingDatabase()
+
+        NudgeDatabase.MIGRATION_17_18.migrate(db.proxy)
+
+        assertEquals(
+            listOf("ALTER TABLE block_rules ADD COLUMN extraScheduleWindows TEXT DEFAULT NULL"),
+            db.sql
+        )
+        // The column the migration adds is the entity's own field, not a retyped name.
+        val field = BlockRule::class.java.getDeclaredField("extraScheduleWindows")
+        assertEquals(String::class.java, field.type)
+    }
+
     @Test
     fun `every migration NudgeDatabase declares is registered in DatabaseModule`() {
         // The list in the test below is hand-kept, so it cannot see DatabaseModule. This reads both
@@ -334,7 +355,8 @@ class NudgeDatabaseMigrationTest {
             NudgeDatabase.MIGRATION_13_14,
             NudgeDatabase.MIGRATION_14_15,
             NudgeDatabase.MIGRATION_15_16,
-            NudgeDatabase.MIGRATION_16_17
+            NudgeDatabase.MIGRATION_16_17,
+            NudgeDatabase.MIGRATION_17_18
         )
 
         // Read from production, not hand-typed: a hand-kept constant here is exactly the

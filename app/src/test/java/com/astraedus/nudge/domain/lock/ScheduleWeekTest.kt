@@ -3,6 +3,7 @@ package com.astraedus.nudge.domain.lock
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.domain.engine.ScheduleEvaluator
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.model.ScheduleWindow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -59,6 +60,38 @@ class ScheduleWeekTest {
                 now.add(Calendar.MINUTE, 1)
             }
         }
+    }
+
+    /** #187: several windows. Same pin, through the same union the engine evaluates. */
+    @Test
+    fun `active minutes match the engine for rules with several windows`() {
+        val evaluator = ScheduleEvaluator(FirstUnlockState.NONE)
+        val shapes: List<Pair<Triple<String?, Int?, Int?>, List<ScheduleWindow>>> = listOf(
+            Triple<String?, Int?, Int?>("1,2,3,4,5", 1320, 360) to listOf(ScheduleWindow(listOf(6), 600, 720)),
+            Triple<String?, Int?, Int?>(null, 540, 720) to listOf(ScheduleWindow(null, 720, 960), ScheduleWindow(listOf(7), 1380, 60)),
+            Triple<String?, Int?, Int?>("2", 600, 600) to listOf(ScheduleWindow(listOf(2, 4), 0, 0), ScheduleWindow(listOf(3), 540, 600)),
+            // Extras on a days-only rule do not count, in Strict Mode exactly as in the engine.
+            Triple<String?, Int?, Int?>("6,7", null, null) to listOf(ScheduleWindow(listOf(1), 540, 600))
+        )
+        for ((window1, extras) in shapes) {
+            val (days, start, end) = window1
+            val week = ScheduleWeek.activeMinutes(days, start, end, extras)
+            val rule = aBlockRuleData(
+                scheduleDays = days?.split(",")?.mapNotNull { it.trim().toIntOrNull() },
+                scheduleStartMinute = start, scheduleEndMinute = end, extraScheduleWindows = extras
+            )
+            val now = mondayMidnightUtc()
+            for (minute in 0 until ScheduleWeek.MINUTES_PER_WEEK) {
+                assertEquals("$window1 + $extras at minute $minute", evaluator.isActiveAt(rule, now), week.get(minute))
+                now.add(Calendar.MINUTE, 1)
+            }
+        }
+    }
+
+    @Test
+    fun `several windows are the union of their minutes`() {
+        val week = ScheduleWeek.activeMinutes(null, 540, 600, listOf(ScheduleWindow(null, 1200, 1320)))
+        assertEquals(7 * (60 + 120), week.cardinality())
     }
 
     @Test

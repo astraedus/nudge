@@ -22,6 +22,7 @@ import com.astraedus.nudge.testing.FakeUsageRepository
 import com.astraedus.nudge.testing.SourceScan
 import com.astraedus.nudge.testing.TestClock
 import com.astraedus.nudge.testing.aBlockRule
+import com.astraedus.nudge.testing.anAppGroup
 import io.mockk.mockk
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
@@ -145,6 +146,40 @@ class ScheduleBoundaryTriggerPathTest {
 
         assertEquals("next wait to the window's end", 60 * minute, scheduler.pendingDelayMs)
         scheduler.elapse() // 23:00
+        assertEquals(BlockDecision.Allow, decisions.last())
+    }
+
+    /**
+     * #187: a group rule with two windows, 9:00-10:00 and 20:00-22:00. The timer the service arms
+     * reads every window, so window 2 switches the block on at 20:00 over the open app and off at
+     * 22:00, with nobody reopening Nudge. Through the real watch, boundaries, snapshot mapping and
+     * use case.
+     */
+    @Test
+    fun `a second window starts and ends the block over the open app`() {
+        clock.set(utcAt(19, 0))
+        val social = db.seedGroup(anAppGroup(name = "Social"), instagram)
+        db.seedRule(
+            aBlockRule(
+                groupId = social.id,
+                mode = BlockMode.HARD_BLOCK.name,
+                scheduleStartMinute = 9 * 60,
+                scheduleEndMinute = 10 * 60,
+                extraScheduleWindows = "|1200|1320"
+            )
+        )
+        assertEquals(BlockDecision.Allow, runBlocking { useCase.invoke(instagram) })
+
+        watch.rearm("rules")
+        assertEquals("one wait to window 2's start, 20:00", 60 * minute, scheduler.pendingDelayMs)
+
+        scheduler.elapse() // 20:00
+        val atStart = decisions.single() as BlockDecision.Block
+        assertEquals(BlockMode.HARD_BLOCK, atStart.mode)
+        assertEquals("the block screen's Until is window 2's end", utcAt(22, 0), atStart.endsAt)
+
+        assertEquals("next wait to 22:00", 120 * minute, scheduler.pendingDelayMs)
+        scheduler.elapse() // 22:00
         assertEquals(BlockDecision.Allow, decisions.last())
     }
 

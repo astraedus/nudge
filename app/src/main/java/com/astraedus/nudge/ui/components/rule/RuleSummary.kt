@@ -3,6 +3,8 @@ package com.astraedus.nudge.ui.components.rule
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.ExceptCsv
+import com.astraedus.nudge.domain.model.ScheduleWindow
+import com.astraedus.nudge.domain.model.ScheduleWindows
 
 /**
  * The one way a rule is put into words on a list: "Delay 15s Mon–Fri 9:00–17:00 · 30min limit".
@@ -14,6 +16,9 @@ import com.astraedus.nudge.domain.model.ExceptCsv
 object RuleSummary {
 
     private const val SEPARATOR = " · "
+
+    /** Between groups of windows on different days, inside one rule's schedule ([windowsText]). */
+    private const val WINDOW_GROUP_SEPARATOR = "; "
 
     /**
      * Every rule row of ONE target (an app's direct rules, or a group's own rule) as one line.
@@ -143,17 +148,36 @@ object RuleSummary {
      *
      * Follows [com.astraedus.nudge.domain.engine.ScheduleEvaluator] exactly, so the words never
      * claim a window the engine does not enforce: a time window needs BOTH ends, and no days (or
-     * all seven) means every day.
+     * all seven) means every day. A rule with several windows (#187) names every window that counts
+     * ([windowsText]); a one-window rule reads exactly as it always has.
      */
     fun scheduleText(rule: BlockRule): String? {
         val days = rule.scheduleDays?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
         val firstUnlockMinutes = rule.firstUnlockMinutes
         if (firstUnlockMinutes != null) return firstUnlockText(days, firstUnlockMinutes)
-        return scheduleText(
-            days = days,
-            startMinute = rule.scheduleStartMinute,
-            endMinute = rule.scheduleEndMinute
-        )
+        val start = rule.scheduleStartMinute
+        val end = rule.scheduleEndMinute
+        val extras = ScheduleWindows.effective(rule.extraScheduleWindows, null, start, end)
+        if (start == null || end == null || extras.isEmpty()) {
+            return scheduleText(days = days, startMinute = start, endMinute = end)
+        }
+        return windowsText(listOf(ScheduleWindow(days, start, end)) + extras)
+    }
+
+    /**
+     * Several windows in words (#187), in the order the editor lists them. Windows on the same days
+     * share one days label and their times follow it, joined by ", ": "Mon–Fri 9:00–16:00,
+     * 20:00–22:00". Windows on different days are joined by "; ": "Mon–Fri 9:00–16:00; Sat, Sun
+     * 10:00–12:00". Not " · ", which on a summary line only ever separates one rule from the next
+     * (see [buildSummaryText]): a days group after it would read as a rule with no mode.
+     */
+    fun windowsText(windows: List<ScheduleWindow>): String {
+        val byDays = LinkedHashMap<String?, MutableList<ScheduleWindow>>()
+        windows.forEach { byDays.getOrPut(dayText(it.days)) { mutableListOf() } += it }
+        return byDays.entries.joinToString(WINDOW_GROUP_SEPARATOR) { (dayText, group) ->
+            val times = group.joinToString(", ") { "${clock(it.startMinute)}–${clock(it.endMinute)}" }
+            if (dayText == null) "Every day $times" else "$dayText $times"
+        }
     }
 
     /**

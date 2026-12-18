@@ -52,6 +52,7 @@ class RuleEvaluator @Inject constructor() {
                 allApps = allAppsBlockOf(rule, membership),
                 firstUnlockMinutes = rule.firstUnlockMinutes,
                 armedAt = rule.armedAt,
+                extraScheduleWindows = rule.extraScheduleWindows,
                 limitScope = limitScope,
                 limitFeatures = limitScope?.appFeatures
             )

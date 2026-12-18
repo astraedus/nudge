@@ -131,5 +131,14 @@ data class BlockRule(
      * from off to on, or newly makes it a first-unlock rule; every other save keeps the stored
      * value, so a stronger edit cannot end a window that is running.
      */
-    val armedAt: Long = 0L
+    val armedAt: Long = 0L,
+    /**
+     * The rule's days-and-times windows after window 1 (#187), as text such as
+     * `1,2,3,4,5|540|960;6,7|600|720`. Window 1 stays in [scheduleDays], [scheduleStartMinute] and
+     * [scheduleEndMinute]. Read and written ONLY through
+     * [com.astraedus.nudge.domain.model.ScheduleWindows], which owns the format, the cap of four
+     * windows and the rule that extras count only on a days-and-times rule. Null = one window, which
+     * is every rule from before DB version 18.
+     */
+    val extraScheduleWindows: String? = null
 )
