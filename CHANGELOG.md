@@ -2,6 +2,15 @@
 
 All notable changes to Nudge are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+### Added
+- **A group or All apps rule can block at several times (#187).** Under "Days and times", "Add another time" adds another set of days and times, up to four in all, for example weekdays 9:00-16:00 and 20:00-22:00, and weekends 10:00-12:00. The rule blocks during any of them. Each added time has its own days and a button to remove it. The rule's summary names every time ("Mon–Fri 9:00–16:00, 20:00–22:00; Sat, Sun 10:00–12:00"). A rule with one time looks and works exactly as before.
+- Backups carry the extra times. An older version of Nudge restores such a rule with its first time only.
+
+### Internal
+- Room 17 -> 18: nullable `BlockRule.extraScheduleWindows`. One codec (`ScheduleWindows`) and one union (`ScheduleEvaluator.isScheduledAt`) behind every schedule reader. Strict Mode judges an All apps rule's schedule on the union of its windows: adding one is free, losing a covered minute challenges; group rules stay free (F6). New device-QA case `group-two-windows` (group1).
+
 ## [1.35.1] - 2026-12-15
 
 ### Fixed
