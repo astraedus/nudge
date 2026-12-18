@@ -217,6 +217,9 @@ FIXTURE_DEVICE_PATH="/sdcard/Download/nudge-qa-rules.json"
 # The schedule-boundary cases write their own rule file at run time (the minutes depend on the
 # clock), under a name of its own so the picker cannot offer `setup`'s fixture instead.
 BOUNDARY_FIXTURE_DEVICE_PATH="/sdcard/Download/nudge-qa-boundary.json"
+# group-two-windows (#187): the group its file defines. A fixed name, so a re-run merges into the
+# same group instead of adding another.
+TWO_WINDOWS_GROUP="QA two windows 187"
 # Device epoch at which the LAST boundary rule seeded on the bench stops covering its app. The import
 # MERGES and nothing here deletes a rule, so each boundary case waits for this before seeding its own
 # (case independence); it is a file, not a variable, so back-to-back single-case runs agree too.
@@ -232,6 +235,7 @@ ALL_CASES=(
   delay-block
   home-reopen
   walkaway-count
+  group-two-windows
   daily-limit-refresh
   daily-limit-midsession
   group-limit-midsession
@@ -255,7 +259,10 @@ ALL_CASES=(
 # 1-minute window, so group4 stays under ~10 min), so they get a chunk of their own: group-limit-midsession (~4.5 min)
 # and the two of them would not fit one call. bounce-non-apps (#181, ~3-3.5 min) shares group3 with
 # group-limit-midsession: group5 already holds notif-idle's 338s, and group3 had the most room.
-GROUP1_CASES=(setup delay-block home-reopen walkaway-count)
+# group-two-windows (#187, ~1.5 min: one import, one open) rides in group1, the chunk with the most
+# room (~6 min measured). Its 2-minute window is long over by the time group4's boundary cases run,
+# and boundary_wait_clear() would hold them if it were not.
+GROUP1_CASES=(setup delay-block home-reopen walkaway-count group-two-windows)
 GROUP2_CASES=(daily-limit-refresh daily-limit-midsession)
 GROUP3_CASES=(group-limit-midsession bounce-non-apps)
 GROUP4_CASES=(schedule-start-open-app schedule-end-overlay)
@@ -2936,10 +2943,61 @@ boundary_fixture_json() { # pkg days(or -) start_minute end_minute
 EOF
 }
 
+# #187: a GROUP rule with two "Days and times" windows. Window 1 (the rule's own three keys) is the
+# same minutes on a weekday three days away, so it is never the one that is on during the run;
+# window 2 (`extraScheduleWindows`) is the window asked for. A block during the run can only come
+# from window 2, which is exactly what an app without #187 drops on import (it ignores the key and
+# keeps window 1). The group is defined in the same file, as an export writes it.
+two_windows_fixture_json() { # pkg days(or -) start_minute end_minute iso_weekday
+  local days_json=null other=$(( ($5 + 2) % 7 + 1 ))
+  [[ "$2" != "-" ]] && days_json="\"$2\""
+  cat <<EOF
+{
+  "version": 1,
+  "exportedAt": 1759000000000,
+  "rules": [
+    {
+      "packageName": null,
+      "groupName": "${TWO_WINDOWS_GROUP}",
+      "mode": "HARD_BLOCK",
+      "delaySeconds": 15,
+      "dailyLimitMinutes": null,
+      "enabled": true,
+      "scheduleDays": "${other}",
+      "scheduleStartMinute": $3,
+      "scheduleEndMinute": $4,
+      "extraScheduleWindows": [
+        { "scheduleDays": ${days_json}, "scheduleStartMinute": $3, "scheduleEndMinute": $4 }
+      ],
+      "inAppFeatures": null,
+      "grayscale": false,
+      "showCounter": false,
+      "autoKickAfter": null,
+      "showTimeRemaining": false,
+      "autoKickCooldownSeconds": 60,
+      "webDomains": null,
+      "autoKickAfterMinutes": null,
+      "webBlockMode": null,
+      "tabVanish": false,
+      "followingSteer": false
+    }
+  ],
+  "groups": [
+    { "name": "${TWO_WINDOWS_GROUP}", "members": ["$1"] }
+  ],
+  "history": []
+}
+EOF
+}
+
 # Writes the fixture for a window <offset>/<length> minutes from now, imports it through the UI, and
 # sets BOUNDARY_START_EPOCH / BOUNDARY_END_EPOCH (device epoch seconds) to the real boundaries.
-seed_boundary_rule() { # offset_min length_min
-  local dow mod sec epoch days start end
+#
+# <fixture> (default boundary_fixture_json) writes the file from "<pkg> <days> <start> <end> <weekday>",
+# so a case that needs a different rule shape (group-two-windows) reuses this whole seed and only
+# swaps the file it imports.
+seed_boundary_rule() { # offset_min length_min [fixture]
+  local dow mod sec epoch days start end fixture="${3:-boundary_fixture_json}"
   read -r dow mod sec epoch < <(device_clock) || { fail "could not read the device clock"; return 1; }
   read -r days start end < <(boundary_window "$dow" "$mod" "$1" "$2")
   # Boundaries are on the minute: the first second of minute `start`, not "start minutes from now".
@@ -2948,7 +3006,7 @@ seed_boundary_rule() { # offset_min length_min
   echo "$BOUNDARY_END_EPOCH" >"$BOUNDARY_LAST_END_FILE"
   info "device clock ${mod}min ${sec}s (weekday ${dow}); seeding ${BOUNDARY_PKG} HARD_BLOCK days=${days} ${start}->${end} (minute of day)"
 
-  boundary_fixture_json "$BOUNDARY_PKG" "$days" "$start" "$end" >"${WORK}/boundary-rules.json"
+  "$fixture" "$BOUNDARY_PKG" "$days" "$start" "$end" "$dow" >"${WORK}/boundary-rules.json"
   push_to_download "${WORK}/boundary-rules.json" "$BOUNDARY_FIXTURE_DEVICE_PATH" ||
     { fail "could not push the boundary rule file to the device"; return 1; }
 
@@ -3193,6 +3251,55 @@ case_schedule_end_overlay() {
   go_home
   CASE_NOTE="${BOUNDARY_PKG} HARD_BLOCK screen closed itself ~${wait_s}s later at its schedule end, app in front, no re-block"
   return $rc
+}
+
+# ── group-two-windows (#187): a group rule blocks in its SECOND days-and-times window ──
+#
+# Seeds, through Settings > Import backup (the boundary cases' seed, with a different file), a group
+# HARD_BLOCK rule on BOUNDARY_PKG whose window 1 is on another weekday and whose window 2 is open
+# now, then opens the app. It must be blocked by that rule: the service's HARD_BLOCK line, and
+# Nudge's block screen in front. On a build without #187 the import keeps window 1 only and the app
+# opens, so this case fails there (the counterfactual).
+#
+# It covers the whole path a second window takes: the backup reader, the import's group-rule check,
+# the DB column, the rule snapshot and the engine's any-of. The editor that writes the window is
+# JVM- and screenshot-tested; this harness does not drive the rule editor for state.
+#
+# Independence: like the boundary cases it waits out any earlier window on BOUNDARY_PKG first and
+# records its own end, so a boundary case after it waits for this window too. Window 1 stays in the
+# DB until the next `setup`; it covers the app only on its own weekday, three days from the run.
+case_group_two_windows() {
+  local i up=0
+  boundary_preflight || return 1
+  go_home
+  wait_fg "$LAUNCHER_PKG" 10 || { fail "Home did not reach the launcher"; return 1; }
+
+  # Open now (offset 0), 2 minutes: the import (~40s) and the open fit with a minute to spare. The
+  # end is not under test (schedule-end-overlay owns it), so the window is no longer than that.
+  boundary_wait_clear || return 1
+  seed_boundary_rule 0 2 two_windows_fixture_json || return 1
+
+  go_home
+  ash am force-stop "$BOUNDARY_PKG" >/dev/null 2>&1
+  sleep 2
+  start_logcat
+  ash monkey -p "$BOUNDARY_PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  for ((i = 0; i < 25; i++)); do
+    if (( $(log_count_re "handling block package=${BOUNDARY_PKG} mode=HARD_BLOCK") > 0 )) &&
+       [[ "$(foreground_package)" == "$APP_ID" ]]; then up=1; break; fi
+    sleep 1
+  done
+  shot 64-two-windows-blocked
+  if (( up == 0 )); then
+    fail "no HARD_BLOCK screen for ${BOUNDARY_PKG} inside the group rule's SECOND window (front: '$(foreground_package)'). Window 1 is on another weekday, so only window 2 could block it: was it dropped on import?"
+    grep -E "handling block|evaluate package=${BOUNDARY_PKG}" "$LOGCAT_FILE" 2>/dev/null | tail -8 >&2
+    boundary_keep_log group-two-windows-FAIL
+    return 1
+  fi
+  boundary_keep_log group-two-windows
+  go_home
+  CASE_NOTE="group '${TWO_WINDOWS_GROUP}' HARD_BLOCK on ${BOUNDARY_PKG}: window 1 on another weekday, blocked inside window 2"
+  return 0
 }
 
 # ═══════════════════════════════════════════════════════════════════════════════
