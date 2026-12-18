@@ -1,0 +1,2 @@
+• Groups and the All apps rule can now block at more than one time. Under Days and times, tap "Add another time" to add up to four, each with its own days, for example weekdays 9:00-16:00 and 20:00-22:00.
+• A rule with one time looks and works exactly as before.
