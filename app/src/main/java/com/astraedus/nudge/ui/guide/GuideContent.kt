@@ -108,6 +108,7 @@ object GuideContent {
             "Schedules",
             listOf(
                 GuidePoint("Days and times", "Block only on the days and hours you pick. Overnight works too."),
+                GuidePoint("Add another time", "On a group or All apps rule, add up to three more days and times. The rule blocks in any of them."),
                 GuidePoint("After first unlock", "Block for a set time after you first unlock your phone each day."),
                 GuidePoint(null, "On a single app, a schedule replaces its usual setting during those hours.")
             )

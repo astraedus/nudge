@@ -221,7 +221,11 @@ internal fun HowAndWhen(
         },
         dayStartMinute = dayStartMinute,
         startsAtNextUnlock = startsAtNextUnlock,
-        onDayStartMinuteChange = onDayStartMinuteChange
+        onDayStartMinuteChange = onDayStartMinuteChange,
+        extraWindows = form.extraWindows,
+        onExtraWindowChange = { index, window -> onFormChange { it.withWindow(index, window) } },
+        onRemoveExtraWindow = { index -> onFormChange { it.withoutWindow(index) } },
+        onAddWindow = { onFormChange { it.withWindowAdded() } }
     )
 }
 

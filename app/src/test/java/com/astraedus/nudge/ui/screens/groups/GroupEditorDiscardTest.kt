@@ -10,11 +10,13 @@ import com.astraedus.nudge.testing.FakeRuleDatabase
 import com.astraedus.nudge.testing.aGroupRule
 import com.astraedus.nudge.testing.anApp
 import com.astraedus.nudge.testing.anAppGroup
+import com.astraedus.nudge.ui.components.rule.ScheduleKind
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -104,6 +106,17 @@ class GroupEditorDiscardTest {
         vm.updateForm { it.copy(mode = BlockMode.DELAY) }
         vm.setName("Social ")
         assertFalse(vm.s.isDirty)
+    }
+
+    @Test
+    fun `adding a time to a saved group asks first, and removing it again does not`() {
+        val vm = viewModel(groupId = 1)
+        vm.updateForm { it.withKind(ScheduleKind.DAYS_TIMES) }
+        val switched = vm.s.isDirty
+        vm.updateForm { it.withWindowAdded() }
+        assertTrue("added a time", vm.s.isDirty)
+        vm.updateForm { it.withoutWindow(0) }
+        assertEquals("removing it is back to the kind switch alone", switched, vm.s.isDirty)
     }
 
     @Test

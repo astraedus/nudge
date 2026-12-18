@@ -292,4 +292,40 @@ class AllAppsFormTest {
         assertTrue(allAppsDeleteWeakens(saved(enabled = true)))
         assertFalse(allAppsDeleteWeakens(saved(enabled = false)))
     }
+
+    // --- Several days-and-times windows (#187) ---
+
+    private val evening = "1,2,3,4,5|1200|1320"
+
+    private fun scheduled(extras: String?) =
+        saved(scheduleDays = "1,2,3,4,5", start = 540, end = 960).copy(extraScheduleWindows = extras)
+
+    @Test
+    fun `extra windows survive rule to form to rule`() {
+        val rule = scheduled("$evening;6,7|600|720")
+        assertEquals(2, AllAppsForm.from(rule).extraWindows.size)
+        assertEquals(rule, rule.edited())
+    }
+
+    @Test
+    fun `adding a window is never weakening, losing a covered minute is`() {
+        val one = scheduled(null)
+        assertFalse(allAppsSaveWeakens(one, one.edited { it.withWindowAdded() }))
+        val two = scheduled(evening)
+        assertTrue("window removed", allAppsSaveWeakens(two, two.edited { it.withoutWindow(0) }))
+        assertTrue(
+            "window shortened",
+            allAppsSaveWeakens(two, two.edited { it.withWindow(0, it.extraWindows[0].copy(endMinute = 21 * 60)) })
+        )
+        // Moving minutes from one window into another that already covers them loses nothing.
+        val overlap = scheduled("1,2,3,4,5|600|700")
+        assertFalse(allAppsSaveWeakens(overlap, overlap.edited { it.withoutWindow(0) }))
+    }
+
+    @Test
+    fun `a window with no day picked holds the save`() {
+        val form = AllAppsForm.from(scheduled(evening))
+        assertFalse(form.withWindow(0, form.extraWindows[0].copy(days = emptySet())).isComplete)
+        assertTrue(form.isComplete)
+    }
 }

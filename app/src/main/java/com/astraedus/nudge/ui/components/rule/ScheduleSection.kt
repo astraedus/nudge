@@ -9,9 +9,14 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -174,6 +179,10 @@ fun ScheduleSection(
  * The days and the window of a "days and times" schedule: day chips, then Start and End. Shared by
  * App config's scheduled override (inside [ScheduleSection]) and the group editor's "When", so the
  * two read the same (spec 3.3). Days are ISO day numbers (1 = Monday ... 7 = Sunday).
+ *
+ * [onRemove] puts a "Remove this time" button at the end of the "Active days" row: the group and
+ * All apps editors pass it for every window after the first (#187). Null (window 1, App config)
+ * draws the row exactly as before.
  */
 @Composable
 fun DaysAndTimesFields(
@@ -184,20 +193,43 @@ fun DaysAndTimesFields(
     onStartTimeChange: (Int, Int) -> Unit,
     endHour: Int,
     endMinute: Int,
-    onEndTimeChange: (Int, Int) -> Unit
+    onEndTimeChange: (Int, Int) -> Unit,
+    onRemove: (() -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            "Active days",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (onRemove == null) {
+            ActiveDaysLabel()
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ActiveDaysLabel()
+                IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        Icons.Default.Close,
+                        contentDescription = "Remove this time",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
 
         DayOfWeekChips(days = days, onDaysChange = onDaysChange)
 
         TimeRow("Start time", startHour, startMinute, onStartTimeChange)
         TimeRow("End time", endHour, endMinute, onEndTimeChange)
     }
+}
+
+@Composable
+private fun ActiveDaysLabel() {
+    Text(
+        "Active days",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

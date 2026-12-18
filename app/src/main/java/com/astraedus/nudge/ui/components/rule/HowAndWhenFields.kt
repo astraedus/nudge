@@ -45,6 +45,10 @@ internal fun HowAndWhenFields(
     dayStartMinute: Int,
     startsAtNextUnlock: Boolean,
     onDayStartMinuteChange: (Int) -> Unit,
+    extraWindows: List<ExtraWindowForm> = emptyList(),
+    onExtraWindowChange: (index: Int, window: ExtraWindowForm) -> Unit = { _, _ -> },
+    onRemoveExtraWindow: (index: Int) -> Unit = {},
+    onAddWindow: () -> Unit = {},
     afterWaitTime: @Composable ColumnScope.() -> Unit = {}
 ) {
     var showDayStartDialog by remember { mutableStateOf(false) }
@@ -93,7 +97,11 @@ internal fun HowAndWhenFields(
             onFirstUnlockMinutesChange = onFirstUnlockMinutesChange,
             dayStartMinute = dayStartMinute,
             onDayStartClick = { showDayStartDialog = true },
-            startsAtNextUnlock = startsAtNextUnlock
+            startsAtNextUnlock = startsAtNextUnlock,
+            extraWindows = extraWindows,
+            onExtraWindowChange = onExtraWindowChange,
+            onRemoveExtraWindow = onRemoveExtraWindow,
+            onAddWindow = onAddWindow
         )
     }
 

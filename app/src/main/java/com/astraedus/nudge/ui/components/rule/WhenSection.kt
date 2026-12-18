@@ -77,6 +77,10 @@ fun WhenSection(
     onDayStartClick: () -> Unit,
     startsAtNextUnlock: Boolean,
     modifier: Modifier = Modifier,
+    extraWindows: List<ExtraWindowForm> = emptyList(),
+    onExtraWindowChange: (index: Int, window: ExtraWindowForm) -> Unit = { _, _ -> },
+    onRemoveExtraWindow: (index: Int) -> Unit = {},
+    onAddWindow: () -> Unit = {},
     trailing: @Composable () -> Unit = {}
 ) {
     Column(
@@ -104,6 +108,10 @@ fun WhenSection(
                 endMinute = endMinute,
                 onEndTimeChange = onEndTimeChange
             )
+            ExtraWindows(extraWindows, onExtraWindowChange, onRemoveExtraWindow)
+            if (extraWindows.canAddWindow()) {
+                TextButton(onClick = onAddWindow) { Text("Add another time") }
+            }
         }
         EditorWhenOption(
             label = "After first unlock",
@@ -123,6 +131,33 @@ fun WhenSection(
         }
 
         trailing()
+    }
+}
+
+/**
+ * Windows 2 onwards of a "days and times" rule (#187): the same fields as window 1, each with its
+ * own "Remove this time" button. No headers: the gap and the button are what separate them.
+ */
+@Composable
+private fun ExtraWindows(
+    windows: List<ExtraWindowForm>,
+    onChange: (index: Int, window: ExtraWindowForm) -> Unit,
+    onRemove: (index: Int) -> Unit
+) {
+    windows.forEachIndexed { index, window ->
+        Box(Modifier.padding(top = 8.dp)) {
+            DaysAndTimesFields(
+                days = window.days,
+                onDaysChange = { onChange(index, window.copy(days = it)) },
+                startHour = window.startMinute / 60,
+                startMinute = window.startMinute % 60,
+                onStartTimeChange = { h, m -> onChange(index, window.copy(startMinute = h * 60 + m)) },
+                endHour = window.endMinute / 60,
+                endMinute = window.endMinute % 60,
+                onEndTimeChange = { h, m -> onChange(index, window.copy(endMinute = h * 60 + m)) },
+                onRemove = { onRemove(index) }
+            )
+        }
     }
 }
 

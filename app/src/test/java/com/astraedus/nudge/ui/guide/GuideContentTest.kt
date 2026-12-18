@@ -38,6 +38,7 @@ class GuideContentTest {
         "Block on web too",
         "Block restricted websites",
         "Days and times",
+        "Add another time",
         "After first unlock",
         "Daily 2-minute pass",
         "Lock my settings",
