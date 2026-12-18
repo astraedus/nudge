@@ -9,15 +9,22 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -174,6 +181,10 @@ fun ScheduleSection(
  * The days and the window of a "days and times" schedule: day chips, then Start and End. Shared by
  * App config's scheduled override (inside [ScheduleSection]) and the group editor's "When", so the
  * two read the same (spec 3.3). Days are ISO day numbers (1 = Monday ... 7 = Sunday).
+ *
+ * [onRemove] puts a "Remove this time" button at the end of the "Active days" row: the group and
+ * All apps editors pass it for every window after the first (#187), at window 1's label height
+ * ([ActiveDaysRow]). Null (window 1, App config) draws the row exactly as before.
  */
 @Composable
 fun DaysAndTimesFields(
@@ -184,20 +195,65 @@ fun DaysAndTimesFields(
     onStartTimeChange: (Int, Int) -> Unit,
     endHour: Int,
     endMinute: Int,
-    onEndTimeChange: (Int, Int) -> Unit
+    onEndTimeChange: (Int, Int) -> Unit,
+    onRemove: (() -> Unit)? = null
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            "Active days",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (onRemove == null) {
+            ActiveDaysLabel()
+        } else {
+            ActiveDaysRow(onRemove)
+        }
 
         DayOfWeekChips(days = days, onDaysChange = onDaysChange)
 
         TimeRow("Start time", startHour, startMinute, onStartTimeChange)
         TimeRow("End time", endHour, endMinute, onEndTimeChange)
     }
+}
+
+/**
+ * "Active days" with the "Remove this time" button at its end, laid out at the LABEL's height, so
+ * "Active days" sits as close to its chips as in window 1. The 48dp button is centred on the label
+ * line and overhangs the row (touches still reach it: nothing between here and the scroll
+ * container clips), and it is placed so the 24dp glyph centred in it ends at the right edge, where
+ * the time chips end.
+ */
+@Composable
+private fun ActiveDaysRow(onRemove: () -> Unit) {
+    Layout(
+        modifier = Modifier.fillMaxWidth(),
+        content = {
+            ActiveDaysLabel()
+            IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Remove this time",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    ) { measurables, constraints ->
+        val label = measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0))
+        val button = measurables[1].measure(Constraints())
+        val width = constraints.maxWidth
+        layout(width, label.height) {
+            label.place(0, 0)
+            button.place(
+                x = width - button.width + (button.width - 24.dp.roundToPx()) / 2,
+                y = (label.height - button.height) / 2
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActiveDaysLabel() {
+    Text(
+        "Active days",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

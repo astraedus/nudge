@@ -2,6 +2,7 @@ package com.astraedus.nudge.domain.engine
 
 import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.BlockRuleData
+import com.astraedus.nudge.domain.model.ScheduleWindow
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -11,6 +12,10 @@ import javax.inject.Inject
  * Day numbering: 1=Monday .. 7=Sunday (ISO 8601).
  * Time is expressed as minutes from midnight (0..1439).
  * Overnight schedules (end < start) are supported -- e.g. 23:00-06:00.
+ *
+ * A days-and-times rule can hold several windows (#187): window 1 in the rule's own schedule fields
+ * plus `extraScheduleWindows`. The rule is on when ANY window is on, and every question here
+ * (on now, window end, next start) goes through the one union, [isScheduledAt] with extras.
  */
 class ScheduleEvaluator @Inject constructor(
     private val firstUnlock: FirstUnlockState,
@@ -36,7 +41,9 @@ class ScheduleEvaluator @Inject constructor(
         if (minutes != null) {
             return firstUnlockActive(minutes, rule.scheduleDays, rule.armedAt, now)
         }
-        return isScheduledAt(rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, now)
+        return isScheduledAt(
+            rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, rule.extraScheduleWindows, now
+        )
     }
 
     /**
@@ -52,7 +59,9 @@ class ScheduleEvaluator @Inject constructor(
         if (minutes != null) {
             return firstUnlockActive(minutes, rule.scheduleDays, rule.armedAt, now)
         }
-        return isScheduledAt(rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, now)
+        return isScheduledAt(
+            rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, rule.extraScheduleWindows, now
+        )
     }
 
     /**
@@ -69,14 +78,18 @@ class ScheduleEvaluator @Inject constructor(
     fun windowEndAt(rule: ActiveRule, now: Calendar): Long? {
         val minutes = rule.firstUnlockMinutes
         if (minutes != null) return firstUnlockEnd(minutes, rule.scheduleDays, rule.armedAt, now)
-        return windowEndAt(rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, now)
+        return windowEndAt(
+            rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, rule.extraScheduleWindows, now
+        )
     }
 
     /** [windowEndAt] for a rule not yet resolved for a package (the Home lock card). */
     fun windowEndAt(rule: BlockRuleData, now: Calendar): Long? {
         val minutes = rule.firstUnlockMinutes
         if (minutes != null) return firstUnlockEnd(minutes, rule.scheduleDays, rule.armedAt, now)
-        return windowEndAt(rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, now)
+        return windowEndAt(
+            rule.scheduleDays, rule.scheduleStartMinute, rule.scheduleEndMinute, rule.extraScheduleWindows, now
+        )
     }
 
     /**
@@ -102,7 +115,8 @@ class ScheduleEvaluator @Inject constructor(
             rule.scheduleStartMinute,
             rule.scheduleEndMinute,
             now.timeInMillis,
-            now.timeZone.toZoneId()
+            now.timeZone.toZoneId(),
+            rule.extraScheduleWindows
         )
     }
 
@@ -145,26 +159,58 @@ class ScheduleEvaluator @Inject constructor(
         zone = firstUnlock.zoneId()
     )
 
-    private fun windowEndAt(days: List<Int>?, startMinute: Int?, endMinute: Int?, now: Calendar): Long? =
-        ScheduleWalk.windowEnd(days, startMinute, endMinute, now.timeInMillis, now.timeZone.toZoneId())
+    private fun windowEndAt(
+        days: List<Int>?,
+        startMinute: Int?,
+        endMinute: Int?,
+        extras: List<ScheduleWindow>,
+        now: Calendar
+    ): Long? = ScheduleWalk.windowEnd(days, startMinute, endMinute, now.timeInMillis, now.timeZone.toZoneId(), extras)
 
     private fun isScheduledAt(
         days: List<Int>?,
         startMinute: Int?,
         endMinute: Int?,
+        extras: List<ScheduleWindow>,
         now: Calendar
     ): Boolean = isScheduledAt(
         days,
         startMinute,
         endMinute,
+        extras,
         dayIso = calendarDayToIso(now.get(Calendar.DAY_OF_WEEK)),
         minuteOfDay = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
     )
 
     companion object {
         /**
-         * THE days-and-times test, over a local ISO day and minute of day. One semantics for
-         * [isActiveAt] and for [ScheduleWalk], which asks it about future minutes.
+         * THE union of a rule's windows (#187): on when window 1 ([days], [startMinute],
+         * [endMinute]) is on, or any of [extras] is. Each window is asked through the single-window
+         * test below, so each keeps exactly today's semantics (overnight, days-only, start == end
+         * never on).
+         *
+         * Extras count only when window 1 has both a start and an end: a days-only or "All the time"
+         * rule has no times to add to. The rule mappings already pass only effective extras
+         * ([com.astraedus.nudge.domain.model.ScheduleWindows.effective], which also drops them for a
+         * first-unlock rule); this guard keeps the union honest for any other caller.
+         */
+        internal fun isScheduledAt(
+            days: List<Int>?,
+            startMinute: Int?,
+            endMinute: Int?,
+            extras: List<ScheduleWindow>,
+            dayIso: Int,
+            minuteOfDay: Int
+        ): Boolean {
+            if (isScheduledAt(days, startMinute, endMinute, dayIso, minuteOfDay)) return true
+            if (startMinute == null || endMinute == null) return false
+            return extras.any { isScheduledAt(it.days, it.startMinute, it.endMinute, dayIso, minuteOfDay) }
+        }
+
+        /**
+         * THE single-window days-and-times test, over a local ISO day and minute of day. One
+         * semantics for [isActiveAt] and for [ScheduleWalk], which asks it about future minutes,
+         * always through the union above.
          */
         internal fun isScheduledAt(
             days: List<Int>?,

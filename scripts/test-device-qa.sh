@@ -147,7 +147,8 @@ check "the 15m preset: sets and saves 1"                                       t
 echo "group1 / group2 / group3 / group4 / group5 / group6:"
 cases_of() { run_qa "$OUT" -- "target_cases $1" && tr '\n' ' ' <"$OUT"; }
 all_cases="$(run_qa "$OUT" -- 'printf "%s " "${ALL_CASES[@]}"' && cat "$OUT")"
-check "group1 is the setup chunk" test "$(cases_of group1)" = "setup delay-block home-reopen walkaway-count "
+check "group1 is the setup chunk, then group-two-windows (#187, the chunk with room)" \
+  test "$(cases_of group1)" = "setup delay-block home-reopen walkaway-count group-two-windows "
 check "group2 is the daily-limit chunk" test "$(cases_of group2)" = "daily-limit-refresh daily-limit-midsession "
 check "group3 is the mid-session clock chunk, then bounce-non-apps (#181)" \
   test "$(cases_of group3)" = "group-limit-midsession bounce-non-apps "
@@ -193,7 +194,7 @@ check "list is unchanged: one case per line, in order" \
   test "$(bash "$QA" list | tr '\n' ' ')" = "$all_cases"
 bash "$QA" --help >"$OUT" 2>&1
 check "--help documents the chunks (group1-group6, NUKE_TIMER_WAIT and the APK=installed hand-off)" \
-  bash -c "grep -q group1 '$OUT' && grep -q group2 '$OUT' && grep -q '^group3: group-limit-midsession bounce-non-apps$' '$OUT' && grep -q '^group4: schedule-start-open-app' '$OUT' && grep -q '^group5: notif-idle' '$OUT' && grep -q '^group6: nuke-profiles nuke-row-tap challenge-ime nuke-timer$' '$OUT' && grep -q 'NUKE_TIMER_WAIT' '$OUT' && grep -q 'APK=installed' '$OUT'"
+  bash -c "grep -q '^group1: setup delay-block home-reopen walkaway-count group-two-windows$' '$OUT' && grep -q group2 '$OUT' && grep -q '^group3: group-limit-midsession bounce-non-apps$' '$OUT' && grep -q '^group4: schedule-start-open-app' '$OUT' && grep -q '^group5: notif-idle' '$OUT' && grep -q '^group6: nuke-profiles nuke-row-tap challenge-ime nuke-timer$' '$OUT' && grep -q 'NUKE_TIMER_WAIT' '$OUT' && grep -q 'APK=installed' '$OUT'"
 rc=0; bash "$QA" no-such-case >"$OUT" 2>&1 || rc=$?
 check "an unknown target dies (exit 2) before the lock or the phone, and names the groups" \
   bash -c "[[ $rc == 2 ]] && grep -q 'group1' '$OUT'"
@@ -519,14 +520,79 @@ check "boundary_wait_clear: an unreadable record is ignored, not a hang" \
 run_qa "$OUT" SEED_LOG="$TMP/seed.log" SEED_PUSHED="$TMP/seed.json" SEED_FAIL= -- \
   "$SEED_FAKES seed_boundary_rule 3 2; cat \"\$BOUNDARY_LAST_END_FILE\""
 check "seed_boundary_rule: records its window's end epoch for the next case" grep -qx '1700000300' "$OUT"
-for fn in case_schedule_start_open_app case_schedule_end_overlay; do
+# group-two-windows (#187): the two-window group rule file. Window 1 must never be on during the run
+# (another weekday, for EVERY weekday the bench can be on), window 2 is exactly the window asked for,
+# the group the rule names is defined in the same file with the package in it, and the keys are the
+# shipped fixture's plus the one new key: what the case proves rests on all four.
+twjson() { # <days, or -> <weekday> -> $TMP/two.json
+  run_qa "$OUT" -- "two_windows_fixture_json com.example.app $1 603 605 $2" || true
+  cp "$OUT" "$TMP/two.json"
+}
+for dow in 1 2 3 4 5 6 7; do
+  twjson "$dow" "$dow"
+  check "two-window fixture, weekday $dow: a group HARD_BLOCK rule, window 1 on ANOTHER weekday, window 2 today 603->605" \
+    python3 -I -c "
+import json
+d = json.load(open('$TMP/two.json'))
+(r,) = d['rules']
+(g,) = d['groups']
+assert r['packageName'] is None and r['groupName'] == g['name'] and g['members'] == ['com.example.app'], (r, g)
+assert (r['mode'], r['enabled']) == ('HARD_BLOCK', True), r
+assert r['scheduleDays'] in [str(n) for n in range(1, 8)] and r['scheduleDays'] != '$dow', r['scheduleDays']
+assert (r['scheduleStartMinute'], r['scheduleEndMinute']) == (603, 605), r
+assert r['extraScheduleWindows'] == [{'scheduleDays': '$dow', 'scheduleStartMinute': 603, 'scheduleEndMinute': 605}], r"
+done
+twjson - 3
+check "two-window fixture: days '-' makes window 2 every day (null), window 1 still one other weekday" \
+  python3 -I -c "
+import json
+r = json.load(open('$TMP/two.json'))['rules'][0]
+assert r['extraScheduleWindows'][0]['scheduleDays'] is None and r['scheduleDays'] not in (None, '3'), r"
+check "two-window fixture: the shipped fixture's keys plus extraScheduleWindows, and nothing else" \
+  python3 -I -c "
+import json
+mine = json.load(open('$TMP/two.json'))
+ship = json.load(open('$ROOT/.maestro/fixtures/rules.json'))
+assert set(mine) == set(ship), (set(mine), set(ship))
+assert set(mine['rules'][0]) == set(ship['rules'][0]) | {'extraScheduleWindows'}, set(mine['rules'][0]) ^ set(ship['rules'][0])"
+# Fixture honesty: the window's keys are the ones the app's backup reader looks up, read from its
+# source, not retyped. A rename there fails here instead of silently importing window 1 only.
+check "two-window fixture: window 2's keys are the ones RuleExporter reads for extraScheduleWindows" \
+  python3 -I -c "
+import json, re
+src = open('$ROOT/app/src/main/java/com/astraedus/nudge/data/export/RuleExporter.kt').read()
+assert re.search(r'opt\(\"extraScheduleWindows\"\)', src), 'reader key moved'
+body = src[src.index('fun windowJson'):][:400]
+keys = set(re.findall(r'put\(\"(\w+)\"', body))
+mine = json.load(open('$TMP/two.json'))['rules'][0]['extraScheduleWindows'][0]
+assert keys == set(mine), (keys, set(mine))"
+# The seed with the two-window writer: same walk, same file, the device's weekday reaches the writer.
+seed2() { # -> rc; pushed file in $TMP/seed.json
+  : >"$TMP/seed.log"; rm -f "$TMP/seed.json"
+  run_qa "$OUT" SEED_LOG="$TMP/seed.log" SEED_PUSHED="$TMP/seed.json" SEED_FAIL= -- \
+    "$SEED_FAKES seed_boundary_rule 0 2 two_windows_fixture_json"
+}
+rc=0; seed2 || rc=$?
+check "seed_boundary_rule <fixture>: pushes the two-window group rule for minutes 600->602, window 2 on the device's weekday 3" \
+  bash -c "[[ $rc == 0 ]] && python3 -I -c \"
+import json
+r = json.load(open('$TMP/seed.json'))['rules'][0]
+assert r['groupName'] and r['scheduleDays'] != '3', r
+assert r['extraScheduleWindows'] == [{'scheduleDays': '3', 'scheduleStartMinute': 600, 'scheduleEndMinute': 602}], r\""
+check "  ...through the same import walk as the boundary cases" \
+  test "$(grep -v '^scroll' "$TMP/seed.log" | tr '\n' ' ')" = \
+  "home tap:Settings tap:Import backup tap:nudge-qa-boundary.json tap:Import wait:Import Complete tap:OK home "
+run_qa "$OUT" -- "declare -f case_group_two_windows"
+check "case_group_two_windows seeds with the two-window writer and asserts the HARD_BLOCK line and Nudge in front" \
+  bash -c "grep -q 'seed_boundary_rule 0 2 two_windows_fixture_json' '$OUT' && grep -q 'mode=HARD_BLOCK' '$OUT' && grep -q 'APP_ID' '$OUT'"
+for fn in case_schedule_start_open_app case_schedule_end_overlay case_group_two_windows; do
   run_qa "$OUT" -- "declare -f $fn"
   check "$fn: waits for earlier boundary rules BEFORE it seeds its own" \
     bash -c "w=\$(grep -n 'boundary_wait_clear ||' '$OUT' | head -1 | cut -d: -f1); s=\$(grep -n 'seed_boundary_rule ' '$OUT' | head -1 | cut -d: -f1); [[ -n \$w && -n \$s && \$w -lt \$s ]]"
 done
 
 # run_case derives the function from the case name, so both must exist.
-for fn in case_schedule_start_open_app case_schedule_end_overlay; do
+for fn in case_schedule_start_open_app case_schedule_end_overlay case_group_two_windows two_windows_fixture_json; do
   check "$fn is defined" run_qa "$OUT" -- "declare -F $fn"
 done
 

@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.engine
 
+import com.astraedus.nudge.domain.model.ScheduleWindow
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -26,6 +27,11 @@ import java.time.ZonedDateTime
  * The walk `windowEndAt` used before this counted WALL minutes and added them as ABSOLUTE ones
  * (`Calendar.add(MINUTE, step)`). Across a DST change its "Until 6:00 AM" was an hour off.
  *
+ * A rule with several windows (#187) passes its extra windows as `extras`: the walk reads the union
+ * ([ScheduleEvaluator.isScheduledAt] with extras) at each minute, so a "window end" is the end of
+ * the whole contiguous stretch (09:00-12:00 then 12:00-16:00 ends at 16:00) and a "next start" is
+ * the start of whichever window comes first.
+ *
  * Bounded at eight days of minutes, a week plus a day of slack for a DST change in the week. A window
  * that never changes in that span (no schedule, every day all day, or never on) answers null.
  */
@@ -41,23 +47,35 @@ internal object ScheduleWalk {
      * after this one ends. Null with no schedule (always on, so it never starts) or when nothing
      * starts within eight days.
      */
-    fun nextStart(days: List<Int>?, startMinute: Int?, endMinute: Int?, nowMs: Long, zone: ZoneId): Long? =
-        if (hasNoSchedule(days, startMinute, endMinute)) {
-            null
-        } else {
-            firstChange(days, startMinute, endMinute, nowMs, zone, wantOn = true)
-        }
+    fun nextStart(
+        days: List<Int>?,
+        startMinute: Int?,
+        endMinute: Int?,
+        nowMs: Long,
+        zone: ZoneId,
+        extras: List<ScheduleWindow> = emptyList()
+    ): Long? {
+        if (hasNoSchedule(days, startMinute, endMinute)) return null
+        return firstChange(Windows(days, startMinute, endMinute, extras), nowMs, zone, wantOn = true)
+    }
 
     /**
      * The first minute boundary strictly after [nowMs] at which the window is OFF, given that it is on
      * at [nowMs]. Null with no schedule, when it is off at [nowMs], or when it does not end within
      * eight days.
      */
-    fun windowEnd(days: List<Int>?, startMinute: Int?, endMinute: Int?, nowMs: Long, zone: ZoneId): Long? {
+    fun windowEnd(
+        days: List<Int>?,
+        startMinute: Int?,
+        endMinute: Int?,
+        nowMs: Long,
+        zone: ZoneId,
+        extras: List<ScheduleWindow> = emptyList()
+    ): Long? {
         if (hasNoSchedule(days, startMinute, endMinute)) return null
-        val clock = LocalClock(zone, minuteFloor(nowMs))
-        if (!clock.isOn(days, startMinute, endMinute)) return null
-        return firstChange(days, startMinute, endMinute, nowMs, zone, wantOn = false)
+        val windows = Windows(days, startMinute, endMinute, extras)
+        if (!LocalClock(zone, minuteFloor(nowMs)).isOn(windows)) return null
+        return firstChange(windows, nowMs, zone, wantOn = false)
     }
 
     /**
@@ -65,19 +83,12 @@ internal object ScheduleWalk {
      * not. The state at [nowMs] itself is read at its own minute, so a window that starts at exactly
      * the minute [nowMs] falls in is already on and is not reported again.
      */
-    private fun firstChange(
-        days: List<Int>?,
-        startMinute: Int?,
-        endMinute: Int?,
-        nowMs: Long,
-        zone: ZoneId,
-        wantOn: Boolean
-    ): Long? {
+    private fun firstChange(windows: Windows, nowMs: Long, zone: ZoneId, wantOn: Boolean): Long? {
         val clock = LocalClock(zone, minuteFloor(nowMs))
-        var previous = clock.isOn(days, startMinute, endMinute)
+        var previous = clock.isOn(windows)
         repeat(MAX_STEPS) {
             clock.advanceOneMinute()
-            val on = clock.isOn(days, startMinute, endMinute)
+            val on = clock.isOn(windows)
             if (on == wantOn && previous != wantOn) return clock.epochMs
             previous = on
         }
@@ -101,6 +112,14 @@ internal object ScheduleWalk {
     private fun hasNoSchedule(days: List<Int>?, startMinute: Int?, endMinute: Int?): Boolean =
         days == null && startMinute == null && endMinute == null
 
+    /** A rule's whole schedule: window 1 plus its extra windows. */
+    private class Windows(
+        val days: List<Int>?,
+        val startMinute: Int?,
+        val endMinute: Int?,
+        val extras: List<ScheduleWindow>
+    )
+
     private fun minuteFloor(ms: Long): Long = Math.floorDiv(ms, MS_PER_MINUTE) * MS_PER_MINUTE
 
     /**
@@ -122,13 +141,15 @@ internal object ScheduleWalk {
             if (epochMs >= nextTransitionMs) readOffset()
         }
 
-        fun isOn(days: List<Int>?, startMinute: Int?, endMinute: Int?): Boolean {
+        fun isOn(windows: Windows): Boolean {
             val localMinute = Math.floorDiv(epochMs + offsetMs, MS_PER_MINUTE)
             val minuteOfDay = Math.floorMod(localMinute, MINUTES_PER_DAY.toLong()).toInt()
             val epochDay = Math.floorDiv(localMinute, MINUTES_PER_DAY.toLong())
             // 1970-01-01 was a Thursday, ISO day 4.
             val dayIso = Math.floorMod(epochDay + 3, 7L).toInt() + 1
-            return ScheduleEvaluator.isScheduledAt(days, startMinute, endMinute, dayIso, minuteOfDay)
+            return ScheduleEvaluator.isScheduledAt(
+                windows.days, windows.startMinute, windows.endMinute, windows.extras, dayIso, minuteOfDay
+            )
         }
 
         private fun readOffset() {

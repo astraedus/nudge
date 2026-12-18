@@ -23,6 +23,7 @@ import com.astraedus.nudge.domain.lock.ImportedGroupsWeakening
 import com.astraedus.nudge.domain.lock.ImportedSettingsWeakening
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.model.ScheduleWindows
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import kotlinx.coroutines.Dispatchers
@@ -347,12 +348,32 @@ class ImportRulesUseCase @Inject constructor(
             // The window survives the move, but not `armedAt`: the file never carries it, and the
             // repository stamps this phone's clock on write (spec 5.8), so a restored rule starts at
             // the NEXT first unlock here.
-            firstUnlockMinutes = exported.firstUnlockMinutes
+            firstUnlockMinutes = exported.firstUnlockMinutes,
+            extraScheduleWindows = importedExtraWindows(exported)
         )
     }
 
     /**
-     * A rule is a duplicate if an existing rule has the same target, mode, schedule and
+     * The extra days-and-times windows (#187) [exported] is written with: only on a group or All
+     * apps rule (the editors that show them; an app rule's own editor has one window), only when the
+     * rule is days-and-times ([ScheduleWindows.effective]), through the same validation and cap as
+     * the editor. Anything else is dropped, never a reason to skip the rule, whose window 1 imports
+     * as always.
+     */
+    private fun importedExtraWindows(exported: ExportedRule): String? {
+        if (exported.groupName == null && !exported.allApps) return null
+        return ScheduleWindows.encode(
+            ScheduleWindows.effective(
+                ScheduleWindows.sanitize(exported.extraScheduleWindows),
+                exported.firstUnlockMinutes,
+                exported.scheduleStartMinute,
+                exported.scheduleEndMinute
+            )
+        )
+    }
+
+    /**
+     * A rule is a duplicate if an existing rule has the same target, mode, schedule (every window) and
      * first-unlock window (spec 5.8). The target is compared as the engine reads it
      * ([RuleTarget.of]): an All apps rule matches only an All apps rule with the same allowed apps
      * and the same allowed groups, in any order. The window is part of the identity because two
@@ -367,9 +388,15 @@ class ImportRulesUseCase @Inject constructor(
                 existing.scheduleDays == candidate.scheduleDays &&
                 existing.scheduleStartMinute == candidate.scheduleStartMinute &&
                 existing.scheduleEndMinute == candidate.scheduleEndMinute &&
-                existing.firstUnlockMinutes == candidate.firstUnlockMinutes
+                existing.firstUnlockMinutes == candidate.firstUnlockMinutes &&
+                extraWindowsOf(existing) == extraWindowsOf(candidate)
         }
     }
+
+    /** The extra windows that count (#187): part of a rule's schedule, so part of its identity. */
+    private fun extraWindowsOf(rule: BlockRule) = ScheduleWindows.effective(
+        rule.extraScheduleWindows, rule.firstUnlockMinutes, rule.scheduleStartMinute, rule.scheduleEndMinute
+    )
 
     private fun targetOf(rule: BlockRule): RuleTarget? = RuleTarget.of(
         packageName = rule.packageName,

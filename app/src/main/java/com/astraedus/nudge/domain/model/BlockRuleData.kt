@@ -47,5 +47,11 @@ data class BlockRuleData(
      * create, an off-to-on switch, or a newly first-unlock rule. Only read by the first-unlock branch
      * of [com.astraedus.nudge.domain.engine.ScheduleEvaluator]; 0 = never armed.
      */
-    val armedAt: Long = 0L
+    val armedAt: Long = 0L,
+    /**
+     * The rule's days-and-times windows after window 1 (#187), already decoded and EFFECTIVE
+     * ([ScheduleWindows.effective]): empty unless this is a days-and-times rule. The rule is on when
+     * any window is on. Parsed once at the row mapping, never during evaluation.
+     */
+    val extraScheduleWindows: List<ScheduleWindow> = emptyList()
 )

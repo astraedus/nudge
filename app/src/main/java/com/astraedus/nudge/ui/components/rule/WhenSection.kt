@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
@@ -77,6 +78,10 @@ fun WhenSection(
     onDayStartClick: () -> Unit,
     startsAtNextUnlock: Boolean,
     modifier: Modifier = Modifier,
+    extraWindows: List<ExtraWindowForm> = emptyList(),
+    onExtraWindowChange: (index: Int, window: ExtraWindowForm) -> Unit = { _, _ -> },
+    onRemoveExtraWindow: (index: Int) -> Unit = {},
+    onAddWindow: () -> Unit = {},
     trailing: @Composable () -> Unit = {}
 ) {
     Column(
@@ -104,6 +109,14 @@ fun WhenSection(
                 endMinute = endMinute,
                 onEndTimeChange = onEndTimeChange
             )
+            ExtraWindows(extraWindows, onExtraWindowChange, onRemoveExtraWindow)
+            if (extraWindows.canAddWindow()) {
+                // x: the text on the labels' column (the TextButton's 12dp start padding moves out);
+                // y: 4dp nearer the windows than the option below. The 48dp touch target stays.
+                TextButton(onClick = onAddWindow, modifier = Modifier.offset(x = (-12).dp, y = (-4).dp)) {
+                    Text("Add another time")
+                }
+            }
         }
         EditorWhenOption(
             label = "After first unlock",
@@ -123,6 +136,34 @@ fun WhenSection(
         }
 
         trailing()
+    }
+}
+
+/**
+ * Windows 2 onwards of a "days and times" rule (#187): the same fields as window 1, each with its
+ * own "Remove this time" button. No headers or dividers (this file has none): a 24dp space before
+ * each extra window (on top of the column's 8dp) and the button are what separate them.
+ */
+@Composable
+private fun ExtraWindows(
+    windows: List<ExtraWindowForm>,
+    onChange: (index: Int, window: ExtraWindowForm) -> Unit,
+    onRemove: (index: Int) -> Unit
+) {
+    windows.forEachIndexed { index, window ->
+        Box(Modifier.padding(top = 24.dp)) {
+            DaysAndTimesFields(
+                days = window.days,
+                onDaysChange = { onChange(index, window.copy(days = it)) },
+                startHour = window.startMinute / 60,
+                startMinute = window.startMinute % 60,
+                onStartTimeChange = { h, m -> onChange(index, window.copy(startMinute = h * 60 + m)) },
+                endHour = window.endMinute / 60,
+                endMinute = window.endMinute % 60,
+                onEndTimeChange = { h, m -> onChange(index, window.copy(endMinute = h * 60 + m)) },
+                onRemove = { onRemove(index) }
+            )
+        }
     }
 }
 

@@ -30,7 +30,7 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
  * keeps passing forever after a bump nobody remembered to make twice. One constant, two readers, and
  * the compiler holds them together.
  */
-internal const val NUDGE_DB_VERSION = 17
+internal const val NUDGE_DB_VERSION = 18
 
 @Database(
     entities = [
@@ -266,6 +266,20 @@ abstract class NudgeDatabase : RoomDatabase() {
         val MIGRATION_16_17 = object : Migration(16, 17) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(CREATE_SURFACE_USAGE)
+            }
+        }
+
+        /**
+         * Several days-and-times windows on a rule (#187), backing
+         * [com.astraedus.nudge.data.db.entity.BlockRule.extraScheduleWindows].
+         *
+         * Additive only: every existing rule reads NULL, which is "one window", so an upgraded
+         * phone's schedules keep their exact meaning. Window 1 stays in the existing schedule
+         * columns, so nothing is copied or rewritten.
+         */
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE block_rules ADD COLUMN extraScheduleWindows TEXT DEFAULT NULL")
             }
         }
 

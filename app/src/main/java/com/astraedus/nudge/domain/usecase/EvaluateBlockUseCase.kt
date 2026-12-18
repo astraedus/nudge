@@ -405,9 +405,12 @@ class EvaluateBlockUseCase @Inject constructor(
                     delaySeconds = rule.delaySeconds,
                     dailyLimitMinutes = rule.dailyLimitMinutes,
                     enabled = rule.enabled,
-                    scheduleDays = rule.scheduleDays?.split(",")?.mapNotNull { it.trim().toIntOrNull() },
-                    scheduleStartMinute = rule.scheduleStartMinute,
-                    scheduleEndMinute = rule.scheduleEndMinute,
+                    // The schedule as the snapshot already parsed it: every window (#187), the same
+                    // reading the app path evaluates, never a second parse of the row.
+                    scheduleDays = data.scheduleDays,
+                    scheduleStartMinute = data.scheduleStartMinute,
+                    scheduleEndMinute = data.scheduleEndMinute,
+                    extraScheduleWindows = data.extraScheduleWindows,
                     inAppFeatures = null, // Web domain rules apply as whole-app rules
                     grayscale = rule.grayscale,
                     ruleName = buildWebDomainRuleName(rule.packageName, webMode),

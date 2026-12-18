@@ -19,6 +19,7 @@ import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
 import com.android.resources.NightMode
 import com.android.resources.ScreenOrientation
+import com.astraedus.nudge.ui.components.rule.ExtraWindowForm
 import com.astraedus.nudge.ui.components.rule.ScheduleKind
 import com.astraedus.nudge.ui.guide.GuideContent
 import com.astraedus.nudge.ui.guide.GuideContentList
@@ -343,6 +344,69 @@ class ScreenGalleryTest {
             )
         }
     }
+
+    /**
+     * #187: a group rule with three days-and-times windows. Window 1 is drawn as always; windows 2
+     * and 3 carry the "Remove this time" button on their "Active days" row; "Add another time" sits
+     * below them (it hides only at four). Rendered on a taller Pixel 3 so all three windows fit.
+     */
+    @Test
+    fun groupEditor_blockingFields_threeWindows_light() = snapshot(
+        dark = false,
+        deviceConfig = DeviceConfig.PIXEL_3.copy(screenHeight = 4400)
+    ) {
+        editorSection {
+            BlockingFields(
+                form = threeWindows,
+                onFormChange = {},
+                dayStartMinute = 4 * 60,
+                startsAtNextUnlock = false,
+                onDayStartMinuteChange = {}
+            )
+        }
+    }
+
+    /** The same three windows at their tightest: a 360dp phone at 1.3x font scale. */
+    @Test
+    fun whenSection_threeWindows_360dp() = snapshot(
+        dark = false,
+        deviceConfig = phone360.copy(screenHeight = 4400)
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            WhenSection(
+                kind = ScheduleKind.DAYS_TIMES,
+                onKindChange = {},
+                days = threeWindows.scheduleDays,
+                onDaysChange = {},
+                startHour = 9,
+                startMinute = 0,
+                onStartTimeChange = { _, _ -> },
+                endHour = 16,
+                endMinute = 0,
+                onEndTimeChange = { _, _ -> },
+                firstUnlockMinutes = 30,
+                onFirstUnlockMinutesChange = {},
+                dayStartMinute = 4 * 60,
+                onDayStartClick = {},
+                startsAtNextUnlock = false,
+                extraWindows = threeWindows.extraWindows
+            )
+        }
+    }
+
+    /** Mon-Fri 9:00-16:00 and 20:00-22:00, and the weekend 10:00-12:00. */
+    private val threeWindows = GroupRuleForm(
+        mode = BlockMode.DELAY,
+        waitSeconds = 15,
+        scheduled = true,
+        scheduleDays = GroupRuleForm.WEEKDAYS,
+        startMinute = 9 * 60,
+        endMinute = 16 * 60,
+        extraWindows = listOf(
+            ExtraWindowForm(GroupRuleForm.WEEKDAYS, 20 * 60, 22 * 60),
+            ExtraWindowForm(setOf(6, 7), 10 * 60, 12 * 60)
+        )
+    )
 
     /**
      * The mode picker registers a camera-permission launcher (Mirror), which needs an activity's

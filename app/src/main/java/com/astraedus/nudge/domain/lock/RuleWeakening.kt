@@ -3,6 +3,8 @@ package com.astraedus.nudge.domain.lock
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.model.ScheduleWindows
+import java.util.BitSet
 
 /**
  * Pure-Kotlin comparison of two versions of the same per-app block rule to decide whether the
@@ -85,7 +87,9 @@ object RuleWeakening {
      *    - a group added to the except list ([BlockRule.exceptGroupIds] grew): its members open;
      *    - the window shortened: some minute of the week the old schedule blocked is no longer
      *      blocked ([ScheduleWeek]). Scheduled -> "All the time" only adds minutes, so it is free;
-     *      "All the time" -> scheduled loses minutes, so it challenges.
+     *      "All the time" -> scheduled loses minutes, so it challenges. The week is the union of
+     *      every window of the rule (#187): adding a window is free, and removing or narrowing one
+     *      challenges only when a minute is left that no remaining window covers.
      *    Removing or reordering except entries only blocks more, so it is free. The window axis is
      *    deliberately NOT applied to app and group rules: for them a days-and-times edit stays free
      *    (spec F6), because their schedule is how the user sets WHEN a single app is blocked, and an
@@ -229,11 +233,22 @@ object RuleWeakening {
         val newTarget = targetOf(new) as? RuleTarget.AllApps ?: return false
         if ((newTarget.exceptPackages - oldTarget.exceptPackages).isNotEmpty()) return true
         if ((newTarget.exceptGroupIds - oldTarget.exceptGroupIds).isNotEmpty()) return true
-        return ScheduleWeek.isShortened(
-            old = ScheduleWeek.activeMinutes(old.scheduleDays, old.scheduleStartMinute, old.scheduleEndMinute),
-            new = ScheduleWeek.activeMinutes(new.scheduleDays, new.scheduleStartMinute, new.scheduleEndMinute)
-        )
+        return ScheduleWeek.isShortened(old = weekOf(old), new = weekOf(new))
     }
+
+    /**
+     * The minutes of the week [rule] blocks in: window 1 and every extra window that counts (#187).
+     * Adding a window only adds minutes (free); removing one, or narrowing one, challenges exactly
+     * when some minute is no longer covered by any window.
+     */
+    private fun weekOf(rule: BlockRule): BitSet = ScheduleWeek.activeMinutes(
+        rule.scheduleDays,
+        rule.scheduleStartMinute,
+        rule.scheduleEndMinute,
+        ScheduleWindows.effective(
+            rule.extraScheduleWindows, rule.firstUnlockMinutes, rule.scheduleStartMinute, rule.scheduleEndMinute
+        )
+    )
 
     /** One reading of a row's target columns, the same one the engine uses ([RuleTarget.of]). */
     private fun targetOf(rule: BlockRule): RuleTarget? = RuleTarget.of(

@@ -663,7 +663,8 @@ class RuleWeakeningTest {
         end: Int? = null,
         mode: String = "HARD_BLOCK",
         enabled: Boolean = true,
-        delaySeconds: Int = 15
+        delaySeconds: Int = 15,
+        extras: String? = null
     ) = aBlockRule(
         mode = mode,
         enabled = enabled,
@@ -673,7 +674,8 @@ class RuleWeakeningTest {
         exceptGroupIds = exceptGroupIds,
         scheduleDays = days,
         scheduleStartMinute = start,
-        scheduleEndMinute = end
+        scheduleEndMinute = end,
+        extraScheduleWindows = extras
     )
 
     @Test
@@ -784,6 +786,72 @@ class RuleWeakeningTest {
     @Test
     fun `moving the window to other hours of the same length is weakening`() {
         assertTrue(RuleWeakening.isWeakening(allApps(start = 540, end = 600), allApps(start = 600, end = 660)))
+    }
+
+    // ── several windows (#187): the week is the union of every window ──
+
+    @Test
+    fun `adding a window to an All apps rule is never weakening`() {
+        val one = allApps(days = "1,2,3,4,5", start = 540, end = 960)
+        assertFalse(RuleWeakening.isWeakening(one, one.copy(extraScheduleWindows = "6,7|600|720")))
+        assertFalse(RuleWeakening.isWeakening(one, one.copy(extraScheduleWindows = "1,2,3,4,5|1200|1320;6,7|600|720")))
+    }
+
+    @Test
+    fun `removing an All apps window that blocked minutes of its own is weakening`() {
+        val two = allApps(days = "1,2,3,4,5", start = 540, end = 960, extras = "6,7|600|720")
+        assertTrue(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = null)))
+    }
+
+    @Test
+    fun `removing an All apps window wholly covered by another is free`() {
+        // Window 2 (10:00-12:00) sits inside window 1 (9:00-16:00) on the same days: no minute lost.
+        val two = allApps(days = "1,2,3,4,5", start = 540, end = 960, extras = "1,2,3|600|720")
+        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = null)))
+    }
+
+    @Test
+    fun `narrowing an extra All apps window is weakening, widening it is free`() {
+        val two = allApps(days = "1,2,3,4,5", start = 540, end = 960, extras = "6,7|600|720")
+        assertTrue(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6,7|600|719")))
+        assertTrue(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6|600|720")))
+        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6,7|540|780")))
+    }
+
+    @Test
+    fun `merging two All apps windows into one that covers both is free, splitting with a gap is not`() {
+        val split = allApps(start = 540, end = 720, extras = "|720|960")
+        val merged = allApps(start = 540, end = 960)
+        assertFalse(RuleWeakening.isWeakening(split, merged))
+        assertFalse(RuleWeakening.isWeakening(merged, split))
+        assertTrue(RuleWeakening.isWeakening(merged, allApps(start = 540, end = 720, extras = "|780|960")))
+    }
+
+    @Test
+    fun `a stale extras column on a non days-and-times All apps rule changes nothing`() {
+        // Extras only count with window 1's times: an "All the time" rule with a leftover column is
+        // still every minute, so dropping the column (or keeping it) is no change at all.
+        val stale = allApps(extras = "6,7|600|720")
+        assertFalse(RuleWeakening.isWeakening(stale, allApps()))
+        assertFalse(RuleWeakening.isWeakening(allApps(), stale))
+    }
+
+    @Test
+    fun `a group rule's window edits stay free with several windows too (F6)`() {
+        val two = aGroupRule(1).copy(scheduleDays = "1,2,3,4,5", scheduleStartMinute = 540, scheduleEndMinute = 960, extraScheduleWindows = "6,7|600|720")
+        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = null)))
+        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6|600|601")))
+    }
+
+    @Test
+    fun `extra windows keep the schedule kind days-and-times`() {
+        // A rule with extra windows is still DAYS_TIMES: adding or dropping one is no kind change.
+        val days = rule(scheduleDays = "1", scheduleStartMinute = 540, scheduleEndMinute = 600)
+        val withExtras = days.copy(extraScheduleWindows = "2|540|600")
+        assertFalse(RuleWeakening.isWeakening(days, withExtras))
+        assertFalse(RuleWeakening.isWeakening(withExtras, days))
+        // Days-and-times (with extras) -> first-unlock is a kind change, as it is with one window.
+        assertTrue(RuleWeakening.isWeakening(withExtras, withExtras.copy(firstUnlockMinutes = 30)))
     }
 
     @Test

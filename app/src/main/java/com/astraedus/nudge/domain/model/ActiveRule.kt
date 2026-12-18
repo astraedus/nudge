@@ -43,5 +43,11 @@ data class ActiveRule(
      * ([LimitScope.appFeatures]). A website rule's limit applies on its site, so the web path leaves
      * this null even when the limit is narrowed in the app.
      */
-    val limitFeatures: Set<String>? = null
+    val limitFeatures: Set<String>? = null,
+    /**
+     * The rule's days-and-times windows after window 1 (#187), already decoded and EFFECTIVE
+     * ([ScheduleWindows.effective]): empty unless this is a days-and-times rule. The rule is on when
+     * any window is on. Parsed once at the row mapping, never during evaluation.
+     */
+    val extraScheduleWindows: List<ScheduleWindow> = emptyList()
 )

@@ -388,6 +388,10 @@ internal fun BlockingFields(
         dayStartMinute = dayStartMinute,
         startsAtNextUnlock = startsAtNextUnlock,
         onDayStartMinuteChange = onDayStartMinuteChange,
+        extraWindows = form.extraWindows,
+        onExtraWindowChange = { index, window -> onFormChange { it.withWindow(index, window) } },
+        onRemoveExtraWindow = { index -> onFormChange { it.withoutWindow(index) } },
+        onAddWindow = { onFormChange { it.withWindowAdded() } },
         afterWaitTime = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LabelledSwitch(

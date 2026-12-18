@@ -7,6 +7,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aGroupRule
+import com.astraedus.nudge.ui.components.rule.ExtraWindowForm
 import com.astraedus.nudge.ui.components.rule.ScheduleKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -368,5 +369,63 @@ class GroupFormTest {
         val own = aBlockRule(id = 3, groupId = 3L, mode = "DELAY")
         assertEquals(own, ownGroupRule(3L, listOf(feature, other, own)))
         assertNull(ownGroupRule(5L, listOf(feature, other, own)))
+    }
+
+    // ── Several days-and-times windows (#187) ─────────────────────────────
+
+    private val threeWindows = groupRule.copy(
+        scheduleDays = "1,2,3,4,5", scheduleStartMinute = 540, scheduleEndMinute = 960,
+        extraScheduleWindows = "1,2,3,4,5|1200|1320;6,7|600|720"
+    )
+
+    @Test
+    fun `extra windows survive rule to form to rule`() {
+        val form = GroupRuleForm.from(threeWindows)
+        assertEquals(
+            listOf(ExtraWindowForm(setOf(1, 2, 3, 4, 5), 1200, 1320), ExtraWindowForm(setOf(6, 7), 600, 720)),
+            form.extraWindows
+        )
+        assertEquals(threeWindows, form.toRule(threeWindows))
+    }
+
+    @Test
+    fun `a one-window rule saves a null column, as before`() {
+        val saved = groupRule.copy(scheduleDays = "1,3,5", scheduleStartMinute = 480, scheduleEndMinute = 1080)
+        assertNull(GroupRuleForm.from(saved).toRule(saved).extraScheduleWindows)
+    }
+
+    @Test
+    fun `another kind clears the column, and switching back brings the windows back`() {
+        val form = GroupRuleForm.from(threeWindows)
+        assertNull(form.withKind(ScheduleKind.ALL_TIME).toRule(threeWindows).extraScheduleWindows)
+        assertNull(form.withKind(ScheduleKind.FIRST_UNLOCK).toRule(threeWindows).extraScheduleWindows)
+        assertEquals(form, form.withKind(ScheduleKind.ALL_TIME).withKind(ScheduleKind.DAYS_TIMES))
+    }
+
+    @Test
+    fun `add, edit and remove a window`() {
+        val form = GroupRuleForm(scheduled = true, startMinute = 540, endMinute = 960)
+        val added = form.withWindowAdded()
+        assertEquals(listOf(ExtraWindowForm(GroupRuleForm.WEEKDAYS, 960, 1080)), added.extraWindows)
+        val edited = added.withWindow(0, ExtraWindowForm(setOf(6), 600, 720))
+        assertEquals(listOf(ExtraWindowForm(setOf(6), 600, 720)), edited.extraWindows)
+        assertEquals(form, edited.withoutWindow(0))
+    }
+
+    @Test
+    fun `a window with no day picked holds the save, only while days and times shows`() {
+        val noDays = GroupRuleForm(scheduled = true, extraWindows = listOf(ExtraWindowForm(emptySet(), 0, 60)))
+        assertFalse(noDays.isComplete)
+        assertTrue(noDays.withKind(ScheduleKind.ALL_TIME).isComplete)
+        assertTrue(noDays.withWindow(0, ExtraWindowForm(setOf(1), 0, 60)).isComplete)
+    }
+
+    @Test
+    fun `group schedule edits stay free under Strict Mode, windows included`() {
+        val members = setOf("a")
+        val removed = GroupRuleForm.from(threeWindows).withoutWindow(1).toRule(threeWindows)
+        assertFalse(weakens(members, members, threeWindows, removed))
+        val added = GroupRuleForm.from(threeWindows).withWindowAdded().toRule(threeWindows)
+        assertFalse(weakens(members, members, threeWindows, added))
     }
 }

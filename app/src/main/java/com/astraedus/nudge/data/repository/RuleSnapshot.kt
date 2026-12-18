@@ -7,6 +7,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.model.ScheduleWindows
 import com.astraedus.nudge.domain.groups.GroupMembershipResolver
 import kotlinx.coroutines.flow.first
 
@@ -93,7 +94,10 @@ fun BlockRule.toRuleData(
         exceptGroupIds = exceptGroups,
         exceptGroupNames = exceptGroups.mapNotNull { groupNames[it] },
         firstUnlockMinutes = firstUnlockMinutes,
-        armedAt = armedAt
+        armedAt = armedAt,
+        extraScheduleWindows = ScheduleWindows.effective(
+            extraScheduleWindows, firstUnlockMinutes, scheduleStartMinute, scheduleEndMinute
+        )
     )
 }
 

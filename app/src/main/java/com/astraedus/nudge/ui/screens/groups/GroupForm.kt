@@ -7,7 +7,12 @@ import com.astraedus.nudge.domain.lock.GroupWeakening
 import com.astraedus.nudge.domain.lock.RuleWeakening
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.ui.components.rule.ExtraWindowForm
 import com.astraedus.nudge.ui.components.rule.ScheduleKind
+import com.astraedus.nudge.ui.components.rule.allHaveDays
+import com.astraedus.nudge.ui.components.rule.plusNext
+import com.astraedus.nudge.ui.components.rule.removing
+import com.astraedus.nudge.ui.components.rule.replacing
 
 /**
  * The editable half of a group's own rule: what the "Block these apps" switch, How and When show.
@@ -33,14 +38,31 @@ data class GroupRuleForm(
      * Whether the user (or the saved rule) has chosen days, so switching the kind must not quietly
      * replace them. False on a new rule, true once a day chip is tapped or a saved rule is loaded.
      */
-    val daysTouched: Boolean = false
+    val daysTouched: Boolean = false,
+    /**
+     * "Days and times" windows after window 1 (#187), in screen order. Kept while another kind is
+     * showing, so switching back restores them; saved only on a days-and-times rule ([toRule]).
+     */
+    val extraWindows: List<ExtraWindowForm> = emptyList()
 ) {
     /**
-     * A schedule of any kind with no day picked would never be active; Save waits for a day.
-     * "All the time" is always complete.
+     * A schedule of any kind with no day picked would never be active; Save waits for a day, in
+     * every window a days-and-times rule shows. "All the time" is always complete.
      */
     val isComplete: Boolean
-        get() = (!scheduled && !firstUnlock) || scheduleDays.isNotEmpty()
+        get() = (!scheduled && !firstUnlock) ||
+            (scheduleDays.isNotEmpty() && (!scheduled || extraWindows.allHaveDays()))
+
+    /** "Add another time": one more window after the last ([plusNext]). */
+    fun withWindowAdded(): GroupRuleForm =
+        copy(extraWindows = extraWindows.plusNext(scheduleDays, startMinute, endMinute))
+
+    /** Extra window [index] (0 = window 2) edited. */
+    fun withWindow(index: Int, window: ExtraWindowForm): GroupRuleForm =
+        copy(extraWindows = extraWindows.replacing(index, window))
+
+    /** Extra window [index] (0 = window 2) removed. */
+    fun withoutWindow(index: Int): GroupRuleForm = copy(extraWindows = extraWindows.removing(index))
 
     /**
      * The same form switched to another "When" kind. Switching to After first unlock on a rule whose
@@ -93,7 +115,10 @@ data class GroupRuleForm(
                 firstUnlockMinutes = rule.firstUnlockMinutes ?: defaults.firstUnlockMinutes,
                 // A saved rule already has days (or deliberately has none); either way the user's
                 // schedule is not replaced when they change the kind.
-                daysTouched = rule.scheduleDays != null
+                daysTouched = rule.scheduleDays != null,
+                extraWindows = ExtraWindowForm.listFrom(
+                    rule.extraScheduleWindows, rule.firstUnlockMinutes, rule.scheduleStartMinute, rule.scheduleEndMinute
+                )
             )
         }
     }
@@ -116,7 +141,9 @@ fun GroupRuleForm.toRule(existing: BlockRule?): BlockRule {
         scheduleDays = if (scheduled || firstUnlock) scheduleDays.sorted().joinToString(",") else null,
         scheduleStartMinute = if (scheduled) startMinute else null,
         scheduleEndMinute = if (scheduled) endMinute else null,
-        firstUnlockMinutes = if (firstUnlock) firstUnlockMinutes else null
+        firstUnlockMinutes = if (firstUnlock) firstUnlockMinutes else null,
+        // Only a days-and-times rule has extra windows; any other kind clears the column.
+        extraScheduleWindows = if (scheduled) ExtraWindowForm.column(extraWindows) else null
     )
 }
 

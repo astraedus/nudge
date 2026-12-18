@@ -14,6 +14,7 @@ import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.AllAppsBlock
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.BlockRuleData
+import com.astraedus.nudge.domain.model.ScheduleWindow
 import com.astraedus.nudge.domain.packages.AppCategory
 import android.graphics.drawable.Drawable
 
@@ -85,7 +86,8 @@ fun aBlockRule(
     exceptPackages: String? = SHIPPED_ROW.exceptPackages,
     exceptGroupIds: String? = SHIPPED_ROW.exceptGroupIds,
     firstUnlockMinutes: Int? = SHIPPED_ROW.firstUnlockMinutes,
-    armedAt: Long = SHIPPED_ROW.armedAt
+    armedAt: Long = SHIPPED_ROW.armedAt,
+    extraScheduleWindows: String? = SHIPPED_ROW.extraScheduleWindows
 ): BlockRule = SHIPPED_ROW.copy(
     id = id,
     packageName = packageName,
@@ -115,7 +117,8 @@ fun aBlockRule(
     exceptPackages = exceptPackages,
     exceptGroupIds = exceptGroupIds,
     firstUnlockMinutes = firstUnlockMinutes,
-    armedAt = armedAt
+    armedAt = armedAt,
+    extraScheduleWindows = extraScheduleWindows
 )
 
 /** A group-target rule row: [aBlockRule] aimed at [groupId]. */
@@ -144,7 +147,8 @@ fun aBlockRuleData(
     allApps: Boolean = SHIPPED_DATA.allApps,
     exceptPackages: Set<String> = SHIPPED_DATA.exceptPackages,
     exceptGroupIds: Set<Long> = SHIPPED_DATA.exceptGroupIds,
-    exceptGroupNames: List<String> = SHIPPED_DATA.exceptGroupNames
+    exceptGroupNames: List<String> = SHIPPED_DATA.exceptGroupNames,
+    extraScheduleWindows: List<ScheduleWindow> = SHIPPED_DATA.extraScheduleWindows
 ): BlockRuleData = SHIPPED_DATA.copy(
     id = id,
     packageName = packageName,
@@ -166,7 +170,8 @@ fun aBlockRuleData(
     allApps = allApps,
     exceptPackages = exceptPackages,
     exceptGroupIds = exceptGroupIds,
-    exceptGroupNames = exceptGroupNames
+    exceptGroupNames = exceptGroupNames,
+    extraScheduleWindows = extraScheduleWindows
 )
 
 /** The rule as the engine evaluates it (what `RuleEvaluator.resolveRulesForPackage` emits). */
@@ -184,7 +189,8 @@ fun anActiveRule(
     tabVanish: Boolean = SHIPPED_DATA.tabVanish,
     followingSteer: Boolean = SHIPPED_DATA.followingSteer,
     keepPassOnShortTrips: Boolean = SHIPPED_DATA.keepPassOnShortTrips,
-    allApps: AllAppsBlock? = ACTIVE_DEFAULTS.allApps
+    allApps: AllAppsBlock? = ACTIVE_DEFAULTS.allApps,
+    extraScheduleWindows: List<ScheduleWindow> = SHIPPED_DATA.extraScheduleWindows
 ): ActiveRule = ActiveRule(
     mode = mode,
     delaySeconds = delaySeconds,
@@ -199,7 +205,8 @@ fun anActiveRule(
     tabVanish = tabVanish,
     followingSteer = followingSteer,
     keepPassOnShortTrips = keepPassOnShortTrips,
-    allApps = allApps
+    allApps = allApps,
+    extraScheduleWindows = extraScheduleWindows
 )
 
 /** A rule as a backup file carries it: [rule] exported and read back by the production [RuleExporter]. */

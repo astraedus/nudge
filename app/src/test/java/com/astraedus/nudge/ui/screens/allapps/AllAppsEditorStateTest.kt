@@ -71,6 +71,22 @@ class AllAppsEditorStateTest {
     }
 
     @Test
+    fun `adding, editing or removing a time is an edit, and undoing it is not`() {
+        val s = state(form = AllAppsForm(scheduled = true))
+        val added = s.copy(form = s.form.withWindowAdded())
+        assertTrue(added.isDirty)
+        assertTrue(added.copy(form = added.form.withWindow(0, added.form.extraWindows[0].copy(days = setOf(6)))).isDirty)
+        assertFalse(added.copy(form = added.form.withoutWindow(0)).isDirty)
+    }
+
+    @Test
+    fun `a time with no day picked holds the save`() {
+        val form = AllAppsForm(scheduled = true).withWindowAdded()
+        assertTrue(state(form = form).canSave)
+        assertFalse(state(form = form.withWindow(0, form.extraWindows[0].copy(days = emptySet()))).canSave)
+    }
+
+    @Test
     fun `a deleted group dropping off the list is not an edit`() {
         assertFalse(state(allowedGroupIds = setOf(WORK, DELETED)).copy(allowedGroupIds = setOf(WORK)).isDirty)
         assertFalse(state(allowedGroupIds = setOf(DELETED)).isDirty)
