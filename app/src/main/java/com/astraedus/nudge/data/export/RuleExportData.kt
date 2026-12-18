@@ -1,5 +1,7 @@
 package com.astraedus.nudge.data.export
 
+import com.astraedus.nudge.domain.model.ScheduleWindow
+
 /**
  * Data classes representing the JSON export format for Nudge rules.
  * Designed to be human-readable and portable between devices.
@@ -204,7 +206,16 @@ data class ExportedRule(
      * Resolved against the groups after they are imported; a name with no group is dropped, which
      * only makes the rule stricter.
      */
-    val exceptGroups: List<String> = emptyList()
+    val exceptGroups: List<String> = emptyList(),
+    /**
+     * A days-and-times rule's windows after window 1 (#187); window 1 is [scheduleDays],
+     * [scheduleStartMinute] and [scheduleEndMinute] as always. Written as the optional
+     * `extraScheduleWindows` array only when non-empty, so a one-window rule's entry is exactly what
+     * it was before. Empty = one window, which is also what a backup written before this field
+     * existed means. An older Nudge reads entries by known key and ignores this one, so it restores
+     * such a rule with window 1 only: fewer minutes blocked, never a window inverted or added.
+     */
+    val extraScheduleWindows: List<ScheduleWindow> = emptyList()
 )
 
 /**

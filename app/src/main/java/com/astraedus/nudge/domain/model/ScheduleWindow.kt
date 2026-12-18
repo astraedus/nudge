@@ -66,13 +66,23 @@ object ScheduleWindows {
 
     /** [windows] as the column text, or null for none. Clamped to [MAX_EXTRA], days sorted. */
     fun encode(windows: List<ScheduleWindow>): String? {
-        val kept = windows.filter(::isValid).take(MAX_EXTRA)
+        val kept = sanitize(windows)
         if (kept.isEmpty()) return null
         return kept.joinToString(WINDOW_SEPARATOR) { window ->
-            val days = window.days.orEmpty().distinct().sorted().joinToString(",")
+            val days = window.days.orEmpty().joinToString(",")
             "$days$FIELD_SEPARATOR${window.startMinute}$FIELD_SEPARATOR${window.endMinute}"
         }
     }
+
+    /**
+     * [windows] as the column can hold them: invalid windows dropped, days sorted and unique (an
+     * empty day list read as every day), at most [MAX_EXTRA]. The same check [decode] applies, for
+     * windows that arrive some other way (a backup file).
+     */
+    fun sanitize(windows: List<ScheduleWindow>): List<ScheduleWindow> =
+        windows.filter(::isValid)
+            .map { it.copy(days = it.days?.distinct()?.sorted()?.ifEmpty { null }) }
+            .take(MAX_EXTRA)
 
     /**
      * The extra windows that COUNT for a rule: [extras] when the rule is days-and-times (no

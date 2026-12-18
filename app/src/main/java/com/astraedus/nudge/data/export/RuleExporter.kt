@@ -15,6 +15,8 @@ import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.model.ScheduleWindow
+import com.astraedus.nudge.domain.model.ScheduleWindows
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -204,7 +206,11 @@ class RuleExporter @Inject constructor() {
             tabVanish = rule.tabVanish,
             followingSteer = rule.followingSteer,
             keepPassOnShortTrips = rule.keepPassOnShortTrips,
-            firstUnlockMinutes = rule.firstUnlockMinutes
+            firstUnlockMinutes = rule.firstUnlockMinutes,
+            // Only windows that count: a stale column on a rule of another kind is not carried.
+            extraScheduleWindows = ScheduleWindows.effective(
+                rule.extraScheduleWindows, rule.firstUnlockMinutes, rule.scheduleStartMinute, rule.scheduleEndMinute
+            )
         )
 
     /**
@@ -402,7 +408,44 @@ class RuleExporter @Inject constructor() {
         obj.put("tabVanish", rule.tabVanish)
         obj.put("followingSteer", rule.followingSteer)
         obj.put("keepPassOnShortTrips", rule.keepPassOnShortTrips)
+        // Written only when the rule has more than one window, so every one-window entry is
+        // byte-for-byte what it was before #187.
+        if (rule.extraScheduleWindows.isNotEmpty()) {
+            obj.put("extraScheduleWindows", JSONArray(rule.extraScheduleWindows.map(::windowJson)))
+        }
         return obj
+    }
+
+    /** One extra window, in the same three keys a rule uses for window 1. */
+    private fun windowJson(window: ScheduleWindow): JSONObject = JSONObject()
+        .put("scheduleDays", window.days?.joinToString(",") ?: JSONObject.NULL)
+        .put("scheduleStartMinute", window.startMinute)
+        .put("scheduleEndMinute", window.endMinute)
+
+    /**
+     * A rule entry's extra windows (#187), or none. Fails soft like the column: an entry that is not
+     * a window (a missing or non-whole minute, a day that is not a number) is dropped on its own and
+     * never fails the rule, whose window 1 is read as always. Then the same validation and cap the
+     * editor writes through ([ScheduleWindows.sanitize]): minutes 0..1439, days 1..7, at most three.
+     */
+    private fun JSONObject.extraScheduleWindows(): List<ScheduleWindow> {
+        val array = opt("extraScheduleWindows") as? JSONArray ?: return emptyList()
+        val windows = (0 until array.length()).mapNotNull { index ->
+            (array.opt(index) as? JSONObject)?.let(::windowOrNull)
+        }
+        return ScheduleWindows.sanitize(windows)
+    }
+
+    private fun windowOrNull(entry: JSONObject): ScheduleWindow? {
+        val start = entry.opt("scheduleStartMinute") as? Int ?: return null
+        val end = entry.opt("scheduleEndMinute") as? Int ?: return null
+        val days = when (val text = entry.opt("scheduleDays")) {
+            null, JSONObject.NULL -> null
+            is String -> text.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                .map { it.toIntOrNull() ?: return null }
+            else -> return null
+        }
+        return ScheduleWindow(days, start, end)
     }
 
     /**
@@ -769,7 +812,9 @@ class RuleExporter @Inject constructor() {
             tabVanish = obj.optBoolean("tabVanish", true),
             followingSteer = obj.optBoolean("followingSteer", false),
             // Absent (written before #110) = off: the pass ends at Home, as it did when exported.
-            keepPassOnShortTrips = obj.optBoolean("keepPassOnShortTrips", false)
+            keepPassOnShortTrips = obj.optBoolean("keepPassOnShortTrips", false),
+            // Absent (written before #187) = one window, exactly the rule that was exported.
+            extraScheduleWindows = obj.extraScheduleWindows()
         )
     }
 
