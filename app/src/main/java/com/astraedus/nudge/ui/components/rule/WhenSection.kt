@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
@@ -110,7 +111,11 @@ fun WhenSection(
             )
             ExtraWindows(extraWindows, onExtraWindowChange, onRemoveExtraWindow)
             if (extraWindows.canAddWindow()) {
-                TextButton(onClick = onAddWindow) { Text("Add another time") }
+                // x: the text on the labels' column (the TextButton's 12dp start padding moves out);
+                // y: 4dp nearer the windows than the option below. The 48dp touch target stays.
+                TextButton(onClick = onAddWindow, modifier = Modifier.offset(x = (-12).dp, y = (-4).dp)) {
+                    Text("Add another time")
+                }
             }
         }
         EditorWhenOption(
@@ -136,7 +141,8 @@ fun WhenSection(
 
 /**
  * Windows 2 onwards of a "days and times" rule (#187): the same fields as window 1, each with its
- * own "Remove this time" button. No headers: the gap and the button are what separate them.
+ * own "Remove this time" button. No headers or dividers (this file has none): a 24dp space before
+ * each extra window (on top of the column's 8dp) and the button are what separate them.
  */
 @Composable
 private fun ExtraWindows(
@@ -145,7 +151,7 @@ private fun ExtraWindows(
     onRemove: (index: Int) -> Unit
 ) {
     windows.forEachIndexed { index, window ->
-        Box(Modifier.padding(top = 8.dp)) {
+        Box(Modifier.padding(top = 24.dp)) {
             DaysAndTimesFields(
                 days = window.days,
                 onDaysChange = { onChange(index, window.copy(days = it)) },
