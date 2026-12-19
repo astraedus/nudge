@@ -97,7 +97,7 @@
 #   NUKE_TIMER_WAIT=1              nuke-timer (group6) also waits out the real 15-minute timer and scans the
 #                                  key to end Nuke. OPT-IN: it cannot fit one 10-minute chunk, so run
 #                                  `NUKE_TIMER_WAIT=1 APK=installed scripts/device-qa.sh nuke-timer` on its own.
-#   NUKE_APP_A_PKG/_LABEL, NUKE_APP_B_PKG/_LABEL   the two ordinary apps group6 ticks (default Keep notes
+#   NUKE_APP_A_PKG/_LABEL, NUKE_APP_B_PKG/_LABEL   the two ordinary apps group6 ticks (default Keep Notes
 #                                  and Calendar; the label is what the Nuke list shows)
 #   NUKE_QA_KEY=qa-nuke-key-183    payload group6 pairs and scans via debug.nudge.fakescan
 #   NOTIF_IDLE_SECS=300            idle window for the notif-idle case (#63)
@@ -3330,7 +3330,7 @@ NUKE_APP_A_PKG="${NUKE_APP_A_PKG:-$BOUNDARY_PKG}"
 # The label as the Nuke list prints it, in ANY case: nuke_search reads the device's spelling off the
 # screen into NUKE_LABEL. Keep was "Keep notes" on the bench until its 2026-11-17 update and "Keep
 # Notes" after it; an exact hand-typed label broke the Nuke cases both times it changed.
-NUKE_APP_A_LABEL="${NUKE_APP_A_LABEL:-Keep notes}"
+NUKE_APP_A_LABEL="${NUKE_APP_A_LABEL:-Keep Notes}"
 NUKE_APP_B_PKG="${NUKE_APP_B_PKG:-com.google.android.calendar}"
 NUKE_APP_B_LABEL="${NUKE_APP_B_LABEL:-Calendar}"
 NUKE_LABEL=""   # set by nuke_search: the searched row's label as the device spells it
@@ -3658,6 +3658,13 @@ PYEOF
   # label is the other app's, so it changes under us: Keep's update on 2026-11-17 renamed it from
   # "Keep notes" to "Keep Notes", and every exact-text read of the hand-typed default then found
   # "no such row". Matched case-insensitively here, once, so every read after it stays exact.
+  # Retried for ~5 s: ONE snapshot straight after hiding the keyboard can land before the filtered
+  # list re-renders, find no row, and fall back to the hand-typed label, whose case then fails every
+  # exact read (1.36.0 gate 2026-12-19: "'Keep notes' is not in the Nuke app list" while the row read
+  # "Keep Notes"). The fallback stays for a genuinely absent app, so the caller's error still names it.
+  local try
+  NUKE_LABEL=""
+  for ((try = 0; try < 5; try++)); do
   ui_snapshot
   NUKE_LABEL="$(python3 - "$UI_XML" "$1" <<'PYEOF'
 import re
@@ -3674,6 +3681,9 @@ for attrs in re.findall(r"<node([^>]*)>", xml):
         break
 PYEOF
 )"
+  [[ -n "$NUKE_LABEL" ]] && break
+  sleep 1
+  done
   NUKE_LABEL="${NUKE_LABEL:-$1}"
 }
 
