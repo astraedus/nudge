@@ -30,8 +30,14 @@
 </p>
 
 ---
-## Play Store Download: [Play Store Here](https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU)
-## F-Droid Download: [F-Droid Here](https://f-droid.org/packages/dev.astraedus.nudge/)
+<p align="center">
+  <b>Get it:</b>
+  <a href="https://play.google.com/store/apps/details?id=dev.astraedus.nudge">Google Play</a> ·
+  <a href="https://f-droid.org/packages/dev.astraedus.nudge/">F-Droid</a> ·
+  <a href="https://github.com/astraedus/nudge/releases/latest">APK</a> ·
+  <a href="https://chromewebstore.google.com/detail/denpijflplakglohdedgbominfahlklj">Chrome extension</a> ·
+  <a href="https://raeduslabs.com/nudge/">Website</a>
+</p>
 
 <a href="https://www.saashub.com/nudge-adhd-app-blocker?utm_source=badge"><img src="https://cdn-b.saashub.com/img/badges/approved-color.png?v=1" alt="Nudge - ADHD App Blocker | Featured on SaaSHub" width="150"></a>
 
@@ -119,11 +125,13 @@ Uses Accessibility Service to detect in-app navigation to these screens.
 
 ## Install
 
-**Android:** Nudge is on the [Google Play Store](https://play.google.com/store/apps/details?id=dev.astraedus.nudge&hl=en_AU). No account, no sign-in, no internet permission.
+**Android:** Nudge is on the [Google Play Store](https://play.google.com/store/apps/details?id=dev.astraedus.nudge). No account, no sign-in, no internet permission.
 
 **F-Droid:** Nudge is also on [F-Droid](https://f-droid.org/packages/dev.astraedus.nudge/), built by F-Droid from this source. A new release reaches F-Droid a few days after it lands here.
 
 <a href="https://f-droid.org/packages/dev.astraedus.nudge/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get it on F-Droid" height="80"></a>
+
+**Chrome:** The [Nudge extension](https://chromewebstore.google.com/detail/denpijflplakglohdedgbominfahlklj) does the same job on desktop: it blocks websites and YouTube Shorts and sets daily limits. Its code is in [`extension/`](extension/).
 
 ### Download APK
 Prefer installing outside Play? Download the latest APK from [**Releases**](https://github.com/astraedus/nudge/releases) and sideload it.
@@ -138,7 +146,7 @@ export ANDROID_HOME=$HOME/Android/Sdk  # or your SDK path
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requires: JDK 17+, Android SDK with platform 34 and build-tools 34.
+Requires: JDK 17+ and the Android SDK with platform 36.
 
 ## How the blocking works
 
@@ -174,7 +182,7 @@ No internet permission. No contacts. No location. No storage. The camera is used
 - Hilt (dependency injection), Room (local database), DataStore (preferences)
 - Coroutines + Flow for reactive data
 - Clean Architecture: `domain/` has zero Android imports -- fully unit-testable on JVM
-- Min SDK 26 (Android 8.0), Target SDK 34
+- Min SDK 26 (Android 8.0), Target SDK 36
 
 ## Running tests
 
