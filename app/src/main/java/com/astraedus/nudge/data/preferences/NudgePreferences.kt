@@ -2,12 +2,14 @@ package com.astraedus.nudge.data.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.preferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -34,7 +36,10 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "nudge_prefs")
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "nudge_prefs",
+    corruptionHandler = NudgePreferences.CorruptionHandler
+)
 
 /**
  * Every setting the app keeps, each with its default, over one [DataStore].
@@ -51,6 +56,31 @@ class NudgePreferences internal constructor(
 
     @Inject
     constructor(@ApplicationContext context: Context) : this(context.dataStore)
+
+    internal companion object {
+        /**
+         * What a `nudge_prefs` file that cannot be parsed is replaced with. A write torn by a power
+         * cut or a full disk can leave zero bytes where the next field should start; without a
+         * handler DataStore then throws `CorruptionException` on EVERY read, so the app and its
+         * services crash at their first settings read until the user clears app data (Play crash
+         * group eb18d331, kaizen K024).
+         *
+         * Every setting goes back to its default except setup: a damaged file can only exist on a
+         * phone that has been running Nudge, so it is almost always one that finished onboarding.
+         * Dropping [Keys.ONBOARDING_COMPLETE] would switch the monitor off ([shouldMonitor]) and
+         * silently stop protection until the user happened to open the app again. The What's new
+         * stamp is written with it, as [setOnboardingComplete] does, so no old notes pop up. Rules,
+         * groups and usage history live in Room and are not touched; the master switch defaults on.
+         */
+        fun recoveredAfterCorruption(appVersionCode: Int = BuildConfig.VERSION_CODE): Preferences =
+            preferencesOf(
+                Keys.ONBOARDING_COMPLETE to true,
+                Keys.WHATS_NEW_SEEN_VERSION to appVersionCode
+            )
+
+        val CorruptionHandler: ReplaceFileCorruptionHandler<Preferences> =
+            ReplaceFileCorruptionHandler { recoveredAfterCorruption() }
+    }
 
     private object Keys {
         val GLOBAL_ENABLED = booleanPreferencesKey("global_enabled")
