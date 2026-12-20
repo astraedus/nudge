@@ -1,0 +1,1 @@
+• Fixed: if Nudge's settings file got damaged (for example by a power cut while saving), Nudge crashed every time it opened. It now starts again with default settings and keeps your rules and groups.

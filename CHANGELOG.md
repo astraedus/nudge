@@ -4,6 +4,14 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.36.1] - 2026-12-20
+
+### Fixed
+- **Nudge no longer crashes every time it opens when its settings file is damaged.** If the phone lost power or ran out of space while Nudge was saving a setting, the settings file could be left broken, and Nudge then closed at every start until its data was cleared (one Play crash report, 1.35.1, Android 10). Nudge now replaces a damaged settings file with the default settings and carries on. Your rules, groups and history are kept (they are stored separately), and setup is not shown again, so blocking keeps running.
+
+### Internal
+- `NudgePreferences.CorruptionHandler` (`ReplaceFileCorruptionHandler`) on the `nudge_prefs` DataStore: defaults, with `onboarding_complete` and the What's new stamp kept. `NudgePreferencesCorruptionTest` runs a real DataStore over a zero-filled file and requires every DataStore builder in the app to pass a `corruptionHandler` (kaizen K024, #241).
+
 ## [1.36.0] - 2026-12-18
 
 ### Added
