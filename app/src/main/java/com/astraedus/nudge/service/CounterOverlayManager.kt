@@ -196,19 +196,6 @@ class CounterOverlayManager @Inject constructor(
     }
 
     companion object {
-        /** "1h 12m", "42m", "45s": the compact duration the time-remaining pill shows. */
-        fun formatCompactDuration(ms: Long): UiText {
-            if (ms <= 0) return text(R.string.duration_compact_seconds, 0)
-            val totalSeconds = ms / 1000
-            val hours = totalSeconds / 3600
-            val minutes = (totalSeconds % 3600) / 60
-            return when {
-                hours > 0 -> text(R.string.duration_compact_hours_minutes, hours.toInt(), minutes.toInt())
-                minutes > 0 -> text(R.string.duration_compact_minutes, minutes.toInt())
-                else -> text(R.string.duration_compact_seconds, totalSeconds.toInt())
-            }
-        }
-
         /**
          * The word under the counter's number. The counting pipeline carries the label as a stable
          * key ("taps", "scrolls", or an [com.astraedus.nudge.domain.apps.InAppFeature.countNoun]),

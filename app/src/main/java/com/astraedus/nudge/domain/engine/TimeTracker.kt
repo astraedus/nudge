@@ -74,21 +74,4 @@ class TimeTracker @Inject constructor() {
         val remaining = limitMs - usageMs
         return if (remaining > 0) remaining else 0L
     }
-
-    /** Formats a duration in ms to a human-readable string like "2h 5m" or "45m" or "30s". */
-    fun formatDuration(ms: Long): String {
-        val totalSeconds = ms / 1000
-        val hours = totalSeconds / 3600
-        val minutes = (totalSeconds % 3600) / 60
-        val seconds = totalSeconds % 60
-
-        return when {
-            hours > 0 -> "${hours}h ${minutes}m"
-            minutes > 0 -> {
-                if (seconds > 0) "${minutes}m ${seconds}s"
-                else "${minutes}m"
-            }
-            else -> "${seconds}s"
-        }
-    }
 }

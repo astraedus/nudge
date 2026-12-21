@@ -24,10 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.text.UiText
-import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.ui.text.asString
+import com.astraedus.nudge.domain.text.compactDuration
+import com.astraedus.nudge.domain.text.DurationPrecision
 
 @Composable
 fun DelayContent(
@@ -204,17 +204,8 @@ internal fun DelayBody(
     }
 }
 
-/** "0m", "25m", "1h 12m": the block screen's one spelling of a duration (whole minutes). */
-internal fun formatDuration(ms: Long): UiText {
-    if (ms <= 0) return text(R.string.duration_compact_minutes, 0)
-    val totalMinutes = ms / 60_000
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
-    return when {
-        hours > 0 -> text(R.string.duration_compact_hours_minutes, hours, minutes)
-        else -> text(R.string.duration_compact_minutes, minutes)
-    }
-}
+/** "0m", "25m", "1h 12m": the block screen's spelling of a duration, in whole minutes. */
+internal fun formatDuration(ms: Long): UiText = compactDuration(ms, DurationPrecision.MINUTES)
 
 @Composable
 internal fun timeRemainingColor(remainingMs: Long, limitMinutes: Int): androidx.compose.ui.graphics.Color {

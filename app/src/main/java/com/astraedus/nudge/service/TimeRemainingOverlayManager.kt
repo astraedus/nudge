@@ -16,6 +16,8 @@ import com.astraedus.nudge.domain.logging.NudgeLog
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.astraedus.nudge.domain.text.compactDuration
+import com.astraedus.nudge.domain.text.DurationPrecision
 
 @Singleton
 class TimeRemainingOverlayManager @Inject constructor(
@@ -84,7 +86,7 @@ class TimeRemainingOverlayManager @Inject constructor(
         val tv = timeText ?: return
         tv.text = tv.context.getString(
             R.string.service_time_remaining_left,
-            CounterOverlayManager.formatCompactDuration(remainingMs).resolve(tv.context)
+            compactDuration(remainingMs, DurationPrecision.SECONDS_UNDER_A_MINUTE).resolve(tv.context)
         )
 
         val limitMs = limitMinutes.toLong() * 60L * 1000L

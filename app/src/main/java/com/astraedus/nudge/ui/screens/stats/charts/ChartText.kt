@@ -6,6 +6,9 @@ import com.astraedus.nudge.domain.text.text
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.util.Locale
+import com.astraedus.nudge.domain.text.compactDuration
+import com.astraedus.nudge.domain.text.DurationPrecision
+import com.astraedus.nudge.domain.text.lessThanAMinute
 
 /**
  * A duration as the charts show it: "1h 5m", "12m", then "< 1m" for anything real under a minute.
@@ -13,15 +16,9 @@ import java.util.Locale
  * [zeroAsLessThanMinute] picks what an exact zero reads as: the day-bar readout has always said
  * "< 1m", the hourly heatmap "0m".
  */
-internal fun chartDuration(ms: Long, zeroAsLessThanMinute: Boolean): UiText {
-    val h = ms / 3_600_000
-    val m = (ms % 3_600_000) / 60_000
-    return when {
-        h > 0L -> text(R.string.duration_compact_hours_minutes, h, m)
-        m > 0L -> text(R.string.duration_compact_minutes, m)
-        ms > 0L || zeroAsLessThanMinute -> text(R.string.stats_less_than_a_minute)
-        else -> text(R.string.duration_compact_minutes, 0L)
-    }
+internal fun chartDuration(ms: Long, zeroAsLessThanMinute: Boolean): UiText = when {
+    ms in 1L until 60_000L || (ms <= 0L && zeroAsLessThanMinute) -> lessThanAMinute()
+    else -> compactDuration(ms, DurationPrecision.MINUTES)
 }
 
 /** A clock hour on the 12-hour axis the heatmaps use ("12am", "9am", "12pm", "6pm"). */

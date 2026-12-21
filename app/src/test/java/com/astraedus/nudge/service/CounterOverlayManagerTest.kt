@@ -6,43 +6,48 @@ import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.astraedus.nudge.domain.text.compactDuration
+import com.astraedus.nudge.domain.text.DurationPrecision
 
 class CounterOverlayManagerTest {
 
+    /** The time-left pill's spelling, which TimeRemainingOverlayManager draws. */
+    private fun pill(ms: Long) = compactDuration(ms, DurationPrecision.SECONDS_UNDER_A_MINUTE)
+
     @Test
-    fun `formatCompactDuration formats 0 as 0s`() {
-        assertEquals("0s", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration(0L)))
+    fun `the time-left pill formats 0 as 0s`() {
+        assertEquals("0s", EnglishStrings.resolve(pill(0L)))
     }
 
     @Test
-    fun `formatCompactDuration formats seconds only`() {
-        assertEquals("45s", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration(45_000L)))
+    fun `the time-left pill formats seconds only`() {
+        assertEquals("45s", EnglishStrings.resolve(pill(45_000L)))
     }
 
     @Test
-    fun `formatCompactDuration formats minutes only`() {
-        assertEquals("42m", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration(42L * 60 * 1000)))
+    fun `the time-left pill formats minutes only`() {
+        assertEquals("42m", EnglishStrings.resolve(pill(42L * 60 * 1000)))
     }
 
     @Test
-    fun `formatCompactDuration formats hours and minutes`() {
-        assertEquals("1h 12m", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration((1L * 60 + 12) * 60 * 1000)))
+    fun `the time-left pill formats hours and minutes`() {
+        assertEquals("1h 12m", EnglishStrings.resolve(pill((1L * 60 + 12) * 60 * 1000)))
     }
 
     @Test
-    fun `formatCompactDuration formats exactly 1 hour as 1h 0m`() {
-        assertEquals("1h 0m", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration(3_600_000L)))
+    fun `the time-left pill formats exactly 1 hour as 1h 0m`() {
+        assertEquals("1h 0m", EnglishStrings.resolve(pill(3_600_000L)))
     }
 
     @Test
-    fun `formatCompactDuration handles negative values`() {
-        assertEquals("0s", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration(-1000L)))
+    fun `the time-left pill handles negative values`() {
+        assertEquals("0s", EnglishStrings.resolve(pill(-1000L)))
     }
 
     @Test
-    fun `formatCompactDuration rounds down sub-minute to minutes`() {
+    fun `the time-left pill rounds down sub-minute to minutes`() {
         // 2 minutes and 30 seconds -> should show 2m (no seconds when minutes > 0)
-        assertEquals("2m", EnglishStrings.resolve(CounterOverlayManager.formatCompactDuration(150_000L)))
+        assertEquals("2m", EnglishStrings.resolve(pill(150_000L)))
     }
 
     /**
@@ -73,7 +78,7 @@ class CounterOverlayManagerTest {
             "1h 12m left",
             EnglishStrings.string(
                 R.string.service_time_remaining_left,
-                CounterOverlayManager.formatCompactDuration((1L * 60 + 12) * 60 * 1000)
+                pill((1L * 60 + 12) * 60 * 1000)
             )
         )
     }

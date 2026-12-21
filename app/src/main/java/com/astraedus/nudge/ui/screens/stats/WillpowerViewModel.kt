@@ -4,14 +4,12 @@ import android.graphics.drawable.Drawable
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.ScreenTimeProvider
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.di.IoDispatcher
 import com.astraedus.nudge.domain.text.UiText
-import com.astraedus.nudge.domain.text.text
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
 import javax.inject.Inject
@@ -22,6 +20,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
+import com.astraedus.nudge.domain.text.compactDuration
+import com.astraedus.nudge.domain.text.DurationPrecision
 
 @Immutable
 data class WillpowerAppRow(
@@ -39,7 +39,7 @@ data class WillpowerUiState(
     val range: InsightsRange = InsightsRange.THIRTY_DAYS,
     val insights: WillpowerInsights = WillpowerInsights(),
     val timeReclaimed: TimeReclaimed = TimeReclaimed(),
-    val timeReclaimedFormatted: UiText = text(R.string.duration_compact_minutes, 0),
+    val timeReclaimedFormatted: UiText = compactDuration(0L, DurationPrecision.MINUTES),
     val apps: List<WillpowerAppRow> = emptyList(),
     val isLoading: Boolean = true
 )

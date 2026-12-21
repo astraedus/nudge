@@ -55,37 +55,6 @@ class TimeTrackerTest {
     }
 
     @Test
-    fun `formatDuration formats 30 seconds`() {
-        assertEquals("30s", timeTracker.formatDuration(30_000L))
-    }
-
-    @Test
-    fun `formatDuration formats 90 seconds as 1m 30s`() {
-        assertEquals("1m 30s", timeTracker.formatDuration(90_000L))
-    }
-
-    @Test
-    fun `formatDuration formats 1 hour as 1h 0m`() {
-        assertEquals("1h 0m", timeTracker.formatDuration(3_600_000L))
-    }
-
-    @Test
-    fun `formatDuration formats 2h 5m`() {
-        val ms = (2L * 3600L + 5L * 60L) * 1000L
-        assertEquals("2h 5m", timeTracker.formatDuration(ms))
-    }
-
-    @Test
-    fun `formatDuration formats 45 minutes`() {
-        assertEquals("45m", timeTracker.formatDuration(45L * 60L * 1000L))
-    }
-
-    @Test
-    fun `formatDuration formats 0 as 0s`() {
-        assertEquals("0s", timeTracker.formatDuration(0L))
-    }
-
-    @Test
     fun `startOfDayDaysBefore walks back whole days in a fixed zone`() {
         withDefaultTimeZone("Etc/UTC") {
             val tracker = TimeTracker()

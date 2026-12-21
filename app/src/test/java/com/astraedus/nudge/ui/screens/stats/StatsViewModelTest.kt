@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Test
 import java.util.Calendar
 import java.util.TimeZone
+import com.astraedus.nudge.domain.text.compactDuration
 
 /**
  * Tests for the stats calculation logic extracted from StatsViewModel.
@@ -315,14 +316,10 @@ class StatsViewModelTest {
 
     @Test
     fun `formatDayTotal defers to the shared duration formatter from a minute up`() {
-        assertEquals(
-            timeTracker.formatDuration(60_000L),
-            fmt(60_000L)
-        )
-        assertEquals(
-            timeTracker.formatDuration(3 * 3_600_000L),
-            fmt(3 * 3_600_000L)
-        )
+        assertEquals(EnglishStrings.resolve(compactDuration(60_000L)), fmt(60_000L))
+        assertEquals("1m", fmt(60_000L))
+        assertEquals(EnglishStrings.resolve(compactDuration(3 * 3_600_000L)), fmt(3 * 3_600_000L))
+        assertEquals("3h 0m", fmt(3 * 3_600_000L))
     }
 
     private companion object {

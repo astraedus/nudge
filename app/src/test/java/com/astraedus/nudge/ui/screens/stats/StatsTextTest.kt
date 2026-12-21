@@ -1,30 +1,25 @@
 package com.astraedus.nudge.ui.screens.stats
 
 import com.astraedus.nudge.R
-import com.astraedus.nudge.domain.engine.TimeTracker
+import com.astraedus.nudge.domain.text.compactDuration
 import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.ui.screens.stats.charts.chartDuration
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The resource-backed duration wording must stay identical to the domain formatter's English. */
+/**
+ * The stats screens' duration wording. The shapes themselves ("1h 5m", "3m 20s") are pinned once,
+ * in `CompactDurationTest`; this pins what the stats wrappers add on top.
+ */
 class StatsTextTest {
 
-    private val timeTracker = TimeTracker()
-
     @Test
-    fun `compactDuration matches TimeTracker formatDuration across every shape`() {
-        val samples = listOf(
-            0L, 1_000L, 45_000L, 60_000L, 200_000L, 3_600_000L, 3_660_000L,
-            3 * 3_600_000L, 5_400_000L + 30_000L
-        )
-        samples.forEach { ms ->
-            assertEquals(
-                "ms=$ms",
-                timeTracker.formatDuration(ms),
-                EnglishStrings.resolve(compactDuration(ms))
-            )
-        }
+    fun `stats durations show seconds beside minutes`() {
+        assertEquals("1s", EnglishStrings.resolve(compactDuration(1_000L)))
+        assertEquals("45s", EnglishStrings.resolve(compactDuration(45_000L)))
+        assertEquals("1m", EnglishStrings.resolve(compactDuration(60_000L)))
+        assertEquals("3m 20s", EnglishStrings.resolve(compactDuration(200_000L)))
+        assertEquals("3h 0m", EnglishStrings.resolve(compactDuration(3 * 3_600_000L)))
     }
 
     @Test
