@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===================== Status notification (ongoing) =====================
+         The permanent notification of Nudge's monitor service. It must only ever say Nudge is
+         active when it really is; a degraded state tells the user what to tap. -->
+    <!-- Notification title: the user switched Nudge off. -->
+    <string name="health_notif_off_title">Nudge is off</string>
+    <!-- Notification body when the user switched Nudge off. -->
+    <string name="health_notif_off_body">Blocking is turned off</string>
+    <!-- Notification title: Nudge is switched on but cannot block right now. -->
+    <string name="health_notif_not_blocking_title">Nudge is not blocking</string>
+    <!-- Notification body: the accessibility permission is off. -->
+    <string name="health_notif_permission_missing_body">Accessibility access is off. Tap to turn it on.</string>
+    <!-- Notification body: the phone killed Nudge's accessibility service; toggling it is the fix. -->
+    <string name="health_notif_stopped_body">Your phone stopped Nudge. Tap to turn accessibility off and on again.</string>
+    <!-- Notification title: everything is working. -->
+    <string name="health_notif_active_title">Nudge is active</string>
+    <!-- Notification body: everything is working. -->
+    <string name="health_notif_active_body">Blocking is on</string>
+
+    <!-- ===================== Usage reminder notification =====================
+         Sent after the user has been in an app for the number of minutes they chose. Friendly,
+         never scolding. -->
+    <!-- Notification title. %1$s = the app's name (e.g. Instagram); %2$s = how long, already
+         formatted (e.g. "20 min" or "1 hr 30 min"). -->
+    <string name="reminder_title">You\'ve been on %1$s for %2$s</string>
+    <!-- Notification body: a gentle question, not a warning. -->
+    <string name="reminder_body">Just a heads-up. Still what you came here for?</string>
+    <!-- Short duration in whole hours, abbreviated (e.g. "2 hr"). %1$d = number of hours. -->
+    <string name="reminder_duration_hours">%1$d hr</string>
+    <!-- Short duration, abbreviated (e.g. "1 hr 30 min"). %1$d = hours, %2$d = minutes. -->
+    <string name="reminder_duration_hours_minutes">%1$d hr %2$d min</string>
+
+    <!-- ===================== Bounce check-in notification =====================
+         Sent when the user hops quickly between several blocked apps or sites. The casual,
+         friend-like tone is deliberate. -->
+    <!-- Notification title: a blunt, friendly reaction, like a friend texting. -->
+    <string name="bounce_title">Bro. wtf.</string>
+    <!-- Notification body. %1$s = how many apps or sites, already counted (e.g. "6 apps");
+         %2$s = how long it took (e.g. "4 minutes"). -->
+    <string name="bounce_body">You\'ve bounced through %1$s in %2$s. Wanna take a break?</string>
+    <!-- A count of apps, used inside the bounce check-in sentence. -->
+    <plurals name="bounce_count_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <!-- A count of websites, used inside the bounce check-in sentence. -->
+    <plurals name="bounce_count_sites">
+        <item quantity="one">%1$d site</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+</resources>

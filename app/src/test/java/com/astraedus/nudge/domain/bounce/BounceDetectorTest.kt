@@ -1,6 +1,7 @@
 package com.astraedus.nudge.domain.bounce
 
 import com.astraedus.nudge.BuildConfig
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -504,15 +505,24 @@ class BounceDetectorTest {
     @Test
     fun `the copy carries the real numbers and the owner's title`() {
         val alert = BounceAlert(count = 6, minutes = 4)
-        assertEquals("Bro. wtf.", alert.title)
-        assertEquals("You've bounced through 6 apps in 4 minutes. Wanna take a break?", alert.body)
+        assertEquals("Bro. wtf.", EnglishStrings.resolve(alert.title))
+        assertEquals("You've bounced through 6 apps in 4 minutes. Wanna take a break?", EnglishStrings.resolve(alert.body))
     }
 
     @Test
     fun `one minute is singular`() {
         assertEquals(
             "You've bounced through 4 apps in 1 minute. Wanna take a break?",
-            BounceAlert(count = 4, minutes = 1).body
+            EnglishStrings.resolve(BounceAlert(count = 4, minutes = 1).body)
+        )
+    }
+
+    @Test
+    fun `one app is singular, independently of the minutes`() {
+        // The two counts are separate plurals: each picks its own form.
+        assertEquals(
+            "You've bounced through 1 app in 3 minutes. Wanna take a break?",
+            EnglishStrings.resolve(BounceAlert(count = 1, minutes = 3).body)
         )
     }
 
@@ -520,11 +530,11 @@ class BounceDetectorTest {
     fun `the site copy says sites, and a single site is singular`() {
         assertEquals(
             "You've bounced through 3 sites in 2 minutes. Wanna take a break?",
-            BounceAlert(count = 3, minutes = 2, unit = BounceAlert.Unit.SITES).body
+            EnglishStrings.resolve(BounceAlert(count = 3, minutes = 2, unit = BounceAlert.Unit.SITES).body)
         )
         assertEquals(
             "You've bounced through 1 site in 1 minute. Wanna take a break?",
-            BounceAlert(count = 1, minutes = 1, unit = BounceAlert.Unit.SITES).body
+            EnglishStrings.resolve(BounceAlert(count = 1, minutes = 1, unit = BounceAlert.Unit.SITES).body)
         )
     }
 

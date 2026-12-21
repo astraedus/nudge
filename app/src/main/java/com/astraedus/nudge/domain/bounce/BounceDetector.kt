@@ -1,5 +1,9 @@
 package com.astraedus.nudge.domain.bounce
 
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.web.WebSessionKey
 
 /**
@@ -399,21 +403,23 @@ data class BounceAlert(
 
     enum class Unit { APPS, SITES }
 
-    val title: String get() = TITLE
+    val title: UiText get() = TITLE
 
-    val body: String
+    /**
+     * One sentence, with both counts as plural args of their own, so each language picks the right
+     * form for "6 apps" and for "4 minutes" independently.
+     */
+    val body: UiText
         get() {
-            val minutesUnit = if (minutes == 1) "minute" else "minutes"
-            val noun = when {
-                unit == Unit.SITES -> if (count == 1) "site" else "sites"
-                count == 1 -> "app"
-                else -> "apps"
+            val counted = when (unit) {
+                Unit.SITES -> plural(R.plurals.bounce_count_sites, count)
+                Unit.APPS -> plural(R.plurals.bounce_count_apps, count)
             }
-            return "You've bounced through $count $noun in $minutes $minutesUnit. Wanna take a break?"
+            return text(R.string.bounce_body, counted, plural(R.plurals.duration_minutes, minutes))
         }
 
     companion object {
-        const val TITLE = "Bro. wtf."
+        val TITLE: UiText = text(R.string.bounce_title)
 
         fun minutesFor(elapsedMs: Long): Int {
             val clamped = elapsedMs.coerceAtLeast(0L)

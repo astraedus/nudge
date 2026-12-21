@@ -10,6 +10,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.astraedus.nudge.MainActivity
 import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.bounce.BounceAlert
+import com.astraedus.nudge.ui.text.resolve
 
 /**
  * Posts the "Bro. wtf." check-in (see `docs/architecture/bounce-check-in.md`).
@@ -33,11 +34,13 @@ object BounceCheckInNotifier {
 
     fun notify(context: Context, alert: BounceAlert) {
         createChannel(context)
+        val title = alert.title.resolve(context)
+        val body = alert.body.resolve(context)
 
         val notification = NotificationCompat.Builder(context, BOUNCE_CHANNEL_ID)
-            .setContentTitle(alert.title)
-            .setContentText(alert.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(alert.body))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)

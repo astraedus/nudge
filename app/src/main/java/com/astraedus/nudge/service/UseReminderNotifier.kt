@@ -10,6 +10,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.astraedus.nudge.MainActivity
 import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.autokick.UseReminder
+import com.astraedus.nudge.ui.text.resolve
 
 /**
  * Posts the usage reminder ([#77](https://github.com/astraedus/nudge/issues/77)): "You've been on
@@ -34,11 +35,13 @@ object UseReminderNotifier {
 
     fun notify(context: Context, reminder: UseReminder) {
         createChannel(context)
+        val title = reminder.title.resolve(context)
+        val body = reminder.body.resolve(context)
 
         val notification = NotificationCompat.Builder(context, USE_REMINDER_CHANNEL_ID)
-            .setContentTitle(reminder.title)
-            .setContentText(reminder.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(reminder.body))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
