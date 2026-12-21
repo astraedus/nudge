@@ -1,12 +1,20 @@
 package com.astraedus.nudge.ui.screens.stats
 
+import androidx.annotation.StringRes
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.db.entity.isShownConfrontation
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
 
@@ -331,18 +339,20 @@ class InsightsCalculator @Inject constructor() {
      * to a readable last segment ("com.zhiliaoapp.musically" -> "Musically") rather than
      * showing a raw package id in a leaderboard.
      */
-    fun appDisplayLabel(packageName: String, resolvedName: String?): String {
-        if (packageName == WEB_PSEUDO_PACKAGE) return "Websites"
-        if (!resolvedName.isNullOrBlank() && resolvedName != packageName) return resolvedName
+    fun appDisplayLabel(packageName: String, resolvedName: String?): UiText {
+        if (packageName == WEB_PSEUDO_PACKAGE) return text(R.string.insights_websites)
+        if (!resolvedName.isNullOrBlank() && resolvedName != packageName) return raw(resolvedName)
         val tail = packageName.substringAfterLast('.').replace('_', ' ').replace('-', ' ').trim()
-        if (tail.isEmpty()) return packageName
-        return tail.split(' ')
-            .filter { it.isNotEmpty() }
-            .joinToString(" ") { word -> word.replaceFirstChar { it.uppercaseChar() } }
+        if (tail.isEmpty()) return raw(packageName)
+        return raw(
+            tail.split(' ')
+                .filter { it.isNotEmpty() }
+                .joinToString(" ") { word -> word.replaceFirstChar { it.uppercaseChar() } }
+        )
     }
 
     /** "38%" — one shared formatter so the ring, the callouts and the rows never disagree. */
-    fun formatPercent(rate: Float): String = "${percentOf(rate)}%"
+    fun formatPercent(rate: Float): UiText = text(R.string.insights_percent, percentOf(rate))
 
     /** NaN is coerced to 0 rather than thrown: `roundToInt()` raises on NaN, and a stats
      *  screen must never be the thing that crashes the app. */
@@ -350,31 +360,39 @@ class InsightsCalculator @Inject constructor() {
         if (rate.isNaN()) 0 else (rate.coerceIn(0f, 1f) * 100f).roundToInt()
 
     /** 0 -> "12am", 13 -> "1pm". Out-of-range hours degrade to the raw number. */
-    fun hourLabel(hour: Int): String = when {
-        hour !in 0 until HOURS_PER_DAY -> hour.toString()
-        hour == 0 -> "12am"
-        hour < 12 -> "${hour}am"
-        hour == 12 -> "12pm"
-        else -> "${hour - 12}pm"
+    fun hourLabel(hour: Int): UiText = when {
+        hour !in 0 until HOURS_PER_DAY -> raw(hour.toString())
+        hour == 0 -> text(R.string.insights_hour_am, 12)
+        hour < 12 -> text(R.string.insights_hour_am, hour)
+        hour == 12 -> text(R.string.insights_hour_pm, 12)
+        else -> text(R.string.insights_hour_pm, hour - 12)
     }
 
     /** Short axis label for a weekday index. Index 0 is Monday — see [interventions]. */
-    fun weekdayLabel(index: Int): String = WEEKDAY_LABELS.getOrElse(index) { "" }
+    fun weekdayLabel(index: Int): String = weekdayName(index, TextStyle.SHORT)
 
     /**
      * Full weekday name for the same index. Lives here beside [weekdayLabel] so the
      * Monday-first ordering is asserted in exactly one place; a screen keeping its own
      * name list would silently mislabel every day if that ordering ever changed.
      */
-    fun weekdayFullLabel(index: Int): String = WEEKDAY_FULL_LABELS.getOrElse(index) { "" }
+    fun weekdayFullLabel(index: Int): String = weekdayName(index, TextStyle.FULL)
 
-    fun modeLabel(mode: String): String = when (mode) {
-        "HARD_BLOCK" -> "Hard block"
-        "DELAY" -> "Delay"
-        "HOLD" -> "Hold"
-        "BREATHING" -> "Breathing"
-        "MIRROR" -> "Mirror"
-        else -> "Other"
+    /** Index 0 is Monday, so it maps straight onto [DayOfWeek.of] (1 = Monday). */
+    private fun weekdayName(index: Int, style: TextStyle): String =
+        if (index in 0 until DAYS_PER_WEEK) {
+            DayOfWeek.of(index + 1).getDisplayName(style, Locale.getDefault())
+        } else {
+            ""
+        }
+
+    fun modeLabel(mode: String): UiText = when (mode) {
+        "HARD_BLOCK" -> text(R.string.insights_mode_hard_block)
+        "DELAY" -> text(R.string.insights_mode_delay)
+        "HOLD" -> text(R.string.insights_mode_hold)
+        "BREATHING" -> text(R.string.insights_mode_breathing)
+        "MIRROR" -> text(R.string.insights_mode_mirror)
+        else -> text(R.string.insights_mode_other)
     }
 
     private fun normalizeMode(mode: String?): String =
@@ -398,11 +416,8 @@ class InsightsCalculator @Inject constructor() {
     private fun daysBetween(from: LocalDate, to: LocalDate): Int =
         ChronoUnit.DAYS.between(from, to).toInt()
 
-    private fun weekLabel(weeksAgo: Int): String = when (weeksAgo) {
-        0 -> "This wk"
-        1 -> "1w ago"
-        else -> "${weeksAgo}w ago"
-    }
+    private fun weekLabel(weeksAgo: Int): UiText =
+        if (weeksAgo == 0) text(R.string.insights_week_this) else text(R.string.insights_week_ago, weeksAgo)
 
     /** Mutable accumulator; [attempts]/[rate] apply the orphan-walk-away rule per bucket. */
     private class Tally {
@@ -446,10 +461,6 @@ class InsightsCalculator @Inject constructor() {
          */
         val KNOWN_MODES: Set<String> =
             BlockMode.entries.filter { it != BlockMode.NONE }.mapTo(mutableSetOf()) { it.name }
-        private val WEEKDAY_LABELS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-        private val WEEKDAY_FULL_LABELS = listOf(
-            "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
-        )
 
         /**
          * An ALLOW row is neither; it is logged for every allowed app launch and would
@@ -470,9 +481,9 @@ class InsightsCalculator @Inject constructor() {
 }
 
 /** The two windows offered by the range toggle on both insight screens. */
-enum class InsightsRange(val days: Int, val label: String) {
-    SEVEN_DAYS(7, "7 days"),
-    THIRTY_DAYS(30, "30 days")
+enum class InsightsRange(val days: Int, @StringRes val labelRes: Int) {
+    SEVEN_DAYS(7, R.string.insights_range_7_days),
+    THIRTY_DAYS(30, R.string.insights_range_30_days)
 }
 
 data class WillpowerInsights(
@@ -503,7 +514,7 @@ data class AppResistance(
 )
 
 data class WeekResistance(
-    val label: String,
+    val label: UiText,
     val startMs: Long,
     val attempts: Int,
     val walkAways: Int,

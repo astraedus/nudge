@@ -19,9 +19,15 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The dashboard's Nuke tile. Always visible, always full width, next to the two stat tiles.
@@ -36,28 +42,11 @@ fun NukeCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val title: String
-    val subtitle: String
+    val (titleText, subtitleText) = nukeCardCopy(summary)
+    val title = titleText.asString()
+    val subtitle = subtitleText.asString()
+    val contentDescriptionText = stringResource(R.string.home_nuke_description, title, subtitle)
     val onErrorState = summary.active
-
-    when {
-        summary.needsSetup -> {
-            title = "Nuke"
-            subtitle = "Set up a no-way-around-it list"
-        }
-        summary.active -> {
-            title = "Nuke is on · ${pluralApps(summary.appCount)}"
-            subtitle = "Scan your code to end it"
-        }
-        summary.appCount == 0 || !summary.hasKey -> {
-            title = "Nuke is off"
-            subtitle = "Add apps and pair a code"
-        }
-        else -> {
-            title = "Nuke is off"
-            subtitle = "${pluralApps(summary.appCount)} ready"
-        }
-    }
 
     val containerColor = if (onErrorState) {
         MaterialTheme.colorScheme.errorContainer
@@ -74,7 +63,7 @@ fun NukeCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick, onClickLabel = title)
-            .semantics { contentDescription = "$title. $subtitle." },
+            .semantics { contentDescription = contentDescriptionText },
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
         Row(
@@ -110,4 +99,15 @@ fun NukeCard(
     }
 }
 
-private fun pluralApps(count: Int): String = if (count == 1) "1 app" else "$count apps"
+/** The tile's title and subtitle for [summary]: pure, so every state's words are JVM-tested. */
+internal fun nukeCardCopy(summary: NukeSummary): Pair<UiText, UiText> = when {
+    summary.needsSetup -> text(R.string.home_nuke_title_setup) to text(R.string.home_nuke_subtitle_setup)
+    summary.active ->
+        text(R.string.home_nuke_title_on, plural(R.plurals.home_nuke_apps, summary.appCount, summary.appCount)) to
+            text(R.string.home_nuke_subtitle_on)
+    summary.appCount == 0 || !summary.hasKey ->
+        text(R.string.home_nuke_title_off) to text(R.string.home_nuke_subtitle_off_setup)
+    else ->
+        text(R.string.home_nuke_title_off) to
+            text(R.string.home_nuke_subtitle_off_ready, plural(R.plurals.home_nuke_apps, summary.appCount, summary.appCount))
+}

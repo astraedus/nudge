@@ -4,12 +4,14 @@ import android.graphics.drawable.Drawable
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.ScreenTimeProvider
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.di.IoDispatcher
-import com.astraedus.nudge.domain.engine.TimeTracker
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
 import javax.inject.Inject
@@ -24,12 +26,12 @@ import kotlinx.coroutines.withContext
 @Immutable
 data class WillpowerAppRow(
     val packageName: String,
-    val label: String,
+    val label: UiText,
     val icon: Drawable?,
     val walkAways: Int,
     val gaveIn: Int,
     val rate: Float,
-    val ratePercent: String
+    val ratePercent: UiText
 )
 
 @Immutable
@@ -37,7 +39,7 @@ data class WillpowerUiState(
     val range: InsightsRange = InsightsRange.THIRTY_DAYS,
     val insights: WillpowerInsights = WillpowerInsights(),
     val timeReclaimed: TimeReclaimed = TimeReclaimed(),
-    val timeReclaimedFormatted: String = "0m",
+    val timeReclaimedFormatted: UiText = text(R.string.duration_compact_minutes, 0),
     val apps: List<WillpowerAppRow> = emptyList(),
     val isLoading: Boolean = true
 )
@@ -53,7 +55,6 @@ class WillpowerViewModel @Inject constructor(
     private val usageRepository: UsageRepository,
     private val installedAppsRepository: InstalledAppsRepository,
     private val screenTimeProvider: ScreenTimeProvider,
-    private val timeTracker: TimeTracker,
     val calculator: InsightsCalculator,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
@@ -103,7 +104,7 @@ class WillpowerViewModel @Inject constructor(
             range = range,
             insights = insights,
             timeReclaimed = timeReclaimed,
-            timeReclaimedFormatted = timeTracker.formatDuration(timeReclaimed.totalMs),
+            timeReclaimedFormatted = compactDuration(timeReclaimed.totalMs),
             apps = appRows,
             isLoading = false
         )

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.di.IoDispatcher
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.screens.stats.InsightsCalculator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
@@ -20,7 +21,7 @@ import kotlinx.coroutines.withContext
 
 /** A top app as the cards name it: the label the user knows, not the package. */
 @Immutable
-data class RecapAppRow(val label: String, val attempts: Int, val walkAways: Int)
+data class RecapAppRow(val label: UiText, val attempts: Int, val walkAways: Int)
 
 @Immutable
 data class RecapUiState(

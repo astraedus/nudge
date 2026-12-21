@@ -46,17 +46,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.components.StrictModeChallengeHost
 import com.astraedus.nudge.ui.components.qaTag
 import com.astraedus.nudge.ui.nuke.NukeUnlockHost
 import com.astraedus.nudge.ui.screens.stats.charts.BlockedTrendChart
 import com.astraedus.nudge.ui.screens.stats.charts.WeeklyBarChart
 import com.astraedus.nudge.ui.testtags.UiTags
+import com.astraedus.nudge.ui.text.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,7 +145,7 @@ fun HomeContent(
             TopAppBar(
                 title = {
                     Text(
-                        "Nudge",
+                        stringResource(R.string.app_name_short),
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -179,16 +183,16 @@ fun HomeContent(
             ) {
                 StatCard(
                     icon = Icons.Outlined.Schedule,
-                    label = "Screen Time",
-                    value = if (state.hasUsagePermission) state.todayTotalUsageFormatted else "--",
+                    label = stringResource(R.string.home_stat_screen_time),
+                    value = if (state.hasUsagePermission) state.todayTotalUsageFormatted.asString() else "--",
                     modifier = Modifier.weight(1f),
                     // Granted, this card used to be inert - the one tile showing a number the
                     // stats screen exists to explain, and tapping it did nothing. Ungranted, the
                     // label IS the call to action, which is why it is not also a subtitle.
                     action = if (state.hasUsagePermission) {
-                        TileAction("See breakdown", onNavigateToStats)
+                        TileAction(stringResource(R.string.home_tile_see_breakdown), onNavigateToStats)
                     } else {
-                        TileAction("Tap to enable") {
+                        TileAction(stringResource(R.string.home_tile_tap_to_enable)) {
                             context.startActivity(
                                 Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
                                     flags = Intent.FLAG_ACTIVITY_NEW_TASK
@@ -199,10 +203,10 @@ fun HomeContent(
                 )
                 StatCard(
                     icon = Icons.Outlined.Shield,
-                    label = "Active Apps",
+                    label = stringResource(R.string.home_stat_active_apps),
                     value = state.activeAppCount.toString(),
                     modifier = Modifier.weight(1f),
-                    action = TileAction("Manage", onNavigateToApps)
+                    action = TileAction(stringResource(R.string.home_tile_manage), onNavigateToApps)
                 )
             }
 
@@ -229,10 +233,10 @@ fun HomeContent(
             )
 
             SectionHeader(
-                title = "Today",
+                title = stringResource(R.string.common_today),
                 // Said once, on the first section only. Repeating it over "All Time" reads as
                 // noise, and by then the chevrons have already taught the pattern.
-                hint = "Tap a tile for charts"
+                hint = stringResource(R.string.home_section_hint)
             )
 
             Row(
@@ -241,21 +245,21 @@ fun HomeContent(
             ) {
                 StatCard(
                     icon = Icons.Outlined.Block,
-                    label = "Blocked",
+                    label = stringResource(R.string.home_stat_blocked),
                     value = state.blockedCountToday.toString(),
                     modifier = Modifier.weight(1f),
-                    action = TileAction("Temptation patterns", onNavigateToInterventions)
+                    action = TileAction(stringResource(R.string.home_tile_temptation_patterns), onNavigateToInterventions)
                 )
                 StatCard(
                     icon = Icons.Outlined.ThumbUp,
-                    label = "Walked Away",
+                    label = stringResource(R.string.home_stat_walked_away),
                     value = state.changedMindCountToday.toString(),
                     modifier = Modifier.weight(1f),
-                    action = TileAction("Your willpower", onNavigateToWillpower)
+                    action = TileAction(stringResource(R.string.home_tile_your_willpower), onNavigateToWillpower)
                 )
             }
 
-            SectionHeader(title = "All Time")
+            SectionHeader(title = stringResource(R.string.home_section_all_time))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -263,46 +267,46 @@ fun HomeContent(
             ) {
                 StatCard(
                     icon = Icons.Outlined.Block,
-                    label = "Blocked",
+                    label = stringResource(R.string.home_stat_blocked),
                     value = state.allTimeBlockedCount.toString(),
                     modifier = Modifier.weight(1f),
-                    action = TileAction("Temptation patterns", onNavigateToInterventions)
+                    action = TileAction(stringResource(R.string.home_tile_temptation_patterns), onNavigateToInterventions)
                 )
                 StatCard(
                     icon = Icons.Outlined.ThumbUp,
-                    label = "Walked Away",
+                    label = stringResource(R.string.home_stat_walked_away),
                     value = state.allTimeChangedMindCount.toString(),
                     modifier = Modifier.weight(1f),
-                    action = TileAction("Your willpower", onNavigateToWillpower)
+                    action = TileAction(stringResource(R.string.home_tile_your_willpower), onNavigateToWillpower)
                 )
             }
 
             Spacer(Modifier.height(8.dp))
 
             Text(
-                "Quick Actions",
+                stringResource(R.string.home_quick_actions),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Medium
             )
 
             NavCard(
                 icon = Icons.Outlined.Apps,
-                title = "Manage Apps",
-                subtitle = "Configure block rules per app",
+                title = stringResource(R.string.home_nav_manage_apps_title),
+                subtitle = stringResource(R.string.home_nav_manage_apps_subtitle),
                 onClick = onNavigateToApps
             )
 
             NavCard(
                 icon = Icons.Outlined.BarChart,
-                title = "Usage Stats",
-                subtitle = "See how you spend your time",
+                title = stringResource(R.string.home_nav_usage_stats_title),
+                subtitle = stringResource(R.string.home_nav_usage_stats_subtitle),
                 onClick = onNavigateToStats
             )
 
             NavCard(
                 icon = Icons.Outlined.Settings,
-                title = "Settings",
-                subtitle = "Permissions and preferences",
+                title = stringResource(R.string.home_nav_settings_title),
+                subtitle = stringResource(R.string.home_nav_settings_subtitle),
                 onClick = onNavigateToSettings
             )
 
@@ -322,7 +326,7 @@ fun HomeContent(
 @Composable
 private fun WeekAtAGlanceCard(
     charts: HomeCharts,
-    weekTotalFormatted: String,
+    weekTotalFormatted: UiText,
     hasUsagePermission: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -342,27 +346,27 @@ private fun WeekAtAGlanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Last 7 days",
+                    stringResource(R.string.stats_last_7_days),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    if (hasUsagePermission) weekTotalFormatted else "--",
+                    if (hasUsagePermission) weekTotalFormatted.asString() else "--",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Open usage stats",
+                    contentDescription = stringResource(R.string.home_week_open_stats_description),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
 
             if (charts.isEmpty) {
                 Text(
-                    "Your screen time and nudges will chart here once there's a day of data.",
+                    stringResource(R.string.home_week_empty),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
@@ -382,14 +386,14 @@ private fun WeekAtAGlanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Nudges",
+                    stringResource(R.string.home_week_nudges),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
-                    "${charts.weekBlocked} blocked · ${charts.weekWalkedAway} walked away",
+                    stringResource(R.string.home_week_nudges_counts, charts.weekBlocked, charts.weekWalkedAway),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

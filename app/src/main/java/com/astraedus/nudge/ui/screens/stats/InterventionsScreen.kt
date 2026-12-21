@@ -33,16 +33,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.ui.screens.stats.charts.BarSegment
 import com.astraedus.nudge.ui.screens.stats.charts.RateBar
 import com.astraedus.nudge.ui.screens.stats.charts.RateBarChart
 import com.astraedus.nudge.ui.screens.stats.charts.SegmentedBar
 import com.astraedus.nudge.ui.screens.stats.charts.Sparkline
 import com.astraedus.nudge.ui.screens.stats.charts.WeekHourHeatmap
+import com.astraedus.nudge.ui.text.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,10 +61,10 @@ fun InterventionsScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Interventions") },
+                title = { Text(stringResource(R.string.interventions_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -88,8 +93,8 @@ fun InterventionsScreen(
 
             item {
                 InsightSection(
-                    title = "Temptation Clock",
-                    subtitle = "When you're most likely to hit a block"
+                    title = stringResource(R.string.interventions_clock_title),
+                    subtitle = stringResource(R.string.interventions_clock_subtitle)
                 ) {
                     val hourlyBars = remember(state.insights.hourly) {
                         buildHourlyBars(state.insights.hourly, calculator)
@@ -97,14 +102,14 @@ fun InterventionsScreen(
                     RateBarChart(
                         bars = hourlyBars,
                         modifier = Modifier.padding(horizontal = 4.dp),
-                        emptyMessage = "No blocks yet in this period"
+                        emptyMessage = stringResource(R.string.chart_no_blocks_period)
                     )
                     // With no data the chart states it; a second identical line under it
                     // would just read as a rendering glitch.
                     state.insights.peakHour?.let { peakHour ->
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Your danger hour is ${calculator.hourLabel(peakHour)}",
+                            text = stringResource(R.string.interventions_danger_hour, calculator.hourLabel(peakHour).asString()),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -114,8 +119,8 @@ fun InterventionsScreen(
 
             item {
                 InsightSection(
-                    title = "Day of Week",
-                    subtitle = "Which days test your willpower most"
+                    title = stringResource(R.string.interventions_weekday_title),
+                    subtitle = stringResource(R.string.interventions_weekday_subtitle)
                 ) {
                     val weekdayBars = remember(state.insights.weekday) {
                         buildWeekdayBars(state.insights.weekday, calculator)
@@ -123,12 +128,12 @@ fun InterventionsScreen(
                     RateBarChart(
                         bars = weekdayBars,
                         modifier = Modifier.padding(horizontal = 4.dp),
-                        emptyMessage = "No blocks yet in this period"
+                        emptyMessage = stringResource(R.string.chart_no_blocks_period)
                     )
                     state.insights.peakWeekday?.let { peakWeekday ->
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Toughest day: ${calculator.weekdayFullLabel(peakWeekday)}",
+                            text = stringResource(R.string.interventions_toughest_day, calculator.weekdayFullLabel(peakWeekday)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -138,11 +143,11 @@ fun InterventionsScreen(
 
             item {
                 InsightSection(
-                    title = "Top Blocked Apps",
-                    subtitle = "Which apps trigger the most interventions, and how"
+                    title = stringResource(R.string.interventions_top_apps_title),
+                    subtitle = stringResource(R.string.interventions_top_apps_subtitle)
                 ) {
                     if (state.apps.isEmpty()) {
-                        InsightEmptyState("No blocks yet in this period")
+                        InsightEmptyState(stringResource(R.string.chart_no_blocks_period))
                     } else {
                         // Only legend the modes actually present, so a user who never used
                         // breathing mode is not shown a swatch for it.
@@ -165,8 +170,8 @@ fun InterventionsScreen(
 
             item {
                 InsightSection(
-                    title = "Temptation Fingerprint",
-                    subtitle = "Darker means more blocks at that hour."
+                    title = stringResource(R.string.interventions_fingerprint_title),
+                    subtitle = stringResource(R.string.interventions_fingerprint_subtitle)
                 ) {
                     WeekHourHeatmap(
                         grid = state.insights.heatmap,
@@ -198,10 +203,10 @@ private fun HeroTotalsCard(state: InterventionsUiState, modifier: Modifier = Mod
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                HeroStat("Today", state.insights.todayTotal.toString())
-                HeroStat("7 days", state.insights.weekTotal.toString())
-                HeroStat("30 days", state.insights.monthTotal.toString())
-                HeroStat("All time", state.allTimeTotal.toString())
+                HeroStat(stringResource(R.string.interventions_hero_today), state.insights.todayTotal.toString())
+                HeroStat(stringResource(R.string.insights_range_7_days), state.insights.weekTotal.toString())
+                HeroStat(stringResource(R.string.insights_range_30_days), state.insights.monthTotal.toString())
+                HeroStat(stringResource(R.string.interventions_hero_all_time), state.allTimeTotal.toString())
             }
             Sparkline(values = state.dailyCounts, modifier = Modifier.fillMaxWidth())
         }
@@ -247,7 +252,7 @@ private fun ModeLegend(
                         .background(modeColor(mode))
                 )
                 Text(
-                    calculator.modeLabel(mode),
+                    calculator.modeLabel(mode).asString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -262,6 +267,7 @@ private fun InterventionAppRowItem(
     calculator: InsightsCalculator,
     modifier: Modifier = Modifier
 ) {
+    val rowLabel = row.label.asString()
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -276,14 +282,14 @@ private fun InterventionAppRowItem(
                 val bitmap = remember(icon) { icon.toBitmap(64, 64).asImageBitmap() }
                 Image(
                     bitmap = bitmap,
-                    contentDescription = row.label,
+                    contentDescription = rowLabel,
                     modifier = Modifier.size(32.dp)
                 )
             } else {
                 Spacer(Modifier.size(32.dp))
             }
             Text(
-                row.label,
+                rowLabel,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f)
@@ -306,7 +312,11 @@ private fun InterventionAppRowItem(
         )
         Text(
             presentModes.joinToString(" · ") { mode ->
-                "${calculator.modeLabel(mode)} ${row.byMode[mode] ?: 0}"
+                stringResource(
+                    R.string.interventions_mode_count,
+                    calculator.modeLabel(mode).asString(),
+                    row.byMode[mode] ?: 0
+                )
             },
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -333,10 +343,10 @@ private fun buildHourlyBars(hourly: List<Int>, calculator: InsightsCalculator): 
     val max = hourly.maxOrNull() ?: 0
     return hourly.mapIndexed { hour, count ->
         RateBar(
-            label = if (hour % 6 == 0) calculator.hourLabel(hour) else "",
+            label = if (hour % 6 == 0) calculator.hourLabel(hour) else raw(""),
             fraction = if (max > 0) count.toFloat() / max.toFloat() else 0f,
             confidence = 1f,
-            readout = "${calculator.hourLabel(hour)}: $count blocks"
+            readout = plural(R.plurals.interventions_blocks_readout, count, calculator.hourLabel(hour), count)
         )
     }
 }
@@ -345,10 +355,10 @@ private fun buildWeekdayBars(weekday: List<Int>, calculator: InsightsCalculator)
     val max = weekday.maxOrNull() ?: 0
     return weekday.mapIndexed { index, count ->
         RateBar(
-            label = calculator.weekdayLabel(index),
+            label = raw(calculator.weekdayLabel(index)),
             fraction = if (max > 0) count.toFloat() / max.toFloat() else 0f,
             confidence = 1f,
-            readout = "${calculator.weekdayLabel(index)}: $count blocks"
+            readout = plural(R.plurals.interventions_blocks_readout, count, calculator.weekdayLabel(index), count)
         )
     }
 }

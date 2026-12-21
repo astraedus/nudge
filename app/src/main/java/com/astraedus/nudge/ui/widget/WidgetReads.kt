@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.widget
 import android.graphics.Bitmap
 import android.util.Log
 import androidx.core.graphics.drawable.toBitmap
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -35,7 +36,14 @@ object WidgetReads {
     /** Icons are decoded at a fixed pixel size: a RemoteViews payload is IPC, and it has a ceiling. */
     private const val ICON_PX = 64
 
-    suspend fun today(deps: NudgeWidgetEntryPoint): WidgetSnapshot.Today = withContext(Dispatchers.IO) {
+    /**
+     * [resolve] turns the day total's [UiText] into the string the snapshot stores: this runs
+     * without a Context, so the caller (which has one) supplies how to resolve it.
+     */
+    suspend fun today(
+        deps: NudgeWidgetEntryPoint,
+        resolve: (UiText) -> String
+    ): WidgetSnapshot.Today = withContext(Dispatchers.IO) {
         val timeTracker = deps.timeTracker()
         val dayStart = timeTracker.startOfToday()
         // Calendar arithmetic for the exclusive end of the day, matching HomeViewModel: on a DST
@@ -50,7 +58,7 @@ object WidgetReads {
             // `formatDayTotal`, not `formatDuration`: it is the one function that decides how a
             // day's screen time is worded, including the "< 1m" case. A second formatting rule is
             // how the same quantity came to read "< 1m" on one screen and "0s" on another.
-            screenTimeFormatted = StatsViewModel.formatDayTotal(weekly.totalOn(dayStart), timeTracker),
+            screenTimeFormatted = resolve(StatsViewModel.formatDayTotal(weekly.totalOn(dayStart))),
             // The SAME query the dashboard's Blocked tile observes, so the widget and the tile it
             // mirrors cannot report one number two ways — and it counts SHOWN confrontations, so
             // neither of them counts a walk-away twice.
@@ -69,7 +77,8 @@ object WidgetReads {
      */
     suspend fun topBlocked(
         deps: NudgeWidgetEntryPoint,
-        limit: Int
+        limit: Int,
+        resolve: (UiText) -> String
     ): TopBlockedRead = withContext(Dispatchers.IO) {
         val timeTracker = deps.timeTracker()
         val insights = deps.insightsCalculator()
@@ -89,9 +98,11 @@ object WidgetReads {
         )
 
         val labels = stats.associate { stat ->
-            stat.packageName to insights.appDisplayLabel(
-                packageName = stat.packageName,
-                resolvedName = apps.resolveAppName(stat.packageName)
+            stat.packageName to resolve(
+                insights.appDisplayLabel(
+                    packageName = stat.packageName,
+                    resolvedName = apps.resolveAppName(stat.packageName)
+                )
             )
         }
         val icons = stats.mapNotNull { stat ->

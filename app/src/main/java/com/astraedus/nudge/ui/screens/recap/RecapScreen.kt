@@ -79,6 +79,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.feedback.FeedbackSheet
 import com.astraedus.nudge.ui.text.asString
+import com.astraedus.nudge.ui.text.resolve
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -113,7 +114,7 @@ fun RecapScreen(
             RecapShare.share(
                 context = context,
                 summary = state.summary,
-                topAppLabel = state.topApps.firstOrNull()?.label,
+                topAppLabel = state.topApps.firstOrNull()?.label?.resolve(context),
                 is24Hour = DateFormat.is24HourFormat(context)
             )
         },
@@ -299,7 +300,7 @@ private fun RecapCard(
             Eyebrow(stringResource(R.string.recap_top_app_eyebrow), Mood.BERRY.accent)
             Body(stringResource(R.string.recap_top_app_lead_in))
             Text(
-                page.top.label,
+                page.top.label.asString(),
                 color = RecapColors.Berry,
                 fontSize = 52.sp,
                 lineHeight = 56.sp,
@@ -312,7 +313,7 @@ private fun RecapCard(
                 page.others.forEachIndexed { i, app ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
                         Text("${i + 2}", color = RecapColors.Cream.copy(alpha = 0.5f), fontSize = 18.sp, modifier = Modifier.padding(end = 14.dp))
-                        Text(app.label, color = RecapColors.Cream, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                        Text(app.label.asString(), color = RecapColors.Cream, fontSize = 18.sp, maxLines = 1, modifier = Modifier.weight(1f))
                         Text(RecapPages.count(app.attempts), color = RecapColors.Cream.copy(alpha = 0.7f), fontSize = 18.sp)
                     }
                 }

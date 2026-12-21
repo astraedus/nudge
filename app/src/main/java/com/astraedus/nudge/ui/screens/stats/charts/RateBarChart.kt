@@ -22,11 +22,16 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * One bar. [fraction] is the bar HEIGHT (0f..1f, already normalised by the caller),
@@ -34,10 +39,10 @@ import androidx.compose.ui.unit.sp
  * is the sentence shown above the chart when the bar is tapped.
  */
 data class RateBar(
-    val label: String,
+    val label: UiText,
     val fraction: Float,
     val confidence: Float = 1f,
-    val readout: String = ""
+    val readout: UiText = raw("")
 )
 
 /**
@@ -51,7 +56,7 @@ fun RateBarChart(
     bars: List<RateBar>,
     modifier: Modifier = Modifier,
     barHeight: Dp = 96.dp,
-    emptyMessage: String = "No data in this period"
+    emptyMessage: String? = null
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
@@ -66,7 +71,7 @@ fun RateBarChart(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                emptyMessage,
+                emptyMessage ?: stringResource(R.string.chart_no_data_period),
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurfaceVariant
             )
@@ -79,9 +84,10 @@ fun RateBarChart(
 
     Column(modifier = modifier.fillMaxWidth()) {
         val selected = selectedIndex?.let { bars.getOrNull(it) }
-        if (selected != null && selected.readout.isNotBlank()) {
+        val selectedReadout = selected?.readout?.asString().orEmpty()
+        if (selectedReadout.isNotBlank()) {
             Text(
-                selected.readout,
+                selectedReadout,
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = primaryColor,
@@ -144,7 +150,7 @@ fun RateBarChart(
         ) {
             bars.forEach { bar ->
                 Text(
-                    text = bar.label,
+                    text = bar.label.asString(),
                     style = MaterialTheme.typography.labelSmall,
                     color = onSurfaceVariant,
                     fontSize = 9.sp,

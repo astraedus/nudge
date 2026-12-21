@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.stats
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aUsageEvent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -21,6 +22,16 @@ import kotlin.random.Random
 class InsightsCalculatorTest {
 
     private val calculator = InsightsCalculator()
+
+    // The labels are UiText now; these read them back as the English a person sees.
+    private fun label(packageName: String, resolvedName: String?) =
+        EnglishStrings.resolve(calculator.appDisplayLabel(packageName, resolvedName))
+
+    private fun hour(h: Int) = EnglishStrings.resolve(calculator.hourLabel(h))
+
+    private fun percent(rate: Float) = EnglishStrings.resolve(calculator.formatPercent(rate))
+
+    private fun mode(m: String) = EnglishStrings.resolve(calculator.modeLabel(m))
 
     /** No DST — the baseline zone for arithmetic that should not care about it. */
     private val brisbane: ZoneId = ZoneId.of("Australia/Brisbane")
@@ -272,7 +283,7 @@ class InsightsCalculatorTest {
         val result = calculator.willpower(emptyList(), now, brisbane, InsightsRange.THIRTY_DAYS)
 
         assertEquals(4, result.weeks.size)
-        assertEquals(listOf("3w ago", "2w ago", "1w ago", "This wk"), result.weeks.map { it.label })
+        assertEquals(listOf("3w ago", "2w ago", "1w ago", "This wk"), result.weeks.map { EnglishStrings.resolve(it.label) })
         assertTrue("buckets must ascend in time", result.weeks.zipWithNext().all { (a, b) -> a.startMs < b.startMs })
         assertEquals(
             "the oldest bucket starts where the range starts",
@@ -292,7 +303,7 @@ class InsightsCalculatorTest {
         )
 
         assertEquals(1, result.weeks.size)
-        assertEquals("This wk", result.weeks.single().label)
+        assertEquals("This wk", EnglishStrings.resolve(result.weeks.single().label))
         assertEquals(1, result.weeks.single().attempts)
     }
 
@@ -587,56 +598,56 @@ class InsightsCalculatorTest {
         // resolveAppName returns the package name itself when PackageManager has no entry.
         assertEquals(
             "Musically",
-            calculator.appDisplayLabel("com.zhiliaoapp.musically", "com.zhiliaoapp.musically")
+            label("com.zhiliaoapp.musically", "com.zhiliaoapp.musically")
         )
-        assertEquals("Youtube", calculator.appDisplayLabel("com.google.android.youtube", null))
-        assertEquals("Some App", calculator.appDisplayLabel("com.vendor.some_app", null))
-        assertEquals("Single", calculator.appDisplayLabel("single", null))
+        assertEquals("Youtube", label("com.google.android.youtube", null))
+        assertEquals("Some App", label("com.vendor.some_app", null))
+        assertEquals("Single", label("single", null))
     }
 
     @Test
     fun `a resolved app name always wins over the fallback`() {
-        assertEquals("YouTube", calculator.appDisplayLabel("com.google.android.youtube", "YouTube"))
+        assertEquals("YouTube", label("com.google.android.youtube", "YouTube"))
         assertEquals(
             "a blank resolution is not a name",
             "Youtube",
-            calculator.appDisplayLabel("com.google.android.youtube", "  ")
+            label("com.google.android.youtube", "  ")
         )
     }
 
     @Test
     fun `the web pseudo-package reads as Websites, never as a package id`() {
-        assertEquals("Websites", calculator.appDisplayLabel(InsightsCalculator.WEB_PSEUDO_PACKAGE, null))
-        assertEquals("Websites", calculator.appDisplayLabel("web", "web"))
+        assertEquals("Websites", label(InsightsCalculator.WEB_PSEUDO_PACKAGE, null))
+        assertEquals("Websites", label("web", "web"))
     }
 
     @Test
     fun `hour labels are 12-hour and out-of-range hours degrade instead of crashing`() {
-        assertEquals("12am", calculator.hourLabel(0))
-        assertEquals("9am", calculator.hourLabel(9))
-        assertEquals("12pm", calculator.hourLabel(12))
-        assertEquals("11pm", calculator.hourLabel(23))
-        assertEquals("24", calculator.hourLabel(24))
-        assertEquals("-1", calculator.hourLabel(-1))
+        assertEquals("12am", hour(0))
+        assertEquals("9am", hour(9))
+        assertEquals("12pm", hour(12))
+        assertEquals("11pm", hour(23))
+        assertEquals("24", hour(24))
+        assertEquals("-1", hour(-1))
     }
 
     @Test
     fun `percent formatting rounds and clamps`() {
-        assertEquals("0%", calculator.formatPercent(0f))
-        assertEquals("38%", calculator.formatPercent(0.375f))
-        assertEquals("100%", calculator.formatPercent(1f))
-        assertEquals("100%", calculator.formatPercent(4f))
-        assertEquals("0%", calculator.formatPercent(-1f))
-        assertEquals("0%", calculator.formatPercent(Float.NaN))
+        assertEquals("0%", percent(0f))
+        assertEquals("38%", percent(0.375f))
+        assertEquals("100%", percent(1f))
+        assertEquals("100%", percent(4f))
+        assertEquals("0%", percent(-1f))
+        assertEquals("0%", percent(Float.NaN))
     }
 
     @Test
     fun `mode labels cover every stored mode plus the catch-all`() {
-        assertEquals("Hard block", calculator.modeLabel("HARD_BLOCK"))
-        assertEquals("Delay", calculator.modeLabel("DELAY"))
-        assertEquals("Breathing", calculator.modeLabel("BREATHING"))
-        assertEquals("Other", calculator.modeLabel(InsightsCalculator.OTHER_MODE))
-        assertEquals("Other", calculator.modeLabel("WHATEVER"))
+        assertEquals("Hard block", mode("HARD_BLOCK"))
+        assertEquals("Delay", mode("DELAY"))
+        assertEquals("Breathing", mode("BREATHING"))
+        assertEquals("Other", mode(InsightsCalculator.OTHER_MODE))
+        assertEquals("Other", mode("WHATEVER"))
     }
 
     // ------------------------------------------------------------ invariants

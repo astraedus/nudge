@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.widget
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.data.db.BlockHistoryFixture
 import com.astraedus.nudge.data.repository.ScreenTimeProvider
 import com.astraedus.nudge.domain.engine.TimeTracker
@@ -46,7 +47,7 @@ class WidgetTodayBlockedCountTest {
 
     @Test
     fun `a walk-away is one walk-away on the widget, not two extra blocks`() = runTest {
-        val snapshot = WidgetReads.today(deps(shown = 10, walkAways = 4))
+        val snapshot = WidgetReads.today(deps(shown = 10, walkAways = 4)) { EnglishStrings.resolve(it) }
 
         assertEquals(14, snapshot.blocked)
         assertEquals(4, snapshot.walkedAway)
@@ -54,7 +55,7 @@ class WidgetTodayBlockedCountTest {
 
     @Test
     fun `a day of nothing but walk-aways does not double on the widget`() = runTest {
-        val snapshot = WidgetReads.today(deps(shown = 0, walkAways = 7))
+        val snapshot = WidgetReads.today(deps(shown = 0, walkAways = 7)) { EnglishStrings.resolve(it) }
 
         assertEquals(7, snapshot.blocked)
         assertEquals(7, snapshot.walkedAway)

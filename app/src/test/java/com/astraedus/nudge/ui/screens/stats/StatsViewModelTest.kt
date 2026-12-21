@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.screens.stats
 
 import com.astraedus.nudge.domain.engine.TimeTracker
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aUsageEvent
 import com.astraedus.nudge.ui.screens.stats.charts.DayData
 import com.astraedus.nudge.ui.screens.stats.charts.TrendDay
@@ -274,7 +275,7 @@ class StatsViewModelTest {
     @Test
     fun `formatDateLabel produces readable output`() {
         val date = java.time.LocalDate.of(2026, 5, 21)
-        val label = StatsViewModel.formatDateLabel(date)
+        val label = EnglishStrings.resolve(StatsViewModel.formatDateLabel(date))
         // May 21, 2026 is a Thursday
         assertTrue("Label should contain 'Thu', got: $label", label.contains("Thu"))
         assertTrue("Label should contain 'May', got: $label", label.contains("May"))
@@ -295,30 +296,32 @@ class StatsViewModelTest {
         assertEquals(0, cal.get(Calendar.SECOND))
     }
 
+    private fun fmt(ms: Long) = EnglishStrings.resolve(StatsViewModel.formatDayTotal(ms))
+
     // --- formatDayTotal: one wording for a day's total, on every screen ---
 
     @Test
     fun `formatDayTotal calls a genuinely unused day zero, not under a minute`() {
         // The stats screen used to guard with `ms < 60_000` and so printed "< 1m" for a day
         // with NO usage, while App Detail printed "0s" for the same zero.
-        assertEquals("0s", StatsViewModel.formatDayTotal(0L, timeTracker))
+        assertEquals("0s", fmt(0L))
     }
 
     @Test
     fun `formatDayTotal collapses any non-zero sub-minute total`() {
-        assertEquals("< 1m", StatsViewModel.formatDayTotal(1L, timeTracker))
-        assertEquals("< 1m", StatsViewModel.formatDayTotal(59_999L, timeTracker))
+        assertEquals("< 1m", fmt(1L))
+        assertEquals("< 1m", fmt(59_999L))
     }
 
     @Test
     fun `formatDayTotal defers to the shared duration formatter from a minute up`() {
         assertEquals(
             timeTracker.formatDuration(60_000L),
-            StatsViewModel.formatDayTotal(60_000L, timeTracker)
+            fmt(60_000L)
         )
         assertEquals(
             timeTracker.formatDuration(3 * 3_600_000L),
-            StatsViewModel.formatDayTotal(3 * 3_600_000L, timeTracker)
+            fmt(3 * 3_600_000L)
         )
     }
 

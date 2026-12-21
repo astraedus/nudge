@@ -24,24 +24,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.ui.text.asString
 
 @Composable
 fun HourlyHeatmap(
     hourlyMs: List<Long>,
     modifier: Modifier = Modifier,
-    formatDuration: (Long) -> String = { ms ->
-        val h = ms / 3_600_000
-        val m = (ms % 3_600_000) / 60_000
-        when {
-            h > 0L -> "${h}h ${m}m"
-            m > 0L -> "${m}m"
-            ms > 0L -> "< 1m"
-            else -> "0m"
-        }
-    }
+    formatDuration: (Long) -> UiText = { ms -> chartDuration(ms, zeroAsLessThanMinute = false) }
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
@@ -64,7 +59,7 @@ fun HourlyHeatmap(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "No usage recorded today",
+                    stringResource(R.string.chart_no_usage_today),
                     style = MaterialTheme.typography.bodySmall,
                     color = onSurfaceVariant
                 )
@@ -72,9 +67,9 @@ fun HourlyHeatmap(
         } else {
             if (selectedIndex != null) {
                 val ms = hourlyMs.getOrElse(selectedIndex!!) { 0L }
-                val hourLabel = formatHourLabel(selectedIndex!!)
+                val hourLabel = axisHour(selectedIndex!!).asString()
                 Text(
-                    "$hourLabel: ${formatDuration(ms)}",
+                    stringResource(R.string.chart_hour_duration, hourLabel, formatDuration(ms).asString()),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
@@ -144,19 +139,10 @@ fun HourlyHeatmap(
                     .padding(top = 2.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("12am", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-                Text("6am", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-                Text("12pm", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-                Text("6pm", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-                Text("12am", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
+                for (hour in listOf(0, 6, 12, 18, 0)) {
+                    Text(axisHour(hour).asString(), style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
+                }
             }
         }
     }
-}
-
-private fun formatHourLabel(hour: Int): String = when (hour) {
-    0 -> "12am"
-    in 1..11 -> "${hour}am"
-    12 -> "12pm"
-    else -> "${hour - 12}pm"
 }

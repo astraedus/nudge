@@ -2,6 +2,7 @@ package com.astraedus.nudge.ui.screens.recap
 
 import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
+import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.testing.EnglishStrings
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -212,7 +213,7 @@ class RecapCalculatorTest {
 
     private fun state(events: List<UsageEvent>): RecapUiState {
         val s = summarize(events)
-        return RecapUiState(false, s, s.apps.take(3).map { RecapAppRow(it.packageName, it.attempts, it.walkAways) })
+        return RecapUiState(false, s, s.apps.take(3).map { RecapAppRow(raw(it.packageName), it.attempts, it.walkAways) })
     }
 
     @Test

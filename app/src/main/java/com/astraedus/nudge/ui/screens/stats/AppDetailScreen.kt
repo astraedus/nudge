@@ -24,12 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.screens.stats.charts.BlockedTrendChart
 import com.astraedus.nudge.ui.screens.stats.charts.HourlyHeatmap
 import com.astraedus.nudge.ui.screens.stats.charts.WeeklyBarChart
+import com.astraedus.nudge.ui.text.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,14 +41,17 @@ fun AppDetailScreen(
     onNavigateBack: () -> Unit
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val dateLabel = state.dateLabel.asString()
+    val rangeLabel = state.weekRangeLabel.asString()
+    val defaultTitle = stringResource(R.string.app_detail_title)
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.appName.ifEmpty { "App Details" }) },
+                title = { Text(state.appName.ifEmpty { defaultTitle }) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -59,8 +65,8 @@ fun AppDetailScreen(
         ) {
             item {
                 DayNavigationHeader(
-                    dayLabel = state.dateLabel,
-                    rangeLabel = state.weekRangeLabel,
+                    dayLabel = dateLabel,
+                    rangeLabel = rangeLabel,
                     canGoForward = state.canGoForward,
                     isToday = state.isToday,
                     onPreviousDay = viewModel::goToPreviousDay,
@@ -85,18 +91,18 @@ fun AppDetailScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Screen time · ${state.dateLabel}",
+                            stringResource(R.string.stats_screen_time_with_day, dateLabel),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
                         Text(
-                            state.todayFormatted,
+                            state.todayFormatted.asString(),
                             style = MaterialTheme.typography.headlineLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            "${state.weekTotalFormatted} · ${state.weekRangeLabel}",
+                            stringResource(R.string.stats_week_total_with_range, state.weekTotalFormatted.asString(), rangeLabel),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
@@ -106,8 +112,8 @@ fun AppDetailScreen(
 
             item {
                 InsightSection(
-                    title = "Screen time",
-                    subtitle = "${state.weekRangeLabel} · tap a bar to see that day"
+                    title = stringResource(R.string.stats_section_screen_time),
+                    subtitle = stringResource(R.string.stats_section_tap_a_bar, rangeLabel)
                 ) {
                     WeeklyBarChart(
                         days = state.weeklyData,
@@ -120,8 +126,8 @@ fun AppDetailScreen(
 
             item {
                 InsightSection(
-                    title = "Hourly pattern",
-                    subtitle = state.dateLabel
+                    title = stringResource(R.string.stats_section_hourly_pattern),
+                    subtitle = dateLabel
                 ) {
                     HourlyHeatmap(
                         hourlyMs = state.hourlyMs,
@@ -132,8 +138,8 @@ fun AppDetailScreen(
 
             item {
                 InsightSection(
-                    title = "Nudge effectiveness",
-                    subtitle = "${state.weekRangeLabel} · tap a bar to see that day"
+                    title = stringResource(R.string.stats_section_nudge_effectiveness),
+                    subtitle = stringResource(R.string.stats_section_tap_a_bar, rangeLabel)
                 ) {
                     BlockedTrendChart(
                         days = state.trendData,
@@ -145,18 +151,18 @@ fun AppDetailScreen(
             }
 
             item {
-                InsightSection(title = "Nudge activity") {
+                InsightSection(title = stringResource(R.string.app_detail_nudge_activity)) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
                             StatItem(
-                                label = "Blocked · ${state.dateLabel}",
+                                label = stringResource(R.string.stats_day_blocked, dateLabel),
                                 value = "${state.blockedCountToday}"
                             )
                             StatItem(
-                                label = "Walked away · ${state.dateLabel}",
+                                label = stringResource(R.string.stats_day_walked_away, dateLabel),
                                 value = "${state.walkedAwayCountToday}"
                             )
                         }
@@ -164,9 +170,12 @@ fun AppDetailScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceEvenly
                         ) {
-                            StatItem(label = "Blocked · all time", value = "${state.blockedCountTotal}")
                             StatItem(
-                                label = "Walked away · all time",
+                                label = stringResource(R.string.app_detail_blocked_all_time),
+                                value = "${state.blockedCountTotal}"
+                            )
+                            StatItem(
+                                label = stringResource(R.string.app_detail_walked_away_all_time),
                                 value = "${state.walkedAwayCountTotal}"
                             )
                         }
@@ -176,7 +185,10 @@ fun AppDetailScreen(
 
             if (state.blockModeBreakdown.isNotEmpty()) {
                 item {
-                    InsightSection(title = "Block mode breakdown", subtitle = "All time") {
+                    InsightSection(
+                        title = stringResource(R.string.app_detail_block_mode_breakdown),
+                        subtitle = stringResource(R.string.app_detail_all_time)
+                    ) {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             state.blockModeBreakdown.forEach { (mode, count) ->
                                 Row(
@@ -223,11 +235,13 @@ private fun StatItem(label: String, value: String) {
     }
 }
 
+@Composable
 private fun formatBlockMode(mode: String): String = when (mode) {
-    "HARD_BLOCK" -> "Hard Block"
-    "DELAY" -> "Delay"
-    "HOLD" -> "Hold"
-    "BREATHING" -> "Breathing"
-    "MIRROR" -> "Mirror"
+    "HARD_BLOCK" -> stringResource(R.string.block_mode_hard_block)
+    "DELAY" -> stringResource(R.string.block_mode_delay)
+    "HOLD" -> stringResource(R.string.block_mode_hold)
+    "BREATHING" -> stringResource(R.string.block_mode_breathing)
+    "MIRROR" -> stringResource(R.string.block_mode_mirror)
+    // A mode name this build does not know (an old row): show the stored name, tidied.
     else -> mode.lowercase().replaceFirstChar { it.uppercase() }
 }

@@ -33,6 +33,7 @@ import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.Text
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.R
 
 /**
@@ -61,7 +62,7 @@ class TopBlockedWidget : GlanceAppWidget() {
         val store = deps.widgetSnapshotStore()
         if (store.topBlocked == null) {
             store.publishTopBlocked(
-                runCatching { WidgetReads.topBlocked(deps, MAX_ROWS) }
+                runCatching { WidgetReads.topBlocked(deps, MAX_ROWS) { it.resolve(context) } }
                     .getOrElse { WidgetReads.TopBlockedRead.EMPTY }
             )
         }

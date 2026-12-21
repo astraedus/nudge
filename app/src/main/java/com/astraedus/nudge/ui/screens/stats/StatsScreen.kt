@@ -44,16 +44,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.ProportionalBar
 import com.astraedus.nudge.ui.screens.stats.charts.BlockedTrendChart
 import com.astraedus.nudge.ui.screens.stats.charts.HourlyHeatmap
 import com.astraedus.nudge.ui.screens.stats.charts.StreakCounter
 import com.astraedus.nudge.ui.screens.stats.charts.WeeklyBarChart
+import com.astraedus.nudge.ui.text.asString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,14 +70,16 @@ fun StatsScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val dateLabel = state.dateLabel.asString()
+    val rangeLabel = state.weekRangeLabel.asString()
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Usage Stats") },
+                title = { Text(stringResource(R.string.stats_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -88,8 +93,8 @@ fun StatsScreen(
         ) {
             item {
                 DayNavigationHeader(
-                    dayLabel = state.dateLabel,
-                    rangeLabel = state.weekRangeLabel,
+                    dayLabel = dateLabel,
+                    rangeLabel = rangeLabel,
                     canGoForward = state.canGoForward,
                     isToday = state.isToday,
                     onPreviousDay = viewModel::goToPreviousDay,
@@ -127,25 +132,25 @@ fun StatsScreen(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Screen time · ${state.dateLabel}",
+                            stringResource(R.string.stats_screen_time_with_day, dateLabel),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                         )
                         Text(
-                            if (state.hasUsagePermission) state.totalFormatted else "--",
+                            if (state.hasUsagePermission) state.totalFormatted.asString() else "--",
                             style = MaterialTheme.typography.headlineLarge,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         if (state.hasUsagePermission) {
                             Text(
-                                "${state.weekTotalFormatted} · ${state.weekRangeLabel}",
+                                stringResource(R.string.stats_week_total_with_range, state.weekTotalFormatted.asString(), rangeLabel),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                             )
                         } else {
                             Text(
-                                "Tap to enable usage access",
+                                stringResource(R.string.stats_enable_usage_access),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -172,15 +177,15 @@ fun StatsScreen(
                 ) {
                     InsightEntryCard(
                         icon = Icons.Outlined.ThumbUp,
-                        title = "Willpower",
-                        supporting = "How often you walk away, and when you're strongest",
+                        title = stringResource(R.string.stats_entry_willpower_title),
+                        supporting = stringResource(R.string.stats_entry_willpower_supporting),
                         onClick = onNavigateToWillpower,
                         modifier = Modifier.weight(1f)
                     )
                     InsightEntryCard(
                         icon = Icons.Outlined.Block,
-                        title = "Temptation patterns",
-                        supporting = "Which apps pull hardest, and at what hours",
+                        title = stringResource(R.string.stats_entry_temptation_title),
+                        supporting = stringResource(R.string.stats_entry_temptation_supporting),
                         onClick = onNavigateToInterventions,
                         modifier = Modifier.weight(1f)
                     )
@@ -189,8 +194,8 @@ fun StatsScreen(
 
             item {
                 InsightSection(
-                    title = "Screen time",
-                    subtitle = "${state.weekRangeLabel} · tap a bar to see that day"
+                    title = stringResource(R.string.stats_section_screen_time),
+                    subtitle = stringResource(R.string.stats_section_tap_a_bar, rangeLabel)
                 ) {
                     WeeklyBarChart(
                         days = state.weeklyData,
@@ -203,8 +208,8 @@ fun StatsScreen(
 
             item {
                 InsightSection(
-                    title = "Nudge effectiveness",
-                    subtitle = "${state.weekRangeLabel} · tap a bar to see that day"
+                    title = stringResource(R.string.stats_section_nudge_effectiveness),
+                    subtitle = stringResource(R.string.stats_section_tap_a_bar, rangeLabel)
                 ) {
                     BlockedTrendChart(
                         days = state.trendData,
@@ -214,7 +219,7 @@ fun StatsScreen(
                     )
                     Spacer(Modifier.height(12.dp))
                     SelectedDayNudgeRow(
-                        dayLabel = state.dateLabel,
+                        dayLabel = dateLabel,
                         blocked = state.selectedDayBlocked,
                         walkedAway = state.selectedDayWalkedAway
                     )
@@ -223,8 +228,8 @@ fun StatsScreen(
 
             item {
                 InsightSection(
-                    title = "Hourly pattern",
-                    subtitle = state.dateLabel
+                    title = stringResource(R.string.stats_section_hourly_pattern),
+                    subtitle = dateLabel
                 ) {
                     HourlyHeatmap(
                         hourlyMs = state.hourlyMs,
@@ -236,7 +241,7 @@ fun StatsScreen(
             if (state.appStats.isNotEmpty()) {
                 item {
                     Text(
-                        "App usage · ${state.dateLabel}",
+                        stringResource(R.string.stats_app_usage_heading, dateLabel),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -261,7 +266,7 @@ fun StatsScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            "No app usage recorded · ${state.dateLabel}",
+                            stringResource(R.string.stats_no_app_usage, dateLabel),
                             style = MaterialTheme.typography.bodyLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -321,7 +326,7 @@ fun DayNavigationHeader(
             IconButton(onClick = onPreviousDay) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = "Previous day",
+                    contentDescription = stringResource(R.string.stats_previous_day),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -344,7 +349,7 @@ fun DayNavigationHeader(
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = "Next day",
+                    contentDescription = stringResource(R.string.stats_next_day),
                     tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.alpha(if (canGoForward) 1f else 0.3f)
                 )
@@ -356,7 +361,7 @@ fun DayNavigationHeader(
         if (!isToday) {
             AssistChip(
                 onClick = onJumpToToday,
-                label = { Text("Back to today") },
+                label = { Text(stringResource(R.string.stats_back_to_today)) },
                 leadingIcon = {
                     Icon(
                         Icons.Outlined.Today,
@@ -388,8 +393,8 @@ private fun SelectedDayNudgeRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        DayStat(label = "Blocked · $dayLabel", value = blocked.toString())
-        DayStat(label = "Walked away · $dayLabel", value = walkedAway.toString())
+        DayStat(label = stringResource(R.string.stats_day_blocked, dayLabel), value = blocked.toString())
+        DayStat(label = stringResource(R.string.stats_day_walked_away, dayLabel), value = walkedAway.toString())
     }
 }
 
@@ -431,7 +436,7 @@ private fun InsightEntryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val openLabel = "Open $title"
+    val openLabel = stringResource(R.string.stats_entry_open, title)
 
     Card(
         modifier = modifier,
@@ -511,7 +516,7 @@ private fun UsageBar(stat: AppUsageStat, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Medium
             )
             Text(
-                stat.formattedDuration,
+                stat.formattedDuration.asString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

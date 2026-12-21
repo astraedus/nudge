@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.updateAll
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.UsageRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -162,9 +163,9 @@ class NudgeWidgetUpdater @Inject constructor(
     private suspend fun publishSnapshots() {
         val deps = NudgeWidgetEntryPoint.from(context)
         val store = deps.widgetSnapshotStore()
-        runCatching { store.publishToday(WidgetReads.today(deps)) }
+        runCatching { store.publishToday(WidgetReads.today(deps) { it.resolve(context) }) }
             .onFailure { Log.w(TAG, "today read failed", it) }
-        runCatching { store.publishTopBlocked(WidgetReads.topBlocked(deps, TopBlockedWidget.MAX_ROWS)) }
+        runCatching { store.publishTopBlocked(WidgetReads.topBlocked(deps, TopBlockedWidget.MAX_ROWS) { it.resolve(context) }) }
             .onFailure { Log.w(TAG, "top-blocked read failed", it) }
         runCatching { store.publishProtection(WidgetReads.protection(deps)) }
             .onFailure { Log.w(TAG, "protection read failed", it) }

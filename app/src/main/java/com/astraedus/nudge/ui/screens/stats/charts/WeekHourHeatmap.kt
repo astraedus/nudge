@@ -14,6 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.astraedus.nudge.R
+import com.astraedus.nudge.ui.text.asString
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -37,8 +40,8 @@ private val CELL_GAP = 1.dp
 fun WeekHourHeatmap(
     grid: List<List<Int>>,
     modifier: Modifier = Modifier,
-    rowLabels: List<String> = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
-    emptyMessage: String = "No blocks yet in this period"
+    rowLabels: List<String> = defaultRowLabels(),
+    emptyMessage: String? = null
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
@@ -55,7 +58,7 @@ fun WeekHourHeatmap(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                emptyMessage,
+                emptyMessage ?: stringResource(R.string.chart_no_blocks_period),
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurfaceVariant
             )
@@ -122,10 +125,9 @@ fun WeekHourHeatmap(
                 .padding(top = 2.dp, start = LABEL_COLUMN_WIDTH),
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Text("12am", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-            Text("6am", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-            Text("12pm", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
-            Text("6pm", style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
+            for (hour in listOf(0, 6, 12, 18)) {
+                Text(axisHour(hour).asString(), style = MaterialTheme.typography.labelSmall, color = onSurfaceVariant, fontSize = 9.sp)
+            }
         }
     }
 }

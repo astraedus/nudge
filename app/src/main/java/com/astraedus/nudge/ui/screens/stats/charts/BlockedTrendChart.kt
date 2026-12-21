@@ -25,11 +25,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astraedus.nudge.R
 
 data class TrendDay(
     val label: String,
@@ -66,7 +68,7 @@ fun BlockedTrendChart(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "No nudges yet",
+                stringResource(R.string.chart_no_nudges_yet),
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurfaceVariant
             )
@@ -81,15 +83,17 @@ fun BlockedTrendChart(
     val barCount = days.size
     val currentOnSelect by rememberUpdatedState(onSelectDay)
 
+    val summary = days.joinToString(", ") {
+        stringResource(R.string.chart_day_summary, it.label, it.blockedCount, it.walkedAwayCount)
+    }
+
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(chartHeight)
                 .semantics {
-                    contentDescription = days.joinToString(", ") {
-                        "${it.label} ${it.blockedCount} blocked ${it.walkedAwayCount} walked away"
-                    }
+                    contentDescription = summary
                 }
                 .then(
                     if (onSelectDay == null) Modifier else Modifier.pointerInput(barCount) {
@@ -166,9 +170,9 @@ fun BlockedTrendChart(
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                LegendSwatch(color = primaryColor.copy(alpha = 0.45f), label = "Blocked")
+                LegendSwatch(color = primaryColor.copy(alpha = 0.45f), label = stringResource(R.string.chart_legend_blocked))
                 Text("   ", style = MaterialTheme.typography.labelSmall)
-                LegendSwatch(color = secondaryColor, label = "Walked Away")
+                LegendSwatch(color = secondaryColor, label = stringResource(R.string.chart_legend_walked_away))
             }
         }
     }
