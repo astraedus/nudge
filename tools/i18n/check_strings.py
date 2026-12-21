@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Static checks on the app's string resources, runnable without Gradle.
+
+Why it exists: the project never builds on the laptop (CI only), so a typo'd `R.string.x`, an
+unescaped apostrophe or a translation that drops a `%1$s` would otherwise surface only after a
+six-minute CI round trip, or (for placeholders) as a crash on a phone set to that language. This
+catches those classes in a second. CI enforces the same invariants in
+`app/src/test/.../i18n/StringResourcesTest.kt`; this script is the fast local mirror.
+
+Checks:
+  1. Every `R.string.x` / `R.plurals.x` named in app Kotlin (main + test) exists in res/values.
+  2. No name is defined twice across res/values/*.xml; no <string-array> (Weblate cannot edit it).
+  3. Unescaped apostrophes (aapt2 rejects them) and non-positional placeholders when a string has
+     more than one (`%s ... %d` cannot be reordered by a translator).
+  4. Each res/values-<lang>/strings.xml: no key the default lacks, no translatable="false" key,
+     the same placeholders as English per key, and the plural quantities that language needs.
+     Missing keys are listed (a warning, like lint's MissingTranslation) unless --strict.
+
+Usage: tools/i18n/check_strings.py [--strict]   (run from the repo root)
+Exit 1 on any error.
+"""
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+RES = 'app/src/main/res'
+KOTLIN_ROOTS = ['app/src/main/java', 'app/src/test/java', 'app/src/qa/java']
+
+# CLDR plural categories Android asks for, per language (values-<qualifier> prefix). fr/es/pt
+# gained `many` in newer CLDR (for 1 000 000-style numbers); lint's MissingQuantity wants it, so
+# every plural in those languages carries it too.
+REQUIRED_QUANTITIES = {
+    'en': {'one', 'other'},
+    'de': {'one', 'other'},
+    'fr': {'one', 'many', 'other'},
+    'es': {'one', 'many', 'other'},
+    'pt': {'one', 'many', 'other'},
+    'ru': {'one', 'few', 'many', 'other'},
+    'uk': {'one', 'few', 'many', 'other'},
+}
+
+PLACEHOLDER = re.compile(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([sdfxXc%])')
+
+
+def placeholders(text):
+    """The set of (position, conversion) a format string uses; `%%` is not a placeholder."""
+    found = []
+    auto = 0
+    for m in PLACEHOLDER.finditer(text):
+        conv = m.group(2)
+        if conv == '%':
+            continue
+        if m.group(1):
+            pos = int(m.group(1))
+        else:
+            auto += 1
+            pos = auto
+        found.append((pos, 's' if conv == 's' else conv))
+    return found
+
+
+def strip_quoted(text):
+    """Text with "..." segments removed (an apostrophe inside quotes is legal)."""
+    return re.sub(r'(?<!\\)"[^"]*(?<!\\)"', '', text)
+
+
+def load(path):
+    """name -> ('string', text, translatable) | ('plurals', {quantity: text}, translatable)."""
+    out = {}
+    errors = []
+    root = ET.parse(path).getroot()
+    for el in root:
+        if not isinstance(el.tag, str):
+            continue
+        name = el.get('name')
+        translatable = el.get('translatable') != 'false'
+        if el.tag == 'string':
+            text = ''.join(el.itertext())
+            kind = ('string', text, translatable)
+        elif el.tag == 'plurals':
+            items = {i.get('quantity'): ''.join(i.itertext()) for i in el.findall('item')}
+            kind = ('plurals', items, translatable)
+        elif el.tag == 'string-array':
+            errors.append(f'{path}: <string-array name="{name}"> (use named <string>s; Weblate)')
+            continue
+        else:
+            continue
+        if name in out:
+            errors.append(f'{path}: "{name}" defined twice')
+        out[name] = kind
+    return out, errors
+
+
+def texts(entry):
+    return [entry[1]] if entry[0] == 'string' else list(entry[1].values())
+
+
+def lint_text(where, name, text):
+    errors = []
+    if re.search(r"(?<!\\)'", strip_quoted(text)):
+        errors.append(f"{where}: {name}: unescaped apostrophe (write \\')")
+    ph = placeholders(text)
+    if len(ph) > 1 and re.search(r'%[-#+ 0,(]*\d*(?:\.\d+)?[sdf]', text):
+        errors.append(f'{where}: {name}: several placeholders must be positional (%1$s, %2$d)')
+    return errors
+
+
+def main():
+    strict = '--strict' in sys.argv
+    errors, warnings = [], []
+
+    default = {}
+    for f in sorted(os.listdir(f'{RES}/values')):
+        if f.endswith('.xml'):
+            entries, errs = load(f'{RES}/values/{f}')
+            errors += errs
+            for name, entry in entries.items():
+                if name in default:
+                    errors.append(f'values/{f}: "{name}" also defined in another values/ file')
+                default[name] = entry
+                for t in texts(entry):
+                    errors += lint_text(f'values/{f}', name, t)
+                if entry[0] == 'plurals' and not REQUIRED_QUANTITIES['en'] <= set(entry[1]):
+                    errors.append(f'values/{f}: plurals {name} needs one + other')
+
+    # 1. Kotlin references resolve.
+    ref = re.compile(r'\bR\.(string|plurals)\.([A-Za-z0-9_]+)')
+    for root_dir in KOTLIN_ROOTS:
+        for dirpath, _, files in os.walk(root_dir):
+            for fn in files:
+                if not fn.endswith('.kt'):
+                    continue
+                path = os.path.join(dirpath, fn)
+                for lineno, line in enumerate(open(path, encoding='utf-8'), 1):
+                    if line.lstrip().startswith(('*', '//', '/*')):
+                        continue  # KDoc prose like `R.string.x` is not a reference
+                    for kind, name in ref.findall(line.split('//')[0]):
+                        entry = default.get(name)
+                        if entry is None:
+                            errors.append(f'{path}:{lineno}: R.{kind}.{name} not in res/values')
+                        elif (entry[0] == 'plurals') != (kind == 'plurals'):
+                            errors.append(f'{path}:{lineno}: R.{kind}.{name} is a {entry[0]}')
+
+    # 4. Translations.
+    translatable = {n: e for n, e in default.items() if e[2]}
+    for d in sorted(os.listdir(RES)):
+        if not d.startswith('values-') or not os.path.isfile(f'{RES}/{d}/strings.xml'):
+            continue
+        lang = d.split('-')[1]
+        if lang not in REQUIRED_QUANTITIES:
+            continue  # values-night, values-v31 etc.
+        entries, errs = load(f'{RES}/{d}/strings.xml')
+        errors += errs
+        others = [f for f in os.listdir(f'{RES}/{d}') if f.endswith('.xml') and f != 'strings.xml']
+        for f in others:
+            if 'string' in open(f'{RES}/{d}/{f}', encoding='utf-8').read():
+                warnings.append(f'{d}/{f}: keep translations in strings.xml only (Weblate)')
+        for name, entry in entries.items():
+            src = default.get(name)
+            if src is None:
+                errors.append(f'{d}: "{name}" is not in values/ (ExtraTranslation)')
+                continue
+            if not src[2]:
+                errors.append(f'{d}: "{name}" is translatable="false" in values/')
+                continue
+            if src[0] != entry[0]:
+                errors.append(f'{d}: "{name}" is a {entry[0]} but values/ has a {src[0]}')
+                continue
+            for t in texts(entry):
+                errors += lint_text(d, name, t)
+            if entry[0] == 'string':
+                if sorted(placeholders(entry[1])) != sorted(placeholders(src[1])):
+                    errors.append(f'{d}: {name}: placeholders {placeholders(entry[1])} '
+                                  f'!= English {placeholders(src[1])}')
+            else:
+                need = REQUIRED_QUANTITIES[lang]
+                if not need <= set(entry[1]):
+                    errors.append(f'{d}: plurals {name} lacks {sorted(need - set(entry[1]))}')
+                eng = set(placeholders(src[1].get('other', '')))
+                for q, t in entry[1].items():
+                    # A `one` form may drop the count ("a minute"), so only `other`-like forms
+                    # must carry every English placeholder; no form may invent a new one.
+                    got = set(placeholders(t))
+                    if not got <= eng:
+                        errors.append(f'{d}: {name}[{q}]: placeholders {got} not in English {eng}')
+                    if q in ('other', 'many', 'few') and got != eng:
+                        errors.append(f'{d}: {name}[{q}]: placeholders {got} != English {eng}')
+        missing = sorted(set(translatable) - set(entries))
+        if missing:
+            msg = f'{d}: {len(missing)} missing: {", ".join(missing[:15])}' + (
+                ' ...' if len(missing) > 15 else '')
+            (errors if strict else warnings).append(msg)
+
+    for w in warnings:
+        print('WARN ', w)
+    for e in errors:
+        print('ERROR', e)
+    n_plurals = sum(1 for e in default.values() if e[0] == 'plurals')
+    print(f'{len(default)} default entries ({n_plurals} plurals, '
+          f'{len(default) - len(translatable)} untranslatable); {len(errors)} errors')
+    sys.exit(1 if errors else 0)
+
+
+if __name__ == '__main__':
+    main()
