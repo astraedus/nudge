@@ -15,7 +15,7 @@ O QUE O NUDGE FAZ
 • Modo rígido: qualquer coisa que enfraqueça sua proteção (desligar o Nudge, apagar uma regra, encurtar uma espera) exige antes um código de desbloqueio aleatório.
 • Modo espelho: durante a espera, aparece o seu rosto na câmera frontal em vez de uma tela de bloqueio. Nunca é gravado nem salvo.
 • Apps alternativos: coloque até quatro apps que você prefere usar, como uma lista de tarefas ou a Wikipedia, em toda tela de bloqueio, a um toque de distância.
-• Uma linha na tela da contagem regressiva: "Você usou o Instagram por 1h 12min hoje".
+• Uma linha na tela da contagem regressiva: "Você usou Instagram por 1h 12min hoje".
 • Pausa no celular e lembretes de uso opcionais: uma pausa depois de muito tempo seguido no celular.
 • Modo escala de cinza, um passe diário de 2 minutos para quando você realmente precisa de um app, widgets na tela inicial e estatísticas de para onde vai o seu tempo.
 • Faça backup das suas regras e configurações em um arquivo no seu celular e restaure quando quiser.
