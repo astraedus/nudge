@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.repository.ContentFilter
@@ -123,7 +124,7 @@ class EvaluateBlockWebDomainTest {
         val result = useCase.evaluateWebDomain("https://www.instagram.com/reels")
 
         assertTrue(result.decision is BlockDecision.Block)
-        assertEquals("Restricted content", (result.decision as BlockDecision.Block).ruleName)
+        assertEquals("Restricted content", (result.decision as BlockDecision.Block).ruleName?.let(EnglishStrings::resolve))
     }
 
     @Test
@@ -145,7 +146,7 @@ class EvaluateBlockWebDomainTest {
         val result = useCase.evaluateWebDomain("https://example.com")
 
         assertTrue(result.decision is BlockDecision.Block)
-        assertEquals("Restricted content", (result.decision as BlockDecision.Block).ruleName)
+        assertEquals("Restricted content", (result.decision as BlockDecision.Block).ruleName?.let(EnglishStrings::resolve))
     }
 
     @Test
@@ -173,7 +174,7 @@ class EvaluateBlockWebDomainTest {
         val result = useCase.evaluateWebDomain("https://www.instagram.com/reels")
 
         assertTrue(result.decision is BlockDecision.Block)
-        assertEquals("Web - Hard Block", (result.decision as BlockDecision.Block).ruleName)
+        assertEquals("Web - Hard Block", (result.decision as BlockDecision.Block).ruleName?.let(EnglishStrings::resolve))
     }
 
     @Test

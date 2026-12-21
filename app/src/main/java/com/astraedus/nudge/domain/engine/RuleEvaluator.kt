@@ -1,11 +1,15 @@
 package com.astraedus.nudge.domain.engine
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.AllAppsBlock
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.groups.GroupMembershipResolver
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.usage.LimitScope
 import javax.inject.Inject
 
@@ -100,57 +104,53 @@ class RuleEvaluator @Inject constructor() {
      * reads as a rule on Instagram itself, which they never wrote. A group rule whose group name did
      * not reach it (no group row) is [GROUP_FALLBACK_NAME], never a mode name, for the same reason.
      */
-    internal fun buildRuleName(rule: BlockRuleData): String {
-        val parts = mutableListOf<String>()
-
-        // Feature prefix (e.g. "Reels", "Reels, Shorts")
-        val features = rule.inAppFeatures
-        if (!features.isNullOrEmpty()) {
-            parts += features.joinToString(", ") { feature ->
-                feature.replaceFirstChar { it.uppercaseChar() }
-            }
-        }
-
+    internal fun buildRuleName(rule: BlockRuleData): UiText {
         // Mode name. A NONE rule blocks nothing itself, so the only way its label ever reaches an
         // overlay is the daily-limit path — call it what the user will actually be seeing.
         val modeName = when (rule.mode) {
-            BlockMode.NONE -> if (rule.dailyLimitMinutes != null) "Daily limit" else "No block"
-            BlockMode.HARD_BLOCK -> "Hard Block"
-            BlockMode.DELAY -> "Delay"
-            BlockMode.HOLD -> "Hold"
-            BlockMode.BREATHING -> "Breathing"
-            BlockMode.MIRROR -> "Mirror"
+            BlockMode.NONE -> text(
+                if (rule.dailyLimitMinutes != null) R.string.engine_rule_name_daily_limit
+                else R.string.engine_rule_name_no_block
+            )
+            else -> text(RuleNameText.modeNameRes(rule.mode))
         }
-        parts += when (RuleTarget.of(rule)) {
-            is RuleTarget.Group -> rule.groupName?.takeIf { it.isNotBlank() } ?: GROUP_FALLBACK_NAME
+        val target: UiText = when (RuleTarget.of(rule)) {
+            is RuleTarget.Group -> rule.groupName?.takeIf { it.isNotBlank() }?.let { raw(it) }
+                ?: GROUP_FALLBACK_NAME
             // The block screen spells out the allowed apps by label (it has the PackageManager);
             // this is the name logs and every other reader see.
             is RuleTarget.AllApps -> ALL_APPS_NAME
             is RuleTarget.App, null -> modeName
         }
 
-        // Qualifiers
-        val qualifiers = mutableListOf<String>()
-        if (rule.scheduleDays != null) {
-            qualifiers += "scheduled"
-        }
-        if (rule.dailyLimitMinutes != null) {
-            qualifiers += "${rule.dailyLimitMinutes} min/day"
+        // Feature prefix (e.g. "Reels", "Reels, Shorts"): the features' own names, not translated.
+        val features = rule.inAppFeatures
+        val label = if (!features.isNullOrEmpty()) {
+            val prefix = features.joinToString(", ") { feature ->
+                feature.replaceFirstChar { it.uppercaseChar() }
+            }
+            text(R.string.engine_rule_name_with_feature, raw(prefix), target)
+        } else {
+            target
         }
 
-        val label = parts.joinToString(" - ")
-        return if (qualifiers.isNotEmpty()) {
-            "$label (${qualifiers.joinToString(", ")})"
-        } else {
-            label
+        // Qualifiers
+        val scheduled = rule.scheduleDays != null
+        val limit = rule.dailyLimitMinutes
+        return when {
+            scheduled && limit != null ->
+                text(R.string.engine_rule_name_scheduled_with_limit, label, limit)
+            scheduled -> text(R.string.engine_rule_name_scheduled, label)
+            limit != null -> text(R.string.engine_rule_name_with_limit, label, limit)
+            else -> label
         }
     }
 
     companion object {
         /** The label of a group rule whose group name is unknown. */
-        const val GROUP_FALLBACK_NAME = "Group"
+        val GROUP_FALLBACK_NAME: UiText = text(R.string.engine_rule_name_group_fallback)
 
         /** The label of an All apps rule in the engine (the block screen adds the allowed names). */
-        const val ALL_APPS_NAME = "All apps"
+        val ALL_APPS_NAME: UiText = text(R.string.engine_rule_name_all_apps)
     }
 }

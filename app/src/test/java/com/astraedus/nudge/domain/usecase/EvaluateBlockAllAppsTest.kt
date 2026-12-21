@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.db.entity.AppGroup
@@ -120,7 +121,7 @@ class EvaluateBlockAllAppsTest {
         )
         val decision = block(useCase.invoke(maps))
         assertEquals(BlockMode.HARD_BLOCK, decision.mode)
-        assertEquals("Social", decision.ruleName)
+        assertEquals("Social", decision.ruleName?.let(EnglishStrings::resolve))
         assertEquals("the group decided, so no All apps line", null, decision.allApps)
     }
 

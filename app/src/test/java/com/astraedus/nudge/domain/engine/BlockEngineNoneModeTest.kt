@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.engine
 
+import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.BlockDecision
@@ -32,7 +33,7 @@ class BlockEngineNoneModeTest {
         enabled = true,
         inAppFeatures = null,
         grayscale = false,
-        ruleName = "No block"
+        ruleName = raw("No block")
     )
 
     private fun shortsRule(mode: BlockMode = BlockMode.DELAY) = ActiveRule(
@@ -42,7 +43,7 @@ class BlockEngineNoneModeTest {
         enabled = true,
         inAppFeatures = listOf("SHORTS"),
         grayscale = false,
-        ruleName = "Shorts - Delay"
+        ruleName = raw("Shorts - Delay")
     )
 
     @Test
@@ -138,7 +139,7 @@ class BlockEngineNoneModeTest {
             enabled = true,
             inAppFeatures = null,
             grayscale = false,
-            ruleName = "Hard Block"
+            ruleName = raw("Hard Block")
         )
 
         val decision = engine.evaluate(

@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.model
 
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.domain.usage.LimitScope
 
 data class ActiveRule(
@@ -12,7 +13,8 @@ data class ActiveRule(
     val scheduleEndMinute: Int? = null,
     val inAppFeatures: List<String>? = null,
     val grayscale: Boolean = false,
-    val ruleName: String? = null,
+    /** The block screen's "Rule: <name>", in words to resolve on screen. */
+    val ruleName: UiText? = null,
     /** See [com.astraedus.nudge.data.db.entity.BlockRule.tabVanish]. */
     val tabVanish: Boolean = true,
     /** See [com.astraedus.nudge.data.db.entity.BlockRule.followingSteer]. */

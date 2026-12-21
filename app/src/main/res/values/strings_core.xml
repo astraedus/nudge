@@ -49,4 +49,41 @@
         <item quantity="one">%1$d site</item>
         <item quantity="other">%1$d sites</item>
     </plurals>
+
+    <!-- ===================== Block screen: rule name =====================
+         The block screen's footer reads "Rule: <name>". These build that name from the rule's
+         target, mode and options. Mode names reuse the block_mode_* labels. -->
+    <!-- Rule name for a rule that sets only a daily time limit and blocks nothing otherwise. -->
+    <string name="engine_rule_name_daily_limit">Daily limit</string>
+    <!-- Rule name for a rule that does not block. -->
+    <string name="engine_rule_name_no_block">No block</string>
+    <!-- Rule name for a rule on an app group whose name is unknown. "Group" = a group of apps. -->
+    <string name="engine_rule_name_group_fallback">Group</string>
+    <!-- Rule name for a rule that covers every app on the phone. -->
+    <string name="engine_rule_name_all_apps">All apps</string>
+    <!-- Rule name for a rule on part of an app. %1$s = the part's name (e.g. "Reels" or
+         "Reels, Shorts"); %2$s = the rule's target or mode (e.g. "Delay" or a group name). -->
+    <string name="engine_rule_name_with_feature">%1$s - %2$s</string>
+    <!-- Rule name of a rule that is on only at chosen times. %1$s = the rule's name. -->
+    <string name="engine_rule_name_scheduled">%1$s (scheduled)</string>
+    <!-- Rule name of a rule with a daily limit. %1$s = the rule's name; %2$d = the limit in
+         minutes per day ("min/day" is an abbreviation). -->
+    <string name="engine_rule_name_with_limit">%1$s (%2$d min/day)</string>
+    <!-- Rule name of a scheduled rule with a daily limit. %1$s = the rule's name; %2$d = the limit
+         in minutes per day. -->
+    <string name="engine_rule_name_scheduled_with_limit">%1$s (scheduled, %2$d min/day)</string>
+    <!-- Rule name when the rule's daily time limit is used up. %1$s = the rule's name. -->
+    <string name="engine_rule_name_limit_reached">%1$s (limit reached)</string>
+    <!-- Rule name of a website rule. %1$s = the block mode (e.g. "Delay", "Hard Block"). -->
+    <string name="engine_rule_name_web">Web - %1$s</string>
+    <!-- Rule name for the content filter (adult sites and blocked keywords). -->
+    <string name="engine_rule_name_restricted_content">Restricted content</string>
+    <!-- Rule name for Nuke mode, Nudge's "block everything now" switch. Keep it short. -->
+    <string name="engine_rule_name_nuke">Nuke</string>
+    <!-- Rule name after the app kicked the user out of an app for using it too long; they must
+         wait before reopening it. -->
+    <string name="service_autokick_cooldown_rule">Auto-kick cooldown</string>
+    <!-- Same as the auto-kick cooldown rule name, for a website. %1$s = the website's domain
+         (e.g. youtube.com). -->
+    <string name="service_autokick_cooldown_rule_site">Auto-kick cooldown — %1$s</string>
 </resources>
