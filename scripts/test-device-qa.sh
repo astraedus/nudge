@@ -584,12 +584,26 @@ check "  ...through the same import walk as the boundary cases" \
   "home tap:Settings tap:Import backup tap:nudge-qa-boundary.json tap:Import wait:Import Complete tap:OK home "
 run_qa "$OUT" -- "declare -f case_group_two_windows"
 check "case_group_two_windows seeds with the two-window writer and asserts the HARD_BLOCK line and Nudge in front" \
-  bash -c "grep -q 'seed_boundary_rule 0 2 two_windows_fixture_json' '$OUT' && grep -q 'mode=HARD_BLOCK' '$OUT' && grep -q 'APP_ID' '$OUT'"
+  bash -c "grep -q 'seed_boundary_rule 0 [0-9]* two_windows_fixture_json' '$OUT' && grep -q 'mode=HARD_BLOCK' '$OUT' && grep -q 'APP_ID' '$OUT'"
 for fn in case_schedule_start_open_app case_schedule_end_overlay case_group_two_windows; do
   run_qa "$OUT" -- "declare -f $fn"
   check "$fn: waits for earlier boundary rules BEFORE it seeds its own" \
     bash -c "w=\$(grep -n 'boundary_wait_clear ||' '$OUT' | head -1 | cut -d: -f1); s=\$(grep -n 'seed_boundary_rule ' '$OUT' | head -1 | cut -d: -f1); [[ -n \$w && -n \$s && \$w -lt \$s ]]"
 done
+
+# group-two-windows seeded late in a minute (2026-12-20 at second 53, 2026-12-21 at second 52) failed
+# while the app was right: the window starts on the minute's FIRST second, so a seed at second S has
+# length*60 - S seconds of it left, and the import plus the open spend ~72s of them (measured over
+# those runs and three passing ones: 70-73s from the previous case's last screenshot to the open),
+# the block lands ~2s after the open. S can be 59, so the window must leave NEED = 72 + 2 + a ~25s
+# cushion = 100s there: 2 minutes leave 61 (the false FAIL), 3 leave 121. The real case runs here
+# with its collaborators stubbed; the stub seed prints what it was asked for and ends the case.
+NEED=100
+run_qa "$OUT" -- "boundary_preflight() { :; }; go_home() { :; }; wait_fg() { :; }; boundary_wait_clear() { :; }
+seed_boundary_rule() { echo \"seed \$*\"; return 1; }
+case_group_two_windows"
+check "case_group_two_windows: a seed at second 59 still leaves its window ${NEED}s (the import and open take ~75s of it)" \
+  awk -v need=$NEED '$1 == "seed" && $2 == 0 && $4 == "two_windows_fixture_json" && $3 * 60 - 59 >= need { ok = 1 } END { exit !ok }' "$OUT"
 
 # run_case derives the function from the case name, so both must exist.
 for fn in case_schedule_start_open_app case_schedule_end_overlay case_group_two_windows two_windows_fixture_json; do

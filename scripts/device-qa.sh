@@ -260,7 +260,7 @@ ALL_CASES=(
 # and the two of them would not fit one call. bounce-non-apps (#181, ~3-3.5 min) shares group3 with
 # group-limit-midsession: group5 already holds notif-idle's 338s, and group3 had the most room.
 # group-two-windows (#187, ~1.5 min: one import, one open) rides in group1, the chunk with the most
-# room (~6 min measured). Its 2-minute window is long over by the time group4's boundary cases run,
+# room (~6 min measured). Its 3-minute window is long over by the time group4's boundary cases run,
 # and boundary_wait_clear() would hold them if it were not.
 GROUP1_CASES=(setup delay-block home-reopen walkaway-count group-two-windows)
 GROUP2_CASES=(daily-limit-refresh daily-limit-midsession)
@@ -3274,10 +3274,14 @@ case_group_two_windows() {
   go_home
   wait_fg "$LAUNCHER_PKG" 10 || { fail "Home did not reach the launcher"; return 1; }
 
-  # Open now (offset 0), 2 minutes: the import (~40s) and the open fit with a minute to spare. The
-  # end is not under test (schedule-end-overlay owns it), so the window is no longer than that.
+  # Open now (offset 0), 3 minutes. The window starts on the FIRST second of this minute, so a seed at
+  # second S has 180 - S seconds of it left (never under 121) and the import plus the open spend ~72
+  # of them (measured: 70-73s from the last screenshot of the previous case to the open, the block ~2s
+  # after it). At 2 minutes there were 120 - S: seeded at second 53 and 52 (2026-12-20, 2026-12-21)
+  # the open landed ~3s after the end and the case FAILED while the app was right. The end is not
+  # under test (schedule-end-overlay owns it), so the window is no longer than that needs.
   boundary_wait_clear || return 1
-  seed_boundary_rule 0 2 two_windows_fixture_json || return 1
+  seed_boundary_rule 0 3 two_windows_fixture_json || return 1
 
   go_home
   ash am force-stop "$BOUNDARY_PKG" >/dev/null 2>&1
