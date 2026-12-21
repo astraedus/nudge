@@ -1,0 +1,1535 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>    <string name="accessibility_service_description">Nudge стежить, який застосунок відкрито, щоб застосовувати твої правила блокування. Жодні дані не залишають твій пристрій.</string>
+    <string name="notification_channel_name">Моніторинг Nudge</string>
+    <string name="notification_channel_description">Показує, коли Nudge стежить за застосунками</string>
+
+    <string name="bounce_checkin_channel_name">Стрибки між застосунками</string>
+    <string name="bounce_checkin_channel_description">Нагадування, коли після блокування ти стрибаєш між застосунками чи заблокованими сайтами</string>
+    <string name="use_reminder_channel_name">Нагадування про використання</string>
+    <string name="use_reminder_channel_description">Попередження після заданого часу в застосунку, якщо цього вимагає правило</string>
+
+    <string name="protection_alert_channel_name">Сповіщення про захист</string>
+    <string name="protection_alert_channel_description">Повідомляє, якщо блокування перестає працювати</string>
+    <string name="protection_alert_accessibility_title">Nudge більше не блокує</string>
+    <string name="protection_alert_accessibility_body">Дозвіл спеціальних можливостей для Nudge вимкнено, тому застосунки не блокуються. Натисни, щоб увімкнути його знову.</string>
+    <string name="protection_alert_crashed_title">Nudge більше не блокує</string>
+    <string name="protection_alert_crashed_body">Телефон зупинив Nudge. Він досі показаний як увімкнений, тож блокування саме не відновиться — вимкни й знову ввімкни Nudge у налаштуваннях спеціальних можливостей або перезапусти телефон. Натисни, щоб побачити кроки.</string>
+    <string name="protection_alert_service_title">Телефон постійно зупиняє Nudge</string>
+    <string name="protection_alert_service_body">Nudge зупиняється у фоновому режимі, тож блокування може працювати ненадійно. Натисни, щоб перевірити його стан.</string>
+    <string name="protection_alert_blocked_title">Nudge не може перезапуститися</string>
+    <string name="protection_alert_blocked_body">Телефон не дає Nudge перезапуститися самостійно, тож блокування може працювати ненадійно. Якщо відкрити Nudge, він запуститься знову. Дозвіл «Показ поверх інших застосунків» допомагає йому перезапускатися самостійно. Натисни, щоб побачити кроки.</string>
+
+    <string name="widget_today_label">Nudge: Сьогодні</string>
+    <string name="widget_today_description">Сьогоднішній екранний час, блокування й відмови одним поглядом.</string>
+    <string name="widget_top_blocked_label">Nudge: Найчастіше блоковані</string>
+    <string name="widget_top_blocked_description">Які застосунки блокувалися найчастіше за останні 7 днів.</string>
+    <string name="widget_protection_label">Nudge: Захист</string>
+    <string name="widget_protection_description">Показує, чи увімкнено блокування, і вмикає або вимикає його.</string>
+    <string name="widget_today_title">Сьогодні</string>
+    <string name="widget_today_screen_time">Екранний час</string>
+    <string name="widget_today_blocked">Заблоковано</string>
+    <string name="widget_today_walked_away">Передумано</string>
+    <string name="widget_today_no_usage_access">Немає доступу до даних</string>
+    <string name="widget_today_compact_counts">%1$d заблоковано, %2$d передумано</string>
+    <string name="widget_top_blocked_rank">%1$d</string>
+    <string name="widget_top_blocked_open">Відкрити закономірності спокус</string>
+    <string name="widget_top_blocked_title">Найчастіше блоковані</string>
+    <string name="widget_top_blocked_range">Останні 7 днів</string>
+    <string name="widget_top_blocked_empty">За останні 7 днів нічого не заблоковано.</string>
+    <string name="widget_protection_on">Блокування ввімк.</string>
+    <string name="widget_protection_off">Блокування вимк.</string>
+    <string name="widget_protection_degraded">Не блокує</string>
+    <string name="widget_protection_locked">Вимкни в застосунку</string>
+    <string name="widget_open_app">Відкрити Nudge</string>
+    <string name="widget_pin_row_title">Додати віджет: %1$s</string>
+    <string name="widget_pin_row_subtitle">Лише для debug-збірок. Просить лаунчер закріпити цей віджет.</string>
+    <string name="home_top_blocked_empty">За останні 7 днів нічого не заблоковано. Тут зʼявляться правила, які ти додаси.</string>
+    <string name="home_top_blocked_row_open">Відкрити деталі: %1$s</string>
+
+    <!-- ===================== Shared words =====================
+         Used on many screens. Buttons must stay short: they sit in dialogs and narrow rows. -->
+    <string name="common_cancel">Скасувати</string>
+    <string name="common_back">Назад</string>
+    <string name="common_save">Зберегти</string>
+    <string name="common_done">Готово</string>
+    <string name="common_delete">Видалити</string>
+    <string name="common_remove">Прибрати</string>
+    <string name="common_ok">OK</string>
+    <string name="common_got_it">Зрозуміло</string>
+    <string name="common_not_now">Не зараз</string>
+    <string name="common_open_settings">Відкрити налаштування</string>
+    <string name="common_next">Далі</string>
+    <string name="common_close">Закрити</string>
+    <string name="common_add">Додати</string>
+    <string name="common_skip">Пропустити</string>
+    <string name="common_undo">Скасувати дію</string>
+    <string name="common_custom">Свій</string>
+    <string name="common_today">Сьогодні</string>
+    <string name="common_yesterday">Учора</string>
+    <string name="common_list_pair">%1$s, %2$s</string>
+
+    <string name="feature_reels_name">Instagram Reels</string>
+    <string name="feature_reels_short">Reels</string>
+    <string name="feature_shorts_name">YouTube Shorts</string>
+    <string name="feature_shorts_short">Shorts</string>
+    <string name="feature_explore_name">Instagram: Цікаве</string>
+    <string name="feature_explore_short">Цікаве</string>
+    <string name="feature_tiktok_feed_name">Стрічка TikTok</string>
+    <string name="feature_tiktok_feed_short">Стрічка</string>
+
+    <string name="block_mode_off">Вимк.</string>
+    <string name="block_mode_hard_block">Повне блокування</string>
+    <string name="block_mode_hard_block_short">Повне</string>
+    <string name="block_mode_delay">Затримка</string>
+    <string name="block_mode_hold">Утримання</string>
+    <string name="block_mode_breathing">Дихання</string>
+    <string name="block_mode_mirror">Дзеркало</string>
+    <string name="block_mode_desc_off">Не заблоковано.</string>
+    <string name="block_mode_desc_hard_block_one">Повністю блокує застосунок. Можна лише повернутися на головний екран.</string>
+    <string name="block_mode_desc_hard_block_many">Повністю блокує ці застосунки. Можна лише повернутися на головний екран.</string>
+    <string name="block_mode_desc_delay">Показує зворотний відлік, перш ніж пустити. Дає час передумати.</string>
+    <string name="block_mode_desc_hold">Ти тримаєш кнопку весь час очікування. Відпустиш — і все почнеться спочатку.</string>
+    <string name="block_mode_desc_breathing">Проводить через дихальну вправу перед відкриттям. Заспокоює імпульс.</string>
+    <string name="block_mode_desc_mirror_one">Під час очікування показує фронтальну камеру, перш ніж застосунок відкриється.</string>
+    <string name="block_mode_desc_mirror_many">Під час очікування показує фронтальну камеру, перш ніж вони відкриються.</string>
+
+    <string name="duration_compact_hours_minutes">%1$d год %2$d хв</string>
+    <string name="duration_compact_hours">%1$d год</string>
+    <string name="duration_compact_minutes_seconds">%1$d хв %2$d с</string>
+    <string name="duration_compact_minutes">%1$d хв</string>
+    <string name="duration_compact_seconds">%1$d с</string>
+    <string name="duration_min">%1$d хв</string>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунди</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунди</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d хвилина</item>
+        <item quantity="few">%1$d хвилини</item>
+        <item quantity="many">%1$d хвилин</item>
+        <item quantity="other">%1$d хвилини</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d година</item>
+        <item quantity="few">%1$d години</item>
+        <item quantity="many">%1$d годин</item>
+        <item quantity="other">%1$d години</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+
+    <!-- ===================== Background service, notifications, backup, feedback, lock ===================== -->
+    <string name="health_notif_off_title">Nudge вимкнено</string>
+    <string name="health_notif_off_body">Блокування вимкнено</string>
+    <string name="health_notif_not_blocking_title">Nudge не блокує</string>
+    <string name="health_notif_permission_missing_body">Спеціальні можливості вимкнено. Натисни, щоб увімкнути.</string>
+    <string name="health_notif_stopped_body">Телефон зупинив Nudge. Натисни, щоб вимкнути й знову ввімкнути спеціальні можливості.</string>
+    <string name="health_notif_active_title">Nudge активний</string>
+    <string name="health_notif_active_body">Блокування ввімкнено</string>
+
+    <string name="reminder_title">Ти вже %2$s в %1$s</string>
+    <string name="reminder_body">Просто нагадую. Це досі те, що тобі було треба?</string>
+    <string name="reminder_duration_hours">%1$d год</string>
+    <string name="reminder_duration_hours_minutes">%1$d год %2$d хв</string>
+
+    <string name="bounce_title">Бро. Серйозно?</string>
+    <string name="bounce_body">Стрибаєш туди-сюди: %1$s за %2$s. Може, зробиш перерву?</string>
+    <plurals name="bounce_count_apps">
+        <item quantity="one">%1$d застосунок</item>
+        <item quantity="few">%1$d застосунки</item>
+        <item quantity="many">%1$d застосунків</item>
+        <item quantity="other">%1$d застосунку</item>
+    </plurals>
+    <plurals name="bounce_count_sites">
+        <item quantity="one">%1$d сайт</item>
+        <item quantity="few">%1$d сайти</item>
+        <item quantity="many">%1$d сайтів</item>
+        <item quantity="other">%1$d сайту</item>
+    </plurals>
+
+    <string name="engine_rule_name_daily_limit">Денний ліміт</string>
+    <string name="engine_rule_name_no_block">Без блокування</string>
+    <string name="engine_rule_name_group_fallback">Група</string>
+    <string name="engine_rule_name_all_apps">Усі застосунки</string>
+    <string name="engine_rule_name_with_feature">%1$s - %2$s</string>
+    <string name="engine_rule_name_scheduled">%1$s (за розкладом)</string>
+    <string name="engine_rule_name_with_limit">%1$s (%2$d хв/день)</string>
+    <string name="engine_rule_name_scheduled_with_limit">%1$s (за розкладом, %2$d хв/день)</string>
+    <string name="engine_rule_name_limit_reached">%1$s (ліміт вичерпано)</string>
+    <string name="engine_rule_name_web">Веб - %1$s</string>
+    <string name="engine_rule_name_restricted_content">Обмежений вміст</string>
+    <string name="engine_rule_name_nuke">Ядерний режим</string>
+    <string name="service_autokick_cooldown_rule">Пауза після автовиходу</string>
+    <string name="service_autokick_cooldown_rule_site">Пауза після автовиходу — %1$s</string>
+
+    <string name="service_counter_label_taps">дотики</string>
+    <string name="service_counter_label_scrolls">гортання</string>
+    <string name="service_counter_label_reels">reels</string>
+    <string name="service_counter_label_shorts">shorts</string>
+    <string name="service_counter_label_videos">відео</string>
+    <string name="service_counter_today">сьогодні: %1$d</string>
+
+    <string name="service_time_remaining_left">Лишилося %1$s</string>
+
+    <string name="cover_blocked_by_nudge">Блокує Nudge</string>
+    <string name="cover_floating_window_body">Цей застосунок зараз заблоковано, зокрема і його плаваюче вікно.</string>
+    <string name="cover_floating_window_close">Закрити вікно</string>
+    <string name="cover_tab_blocked_by_nudge">%1$s: блокує Nudge</string>
+
+    <string name="qr_scan_hint">Тримай код у рамці. Він відсканується сам.</string>
+    <string name="qr_flashlight_turn_off">Вимкнути ліхтарик</string>
+    <string name="qr_flashlight_turn_on">Увімкнути ліхтарик</string>
+    <string name="qr_permission_blocked_title">Доступ до камери вимкнено</string>
+    <string name="qr_permission_rationale_title">Nudge потрібна камера, щоб сканувати</string>
+    <string name="qr_permission_blocked_body">Android більше не питатиме. Дозволь Nudge доступ до камери в налаштуваннях і повернися сюди.</string>
+    <string name="qr_permission_rationale_body">Камера потрібна лише, щоб прочитати код. Нічого не фотографується, не зберігається й нікуди не надсилається.</string>
+    <string name="qr_allow_camera">Дозволити камеру</string>
+    <string name="qr_share_save_failed">Не вдалося зберегти QR-зображення, щоб поділитися ним</string>
+    <string name="qr_share_no_app">Немає застосунку, щоб поділитися</string>
+    <string name="qr_camera_unavailable">Не вдалося відкрити камеру</string>
+    <string name="qr_open_settings_fallback">Відкрий Налаштування &gt; Застосунки &gt; Nudge &gt; Дозволи</string>
+
+    <string name="lock_nuke_title">Ядерний режим увімкнено</string>
+    <string name="lock_strict_title">Суворий режим блокує</string>
+    <string name="lock_nuke_prompt">Ядерний режим увімкнено, а через цей екран його можна обійти. Введи код, щоб змінити системні налаштування Nudge, або повернися назад.</string>
+    <string name="lock_strict_prompt">Цей екран захищає суворий режим. Розблокуй, щоб змінити системні налаштування Nudge, або повернися назад.</string>
+
+    <string name="feedback_title">Надіслати відгук</string>
+    <string name="feedback_message_label">Що працює, а що ні?</string>
+    <string name="feedback_send_email">Надіслати поштою</string>
+    <string name="feedback_post_github">Опублікувати на GitHub</string>
+    <string name="feedback_no_email_app">Не знайдено поштового застосунку</string>
+    <string name="feedback_no_browser">Не знайдено браузера</string>
+
+    <string name="backup_save_title">Зберегти резервну копію</string>
+    <string name="backup_save_success">Резервну копію збережено. У ній твої правила, історія та налаштування застосунку.</string>
+    <string name="backup_save_failure">Не вдалося записати резервну копію сюди. Спробуй ще раз або вибери іншу папку.</string>
+    <string name="backup_share_chooser_title">Поділитися резервною копією</string>
+
+    <string name="import_dialog_title">Імпорт резервної копії</string>
+    <string name="import_button_import">Імпортувати</string>
+    <string name="import_complete_title">Імпорт завершено</string>
+    <string name="import_failed_title">Не вдалося імпортувати</string>
+    <string name="import_strict_mode_prompt">Імпортувати резервну копію, яка послаблює захист</string>
+
+    <plurals name="import_count_rules">
+        <item quantity="one">%1$d правило</item>
+        <item quantity="few">%1$d правила</item>
+        <item quantity="many">%1$d правил</item>
+        <item quantity="other">%1$d правила</item>
+    </plurals>
+    <plurals name="import_count_groups">
+        <item quantity="one">%1$d групу</item>
+        <item quantity="few">%1$d групи</item>
+        <item quantity="many">%1$d груп</item>
+        <item quantity="other">%1$d групи</item>
+    </plurals>
+    <plurals name="import_count_history_events">
+        <item quantity="one">%1$d подія історії</item>
+        <item quantity="few">%1$d події історії</item>
+        <item quantity="many">%1$d подій історії</item>
+        <item quantity="other">%1$d події історії</item>
+    </plurals>
+    <plurals name="import_count_new">
+        <item quantity="one">%1$d нова</item>
+        <item quantity="few">%1$d нові</item>
+        <item quantity="many">%1$d нових</item>
+        <item quantity="other">%1$d нової</item>
+    </plurals>
+    <string name="import_preview_question_rules">Імпортувати %1$s?</string>
+    <string name="import_preview_question_rules_groups">Імпортувати %1$s і %2$s?</string>
+    <string name="import_preview_duplicates_skipped">Правила-дублікати буде пропущено.</string>
+    <string name="import_preview_history">Також є: %1$s (%2$s).</string>
+    <string name="import_preview_settings_restored">Також відновлює налаштування застосунку й замінює ними поточні на цьому пристрої.</string>
+    <plurals name="import_preview_entries_unreadable">
+        <item quantity="one">%1$d запис не вдалося прочитати, його буде пропущено:</item>
+        <item quantity="few">%1$d записи не вдалося прочитати, їх буде пропущено:</item>
+        <item quantity="many">%1$d записів не вдалося прочитати, їх буде пропущено:</item>
+        <item quantity="other">%1$d запису не вдалося прочитати, їх буде пропущено:</item>
+    </plurals>
+    <plurals name="import_preview_history_unreadable">
+        <item quantity="one">%1$d подію історії не вдалося прочитати, її буде пропущено:</item>
+        <item quantity="few">%1$d події історії не вдалося прочитати, їх буде пропущено:</item>
+        <item quantity="many">%1$d подій історії не вдалося прочитати, їх буде пропущено:</item>
+        <item quantity="other">%1$d події історії не вдалося прочитати, їх буде пропущено:</item>
+    </plurals>
+    <plurals name="import_preview_settings_unreadable">
+        <item quantity="one">%1$d налаштування не вдалося прочитати, його буде пропущено:</item>
+        <item quantity="few">%1$d налаштування не вдалося прочитати, їх буде пропущено:</item>
+        <item quantity="many">%1$d налаштувань не вдалося прочитати, їх буде пропущено:</item>
+        <item quantity="other">%1$d налаштування не вдалося прочитати, їх буде пропущено:</item>
+    </plurals>
+
+    <plurals name="import_outcome_imported_rules">
+        <item quantity="one">Імпортовано: %1$d правило</item>
+        <item quantity="few">Імпортовано: %1$d правила</item>
+        <item quantity="many">Імпортовано: %1$d правил</item>
+        <item quantity="other">Імпортовано: %1$d правила</item>
+    </plurals>
+    <string name="import_outcome_groups_created">Створено груп: %1$d</string>
+    <string name="import_outcome_duplicates_skipped">Пропущено (дублікати): %1$d</string>
+    <string name="import_outcome_history_restored">Відновлено подій історії: %1$d</string>
+    <string name="import_outcome_history_present">Подій історії вже було: %1$d</string>
+    <string name="import_outcome_history_unreadable">Не вдалося прочитати подій історії: %1$d</string>
+    <string name="import_outcome_settings_restored">Налаштування застосунку відновлено</string>
+    <string name="import_outcome_settings_unreadable">Не вдалося прочитати налаштувань: %1$d</string>
+    <string name="import_outcome_unreadable_skipped">Пропущено (не вдалося прочитати): %1$d</string>
+
+    <string name="import_error_unreadable_file">Не вдалося прочитати цей файл.</string>
+    <string name="import_error_missing_version">Поле версії неправильне або відсутнє</string>
+    <string name="import_error_newer_version">Версія експорту %1$d новіша за підтримувану (%2$d). Онови застосунок.</string>
+    <string name="import_error_invalid_json">Неправильний формат JSON: %1$s</string>
+    <string name="import_error_invalid_data">Неправильні дані: %1$s</string>
+    <plurals name="import_error_all_invalid">
+        <item quantity="one">Не знайдено коректних правил чи груп. %1$d запис некоректний:</item>
+        <item quantity="few">Не знайдено коректних правил чи груп. Усі %1$d записи некоректні:</item>
+        <item quantity="many">Не знайдено коректних правил чи груп. Усі %1$d записів некоректні:</item>
+        <item quantity="other">Не знайдено коректних правил чи груп. Усі %1$d запису некоректні:</item>
+    </plurals>
+
+    <string name="import_reason_list_item">• %1$s</string>
+    <plurals name="import_reasons_more">
+        <item quantity="one">...і ще %1$d</item>
+        <item quantity="few">...і ще %1$d</item>
+        <item quantity="many">...і ще %1$d</item>
+        <item quantity="other">...і ще %1$d</item>
+    </plurals>
+    <string name="import_reason_rule">Правило %1$d: %2$s</string>
+    <string name="import_reason_extended_rule">Розширене правило %1$d: %2$s</string>
+    <string name="import_reason_group">Група %1$d: %2$s</string>
+    <string name="import_reason_history_event">Подія історії %1$d: %2$s</string>
+    <string name="import_reason_setting">Налаштування «%1$s»: %2$s</string>
+    <string name="import_reason_rule_group_missing">Правило для групи «%1$s»: групи з такою назвою немає</string>
+    <string name="import_reason_unreadable">не вдалося прочитати</string>
+    <string name="import_reason_unknown_mode">Невідомий режим блокування: %1$s</string>
+    <string name="import_reason_setting_unknown_mode">невідомий режим блокування: %1$s</string>
+    <string name="import_reason_no_target">Не вказано ні застосунку, ні групи</string>
+    <string name="import_reason_two_targets">Вказано і застосунок, і групу</string>
+    <string name="import_reason_all_apps_with_target">Вказано застосунок або групу разом з усіма застосунками</string>
+    <string name="import_reason_needs_newer_nudge">Потрібна новіша версія Nudge</string>
+    <string name="import_reason_blank_package">Назва пакета порожня</string>
+    <string name="import_reason_bad_timestamp">Мітка часу не є додатним числом мілісекунд від epoch</string>
+    <string name="import_reason_blank_group_name">Назва групи порожня</string>
+    <string name="import_reason_key_missing_or_not_text">«%1$s» відсутнє або не є текстом</string>
+    <string name="import_reason_key_missing_or_not_number">«%1$s» відсутнє або не є числом</string>
+    <string name="import_reason_key_not_true_or_false">«%1$s» не є true чи false</string>
+    <string name="import_reason_key_not_text">«%1$s» не є текстом</string>
+    <string name="import_reason_key_not_number">«%1$s» не є числом</string>
+    <string name="import_reason_key_not_whole_minutes">«%1$s» не є цілою кількістю хвилин</string>
+    <string name="import_reason_key_not_positive_minutes">«%1$s» має бути додатною кількістю хвилин</string>
+    <string name="import_reason_key_not_array">«%1$s» має бути масивом</string>
+    <string name="import_reason_key_not_object">«%1$s» має бути обʼєктом</string>
+
+    <string name="import_reason_value_not_true_or_false">не є true чи false</string>
+    <string name="import_reason_value_not_text">не є текстом</string>
+    <string name="import_reason_value_not_number">не є числом</string>
+    <string name="import_reason_value_not_list">не є списком</string>
+    <string name="import_reason_value_not_whole_minutes">не є цілою кількістю хвилин</string>
+    <string name="import_reason_challenge_length_out_of_range">довжина коду %1$d поза межами 1..%2$d</string>
+    <string name="import_reason_phone_nudge_threshold_out_of_range">поріг паузи від телефону %1$d поза межами %2$d..%3$d</string>
+    <string name="import_reason_phone_nudge_pause_out_of_range">тривалість паузи від телефону %1$d поза межами %2$d..%3$d</string>
+    <string name="import_reason_day_start_out_of_range">початок дня %1$d поза межами 0..%2$d</string>
+    <string name="import_reason_list_entry_not_text">запис %1$d не є текстом</string>
+    <string name="import_reason_list_entry_not_word_or_site">запис %1$d не є словом чи сайтом</string>
+    <plurals name="import_reason_list_truncated">
+        <item quantity="one">збережено лише перший %1$d запис</item>
+        <item quantity="few">збережено лише перші %1$d записи</item>
+        <item quantity="many">збережено лише перші %1$d записів</item>
+        <item quantity="other">збережено лише перші %1$d запису</item>
+    </plurals>
+
+    <!-- ===================== Rule editor, groups, all apps, app list ===================== -->
+    <string name="rule_day_short_mon">Пн</string>
+    <string name="rule_day_short_tue">Вт</string>
+    <string name="rule_day_short_wed">Ср</string>
+    <string name="rule_day_short_thu">Чт</string>
+    <string name="rule_day_short_fri">Пт</string>
+    <string name="rule_day_short_sat">Сб</string>
+    <string name="rule_day_short_sun">Нд</string>
+    <string name="rule_summary_day_range">%1$s–%2$s</string>
+    <string name="rule_summary_time_range">%1$s–%2$s</string>
+    <string name="rule_summary_days_times">%1$s %2$s</string>
+    <string name="rule_summary_every_day">Щодня %1$s</string>
+    <string name="rule_summary_with_schedule">%1$s %2$s</string>
+    <string name="rule_summary_feature_mode">%1$s: %2$s</string>
+    <string name="rule_summary_features_pair">%1$s/%2$s</string>
+    <string name="rule_summary_window_groups_pair">%1$s; %2$s</string>
+    <string name="rule_summary_daily_limit">ліміт %1$d хв</string>
+    <string name="rule_summary_configured">Налаштовано</string>
+    <string name="rule_summary_not_blocked">Не заблоковано</string>
+    <string name="rule_summary_delay">Затримка %1$d с</string>
+    <string name="rule_summary_hold">Утримання %1$d с</string>
+    <string name="rule_summary_breathing">Дихання %1$d с</string>
+    <string name="rule_summary_mirror">Дзеркало %1$d с</string>
+    <string name="rule_summary_until">До %1$s</string>
+    <string name="rule_summary_duration_hours">%1$d год</string>
+    <string name="rule_summary_duration_minutes">%1$d хв</string>
+    <string name="rule_summary_first_unlock">%1$s після першого розблокування</string>
+    <string name="rule_summary_first_unlock_on">%1$s після першого розблокування (%2$s)</string>
+    <string name="rule_summary_in_groups">Входить у: %1$s</string>
+    <plurals name="rule_summary_in_many_groups">
+        <item quantity="one">Входить у %1$d групу</item>
+        <item quantity="few">Входить у %1$d групи</item>
+        <item quantity="many">Входить у %1$d груп</item>
+        <item quantity="other">Входить у %1$d групи</item>
+    </plurals>
+    <plurals name="rule_summary_group_title">
+        <item quantity="one">%1$s · %2$d застосунок</item>
+        <item quantity="few">%1$s · %2$d застосунки</item>
+        <item quantity="many">%1$s · %2$d застосунків</item>
+        <item quantity="other">%1$s · %2$d застосунку</item>
+    </plurals>
+    <string name="rule_all_apps">Усі застосунки</string>
+    <string name="rule_all_apps_except">Усі застосунки, крім: %1$s</string>
+    <string name="rule_all_apps_except_more">Усі застосунки, крім: %1$s +%2$d</string>
+
+    <string name="apps_screen_title">Керування застосунками</string>
+    <string name="apps_search_hint">Шукати застосунки й групи</string>
+    <string name="apps_no_matches">Немає застосунків чи груп за запитом «%1$s»</string>
+    <string name="apps_heading_all_apps">Усі застосунки</string>
+    <string name="apps_heading_groups">Групи</string>
+    <string name="apps_heading_apps">Застосунки</string>
+    <string name="apps_heading_other_apps">Інші застосунки</string>
+    <string name="apps_heading_apps_with_rules">Застосунки з правилами</string>
+    <string name="apps_block_several">Заблокувати кілька застосунків</string>
+    <string name="apps_option_group_title">Група застосунків</string>
+    <string name="apps_option_group_subtitle">Вибери застосунки, які блокувати разом</string>
+    <string name="apps_option_all_apps_title">Усі застосунки, крім кількох</string>
+    <string name="apps_option_all_apps_subtitle">Відкритими лишаються тільки вибрані тобою застосунки</string>
+    <string name="apps_challenge_turn_off_app">Вимкнути блокування цього застосунку</string>
+    <string name="apps_challenge_turn_off_group">Вимкнути блокування цієї групи</string>
+    <string name="apps_challenge_turn_off_apps">Вимкнути блокування цих застосунків</string>
+
+    <string name="allapps_screen_title">Усі застосунки, крім кількох</string>
+    <string name="allapps_discard_title">Відкинути зміни?</string>
+    <string name="allapps_discard">Відкинути</string>
+    <string name="allapps_keep_editing">Редагувати далі</string>
+    <string name="allapps_delete_title">Видалити це правило?</string>
+    <string name="allapps_delete_body">Це правило більше не блокуватиме застосунки.</string>
+    <string name="allapps_delete_rule">Видалити правило</string>
+    <string name="allapps_enabled">Увімкнено</string>
+    <string name="allapps_except_these">Крім цих</string>
+    <string name="allapps_add_apps_or_groups">Додати застосунки або групи</string>
+    <string name="allapps_remove_item">Прибрати %1$s</string>
+    <string name="allapps_always_allowed_title">Завжди дозволені</string>
+    <string name="allapps_always_allowed_body">Ці застосунки ніколи не блокуються групою чи правилом «Усі застосунки».</string>
+    <string name="allapps_confirm_block_them">Заблокувати</string>
+    <string name="allapps_confirm_body">Відкриватимуться лише застосунки зі списку та твої необхідні застосунки.</string>
+    <plurals name="allapps_confirm_title">
+        <item quantity="one">Блокувати %1$d застосунок постійно?</item>
+        <item quantity="few">Блокувати %1$d застосунки постійно?</item>
+        <item quantity="many">Блокувати %1$d застосунків постійно?</item>
+        <item quantity="other">Блокувати %1$d застосунку постійно?</item>
+    </plurals>
+    <plurals name="allapps_blocks_apps">
+        <item quantity="one">Блокує %1$d застосунок</item>
+        <item quantity="few">Блокує %1$d застосунки</item>
+        <item quantity="many">Блокує %1$d застосунків</item>
+        <item quantity="other">Блокує %1$d застосунку</item>
+    </plurals>
+    <plurals name="allapps_would_block_apps">
+        <item quantity="one">Блокувало б %1$d застосунок</item>
+        <item quantity="few">Блокувало б %1$d застосунки</item>
+        <item quantity="many">Блокувало б %1$d застосунків</item>
+        <item quantity="other">Блокувало б %1$d застосунку</item>
+    </plurals>
+    <plurals name="allapps_still_blocked">
+        <item quantity="one">%1$d досі блокує інше правило</item>
+        <item quantity="few">%1$d досі блокують інші правила</item>
+        <item quantity="many">%1$d досі блокують інші правила</item>
+        <item quantity="other">%1$d досі блокують інші правила</item>
+    </plurals>
+    <string name="allapps_own_rule">власне правило</string>
+    <string name="allapps_also_blocked_by_one">Також блокує: %1$s</string>
+    <string name="allapps_also_blocked_by_two">Також блокують: %1$s і %2$s</string>
+    <plurals name="allapps_also_blocked_by_rules">
+        <item quantity="one">Також блокує %1$d правило</item>
+        <item quantity="few">Також блокують %1$d правила</item>
+        <item quantity="many">Також блокують %1$d правил</item>
+        <item quantity="other">Також блокують %1$d правила</item>
+    </plurals>
+    <string name="allapps_always_allowed_essentials">Завжди дозволено: твої необхідні застосунки</string>
+    <string name="allapps_always_allowed_one">Завжди дозволено: %1$s</string>
+    <string name="allapps_always_allowed_list">Завжди дозволено: %1$s і %2$s</string>
+    <plurals name="allapps_always_allowed_more">
+        <item quantity="one">Завжди дозволено: %1$s і ще %2$d</item>
+        <item quantity="few">Завжди дозволено: %1$s і ще %2$d</item>
+        <item quantity="many">Завжди дозволено: %1$s і ще %2$d</item>
+        <item quantity="other">Завжди дозволено: %1$s і ще %2$d</item>
+    </plurals>
+    <string name="allapps_challenge_day_start">Змінити, коли починається твій день</string>
+    <string name="allapps_challenge_save_weaker">Зберегти зміни, що послаблюють блокування</string>
+    <string name="allapps_challenge_delete_rule">Видалити це правило</string>
+
+    <string name="config_covering_row">%1$s · %2$s</string>
+
+    <string name="config_section_always_active">Завжди активні</string>
+    <string name="config_section_default_behavior">Поведінка за замовчуванням</string>
+    <string name="config_section_feature_rules">Правила для функцій</string>
+    <string name="config_section_scheduled_override">Заміна за розкладом</string>
+
+    <string name="config_daily_limit_title">Денний ліміт часу</string>
+    <string name="config_daily_limit_custom_title">Свій денний ліміт</string>
+    <string name="config_daily_limit_info_intro">Задай, скільки часу на день можна тут проводити.</string>
+    <string name="config_daily_limit_info_browser_sites">Ліміт рахує лише час на сайтах нижче. Коли він вичерпається, ці сайти буде заблоковано до кінця дня. Решта браузера лишається відкритою.</string>
+    <string name="config_daily_limit_info_browser_none">У браузері ліміт рахує лише час на сайтах, які ти додаси нижче. Поки їх немає, рахувати нічого.</string>
+    <string name="config_daily_limit_info_features">Коли «Блокувати весь застосунок» вимкнено, ліміт рахує лише час у функціях, увімкнених нижче. Коли він вичерпається, ці функції буде заблоковано до кінця дня. Решта застосунку лишається відкритою.</string>
+    <string name="config_daily_limit_info_whole_app">Ліміт рахує весь твій час у застосунку. Коли він вичерпається, застосунок буде заблоковано до кінця дня.</string>
+    <string name="config_daily_limit_info_right_away">Це стається одразу, навіть посеред використання.</string>
+    <string name="config_daily_limit_info_websites_too">Час на сайтах нижче теж рахується, і коли ліміт вичерпається, їх буде заблоковано.</string>
+    <string name="config_show_time_remaining">Показувати залишок часу</string>
+    <string name="config_show_time_remaining_info" formatted="false">Показує залишок денного часу в плаваючому віконці.\n\nКолір змінюється, коли час спливає: зелений (>50%), помаранчевий (25-50%), червоний (&lt;25%).</string>
+
+    <string name="config_interaction_counter">Лічильник взаємодій</string>
+    <string name="config_interaction_counter_info">Показує плаваючий лічильник, поки ти користуєшся цим застосунком.\n\nДля YouTube/Instagram/TikTok: рахує прогорнуті Reels чи Shorts.\nДля інших застосунків: рахує дотики до екрана.\n\nСтає помаранчевим на 10, темно-помаранчевим на 20, червоним на 30.</string>
+    <string name="config_grayscale">Відтінки сірого</string>
+    <string name="config_grayscale_info">Робить екран чорно-білим, поки відкритий цей застосунок.\n\nПрибирає кольорову винагороду, через яку гортання так затягує.\n\nПотрібне одноразове налаштування через ADB — інструкція в налаштуваннях.</string>
+    <string name="config_grayscale_hint">Потрібне налаштування дозволу через ADB</string>
+    <string name="config_grayscale_hint_features_only">Потрібне налаштування дозволу через ADB. Коли весь застосунок не заблоковано, це діє лише тоді, коли на екрані заблокована функція з переліку нижче.</string>
+    <string name="config_grayscale_needs_setup">Для відтінків сірого потрібне налаштування — дивись Налаштування</string>
+
+    <string name="config_block_on_web_too">Блокувати і в браузері</string>
+    <string name="config_block_on_web_too_info">Також блокує сайт цього застосунку в браузері.\n\nПрацює навіть тоді, коли «Блокувати весь застосунок» вимкнено: застосунок відкривається як звичайно, а сайт лишається заблокованим у режимі, який ти вибереш тут.\n\nПоки що підтримується лише Chrome.</string>
+    <string name="config_web_domains_label">Домени (через кому)</string>
+    <string name="config_web_subdomains_note">Піддомени на кшталт www. і m. враховуються автоматично</string>
+    <string name="config_web_same_mode">Сайти використовують той самий режим блокування, що й застосунок.</string>
+    <string name="config_web_block_mode_title">Режим блокування сайтів</string>
+    <string name="config_web_opens_normally">%1$s відкривається як звичайно; ці сайти все одно заблоковано.</string>
+
+    <string name="config_default_behavior_info">Ці налаштування діють завжди, коли не діє заміна за розкладом.</string>
+    <string name="config_block_whole_app">Блокувати весь застосунок</string>
+    <string name="config_block_whole_app_on">Відкриття %1$s запускає блокування, задане нижче.</string>
+    <string name="config_block_whole_app_off_features">%1$s відкривається як звичайно. Блокуються лише функції, які ти ввімкнеш нижче.</string>
+    <string name="config_block_whole_app_off_limit">%1$s відкривається як звичайно. Денний ліміт нижче, якщо він є, усе одно діє.</string>
+    <string name="config_delay_duration">Тривалість затримки</string>
+    <string name="config_hold_duration">Тривалість утримання</string>
+    <string name="config_custom_delay_duration">Своя тривалість затримки</string>
+    <string name="config_custom_hold_duration">Своя тривалість утримання</string>
+    <string name="config_keep_pass_title">Зберігати доступ при коротких виходах</string>
+    <string name="config_keep_pass_info">Після очікування вихід на головний екран чи коротке перемикання на інший застосунок не забирає доступ. Повернися протягом 2 хвилин — і застосунок відкриється одразу.\n\nВимкнено: вихід на головний екран завершує доступ, і наступне відкриття знову буде з очікуванням.</string>
+
+    <string name="config_auto_kick_title">Автовихід</string>
+    <string name="config_auto_kick_info">Повертає тебе на головний екран після заданої кількості гортань/дотиків або після заданого часу в застосунку — що спрацює першим.\n\nЛічильник і таймер скидаються, коли ти знову відкриваєш застосунок. Це крайній засіб проти безкінечного гортання.</string>
+    <string name="config_auto_kick_info_websites">Тригер часу діє і на сайти нижче — кожен сайт має свій таймер і свою паузу. Тригер взаємодій працює лише для застосунку.</string>
+    <string name="config_auto_kick_hint">Тригер, який спрацює першим, поверне тебе на головний екран.</string>
+    <string name="config_auto_kick_after_n">Після N взаємодій</string>
+    <plurals name="config_auto_kick_after_interactions">
+        <item quantity="one">Після %1$d взаємодії</item>
+        <item quantity="few">Після %1$d взаємодій</item>
+        <item quantity="many">Після %1$d взаємодій</item>
+        <item quantity="other">Після %1$d взаємодії</item>
+    </plurals>
+    <plurals name="config_auto_kick_after_scrolls">
+        <item quantity="one">Після %1$d гортання</item>
+        <item quantity="few">Після %1$d гортань</item>
+        <item quantity="many">Після %1$d гортань</item>
+        <item quantity="other">Після %1$d гортання</item>
+    </plurals>
+    <string name="config_auto_kick_time_label">Або після такого часу в застосунку</string>
+    <string name="config_auto_kick_time_support">Рахує час на екрані за один сеанс. Залиш порожнім, щоб вимкнути.</string>
+    <string name="config_cooldown">Пауза</string>
+    <string name="config_cooldown_support">Скільки чекати, перш ніж знову відкрити застосунок після автозакриття.</string>
+
+    <string name="config_feature_rules_info">Окрема поведінка для певних функцій застосунку. «Як вище» використовує поведінку за замовчуванням, задану вище.</string>
+    <string name="config_feature_mode_inherit">Як вище</string>
+    <string name="config_feature_mode_block">Блокувати</string>
+    <string name="config_hide_tab_default_name">Reels</string>
+    <string name="config_hide_tab_title">Сховати вкладку %1$s</string>
+    <string name="config_hide_tab_body">Поки %1$s заблоковано, Nudge закриває вкладку %1$s на нижній панелі Instagram, тож значка там немає, а натискання нічого не робить. Решта Instagram працює як звичайно.</string>
+    <string name="config_following_title">Відкривати «Підписки» замість «Головної»</string>
+    <string name="config_following_body">Експериментально. Коли ти відкриваєш головну стрічку Instagram, Nudge перемикає її на «Підписки», тож ти бачиш дописи зі своїх підписок, а не рекомендовані. Повернутися можна будь-коли. Якщо Instagram змінить інтерфейс, це непомітно перестане працювати.</string>
+
+    <string name="config_scheduled_override_info">Застосовуй інші налаштування в певний час. Поза цим розкладом діє поведінка за замовчуванням, задана вище.</string>
+    <string name="config_enable_schedule">Увімкнути розклад</string>
+    <string name="config_schedule_kind_days_times">Дні та час</string>
+    <string name="config_schedule_kind_first_unlock">Після першого розблокування</string>
+    <string name="config_feature_overrides_during_schedule">Правила для функцій за розкладом</string>
+
+    <string name="config_remove_all_rules">Видалити всі правила</string>
+    <string name="config_remove_all_title">Видалити всі правила?</string>
+    <string name="config_remove_all_text">Усі правила для %1$s буде видалено. Застосунок більше не блокуватиметься.</string>
+
+    <string name="config_also_covered_by">Також діють</string>
+
+    <string name="config_challenge_weaken">Послабити блокування цього застосунку</string>
+    <string name="config_challenge_delete">Видалити блокування цього застосунку</string>
+
+    <string name="group_new_title">Нова група</string>
+    <string name="group_name_label">Назва</string>
+    <string name="group_discard_title">Відкинути зміни?</string>
+    <string name="group_discard_confirm">Відкинути</string>
+    <string name="group_discard_keep_editing">Редагувати далі</string>
+    <string name="group_delete_title">Видалити цю групу?</string>
+    <string name="group_delete_message">Ця група більше не блокуватиме свої застосунки.</string>
+    <string name="group_delete_button">Видалити групу</string>
+    <string name="group_apps_section_title">Застосунки</string>
+    <string name="group_apps_section_title_count">Застосунки · %1$d</string>
+    <string name="group_add_apps">Додати застосунки</string>
+    <plurals name="group_category_chip_description">
+        <item quantity="one">%1$s, %2$d застосунок</item>
+        <item quantity="few">%1$s, %2$d застосунки</item>
+        <item quantity="many">%1$s, %2$d застосунків</item>
+        <item quantity="other">%1$s, %2$d застосунку</item>
+    </plurals>
+    <string name="group_categories_auto_join">Нові застосунки з цих категорій додаються автоматично.</string>
+    <string name="group_remove_member">Прибрати %1$s</string>
+    <string name="group_removed_by_you_count">Прибрані тобою · %1$d</string>
+    <string name="group_removed_hide">Сховати</string>
+    <string name="group_removed_show">Показати</string>
+    <string name="group_add_back">Повернути</string>
+    <string name="group_daily_limit_label">Денний ліміт для кожного застосунку</string>
+    <string name="group_daily_limit_custom_title">Свій денний ліміт</string>
+    <string name="group_allowed_during_title">Дозволено під час</string>
+    <string name="group_block_switch_title">Блокувати ці застосунки</string>
+    <string name="group_challenge_change_day_start">Змінити, коли починається твій день</string>
+    <string name="group_challenge_save_reduces_blocking">Зберегти зміни, що послаблюють блокування</string>
+    <string name="group_challenge_delete_group">Видалити цю групу</string>
+
+    <string name="component_a11y_disclosure_title">Як працює Nudge</string>
+    <string name="component_a11y_disclosure_detect">Nudge використовує службу спеціальних можливостей Android, щоб визначати, який застосунок зараз відкрито на екрані.</string>
+    <string name="component_a11y_disclosure_purpose">Завдяки цьому Nudge може показувати дихальні вправи, затримки чи блокування, коли ти відкриваєш застосунки, вибрані тобою для обмеження.</string>
+    <string name="component_a11y_disclosure_reads">Nudge зчитує лише назву застосунку, відкритого на екрані. Він не читає твої повідомлення, натискання клавіш, паролі чи вміст екрана.</string>
+    <string name="component_a11y_disclosure_local">Усі дані залишаються на твоєму пристрої. Nudge не має дозволу на доступ до інтернету й не може нікуди надсилати дані.</string>
+    <string name="component_a11y_disclosure_confirm">Зрозуміло</string>
+    <string name="component_a11y_disclosure_dismiss">Не зараз</string>
+
+    <string name="picker_search_apps_and_groups">Шукати застосунки й групи</string>
+    <string name="picker_search_apps">Шукати застосунки</string>
+    <string name="picker_clear_search">Очистити пошук</string>
+    <string name="picker_groups_header">Групи</string>
+    <string name="picker_apps_header">Застосунки</string>
+    <string name="picker_title_add_apps_or_groups">Додати застосунки або групи</string>
+    <string name="picker_title_add_apps">Додати застосунки</string>
+    <plurals name="picker_title_selected">
+        <item quantity="one">Вибрано: %1$d</item>
+        <item quantity="few">Вибрано: %1$d</item>
+        <item quantity="many">Вибрано: %1$d</item>
+        <item quantity="other">Вибрано: %1$d</item>
+    </plurals>
+    <string name="picker_no_match_apps_and_groups">Немає застосунків чи груп за запитом «%1$s»</string>
+    <string name="picker_no_match_apps">Немає застосунків за запитом «%1$s»</string>
+
+    <string name="component_category_social">Соцмережі й спілкування</string>
+    <string name="component_category_video">Фільми й відео</string>
+    <string name="component_category_game">Ігри</string>
+    <string name="component_category_news">Новини й журнали</string>
+    <string name="component_category_audio">Музика й аудіо</string>
+    <string name="component_category_image">Фото й зображення</string>
+    <string name="component_category_maps">Карти й навігація</string>
+    <string name="component_category_productivity">Продуктивність</string>
+    <string name="component_category_other">Інше</string>
+    <string name="component_category_social_short">Соцмережі</string>
+    <string name="component_category_video_short">Фільми</string>
+    <string name="component_category_news_short">Новини</string>
+    <string name="component_category_audio_short">Музика</string>
+    <string name="component_category_image_short">Фото</string>
+    <string name="component_category_maps_short">Карти</string>
+
+    <string name="component_challenge_title">Суворий режим блокує</string>
+    <string name="component_challenge_unlock">Розблокувати</string>
+    <string name="component_challenge_type_code">Введи код, щоб продовжити:</string>
+    <string name="component_challenge_code_label">Код розблокування</string>
+    <string name="component_challenge_mismatch">Не збігається</string>
+    <string name="component_challenge_cancel">Передумати</string>
+
+    <string name="component_custom_time_value_label">Значення (%1$s)</string>
+    <string name="component_custom_time_unit_minutes">хвилини</string>
+    <string name="component_custom_time_unit_seconds">секунди</string>
+    <string name="component_custom_time_range_error">Введи число від %1$d до %2$d</string>
+    <string name="component_set">Задати</string>
+
+    <string name="component_minutes_suffix">хв</string>
+    <string name="component_minutes_placeholder_off">Вимк.</string>
+    <string name="component_minutes_invalid">Введи 1-%1$d хв або залиш порожнім, щоб вимкнути</string>
+
+    <string name="component_usage_reminder_title">Нагадування про використання</string>
+    <string name="component_usage_reminder_field_label">Нагадати через</string>
+    <string name="component_usage_reminder_field_supporting">Рахує час у застосунку за один раз. Одне нагадування, нічого не закривається.</string>
+    <string name="component_usage_reminder_blocked_warning">Сповіщення для Nudge вимкнено, тож це нагадування до тебе не дійде. Натисни, щоб їх увімкнути.</string>
+    <string name="component_usage_reminder_superseded_hint">Автовихід через %1$d хв спрацює раніше, тож це нагадування не зʼявиться. Постав менше ніж %1$d хв, щоб отримати обидва.</string>
+    <string name="component_usage_reminder_info">Отримай одне спокійне сповіщення, коли проведеш стільки часу в застосунку за один раз. Воно нічого не закриває, а лише повідомляє.\n\nВоно скидається так само, як автовихід: короткий перехід в інший застосунок не перериває сеанс, а справжня перерва (5 хвилин або більше) починає новий. Якщо автовихід за часом задано на такий самий або коротший час, спрацює автовихід, а нагадування буде пропущено.</string>
+    <string name="component_usage_reminder_info_websites">Лише для застосунків: на сайти нижче це не поширюється.</string>
+
+    <string name="component_when_all_time">Постійно</string>
+    <string name="component_when_days_and_times">Дні та час</string>
+    <string name="component_when_add_another_time">Додати ще час</string>
+    <string name="component_when_after_first_unlock">Після першого розблокування</string>
+    <string name="component_when_for">Протягом</string>
+    <string name="component_when_days">Дні</string>
+    <string name="component_when_starts_next_unlock">Почнеться з наступного першого розблокування.</string>
+    <string name="component_when_custom_duration">Своя тривалість</string>
+    <string name="component_when_hours_chip">%1$d год</string>
+    <string name="component_when_new_day_starts_at_time">Новий день починається о %1$s</string>
+    <string name="component_when_new_day_starts_at">Новий день починається о</string>
+
+    <string name="component_how_title">Як</string>
+    <string name="component_when_title">Коли</string>
+    <string name="component_custom_wait_title">Своє очікування</string>
+
+    <string name="component_day_monday">Понеділок</string>
+    <string name="component_day_tuesday">Вівторок</string>
+    <string name="component_day_wednesday">Середа</string>
+    <string name="component_day_thursday">Четвер</string>
+    <string name="component_day_friday">Пʼятниця</string>
+    <string name="component_day_saturday">Субота</string>
+    <string name="component_day_sunday">Неділя</string>
+    <string name="component_day_monday_chip">П</string>
+    <string name="component_day_tuesday_chip">В</string>
+    <string name="component_day_wednesday_chip">С</string>
+    <string name="component_day_thursday_chip">Ч</string>
+    <string name="component_day_friday_chip">П</string>
+    <string name="component_day_saturday_chip">С</string>
+    <string name="component_day_sunday_chip">Н</string>
+    <string name="component_schedule_start_time">Час початку</string>
+    <string name="component_schedule_end_time">Час завершення</string>
+    <string name="component_schedule_remove_this_time">Прибрати цей час</string>
+    <string name="component_schedule_active_days">Активні дні</string>
+
+    <string name="component_mirror_camera_off_note">Камеру вимкнено, тому замість дзеркала показується зворотний відлік.</string>
+    <string name="component_mirror_camera_allow">Дозволити камеру</string>
+    <string name="component_mirror_camera_settings_path">Відкрий Налаштування &gt; Застосунки &gt; Nudge &gt; Дозволи</string>
+
+    <string name="component_info_more">Докладніше</string>
+
+    <string name="redirect_settings_title">Альтернативні застосунки</string>
+    <string name="redirect_apps_summary_none">Немає</string>
+    <string name="redirect_apps_summary_more">%1$s +%2$d</string>
+
+    <string name="redirect_picker_title">Вибери кращі застосунки</string>
+    <string name="redirect_picker_subtitle">До %1$d, на кожному екрані блокування. Один дотик — і ти там замість цього.</string>
+    <string name="redirect_picker_search_placeholder">Шукати застосунки…</string>
+    <string name="redirect_picker_empty">Немає застосунків, які можна запропонувати.</string>
+    <string name="redirect_picker_no_match">Немає застосунків за запитом «%1$s».</string>
+    <string name="redirect_picker_footer">Застосунки, які ти блокуєш, і застосунки зі списку ядерного режиму не пропонуються: там тебе чекало б лише ще одне блокування.</string>
+
+    <string name="redirect_bubble_description_empty">Вибери кращий застосунок, щоб перейти туди замість цього</string>
+    <string name="redirect_bubble_description_target">Перейти в %1$s замість цього</string>
+    <string name="redirect_bubble_click_label_empty">Вибрати застосунок</string>
+    <string name="redirect_bubble_click_label_target">Відкрити %1$s</string>
+    <string name="redirect_bubble_long_click_label">Змінити застосунок</string>
+    <string name="redirect_bubble_empty_title">Вибери кращий застосунок</string>
+    <string name="redirect_bubble_empty_caption">Куди варто піти натомість</string>
+    <string name="redirect_bubble_target_caption">Краще сюди</string>
+
+    <!-- ===================== Onboarding, tour, guide, what is new, settings ===================== -->
+    <string name="tour_pick_apps_title">Вибери застосунки, які тебе затягують</string>
+    <string name="tour_pick_apps_body">На головній сторінці натисни «Активні застосунки» й увімкни ті, які хочеш пригальмувати.</string>
+    <string name="tour_modes_title">Вибери, що стається, коли ти його відкриваєш</string>
+    <string name="tour_modes_body">Натисни на застосунок, щоб це змінити. Кожен застосунок може мати свій режим.</string>
+    <string name="tour_wait_title">Зачекай або піди</string>
+    <string name="tour_wait_body">Коли очікування закінчиться, застосунок відкриється. Вийдеш із нього — і наступного разу знову чекатимеш.</string>
+    <string name="tour_limits_title">Додай ліміт або розклад</string>
+    <string name="tour_limits_body">Дозволь кілька хвилин на день або блокуй лише в певні години.</string>
+    <string name="tour_feeds_title">Блокуй стрічку, а не застосунок</string>
+    <string name="tour_feeds_body">Shorts, Reels і For You у TikTok можна заблокувати, не блокуючи весь застосунок.</string>
+    <string name="tour_pick_my_apps">Вибрати мої застосунки</string>
+
+    <string name="tour_picture_app_maps">Карти</string>
+    <string name="tour_picture_mode_delay">Відлік</string>
+    <string name="tour_picture_mode_hold">Тримай палець</string>
+    <string name="tour_picture_mode_breathing">Спершу подихай</string>
+    <string name="tour_picture_mode_mirror">Глянь на себе</string>
+    <string name="tour_picture_mode_hard_block">Не відкриється</string>
+    <string name="tour_picture_changed_my_mind">Передумати</string>
+    <plurals name="tour_picture_minutes_a_day">
+        <item quantity="one">%1$d хвилина на день</item>
+        <item quantity="few">%1$d хвилини на день</item>
+        <item quantity="many">%1$d хвилин на день</item>
+        <item quantity="other">%1$d хвилини на день</item>
+    </plurals>
+    <string name="tour_picture_left_today">Сьогодні лишилося %1$s</string>
+    <string name="tour_picture_time_range">з %1$s до %2$s</string>
+    <string name="tour_picture_day_mon">П</string>
+    <string name="tour_picture_day_tue">В</string>
+    <string name="tour_picture_day_wed">С</string>
+    <string name="tour_picture_day_thu">Ч</string>
+    <string name="tour_picture_day_fri">П</string>
+    <string name="tour_picture_day_sat">С</string>
+    <string name="tour_picture_day_sun">Н</string>
+    <string name="tour_picture_rest_of_app">Решта застосунку</string>
+    <string name="tour_picture_status_open">Відкрито</string>
+    <string name="tour_picture_status_blocked">Заблоковано</string>
+
+    <string name="guide_title">Як працює Nudge</string>
+    <string name="guide_take_tour">Пройти тур</string>
+    <plurals name="guide_tour_pages">
+        <item quantity="one">Основне на %1$d короткій сторінці</item>
+        <item quantity="few">Основне на %1$d коротких сторінках</item>
+        <item quantity="many">Основне на %1$d коротких сторінках</item>
+        <item quantity="other">Основне на %1$d короткої сторінки</item>
+    </plurals>
+    <string name="guide_topics_heading">Теми</string>
+
+    <string name="guide_topic_block_modes">Режими блокування</string>
+    <string name="guide_block_modes_delay">Зворотний відлік, а потім застосунок відкривається.</string>
+    <string name="guide_block_modes_hold">Тримай палець на екрані весь час очікування. Відпустиш — і все почнеться спочатку.</string>
+    <string name="guide_block_modes_breathing">Дихальна вправа на весь час очікування.</string>
+    <string name="guide_block_modes_mirror">Зворотний відлік на тлі фронтальної камери. Нічого не записується.</string>
+    <string name="guide_block_modes_hard_block">Застосунок не відкривається.</string>
+
+    <string name="guide_topic_after_wait">Після очікування</string>
+    <string name="guide_after_wait_stays_open">Застосунок лишається відкритим, доки ти з нього не вийдеш.</string>
+    <string name="guide_after_wait_home_ends">Вихід на головний екран це завершує. Наступне відкриття знову з очікуванням.</string>
+    <string name="guide_after_wait_short_trips">Перехід в інший застосунок чи блокування телефону — ні, якщо повернешся протягом 2 хвилин.</string>
+    <string name="guide_after_wait_keep_pass_lead">Зберігати доступ при коротких виходах</string>
+    <string name="guide_after_wait_keep_pass">Перемикач у правилі застосунку. Дає ті самі 2 хвилини і для виходів на головний екран.</string>
+
+    <string name="guide_topic_daily_limits">Денні ліміти</string>
+    <string name="guide_daily_limits_minutes">Дай застосунку кілька хвилин на день. Коли вони скінчаться, його буде заблоковано до півночі.</string>
+    <string name="guide_daily_limits_mode_applies">До того його режим блокування все одно діє щоразу, коли ти його відкриваєш.</string>
+    <string name="guide_daily_limits_surfaces">Ліміт на Reels, Shorts чи сайт рахує лише час, який ти проводиш саме там.</string>
+
+    <string name="guide_topic_schedules">Розклади</string>
+    <string name="guide_schedules_days_times_lead">Дні та час</string>
+    <string name="guide_schedules_days_times">Блокуй лише в дні й години, які вибереш. Уночі теж можна.</string>
+    <string name="guide_schedules_add_time_lead">Додати ще час</string>
+    <string name="guide_schedules_add_time">У правилі для групи чи для всіх застосунків можна додати ще до трьох наборів днів і часу. Правило блокує в будь-якому з них.</string>
+    <string name="guide_schedules_first_unlock_lead">Після першого розблокування</string>
+    <string name="guide_schedules_first_unlock">Блокуй на заданий час після першого за день розблокування телефону.</string>
+    <string name="guide_schedules_single_app">Для окремого застосунку розклад у ці години замінює його звичайне налаштування.</string>
+
+    <string name="guide_topic_feeds">Shorts, Reels і стрічки</string>
+    <string name="guide_feeds_open_app">Відкрий YouTube, Instagram чи TikTok у розділі «Керування застосунками».</string>
+    <string name="guide_feeds_feature_rules_lead">Правила для функцій</string>
+    <string name="guide_feeds_feature_rules">Вибери, що стається, коли ти відкриваєш Shorts, Reels чи For You.</string>
+    <string name="guide_feeds_whole_app_lead">Блокувати весь застосунок</string>
+    <string name="guide_feeds_whole_app">Вимкни це, щоб решта застосунку лишалася відкритою.</string>
+
+    <string name="guide_topic_websites">Сайти</string>
+    <string name="guide_websites_web_too_lead">Блокувати і в браузері</string>
+    <string name="guide_websites_web_too">Перемикач у правилі застосунку. Блокує також сайт цього застосунку.</string>
+    <string name="guide_websites_other_sites">Щоб заблокувати будь-який інший сайт, відкрий свій браузер у розділі «Керування застосунками» й додай туди адресу сайту.</string>
+    <string name="guide_websites_restricted_lead">Блокувати сайти з обмеженим доступом</string>
+    <string name="guide_websites_restricted">Перемикач у налаштуваннях, який блокує сайти й пошукові запити для дорослих.</string>
+
+    <string name="guide_topic_several_apps">Кілька застосунків одразу</string>
+    <string name="guide_several_apps_how">У розділі «Керування застосунками» натисни «Заблокувати кілька застосунків».</string>
+    <string name="guide_several_apps_group_lead">Група застосунків</string>
+    <string name="guide_several_apps_group">Одне правило для вибраних застосунків.</string>
+    <string name="guide_several_apps_all_lead">Усі застосунки, крім кількох</string>
+    <string name="guide_several_apps_all">Блокується все, крім дозволених тобою застосунків. Необхідні застосунки завжди лишаються відкритими.</string>
+
+    <string name="guide_topic_daily_pass">Щоденна 2-хвилинна перепустка</string>
+    <string name="guide_daily_pass_button">Кнопка на екрані блокування, яка відкриває застосунок на 2 хвилини.</string>
+    <string name="guide_daily_pass_one_a_day">Ти отримуєш одну раз на 24 години, спільну для всіх застосунків.</string>
+    <string name="guide_daily_pass_turn_off">Якщо вона тобі не потрібна, вимкни її в налаштуваннях.</string>
+
+    <string name="guide_topic_strict_mode">Суворий режим</string>
+    <string name="guide_strict_mode_code">Поки він увімкнений, усе, що послаблює блокування, спершу просить ввести випадковий код: вимкнення Nudge, видалення правила, скорочення очікування.</string>
+    <string name="guide_strict_mode_stricter">Посилення ніколи не потребує коду.</string>
+    <string name="guide_strict_mode_where">Увімкни його в налаштуваннях: «Блокувати мої налаштування».</string>
+
+    <string name="guide_topic_nuke_mode">Ядерний режим</string>
+    <string name="guide_nuke_mode_list">Окремий список застосунків. Поки ядерний режим увімкнено, вони не відкриваються: без очікування, без перепустки.</string>
+    <string name="guide_nuke_mode_key">Вимикається він скануванням QR-коду або штрихкоду. Тримай його десь у незручному місці.</string>
+    <string name="guide_nuke_mode_emergency">Довгий аварійний код, який вводиш вручну, спрацьовує завжди.</string>
+    <string name="guide_nuke_mode_setup">Налаштуй його з картки «Ядерний режим» на головній сторінці.</string>
+
+    <string name="guide_topic_more_tools">Інші інструменти</string>
+    <string name="guide_more_tools_redirect_lead">Альтернативні застосунки</string>
+    <string name="guide_more_tools_redirect">До чотирьох кращих застосунків на відстані одного дотику на кожному екрані блокування. У налаштуваннях.</string>
+    <string name="guide_more_tools_auto_kick_lead">Автовихід</string>
+    <string name="guide_more_tools_auto_kick">Повертає тебе на головний екран після певної кількості гортань чи хвилин. У правилі застосунку.</string>
+    <string name="guide_more_tools_counter_lead">Лічильник взаємодій</string>
+    <string name="guide_more_tools_counter">Показує, скільки Shorts чи Reels прогорнуто. У правилі застосунку.</string>
+    <string name="guide_more_tools_grayscale_lead">Відтінки сірого</string>
+    <string name="guide_more_tools_grayscale">Чорно-білий екран, поки застосунок відкритий. Потрібне одноразове налаштування в налаштуваннях.</string>
+    <string name="guide_more_tools_widgets_lead">Віджети</string>
+    <string name="guide_more_tools_widgets">Цифри за сьогодні, найчастіше блоковані застосунки й перемикач захисту.</string>
+    <string name="guide_more_tools_backup_lead">Резервна копія</string>
+    <string name="guide_more_tools_backup">Збережи правила й історію у файл із налаштувань.</string>
+
+    <string name="whats_new_title">Що нового</string>
+
+    <string name="whats_new_1_37_recap_title">Твій рік у підсумках</string>
+    <string name="whats_new_1_37_recap_detail">Твій рік із Nudge, картка за карткою. На головній сторінці до середини січня і в «Статистиці використання».</string>
+    <string name="whats_new_1_37_feedback_title">Надіслати відгук</string>
+    <string name="whats_new_1_37_feedback_detail">Налаштування → Про застосунок → Надіслати відгук. Поштою або на GitHub.</string>
+
+    <string name="whats_new_1_36_times_title">Кілька проміжків часу в одному правилі</string>
+    <string name="whats_new_1_36_times_detail">Групи й усі застосунки: Дні та час → Додати ще час. Кожен проміжок має свої дні.</string>
+
+    <string name="whats_new_1_35_guide_title">Довідник по Nudge</string>
+    <string name="whats_new_1_35_guide_detail">Налаштування → Як працює Nudge. Короткий тур і пояснення, як діє кожне правило.</string>
+    <string name="whats_new_1_35_whats_new_title">Що нового</string>
+    <string name="whats_new_1_35_whats_new_detail">Ця нотатка після оновлення, яке щось додає. Також у Налаштування → Про застосунок.</string>
+
+    <string name="whats_new_1_34_limits_title">Ліміти рахують лише те, що блокують</string>
+    <string name="whats_new_1_34_limits_detail">Денний ліміт на Reels рахує час у Reels і, коли вичерпається, блокує лише Reels.</string>
+    <string name="whats_new_1_34_reels_title">Правила для Reels не чіпають «Головну» Instagram</string>
+    <string name="whats_new_1_34_reels_detail">Вони закривають вкладку Reels і повноекранний програвач Reels.</string>
+
+    <string name="whats_new_1_33_usage_title">Сьогоднішнє використання на екрані очікування</string>
+    <string name="whats_new_1_33_usage_detail">Зворотний відлік показує, скільки часу ти сьогодні вже в застосунку.</string>
+    <string name="whats_new_1_33_redirect_title">До чотирьох альтернативних застосунків</string>
+    <string name="whats_new_1_33_redirect_detail">Кращі місця, куди можна піти, на відстані одного дотику на кожному екрані блокування.</string>
+    <string name="whats_new_1_33_nuke_title">Довше блокування коду ядерного режиму</string>
+    <string name="whats_new_1_33_nuke_detail">Заблокуй код ядерного режиму на свій термін, до 7 днів.</string>
+
+    <string name="onboarding_get_started">Почати</string>
+    <string name="onboarding_welcome_tagline">Усвідомлене користування застосунками через мʼякі перешкоди</string>
+    <string name="onboarding_welcome_body">Поверни собі контроль над екранним часом за допомогою дихальних вправ, затримок і денних лімітів.</string>
+    <string name="onboarding_permissions_title">Дозволи</string>
+    <string name="onboarding_permissions_intro">Nudge потрібні ці дозволи, щоб працювати. Жодні дані ніколи нікуди не надсилаються — застосунок не має дозволу на доступ до інтернету.</string>
+    <string name="onboarding_permission_accessibility_title">Служба спеціальних можливостей</string>
+    <string name="onboarding_permission_accessibility_body">Визначає, який застосунок відкрито на екрані, щоб Nudge міг запускати твої правила блокування. Також розпізнає екрани всередині застосунків (як-от YouTube Shorts чи Instagram Reels), перевіряючи елементи навігації. Не читає твої повідомлення, натискання клавіш чи вміст екрана.</string>
+    <string name="onboarding_permission_overlay_title">Показ поверх інших застосунків</string>
+    <string name="onboarding_permission_overlay_body">Показує зворотний відлік затримки чи дихальну вправу поверх заблокованих застосунків — саме так Nudge робить паузу перед відкриттям. Цей дозвіл також допомагає Nudge перезапускати захист, якщо Android зупинить його у фоновому режимі. У будь-якому разі, якщо блокування зупинилося, відкриття Nudge завжди його відновлює.</string>
+    <string name="onboarding_permission_usage_title">Доступ до даних про використання</string>
+    <string name="onboarding_permission_usage_body">Відстежує, скільки часу на день ти проводиш у кожному застосунку, щоб застосовувати денні ліміти. Дані про використання зберігаються лише локально на твоєму пристрої.</string>
+    <string name="onboarding_grant_permission">Надати дозвіл</string>
+    <string name="onboarding_ready_title">Усе готово</string>
+    <string name="onboarding_ready_body">Додай застосунки, щоб почати формувати здоровіші звички</string>
+
+    <string name="settings_title">Налаштування</string>
+
+    <string name="settings_section_permissions">Дозволи</string>
+    <string name="settings_permission_accessibility_title">Служба спеціальних можливостей</string>
+    <string name="settings_permission_accessibility_crashed">Увімкнено, але телефон її зупинив — вимкни й знову ввімкни, щоб відновити блокування.</string>
+    <string name="settings_permission_accessibility_desc">Потрібна, щоб визначати відкритий застосунок</string>
+    <string name="settings_permission_overlay_title">Показ поверх інших застосунків</string>
+    <string name="settings_permission_overlay_granted">Показує екрани блокування й допомагає Nudge перезапускати захист, якщо Android зупинить його у фоновому режимі</string>
+    <string name="settings_permission_overlay_off">Вимкнено — Nudge не може показувати екрани блокування, а Android частіше зупинятиме захист, доки ти знову не відкриєш застосунок</string>
+    <string name="settings_permission_usage_title">Доступ до даних про використання</string>
+    <string name="settings_permission_usage_desc">Потрібен, щоб відстежувати використання застосунків</string>
+    <string name="settings_permission_grayscale_title">Дозвіл для відтінків сірого</string>
+    <string name="settings_permission_grayscale_granted">Надано</string>
+    <string name="settings_permission_grayscale_setup">Натисни, щоб побачити інструкцію</string>
+
+    <string name="settings_section_content_filter">Фільтр вмісту</string>
+    <string name="settings_content_filter_title">Блокувати сайти з обмеженим доступом</string>
+    <string name="settings_content_filter_desc">Блокує сайти й пошукові запити для дорослих і відвертого характеру. Працює в підтримуваних браузерах.</string>
+    <string name="settings_strict_keywords_title">Суворий пошук ключових слів</string>
+    <string name="settings_strict_keywords_desc">Також блокує пошукові запити з неоднозначними словами. Може зачепити й безневинні запити; можна додати винятки.</string>
+
+    <string name="settings_section_commitment_lock">Блокування налаштувань</string>
+    <string name="settings_strict_mode_title">Блокувати мої налаштування (суворий режим)</string>
+    <string name="settings_strict_mode_desc">Поки ввімкнено, щоб скасувати будь-який захист — або вимкнути це, — треба ввести код розблокування.</string>
+    <string name="settings_strict_mode_difficulty_easy">Легко</string>
+    <string name="settings_strict_mode_difficulty_medium">Середньо</string>
+    <string name="settings_strict_mode_difficulty_hard">Важко</string>
+    <string name="settings_strict_mode_difficulty_chip">%1$s (%2$d)</string>
+
+    <string name="settings_section_escape_hatch">Запасний вихід</string>
+    <string name="settings_emergency_pass_title">Щоденна 2-хвилинна перепустка</string>
+    <string name="settings_emergency_pass_desc">Дозволяє один 2-хвилинний вихід на день, спільний для всіх заблокованих застосунків.</string>
+    <string name="settings_emergency_pass_desc_strict">Дозволяє один 2-хвилинний вихід на день, спільний для всіх заблокованих застосунків. Щоб увімкнути, треба ввести код розблокування.</string>
+
+    <string name="settings_unlock_prompt_strict_mode">Вимкнути суворий режим</string>
+    <string name="settings_unlock_prompt_emergency_pass">Увімкнути щоденну 2-хвилинну перепустку</string>
+    <string name="settings_unlock_prompt_content_filter">Вимкнути блокування сайтів</string>
+    <string name="settings_unlock_prompt_strict_keywords">Вимкнути суворий пошук ключових слів</string>
+
+    <string name="settings_section_check_ins">Нагадування</string>
+
+    <string name="settings_section_personalize">Персоналізація</string>
+    <string name="settings_edit_messages_title">Змінити повідомлення блокування</string>
+    <string name="settings_edit_messages_desc">Налаштуй мотиваційний текст на екранах блокування й затримки.</string>
+
+    <string name="settings_section_backup">Резервна копія</string>
+    <string name="settings_backup_save_title">Зберегти резервну копію</string>
+    <string name="settings_backup_save_desc">Записати правила, історію й налаштування у файл на цьому пристрої.</string>
+    <string name="settings_backup_share_title">Поділитися резервною копією</string>
+    <string name="settings_backup_share_desc">Надіслати той самий файл в інший застосунок чи на інший пристрій.</string>
+    <string name="settings_backup_import_title">Імпорт резервної копії</string>
+    <string name="settings_backup_import_desc">Відновити з файлу резервної копії. Наявні правила не змінюються.</string>
+
+    <string name="settings_section_about">Про застосунок</string>
+    <string name="settings_about_version_title">Версія</string>
+    <string name="settings_about_version_value">Nudge v%1$s (збірка %2$d)</string>
+    <string name="settings_about_developer_options_enabled">Параметри розробника ввімкнено</string>
+    <string name="settings_about_send_feedback">Надіслати відгук</string>
+    <string name="settings_about_source_code_title">Вихідний код</string>
+    <string name="settings_about_source_code_desc">Відкритий код на GitHub.</string>
+    <string name="settings_about_tip_title">Підтримати розробника</string>
+    <string name="settings_about_tip_desc">Nudge безкоштовний. Якщо він тобі допомагає, пригости мене кавою на Ko-fi.</string>
+    <string name="settings_about_license_title">Ліцензія</string>
+
+    <string name="settings_section_developer_options">Параметри розробника</string>
+    <string name="settings_debug_logging_title">Журнал налагодження</string>
+    <string name="settings_debug_logging_desc">Записувати діагностичні журнали в Logcat</string>
+    <string name="settings_widget_pin_unsupported">Лаунчер не підтримує закріплення</string>
+
+    <string name="settings_grayscale_title">Налаштування відтінків сірого</string>
+    <string name="settings_grayscale_intro">Режим відтінків сірого робить екран телефону чорно-білим, коли відкрито заблоковані застосунки, і вони стають менш привабливими.</string>
+    <string name="settings_grayscale_why">Потрібне одноразове налаштування, бо Android не дозволяє застосункам напряму змінювати параметри екрана.</string>
+    <string name="settings_grayscale_option_wireless">Варіант 1: бездротово (Android 11+, компʼютер не потрібен)</string>
+    <string name="settings_grayscale_wireless_step_1">Відкрий Налаштування &gt; Про телефон &gt; натисни «Номер збірки» 7 разів, щоб увімкнути параметри розробника</string>
+    <string name="settings_grayscale_wireless_step_2">Відкрий Налаштування &gt; Параметри розробника &gt; увімкни «Налагодження через Wi-Fi»</string>
+    <string name="settings_grayscale_wireless_step_3">Натисни «Підключити пристрій за допомогою коду» й запамʼятай код і порт</string>
+    <string name="settings_grayscale_wireless_step_4">Відкрий застосунок-термінал (наприклад, Termux) і виконай команду підключення:</string>
+    <string name="settings_grayscale_pair_hint">Потім введи код, коли його попросять</string>
+    <string name="settings_grayscale_wireless_step_5">Потім виконай цю команду, щоб надати дозвіл:</string>
+    <string name="settings_grayscale_option_computer">Варіант 2: з компʼютером</string>
+    <string name="settings_grayscale_computer_step_1">Встанови ADB на компʼютер (пошукай «install adb» для своєї ОС)</string>
+    <string name="settings_grayscale_computer_step_2">Увімкни налагодження USB на телефоні (Налаштування &gt; Параметри розробника &gt; Налагодження USB)</string>
+    <string name="settings_grayscale_computer_step_3">Підключи телефон через USB</string>
+    <string name="settings_grayscale_computer_step_4">Виконай цю команду на компʼютері:</string>
+    <string name="settings_grayscale_done">Готово! Це налаштування одноразове. Далі відтінки сірого працюватимуть автоматично.</string>
+    <string name="settings_grayscale_granted_title">Дозвіл надано</string>
+    <string name="settings_grayscale_granted_body">Режим відтінків сірого готовий. Вмикай його для окремих застосунків у налаштуваннях правил.</string>
+    <string name="settings_grayscale_not_granted_title">Не надано</string>
+    <string name="settings_grayscale_not_granted_body">Скористайся інструкцією нижче, щоб увімкнути відтінки сірого.</string>
+    <string name="settings_grayscale_step_number">%1$d.</string>
+    <string name="settings_grayscale_copy_command">Скопіювати команду</string>
+    <string name="settings_grayscale_copied">Скопійовано в буфер обміну</string>
+    <string name="settings_grayscale_clip_label">Команда ADB</string>
+
+    <string name="settings_messages_title">Повідомлення блокування</string>
+    <string name="settings_messages_intro">Налаштуй повідомлення, які показуються, коли застосунок заблоковано чи відкладено. Одне повідомлення на рядок — щоразу вибирається випадкове.</string>
+    <string name="settings_messages_delay_title_label">Заголовок затримки</string>
+    <string name="settings_messages_delay_subtitle_label">Підзаголовок затримки</string>
+    <string name="settings_messages_hard_block_label">Повідомлення повного блокування</string>
+    <string name="settings_messages_reset">Скинути до стандартних</string>
+    <string name="settings_messages_field_hint">Одне повідомлення на рядок. Залиш порожнім, щоб використовувати стандартні.</string>
+    <string name="settings_messages_saved">Повідомлення збережено</string>
+
+    <string name="settings_filter_allowlist_title">Дозволені слова й сайти</string>
+    <string name="settings_filter_allowlist_subtitle">Слова тут скасовують збіги суворого пошуку ключових слів і твої заборонені слова. Дозволений сайт пропускає обидві перевірки на цьому сайті.</string>
+    <string name="settings_filter_allowlist_strict_note">Щоб щось додати, треба ввести код розблокування.</string>
+    <string name="settings_filter_allowlist_unlock_prompt">Додати дозволене слово чи сайт</string>
+    <string name="settings_filter_allowlist_empty">Винятків поки немає.</string>
+    <string name="settings_filter_blocklist_title">Заборонені слова й сайти</string>
+    <string name="settings_filter_blocklist_subtitle">Слова й фрази блокують сторінки та пошукові запити, де вони є. Сайт блокує сторінки на ньому та його піддоменах.</string>
+    <string name="settings_filter_blocklist_strict_note">Щоб щось прибрати, треба ввести код розблокування.</string>
+    <string name="settings_filter_blocklist_unlock_prompt">Прибрати заборонене слово чи сайт</string>
+    <string name="settings_filter_blocklist_empty">Поки нічого не заблоковано.</string>
+    <plurals name="settings_filter_entry_invalid">
+        <item quantity="one">Введи слово чи сайт, до %1$d символу.</item>
+        <item quantity="few">Введи слово чи сайт, до %1$d символів.</item>
+        <item quantity="many">Введи слово чи сайт, до %1$d символів.</item>
+        <item quantity="other">Введи слово чи сайт, до %1$d символу.</item>
+    </plurals>
+    <string name="settings_filter_entry_duplicate">Уже є в списку.</string>
+    <string name="settings_filter_list_full">Список заповнено (%1$d). Спершу прибери щось.</string>
+    <string name="settings_filter_field_label">Слово чи сайт</string>
+    <string name="settings_filter_field_placeholder">Слово, фраза чи сайт</string>
+    <string name="settings_filter_remove_entry">Прибрати %1$s</string>
+
+    <string name="settings_phone_nudge_title">Пауза від телефону</string>
+    <plurals name="settings_phone_nudge_subtitle">
+        <item quantity="one">Після %1$d хвилини в телефоні без перерви показувати екран паузи. Рахуються всі застосунки.</item>
+        <item quantity="few">Після %1$d хвилин у телефоні без перерви показувати екран паузи. Рахуються всі застосунки.</item>
+        <item quantity="many">Після %1$d хвилин у телефоні без перерви показувати екран паузи. Рахуються всі застосунки.</item>
+        <item quantity="other">Після %1$d хвилини в телефоні без перерви показувати екран паузи. Рахуються всі застосунки.</item>
+    </plurals>
+    <string name="settings_phone_nudge_threshold_label">Пауза через</string>
+    <string name="settings_phone_nudge_pause_label">Тривалість першої паузи</string>
+    <string name="settings_phone_nudge_seconds">%1$d с</string>
+    <string name="settings_phone_nudge_later_pauses_single">Наступні паузи: %1$d с</string>
+    <string name="settings_phone_nudge_later_pauses">Наступні паузи: %1$d с, %2$d с, далі %3$d с</string>
+    <string name="settings_phone_nudge_expand">Розгорнути</string>
+    <string name="settings_phone_nudge_collapse">Згорнути</string>
+
+    <string name="settings_bounce_title">Бро. Серйозно?</string>
+    <string name="settings_bounce_subtitle">Отримуй нагадування, коли після блокування стрибаєш між застосунками чи заблокованими сайтами.</string>
+    <string name="settings_bounce_blocked_subtitle">Сповіщення для Nudge вимкнено, тож ці нагадування до тебе не дійдуть. Натисни, щоб їх увімкнути.</string>
+
+    <string name="settings_support_no_browser">Не знайдено браузера, щоб відкрити %1$s</string>
+
+    <string name="settings_camera_title">Показувати камеру на екранах блокування</string>
+    <string name="settings_camera_subtitle">Ти бачиш себе замість порожнього екрана. Нічого не записується.</string>
+    <string name="settings_camera_off_note">Камеру вимкнено, тож екрани блокування лишаються звичайними.</string>
+
+    <!-- ===================== Block screens and Nuke mode ===================== -->
+    <string name="overlay_delay_title_1">Подумай хвилинку…</string>
+    <string name="overlay_delay_title_2">Зупинись і подумай</string>
+    <string name="overlay_delay_title_3">Ти справді цього хочеш?</string>
+    <string name="overlay_delay_title_4">Перш ніж гортати…</string>
+    <string name="overlay_delay_title_5">Мить усвідомленості</string>
+    <string name="overlay_delay_subtitle_1">Тобі справді треба відкривати цей застосунок саме зараз?</string>
+    <string name="overlay_delay_subtitle_2">А що було в планах натомість?</string>
+    <string name="overlay_delay_subtitle_3">Чи наблизить це тебе до твоїх цілей?</string>
+    <string name="overlay_delay_subtitle_4">Цю перешкоду тут додано не просто так.</string>
+    <string name="overlay_delay_subtitle_5">Це твоє майбутнє «я» каже тобі дякую.</string>
+    <string name="overlay_hard_block_message_1">Цей застосунок заблоковано на твоє прохання</string>
+    <string name="overlay_hard_block_message_2">Цей застосунок зараз під забороною</string>
+    <string name="overlay_hard_block_message_3">Твоє майбутнє «я» тобі подякує</string>
+    <string name="overlay_hard_block_message_4">Час зайнятися чимось іншим</string>
+    <string name="overlay_hard_block_message_5">Цю межу встановлено не просто так</string>
+
+    <string name="overlay_blocked_icon_description">Заблоковано</string>
+    <string name="overlay_app_blocked_title">Застосунок заблоковано</string>
+    <string name="overlay_go_back">Назад</string>
+    <string name="overlay_go_home">На головний екран</string>
+    <string name="overlay_leave_button">Передумати</string>
+    <string name="overlay_rule_footer">Правило: %1$s</string>
+    <string name="overlay_today_usage">Сьогодні ти вже %2$s в %1$s</string>
+    <string name="overlay_left_today">Сьогодні лишилося %1$s</string>
+    <string name="overlay_left_today_on_surface">Сьогодні в %2$s лишилося %1$s</string>
+    <string name="overlay_limit_reached">Денний ліміт вичерпано</string>
+    <string name="overlay_limit_reached_on_surface">Денний ліміт у %1$s вичерпано</string>
+
+    <string name="overlay_pass_use">Відкрити на 2 хвилини · раз на день</string>
+    <string name="overlay_pass_used">Перепустку використано · наступна через %1$s</string>
+
+    <string name="overlay_allowed_apps_heading">Відкрий дозволений застосунок</string>
+    <string name="overlay_allowed_app_open">Відкрити %1$s</string>
+
+    <string name="overlay_breathe_in">Вдих…</string>
+    <string name="overlay_breathe_out">Видих…</string>
+    <string name="overlay_breathing_remaining">Лишилося %1$d с</string>
+
+    <string name="overlay_mirror_still_want_it">Досі хочеш?</string>
+
+    <plurals name="overlay_hold_description">
+        <item quantity="one">Утримуй, щоб відкрити. Натисни й тримай %1$d секунду. Відпустиш — і все почнеться спочатку.</item>
+        <item quantity="few">Утримуй, щоб відкрити. Натисни й тримай %1$d секунди. Відпустиш — і все почнеться спочатку.</item>
+        <item quantity="many">Утримуй, щоб відкрити. Натисни й тримай %1$d секунд. Відпустиш — і все почнеться спочатку.</item>
+        <item quantity="other">Утримуй, щоб відкрити. Натисни й тримай %1$d секунди. Відпустиш — і все почнеться спочатку.</item>
+    </plurals>
+    <plurals name="overlay_hold_open_action">
+        <item quantity="one">Відкрити через %1$d секунду</item>
+        <item quantity="few">Відкрити через %1$d секунди</item>
+        <item quantity="many">Відкрити через %1$d секунд</item>
+        <item quantity="other">Відкрити через %1$d секунди</item>
+    </plurals>
+    <string name="overlay_hold_keep_holding">ТРИМАЙ ДАЛІ</string>
+    <string name="overlay_hold_label">ТРИМАЙ</string>
+    <string name="overlay_hold_hint">Утримуй, щоб відкрити. Відпустиш — і все почнеться спочатку.</string>
+
+    <string name="overlay_nuke_app_fallback">Цей застосунок</string>
+    <string name="overlay_nuke_title">Ядерний режим.</string>
+    <string name="overlay_nuke_body">%1$s заблоковано, доки ти не вимкнеш ядерний режим. Відскануй код ядерного режиму, щоб його вимкнути.</string>
+
+    <string name="overlay_pip_heading_fallback">Картинка в картинці</string>
+    <string name="overlay_pip_subject_fallback">цього застосунку</string>
+    <string name="overlay_pip_icon_description">Картинка в картинці</string>
+    <string name="overlay_pip_explanation">Вміст із %1$s далі відтворювався в плаваючому вікні «картинка в картинці», тож блокування Nudge не могло його перекрити. Android не дозволяє застосунку вимкнути це за тебе.</string>
+    <string name="overlay_pip_instruction">Вимкни «картинку в картинці» для %1$s, і Nudge зможе блокувати як слід.</string>
+    <string name="overlay_pip_open_settings">Відкрити налаштування «картинки в картинці»</string>
+    <string name="overlay_pip_settings_path">Налаштування &gt; Застосунки &gt; Спеціальний доступ до застосунків &gt; Картинка в картинці</string>
+    <string name="overlay_pip_shown_once">Nudge показує це лише раз для кожного застосунку.</string>
+
+    <plurals name="overlay_phone_nudge_minutes">
+        <item quantity="one">%1$d хвилина.</item>
+        <item quantity="few">%1$d хвилини.</item>
+        <item quantity="many">%1$d хвилин.</item>
+        <item quantity="other">%1$d хвилини.</item>
+    </plurals>
+    <string name="overlay_phone_nudge_question">Що було в планах?</string>
+    <string name="overlay_phone_nudge_done">Досить, на головний екран</string>
+    <string name="overlay_phone_nudge_keep_going">Продовжити</string>
+    <string name="overlay_phone_nudge_keep_going_in">Продовжити через %1$d</string>
+
+    <string name="nuke_screen_title">Ядерний режим</string>
+    <string name="nuke_intro_1">Ядерний режим — це окремий список, незалежний від твоїх правил. Коли він увімкнений, ці застосунки не відкриваються. Взагалі.</string>
+    <string name="nuke_intro_2">Вмикаєш і вимикаєш його, скануючи код, який тримаєш десь у незручному місці.</string>
+    <string name="nuke_intro_3">Код загубився? Є аварійний вихід: ввести 64 символи вручну. Це навмисно дратує.</string>
+    <plurals name="nuke_status_on">
+        <item quantity="one">Ядерний режим увімкнено · %1$d застосунок</item>
+        <item quantity="few">Ядерний режим увімкнено · %1$d застосунки</item>
+        <item quantity="many">Ядерний режим увімкнено · %1$d застосунків</item>
+        <item quantity="other">Ядерний режим увімкнено · %1$d застосунку</item>
+    </plurals>
+    <string name="nuke_status_off">Ядерний режим вимкнено</string>
+    <string name="nuke_scan_to_end">Сканувати, щоб вимкнути</string>
+    <string name="nuke_emergency_end">Аварійно: вимкнути без коду</string>
+    <string name="nuke_active_footnote">Щоб прибрати застосунки чи змінити код, теж потрібен код.</string>
+    <string name="nuke_scan_to_start">Сканувати, щоб увімкнути</string>
+    <string name="nuke_now">Увімкнути зараз</string>
+    <string name="nuke_no_key_message">Спершу привʼяжи код ядерного режиму.</string>
+    <string name="nuke_arm_hint_empty_list">Спершу додай нижче хоча б один застосунок.</string>
+    <string name="nuke_empty_list_message">Спершу додай хоча б один застосунок до списку ядерного режиму.</string>
+    <string name="nuke_list_heading">Застосунки для ядерного режиму</string>
+    <string name="nuke_list_caption">Телефон, повідомлення, годинник, лаунчер, клавіатура й Налаштування ніколи не потрапляють у цей список.</string>
+    <string name="nuke_search_placeholder">Шукати застосунки…</string>
+    <string name="nuke_armed_message">Ядерний режим увімкнено.</string>
+    <string name="nuke_disarmed_message">Ядерний режим вимкнено.</string>
+
+    <string name="nuke_code_title">Твій код ядерного режиму</string>
+    <string name="nuke_key_no_camera">Щоб привʼязати код ядерного режиму, потрібна камера, а на цьому телефоні її немає.</string>
+    <string name="nuke_key_unpaired_body">Спершу привʼяжи код. Залиш його десь у незручному місці: в іншому кінці дому, в машині, у друга.</string>
+    <string name="nuke_create_qr">Створити QR-код</string>
+    <string name="nuke_use_existing_barcode">Використати наявний штрихкод</string>
+    <string name="nuke_key_barcode_hint">Підійде будь-який QR-код чи штрихкод товару. Навіть той, що на пачці пластівців.</string>
+    <string name="nuke_paired_generated">Привʼязано: QR-код ядерного режиму</string>
+    <string name="nuke_paired_existing">Привʼязано: твій власний штрихкод</string>
+    <string name="nuke_paired">Привʼязано</string>
+    <string name="nuke_replace_heading">Замінити</string>
+    <string name="nuke_replace_new_qr">Новий QR-код</string>
+    <string name="nuke_replace_own_barcode">Свій штрихкод</string>
+    <string name="nuke_qr_content_description">Твій QR-код ядерного режиму</string>
+    <string name="nuke_pairing_body">Збережи його, роздрукуй або надішли кудись, куди важко дістатися. Ти скануватимеш його, щоб вмикати й вимикати ядерний режим.</string>
+    <string name="nuke_pairing_save_share">Зберегти або поділитися</string>
+    <string name="nuke_pairing_confirm">Збережено. Сканувати для підтвердження</string>
+    <string name="nuke_pairing_share_title">Збережи свій код ядерного режиму</string>
+    <string name="nuke_paired_message">Привʼязано. Тримай цей код десь у незручному місці.</string>
+    <string name="nuke_code_removed_message">Код ядерного режиму видалено.</string>
+    <string name="nuke_wrong_code_on_screen_message">Це не той код, що на екрані. Відскануй щойно збережений.</string>
+    <string name="nuke_wrong_key">Це не твій код ядерного режиму.</string>
+
+    <string name="nuke_scan_title_end">Відскануй свій код, щоб вимкнути ядерний режим</string>
+    <string name="nuke_scan_title_start">Відскануй свій код, щоб увімкнути ядерний режим</string>
+    <string name="nuke_scan_title_confirm">Відскануй щойно збережений код</string>
+    <string name="nuke_scan_title_pair_existing">Відскануй будь-який QR-код чи штрихкод</string>
+    <string name="nuke_scan_subtitle_end">Вимкнути ядерний режим</string>
+    <string name="nuke_scan_subtitle_start">Увімкнути ядерний режим</string>
+    <string name="nuke_scan_subtitle_confirm">Так ми переконаємося, що він лежить там, де ти його дістанеш</string>
+    <string name="nuke_scan_subtitle_pair_existing">Підійде будь-який наявний штрихкод</string>
+
+    <string name="nuke_switched_to_profile">Перемкнено на «%1$s».</string>
+    <string name="nuke_save_as_profile">Зберегти як профіль</string>
+    <string name="nuke_rename_profile">Перейменувати профіль</string>
+    <string name="nuke_profile_rename">Перейменувати</string>
+    <string name="nuke_profile_update">Оновити</string>
+    <string name="nuke_profile_name_label">Назва</string>
+    <string name="nuke_profile_chip">Профіль %1$s</string>
+    <string name="nuke_profile_chip_in_use">Профіль %1$s, використовується</string>
+    <string name="nuke_profile_delete_title">Видалити «%1$s»?</string>
+    <string name="nuke_profile_while_on_message">Вимкни ядерний режим, щоб перемикати профілі.</string>
+    <string name="nuke_profile_refusal_blank_name">Дай йому назву.</string>
+    <plurals name="nuke_profile_refusal_name_too_long">
+        <item quantity="one">Не більше %1$d символу.</item>
+        <item quantity="few">Не більше %1$d символів.</item>
+        <item quantity="many">Не більше %1$d символів.</item>
+        <item quantity="other">Не більше %1$d символу.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_name_taken">У тебе вже є профіль із такою назвою.</string>
+    <plurals name="nuke_profile_refusal_too_many">
+        <item quantity="one">Можна мати до %1$d профілю.</item>
+        <item quantity="few">Можна мати до %1$d профілів.</item>
+        <item quantity="many">Можна мати до %1$d профілів.</item>
+        <item quantity="other">Можна мати до %1$d профілю.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_not_found">Цього профілю вже немає.</string>
+
+    <string name="nuke_timer_picker_label">Блокувати код на</string>
+    <string name="nuke_timer_picker_description">%1$s: %2$s</string>
+    <string name="nuke_timer_none">Ні</string>
+    <string name="nuke_custom_set">Задати</string>
+    <string name="nuke_custom_hours">Години</string>
+    <string name="nuke_custom_minutes">Хвилини</string>
+    <string name="nuke_custom_bound">До 7 днів</string>
+    <string name="nuke_duration_hours_minutes">%1$d год %2$d хв</string>
+    <string name="nuke_duration_hours_short">%1$d год</string>
+    <plurals name="nuke_duration_days_hours">
+        <item quantity="one">%1$d день %2$d год</item>
+        <item quantity="few">%1$d дні %2$d год</item>
+        <item quantity="many">%1$d днів %2$d год</item>
+        <item quantity="other">%1$d дня %2$d год</item>
+    </plurals>
+    <plurals name="nuke_choice_days_hours_minutes">
+        <item quantity="one">%1$d день %2$d год %3$d хв</item>
+        <item quantity="few">%1$d дні %2$d год %3$d хв</item>
+        <item quantity="many">%1$d днів %2$d год %3$d хв</item>
+        <item quantity="other">%1$d дня %2$d год %3$d хв</item>
+    </plurals>
+    <plurals name="nuke_choice_days_minutes">
+        <item quantity="one">%1$d день %2$d хв</item>
+        <item quantity="few">%1$d дні %2$d хв</item>
+        <item quantity="many">%1$d днів %2$d хв</item>
+        <item quantity="other">%1$d дня %2$d хв</item>
+    </plurals>
+    <string name="nuke_more_minutes">%1$d хв</string>
+    <string name="nuke_more_hours_minutes">%1$d год %2$d хв</string>
+    <plurals name="nuke_more_hours">
+        <item quantity="one">%1$d годину</item>
+        <item quantity="few">%1$d години</item>
+        <item quantity="many">%1$d годин</item>
+        <item quantity="other">%1$d години</item>
+    </plurals>
+    <plurals name="nuke_more_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дні</item>
+        <item quantity="many">%1$d днів</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+    <plurals name="nuke_more_days_hours">
+        <item quantity="one">%1$d день %2$d год</item>
+        <item quantity="few">%1$d дні %2$d год</item>
+        <item quantity="many">%1$d днів %2$d год</item>
+        <item quantity="other">%1$d дня %2$d год</item>
+    </plurals>
+    <string name="nuke_code_locked_refusal">Твій код заблоковано ще на %1$s. Після цього відскануй його знову.</string>
+    <string name="nuke_code_locked_status">Код заблоковано · лишилося %1$s</string>
+
+    <string name="nuke_unlock_title">Ядерний режим увімкнено</string>
+    <string name="nuke_unlock_body">%1$s? Для цього потрібен твій код ядерного режиму. Піди по нього й відскануй тут.</string>
+    <string name="nuke_unlock_body_no_camera">%1$s? Для цього потрібен твій код ядерного режиму, а на цьому телефоні немає камери, щоб його відсканувати. Вихід — аварійний код.</string>
+    <string name="nuke_unlock_use_emergency">Коду немає під рукою? Введи аварійний код</string>
+    <string name="nuke_unlock_scan">Сканувати код</string>
+    <string name="nuke_unlock_scan_title">Відскануй свій код ядерного режиму</string>
+    <string name="nuke_unlock_never_mind">Скасувати</string>
+    <string name="nuke_unlock_emergency_title">Аварійно: вимкнути ядерний режим</string>
+    <string name="nuke_unlock_emergency_prompt">%1$s. Коду немає під рукою? Введи нижче всі символи (%2$d) точно як є. Щоразу код новий.</string>
+    <string name="nuke_unlock_emergency_confirm">Вимкнути</string>
+
+    <string name="nuke_prompt_remove_app">Прибрати цей застосунок зі списку ядерного режиму</string>
+    <string name="nuke_prompt_end">Вимкнути ядерний режим</string>
+    <string name="nuke_prompt_end_without_code">Вимкнути ядерний режим без коду</string>
+    <string name="nuke_prompt_replace_code">Замінити код ядерного режиму</string>
+    <string name="nuke_prompt_remove_code">Видалити код ядерного режиму</string>
+    <string name="nuke_prompt_turn_off_all_blocking">Вимкнути все блокування</string>
+
+    <!-- ===================== Home, stats, year recap, widgets ===================== -->
+    <string name="recap_banner_title">Твої підсумки %1$d року</string>
+
+    <string name="recap_next_card_action">Наступна картка</string>
+    <string name="recap_close_description">Закрити підсумки</string>
+    <string name="recap_tap_to_continue">Натисни, щоб продовжити</string>
+
+    <string name="recap_intro_eyebrow">Підсумки Nudge</string>
+    <string name="recap_intro_headline">Твій рік із Nudge</string>
+    <string name="recap_since">З %1$s</string>
+    <string name="recap_date_day_month">%1$d %2$s</string>
+    <string name="recap_date_weekday_day_month">%1$s, %2$d %3$s</string>
+
+    <string name="recap_total_eyebrow">Цього року</string>
+    <string name="recap_times_nudge_stepped_in">стільки разів втручався Nudge</string>
+    <plurals name="recap_total_days">
+        <item quantity="one">Протягом %1$s дня.</item>
+        <item quantity="few">Протягом %1$s днів.</item>
+        <item quantity="many">Протягом %1$s днів.</item>
+        <item quantity="other">Протягом %1$s дня.</item>
+    </plurals>
+
+    <string name="recap_walk_aways_eyebrow">Хороше</string>
+    <string name="recap_walk_aways_headline">стільки разів тобі вдалося передумати</string>
+    <string name="recap_walk_aways_rate">Це %1$d%% випадків.</string>
+
+    <string name="recap_top_app_eyebrow">Не таке хороше</string>
+    <string name="recap_top_app_lead_in">Найчастіше тебе тягнуло до</string>
+    <string name="recap_top_app_times">Разів: %1$s</string>
+
+    <string name="recap_weak_hour_eyebrow">Твоя слабка година</string>
+    <string name="recap_weak_hour_headline">— тоді ти найчастіше піддаєшся</string>
+
+    <string name="recap_strong_hour_eyebrow">Твоя сильна година</string>
+    <string name="recap_strong_hour_headline">У цю годину ти передумуєш у %1$d%% випадків</string>
+
+    <string name="recap_rough_day_eyebrow">Твій найважчий день</string>
+    <string name="recap_rough_day_note">Буває.</string>
+
+    <string name="recap_months_eyebrow">Місяць за місяцем</string>
+    <string name="recap_months_headline">Скільки разів втручався Nudge</string>
+    <string name="recap_trend_line">Протягом %2$s передумано в %1$d%% випадків, протягом %4$s — у %3$d%%. %5$s</string>
+    <string name="recap_trend_stronger">Дедалі краще.</string>
+    <string name="recap_trend_slip">Був зрив. Січень — новий початок.</string>
+    <string name="recap_trend_steady">Стабільно.</string>
+    <string name="recap_months_chart_description">Стовпчикова діаграма за місяцями.</string>
+
+    <string name="recap_type_eyebrow">Твій тип %1$d року</string>
+    <string name="recap_persona_iron_will_title">Залізна воля</string>
+    <string name="recap_persona_iron_will_line">Здебільшого тобі вдавалося передумати.</string>
+    <string name="recap_persona_night_scroller_title">Нічна сова</string>
+    <string name="recap_persona_night_scroller_line">Найчастіше рука тягнеться до телефона після 22:00.</string>
+    <string name="recap_persona_early_reacher_title">Рання пташка</string>
+    <string name="recap_persona_early_reacher_line">Телефон добирається до тебе раніше за сніданок.</string>
+    <string name="recap_persona_lunch_breaker_title">Обідня перерва</string>
+    <string name="recap_persona_lunch_breaker_line">Найбільше тягне в обідню пору.</string>
+    <string name="recap_persona_one_track_mind_title">Одна пристрасть</string>
+    <string name="recap_persona_one_track_mind_line">Найбільше твоєї уваги забрав один застосунок.</string>
+    <string name="recap_persona_all_day_regular_title">Цілий день на звʼязку</string>
+    <string name="recap_persona_all_day_regular_line">Жодного слабкого місця. Тягне протягом усього дня.</string>
+    <string name="recap_persona_newcomer_title">Усе тільки починається</string>
+    <string name="recap_persona_newcomer_line">Поки замало, щоб щось сказати. Наступний рік покаже.</string>
+
+    <string name="recap_not_enough_eyebrow">Поки замало</string>
+    <plurals name="recap_not_enough_times">
+        <item quantity="one">раз втрутився Nudge</item>
+        <item quantity="few">рази втрутився Nudge</item>
+        <item quantity="many">разів втрутився Nudge</item>
+        <item quantity="other">разу втрутився Nudge</item>
+    </plurals>
+    <string name="recap_not_enough_body">Це замало для підсумків, які варто читати. Не вимикай Nudge — і наступного року вони будуть.</string>
+
+    <string name="recap_end_headline">Таким був твій %1$d.</string>
+    <string name="recap_end_body">До зустрічі наступного року.</string>
+    <string name="recap_end_share">Поділитися підсумками</string>
+    <string name="recap_end_send_feedback">Надіслати відгук</string>
+
+    <string name="recap_hour_am">%1$d дп</string>
+    <string name="recap_hour_pm">%1$d пп</string>
+    <string name="recap_hour_24">%1$02d:00</string>
+    <string name="recap_hours_chart_description">Стовпчикова діаграма за годинами доби. Найбільше о %1$s.</string>
+
+    <string name="recap_share_heading">Мій %1$d з Nudge</string>
+    <string name="recap_share_caption_times">стільки разів втручався Nudge</string>
+    <string name="recap_share_caption_walked_away">випадків мені вдалося передумати</string>
+    <string name="recap_share_caption_top_app">— це тягнуло мене найбільше</string>
+    <string name="recap_share_caption_weak_hour">— моя слабка година</string>
+    <string name="recap_share_tagline">Безкоштовний блокувальник застосунків для Android з відкритим кодом</string>
+    <string name="recap_share_chooser_title">Поділитися підсумками</string>
+    <string name="recap_share_error_save">Не вдалося зберегти зображення підсумків, щоб ним поділитися</string>
+    <string name="recap_share_error_no_app">Немає застосунку, через який можна поділитися</string>
+
+    <string name="home_section_hint">Натисни на плитку, щоб побачити графіки</string>
+    <string name="home_section_all_time">За весь час</string>
+    <string name="home_quick_actions">Швидкі дії</string>
+
+    <string name="home_stat_screen_time">Екранний час</string>
+    <string name="home_stat_active_apps">Активні застосунки</string>
+    <string name="home_stat_blocked">Заблоковано</string>
+    <string name="home_stat_walked_away">Передумано</string>
+
+    <string name="home_tile_see_breakdown">Переглянути деталі</string>
+    <string name="home_tile_tap_to_enable">Натисни, щоб увімкнути</string>
+    <string name="home_tile_manage">Керувати</string>
+    <string name="home_tile_temptation_patterns">Закономірності спокус</string>
+    <string name="home_tile_your_willpower">Твоя сила волі</string>
+
+    <string name="home_nav_manage_apps_title">Керування застосунками</string>
+    <string name="home_nav_manage_apps_subtitle">Правила блокування для кожного застосунку</string>
+    <string name="home_nav_usage_stats_title">Статистика використання</string>
+    <string name="home_nav_usage_stats_subtitle">Подивися, на що йде твій час</string>
+    <string name="home_nav_settings_title">Налаштування</string>
+    <string name="home_nav_settings_subtitle">Дозволи й параметри</string>
+
+    <string name="home_week_open_stats_description">Відкрити статистику використання</string>
+    <string name="home_week_empty">Тут зʼявиться графік екранного часу й втручань, щойно набереться день даних.</string>
+    <string name="home_week_nudges">Втручання</string>
+    <string name="home_week_nudges_counts">%1$d заблоковано · %2$d передумано</string>
+
+    <string name="home_nuke_title_setup">Ядерний режим</string>
+    <string name="home_nuke_subtitle_setup">Створи список, який не обійти</string>
+    <string name="home_nuke_title_on">Ядерний режим увімкнено · %1$s</string>
+    <string name="home_nuke_subtitle_on">Відскануй код, щоб вимкнути</string>
+    <string name="home_nuke_title_off">Ядерний режим вимкнено</string>
+    <string name="home_nuke_subtitle_off_setup">Додай застосунки й привʼяжи код</string>
+    <string name="home_nuke_subtitle_off_ready">Готово: %1$s</string>
+    <plurals name="home_nuke_apps">
+        <item quantity="one">%1$d застосунок</item>
+        <item quantity="few">%1$d застосунки</item>
+        <item quantity="many">%1$d застосунків</item>
+        <item quantity="other">%1$d застосунку</item>
+    </plurals>
+    <string name="home_nuke_description">%1$s. %2$s.</string>
+
+    <string name="home_lock_headline">Заблоковано: %1$s</string>
+
+    <string name="home_turn_off_blocking_prompt">Вимкнути все блокування</string>
+
+    <string name="stats_less_than_a_minute">&lt; 1 хв</string>
+    <string name="stats_last_7_days">Останні 7 днів</string>
+    <string name="stats_title">Статистика використання</string>
+    <string name="stats_screen_time_with_day">Екранний час · %1$s</string>
+    <string name="stats_week_total_with_range">%1$s · %2$s</string>
+    <string name="stats_enable_usage_access">Натисни, щоб надати доступ до даних про використання</string>
+    <string name="stats_previous_day">Попередній день</string>
+    <string name="stats_next_day">Наступний день</string>
+    <string name="stats_back_to_today">Повернутися до сьогодні</string>
+    <string name="stats_entry_willpower_title">Сила волі</string>
+    <string name="stats_entry_willpower_supporting">Як часто ти передумуєш і коли тримаєшся найкраще</string>
+    <string name="stats_entry_temptation_title">Закономірності спокус</string>
+    <string name="stats_entry_temptation_supporting">Які застосунки тягнуть найсильніше й о котрій годині</string>
+    <string name="stats_entry_open">Відкрити %1$s</string>
+    <string name="stats_section_screen_time">Екранний час</string>
+    <string name="stats_section_tap_a_bar">%1$s · натисни на стовпчик, щоб побачити той день</string>
+    <string name="stats_section_nudge_effectiveness">Ефективність Nudge</string>
+    <string name="stats_section_hourly_pattern">Картина за годинами</string>
+    <string name="stats_app_usage_heading">Використання застосунків · %1$s</string>
+    <string name="stats_no_app_usage">Використання застосунків не зафіксовано · %1$s</string>
+    <string name="stats_day_blocked">Заблоковано · %1$s</string>
+    <string name="stats_day_walked_away">Передумано · %1$s</string>
+
+    <string name="app_detail_title">Про застосунок</string>
+    <string name="app_detail_nudge_activity">Активність Nudge</string>
+    <string name="app_detail_blocked_all_time">Заблоковано · за весь час</string>
+    <string name="app_detail_walked_away_all_time">Передумано · за весь час</string>
+    <string name="app_detail_block_mode_breakdown">За режимами блокування</string>
+    <string name="app_detail_all_time">За весь час</string>
+
+    <string name="stats_date_full">%1$s, %3$d %2$s</string>
+    <string name="stats_date_short">%2$d %1$s</string>
+    <string name="stats_date_range">%1$s – %2$s</string>
+
+    <string name="insights_range_7_days">7 днів</string>
+    <string name="insights_range_30_days">30 днів</string>
+    <string name="insights_websites">Сайти</string>
+    <string name="insights_percent">%1$d%%</string>
+    <string name="insights_hour_am">%1$d дп</string>
+    <string name="insights_hour_pm">%1$d пп</string>
+    <string name="insights_mode_hard_block">Повне блокування</string>
+    <string name="insights_mode_delay">Затримка</string>
+    <string name="insights_mode_hold">Утримання</string>
+    <string name="insights_mode_breathing">Дихання</string>
+    <string name="insights_mode_mirror">Дзеркало</string>
+    <string name="insights_mode_other">Інше</string>
+    <string name="insights_week_this">Цей тиж.</string>
+    <string name="insights_week_ago">%1$d тиж. тому</string>
+
+    <string name="willpower_title">Сила волі</string>
+    <plurals name="willpower_hero_walked_away">
+        <item quantity="one">Передумано в %1$d з %2$d випадку</item>
+        <item quantity="few">Передумано в %1$d з %2$d випадків</item>
+        <item quantity="many">Передумано в %1$d з %2$d випадків</item>
+        <item quantity="other">Передумано в %1$d з %2$d випадку</item>
+    </plurals>
+    <string name="willpower_hero_empty">У цей період блокувань ще не було — це чистий аркуш, а не провал.</string>
+    <string name="willpower_reclaimed_title">Повернутий час</string>
+    <string name="willpower_reclaimed_subtitle">Оцінка на основі середньої тривалості сеансу в кожному застосунку.</string>
+    <string name="willpower_reclaimed_empty">Повернутого часу поки немає — тут зʼявляться твої відмови.</string>
+    <string name="willpower_reclaimed_caption">Повернутий час (оцінка)</string>
+    <string name="willpower_reclaimed_default_note">Для деяких застосунків береться типове значення 5 хвилин.</string>
+    <string name="willpower_clock_title">Годинник сили волі</string>
+    <string name="willpower_clock_empty">У цей період відмов ще немає</string>
+    <string name="willpower_readout">%1$s: передумано %2$d з %3$d (%4$s)</string>
+    <string name="willpower_callout_both">Найсильніше о %1$s · найслабше о %2$s</string>
+    <string name="willpower_callout_strongest">Найсильніше о %1$s</string>
+    <string name="willpower_callout_weakest">Найслабше о %1$s</string>
+    <string name="willpower_callout_none">Поки замало даних, щоб побачити картину за годинами.</string>
+    <string name="willpower_leaderboard_title">Рейтинг стійкості</string>
+    <string name="willpower_row_summary">%1$d передумано · %2$d відкрито</string>
+    <string name="willpower_weekly_title">Динаміка за тижнями</string>
+    <plurals name="willpower_trend_up">
+        <item quantity="one">На %1$d пункт вище, ніж минулого тижня</item>
+        <item quantity="few">На %1$d пункти вище, ніж минулого тижня</item>
+        <item quantity="many">На %1$d пунктів вище, ніж минулого тижня</item>
+        <item quantity="other">На %1$d пункту вище, ніж минулого тижня</item>
+    </plurals>
+    <plurals name="willpower_trend_down">
+        <item quantity="one">На %1$d пункт нижче, ніж минулого тижня</item>
+        <item quantity="few">На %1$d пункти нижче, ніж минулого тижня</item>
+        <item quantity="many">На %1$d пунктів нижче, ніж минулого тижня</item>
+        <item quantity="other">На %1$d пункту нижче, ніж минулого тижня</item>
+    </plurals>
+    <string name="willpower_trend_level">Так само, як минулого тижня</string>
+    <string name="willpower_trend_switch">Перемкнися на 30 днів, щоб побачити динаміку за тижнями.</string>
+
+    <string name="interventions_title">Втручання</string>
+    <string name="interventions_hero_today">Сьогодні</string>
+    <string name="interventions_hero_all_time">За весь час</string>
+    <string name="interventions_clock_title">Годинник спокус</string>
+    <string name="interventions_clock_subtitle">Коли ти найчастіше натрапляєш на блокування</string>
+    <string name="interventions_danger_hour">Твоя небезпечна година — %1$s</string>
+    <string name="interventions_weekday_title">День тижня</string>
+    <string name="interventions_weekday_subtitle">Які дні найбільше випробовують твою силу волі</string>
+    <string name="interventions_toughest_day">Найважчий день: %1$s</string>
+    <string name="interventions_top_apps_title">Найчастіше блоковані застосунки</string>
+    <string name="interventions_top_apps_subtitle">Які застосунки викликають найбільше втручань і яких саме</string>
+    <string name="interventions_fingerprint_title">Відбиток спокус</string>
+    <string name="interventions_fingerprint_subtitle">Темніше — більше блокувань о цій годині.</string>
+    <plurals name="interventions_blocks_readout">
+        <item quantity="one">%1$s: %2$d блокування</item>
+        <item quantity="few">%1$s: %2$d блокування</item>
+        <item quantity="many">%1$s: %2$d блокувань</item>
+        <item quantity="other">%1$s: %2$d блокування</item>
+    </plurals>
+    <string name="interventions_mode_count">%1$s %2$d</string>
+
+    <string name="chart_no_nudges_yet">Втручань поки немає</string>
+    <string name="chart_no_usage_today">Сьогодні використання не зафіксовано</string>
+    <string name="chart_no_data_this_week">Немає даних за цей тиждень</string>
+    <string name="chart_no_data_period">Немає даних за цей період</string>
+    <string name="chart_no_blocks_period">У цей період блокувань ще не було</string>
+    <string name="chart_legend_blocked">Заблоковано</string>
+    <string name="chart_legend_walked_away">Передумано</string>
+    <string name="chart_day_summary">%1$s: заблоковано %2$d, передумано %3$d</string>
+    <string name="chart_day_duration">%1$s %2$s</string>
+    <string name="chart_hour_duration">%1$s: %2$s</string>
+    <string name="chart_walked_away">передумано</string>
+    <string name="chart_streak_description">Серія</string>
+    <plurals name="chart_streak_days">
+        <item quantity="one">" день поспіль"</item>
+        <item quantity="few">" дні поспіль"</item>
+        <item quantity="many">" днів поспіль"</item>
+        <item quantity="other">" дня поспіль"</item>
+    </plurals>
+</resources>
