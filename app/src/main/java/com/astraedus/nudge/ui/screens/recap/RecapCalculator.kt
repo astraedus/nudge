@@ -65,7 +65,7 @@ class RecapCalculator @Inject constructor() {
         val hours = hourly.mapIndexed { hour, t -> RecapHour(hour, t.attempts, t.walkAways) }
         val weakHour = hours.filter { it.wentThrough > 0 }
             .maxWithOrNull(compareBy<RecapHour> { it.wentThrough }.thenByDescending { it.hour })
-        val strongHour = strongHour(hours, weakHour)
+        val strongHour = strongHour(hours, weakHour, InsightsCalculator.ratio(walkAways, attempts))
 
         val months = monthly.mapIndexed { i, t -> RecapMonth(i + 1, t.attempts, t.walkAways) }
         val firstActive = months.indexOfFirst { it.attempts > 0 }
@@ -95,12 +95,18 @@ class RecapCalculator @Inject constructor() {
 
     /**
      * The hour the user walks away most reliably: the best rate among hours with enough block
-     * screens to mean something. The weak hour is left out when there is another choice, so the
+     * screens to mean something. The weak hour is never it, so the
      * two cards do not name the same hour (the busiest hour often leads both counts).
+     *
+     * It must also beat the user's own rate for the year. Without that, someone with two active
+     * hours was told their "strong hour" was one where they walk away 11% of the time, against
+     * 17% overall (found on the bench phone, 1.37.0 device walk). No such hour: no card.
      */
-    private fun strongHour(hours: List<RecapHour>, weakHour: RecapHour?): RecapHour? {
-        val qualifying = hours.filter { it.attempts >= MIN_HOUR_SAMPLE && it.walkAways > 0 }
-        val pool = qualifying.filter { it.hour != weakHour?.hour }.ifEmpty { qualifying }
+    private fun strongHour(hours: List<RecapHour>, weakHour: RecapHour?, overallRate: Float): RecapHour? {
+        val qualifying = hours.filter {
+            it.attempts >= MIN_HOUR_SAMPLE && it.walkAways > 0 && it.rate > overallRate
+        }
+        val pool = qualifying.filter { it.hour != weakHour?.hour }
         return pool.maxWithOrNull(
             compareBy<RecapHour> { it.rate }.thenBy { it.walkAways }.thenByDescending { it.hour }
         )
