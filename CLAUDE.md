@@ -88,6 +88,16 @@ Explanation only: none of it reads or writes a rule or a setting other than its 
 - The setup walks (`scripts/emulator-smoke.sh`, `.maestro/nudge-setup.yaml`) wait for the tour's first title and tap "Skip".
 - `ui/whatsnew/WhatsNew.kt`: one `ReleaseNote` per release that adds something (see `docs/releasing.md`). Shown once on Home via `NudgePreferences.whatsNewSeenAfterSetup` (null until setup is done, so a new install never sees it; setup stamps the running build). Tour pictures clear their semantics so no script or screen reader finds their mock text.
 
+## Year recap and Send feedback (1.37.0)
+
+Both are read-only extras: neither writes a rule, a setting or a row.
+
+- `ui/screens/recap/`: `RecapCalculator` (pure; rows classified by `InsightsCalculator.classify`, so a number cannot disagree with Willpower), `RecapPages` (which cards a person gets and **every sentence on them**; change copy there), `RecapScreen` (Compose animation + `Canvas` only: **no animation library and no image assets, keep it that way**, the APK must not grow), `RecapShare` (1080 x 1350 bitmap drawn with `android.graphics`, shared through the existing FileProvider), `RecapBanner` + `RecapSeason` (Home shows the banner 1 Dec to 15 Jan, by date, with no preference key; Usage Stats shows it all year).
+- The window is the calendar year in the phone's zone; opened in January it is the year that just ended. Under 20 block screens the recap is the short "not enough yet" version with no share.
+- No screen-time or "time saved" figure: `surface_usage` keeps 35 days, and an estimate would be an invented number.
+- `ui/feedback/`: `Feedback` builds a `mailto:` and a GitHub new-issue link; `FeedbackSheet` hands one to the mail app or browser. Nudge still has no internet permission. Entry points: Settings → About → Send feedback, and the recap's last card.
+- Look at the cards without a device: `./gradlew :app:recordPaparazziDebug --tests '*ReadmeShots*' --max-workers=2` writes `app/build/readme-shots/recap*.png`.
+
 ## Block modes
 
 - `HARD_BLOCK` — cannot open the app at all

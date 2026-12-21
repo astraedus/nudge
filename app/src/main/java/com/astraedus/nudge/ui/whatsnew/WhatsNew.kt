@@ -27,6 +27,20 @@ object WhatsNew {
     /** Newest first. */
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote(
+            versionCode = 95,
+            versionName = "1.37.0",
+            items = listOf(
+                WhatsNewItem(
+                    "Your year recap",
+                    "Your year with Nudge, card by card. On Home until mid-January, and in Usage Stats."
+                ),
+                WhatsNewItem(
+                    "Send feedback",
+                    "Settings → About → Send feedback. By email or on GitHub."
+                )
+            )
+        ),
+        ReleaseNote(
             versionCode = 93,
             versionName = "1.36.0",
             items = listOf(

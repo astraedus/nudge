@@ -3,6 +3,9 @@ package com.astraedus.nudge.ui.screens.home
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
+import com.astraedus.nudge.ui.screens.recap.RecapBanner
+import com.astraedus.nudge.ui.screens.recap.RecapSeason
+import java.time.ZoneId
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -65,7 +69,8 @@ fun HomeScreen(
     onNavigateToInterventions: () -> Unit = {},
     onNavigateToAppDetail: (String) -> Unit = {},
     onNavigateToNuke: () -> Unit = {},
-    onOpenAllAppsRule: (Long) -> Unit = {}
+    onOpenAllAppsRule: (Long) -> Unit = {},
+    onOpenRecap: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val challenge by viewModel.challenge.collectAsStateWithLifecycle()
@@ -100,7 +105,9 @@ fun HomeScreen(
         onNavigateToInterventions = onNavigateToInterventions,
         onNavigateToAppDetail = onNavigateToAppDetail,
         onNavigateToNuke = onNavigateToNuke,
-        onOpenAllAppsRule = onOpenAllAppsRule
+        onOpenAllAppsRule = onOpenAllAppsRule,
+        recapYear = remember { RecapSeason.yearOnHome(System.currentTimeMillis(), ZoneId.systemDefault()) },
+        onOpenRecap = onOpenRecap
     )
 }
 
@@ -122,7 +129,10 @@ fun HomeContent(
     onNavigateToInterventions: () -> Unit,
     onNavigateToAppDetail: (String) -> Unit,
     onNavigateToNuke: () -> Unit,
-    onOpenAllAppsRule: (Long) -> Unit
+    onOpenAllAppsRule: (Long) -> Unit,
+    /** The year to offer a recap for, or null out of season ([RecapSeason]). */
+    recapYear: Int? = null,
+    onOpenRecap: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -160,6 +170,8 @@ fun HomeContent(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Spacer(Modifier.height(8.dp))
+
+            if (recapYear != null) RecapBanner(year = recapYear, onClick = onOpenRecap)
 
             Row(
                 modifier = Modifier.fillMaxWidth(),

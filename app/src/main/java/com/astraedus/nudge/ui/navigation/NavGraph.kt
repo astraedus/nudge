@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.navigation
 
+import com.astraedus.nudge.ui.screens.recap.RecapScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,6 +69,9 @@ sealed class Screen(val route: String) {
         fun createRoute(packageName: String) = "app_detail/$packageName"
     }
     data object Nuke : Screen("nuke")
+
+    /** The year recap: opened from Home around New Year and from Usage Stats at any time. */
+    data object Recap : Screen("recap")
 
     /** The group editor (spec 3.3). No id, or an id of 0 or less, opens a new group. */
     data object GroupEditor : Screen("group_editor?groupId={groupId}") {
@@ -174,7 +178,8 @@ fun NudgeNavGraph(
                 onNavigateToNuke = { navController.navigate(Screen.Nuke.route) },
                 onOpenAllAppsRule = { ruleId ->
                     navController.navigate(Screen.AllAppsEditor.createRoute(ruleId))
-                }
+                },
+                onOpenRecap = { navController.navigate(Screen.Recap.route) { launchSingleTop = true } }
             )
 
             // After an update that has a note, once. Only here, so it never opens over setup or
@@ -313,8 +318,13 @@ fun NudgeNavGraph(
                     navController.navigate(Screen.AppDetail.createRoute(pkg))
                 },
                 onNavigateToWillpower = { navController.navigate(Screen.Willpower.route) },
-                onNavigateToInterventions = { navController.navigate(Screen.Interventions.route) }
+                onNavigateToInterventions = { navController.navigate(Screen.Interventions.route) },
+                onOpenRecap = { navController.navigate(Screen.Recap.route) { launchSingleTop = true } }
             )
+        }
+
+        composable(Screen.Recap.route) {
+            RecapScreen(onNavigateBack = { navController.popBackStack() })
         }
 
         composable(

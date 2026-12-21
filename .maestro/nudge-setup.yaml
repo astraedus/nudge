@@ -110,7 +110,7 @@ appId: dev.astraedus.nudge
     times: 7
     commands:
       - tapOn: "Version"
-# The Developer Options section is APPENDED below "Source Code & Feedback" and "License",
+# The Developer Options section is APPENDED below "Source code" and "License",
 # i.e. off-screen at the moment it appears — `assertVisible` on it fails on a screen where
 # the taps worked perfectly. Scroll to the row we actually need.
 - scrollUntilVisible:
