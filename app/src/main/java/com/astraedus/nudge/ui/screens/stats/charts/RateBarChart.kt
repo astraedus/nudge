@@ -25,6 +25,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -155,6 +156,12 @@ fun RateBarChart(
                     color = onSurfaceVariant,
                     fontSize = 9.sp,
                     textAlign = TextAlign.Center,
+                    // A cell is one bar wide (about 12dp of 24), narrower than any hour label.
+                    // Only every sixth cell has one, so it runs over its empty neighbours on
+                    // one line instead of breaking mid-word ("12" / ":0" / "0").
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Visible,
                     modifier = Modifier.weight(1f)
                 )
             }

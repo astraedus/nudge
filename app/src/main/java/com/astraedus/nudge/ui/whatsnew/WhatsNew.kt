@@ -35,6 +35,16 @@ object WhatsNew {
     /** Newest first. */
     val releases: List<ReleaseNote> = listOf(
         ReleaseNote(
+            versionCode = 96,
+            versionName = "1.38.0",
+            items = listOf(
+                WhatsNewItem(
+                    R.string.whats_new_1_38_languages_title,
+                    R.string.whats_new_1_38_languages_detail
+                )
+            )
+        ),
+        ReleaseNote(
             versionCode = 95,
             versionName = "1.37.0",
             items = listOf(

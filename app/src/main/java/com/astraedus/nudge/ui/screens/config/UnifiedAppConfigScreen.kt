@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -55,6 +57,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.astraedus.nudge.R
@@ -699,7 +702,11 @@ fun UnifiedAppConfigScreen(
                     stringResource(R.string.config_schedule_kind_days_times) to false,
                     stringResource(R.string.config_schedule_kind_first_unlock) to true
                 )
-                SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                // Both halves share the taller one's height: a long label ("Nach dem ersten
+                // Entsperren") wraps to two lines, and without this its half outgrew the other.
+                SingleChoiceSegmentedButtonRow(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)
+                ) {
                     scheduleKinds.forEachIndexed { index, (label, isFirstUnlock) ->
                         SegmentedButton(
                             selected = state.scheduledOverrideFirstUnlock == isFirstUnlock,
@@ -707,9 +714,10 @@ fun UnifiedAppConfigScreen(
                             shape = SegmentedButtonDefaults.itemShape(
                                 index = index,
                                 count = scheduleKinds.size
-                            )
+                            ),
+                            modifier = Modifier.fillMaxHeight()
                         ) {
-                            Text(label)
+                            Text(label, textAlign = TextAlign.Center)
                         }
                     }
                 }

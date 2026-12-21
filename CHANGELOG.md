@@ -4,6 +4,23 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-21
+
+### Added
+- **Six more languages: German, French, Spanish, Brazilian Portuguese, Russian and Ukrainian.** Nudge follows the phone's language, and Android 13+ offers a per-app choice under Settings → Apps → Nudge → Language. There is no in-app language picker. The Play / F-Droid listing is translated too (`fastlane/metadata/android/{de-DE,fr-FR,es-ES,pt-BR,ru-RU,uk}/`).
+- A "What's new" note for this release.
+
+### Fixed
+- Plural slips in English: "1 seconds", "1 minutes", "1 blocks", "All 1 entries were invalid" and similar now read correctly.
+- The block screen showed stored feature keys in a rule name ("REELS, SHORTS - Delay", "TIKTOK_FEED - Delay"); it now shows "Reels, Shorts - Delay" and "Feed - Delay".
+- TalkBack read "blocked by Nudge" twice on a covered tab.
+
+### Internal
+- Every user-visible word (1,123 strings, 53 plurals) moved out of Kotlin into `res/values/strings.xml`. Pure code returns `domain/text/UiText` and the UI edge resolves it; tests read the real English through `testing/EnglishStrings`. Rules: CLAUDE.md, "Adding or changing a string".
+- `tools/i18n/check_strings.py` (placeholders, plural forms, escaping, `R.string` references; runs in CI before Gradle) and `find_hardcoded_copy.py`.
+- Chart hour labels take both the 12-hour and the 0-23 hour so a translation can use the 24-hour clock; English is unchanged.
+- Lint `MissingTranslation` is a warning, so a contributor can add an English string; a missing translation shows English.
+
 ## [1.37.0] - 2026-12-21
 
 ### Added

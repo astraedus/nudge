@@ -775,6 +775,8 @@
     <string name="guide_more_tools_backup_lead">Backup</string>
     <string name="guide_more_tools_backup">Salve suas regras e seu histórico em um arquivo pelas Configurações.</string>
     <string name="whats_new_title">Novidades</string>
+    <string name="whats_new_1_38_languages_title">Nudge em português</string>
+    <string name="whats_new_1_38_languages_detail">O Nudge agora segue o idioma do seu celular. Também em espanhol, francês e mais.</string>
     <string name="whats_new_1_37_recap_title">Sua retrospectiva do ano</string>
     <string name="whats_new_1_37_recap_detail">Seu ano com o Nudge, card por card. Na tela inicial até meados de janeiro, e em Estatísticas de uso.</string>
     <string name="whats_new_1_37_feedback_title">Enviar feedback</string>

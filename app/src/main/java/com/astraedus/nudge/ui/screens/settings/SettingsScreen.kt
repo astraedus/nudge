@@ -13,6 +13,7 @@ import android.os.Looper
 import android.provider.Settings
 import android.widget.Toast
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -441,8 +442,12 @@ fun SettingsScreen(
 
             // Difficulty selector. Changing difficulty is not a weakening action (it doesn't undo
             // any block), so it's editable freely even while Strict Mode is on.
+            // Scrolls sideways when three chips are wider than the screen (longer languages),
+            // instead of squeezing the last one onto two lines.
             Row(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 StrictModeDifficultyChip(

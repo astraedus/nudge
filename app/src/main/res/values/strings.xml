@@ -991,7 +991,7 @@
     <string name="component_day_friday">Friday</string>
     <string name="component_day_saturday">Saturday</string>
     <string name="component_day_sunday">Sunday</string>
-    <!-- Single-letter day chips: the first letter of the day name. Two days may share a letter. -->
+    <!-- Day chips, seven on one row: one letter in English. Use the two-letter form (Mo, Пн) when single letters would repeat in your language; three letters do not fit. -->
     <string name="component_day_monday_chip">M</string>
     <string name="component_day_tuesday_chip">T</string>
     <string name="component_day_wednesday_chip">W</string>
@@ -1230,6 +1230,10 @@
     <!-- Title of the sheet and of the Settings row that opens it. -->
     <string name="whats_new_title">What\'s new</string>
 
+    <!-- Release 1.38.0 -->
+    <string name="whats_new_1_38_languages_title">Nudge in six more languages</string>
+    <!-- Each translation names ITS OWN language in the title ("Nudge auf Deutsch") and says the app now follows the phone's language. -->
+    <string name="whats_new_1_38_languages_detail">German, French, Spanish, Portuguese, Russian and Ukrainian. Follows your phone\'s language.</string>
     <!-- Release 1.37.0 -->
     <string name="whats_new_1_37_recap_title">Your year recap</string>
     <!-- "Usage Stats" is a screen name; translate it the same way as that screen. -->
