@@ -1258,7 +1258,7 @@
 
     <string name="recap_months_eyebrow">Mois par mois</string>
     <string name="recap_months_headline">Interventions de Nudge</string>
-    <string name="recap_trend_line">Taux de renoncement : %1$d %% en %2$s et %3$d %% en %4$s. %5$s</string>
+    <string name="recap_trend_line">Tu as renoncé %1$d %% du temps en %2$s et %3$d %% en %4$s. %5$s</string>
     <string name="recap_trend_stronger">Tu progresses.</string>
     <string name="recap_trend_slip">Un faux pas. Janvier, c’est un nouveau départ.</string>
     <string name="recap_trend_steady">Tu tiens bon.</string>
@@ -1391,8 +1391,8 @@
     <string name="insights_range_30_days">30 jours</string>
     <string name="insights_websites">Sites web</string>
     <string name="insights_percent">%1$d %%</string>
-    <string name="insights_hour_am">%1$d AM</string>
-    <string name="insights_hour_pm">%1$d PM</string>
+    <string name="insights_hour_am">%2$d h</string>
+    <string name="insights_hour_pm">%2$d h</string>
     <string name="insights_mode_hard_block">Blocage total</string>
     <string name="insights_mode_delay">Délai</string>
     <string name="insights_mode_hold">Maintenir</string>
