@@ -32,15 +32,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.AppListItem
 import com.astraedus.nudge.ui.components.StrictModeChallengeHost
 import com.astraedus.nudge.ui.components.TonalIcon
 import com.astraedus.nudge.ui.components.rule.AllAppsIcon
 import com.astraedus.nudge.ui.components.rule.AllAppsRuleItem
 import com.astraedus.nudge.ui.screens.allapps.AllTheTimeConfirmDialog
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * Manage Apps, the one list of rules (spec 3.2): the All apps rules, the user's groups (a group is
@@ -138,10 +141,10 @@ fun AppListContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Manage Apps") },
+                title = { Text(stringResource(R.string.apps_screen_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -158,7 +161,7 @@ fun AppListContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text("Search apps and groups") },
+                placeholder = { Text(stringResource(R.string.apps_search_hint)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 singleLine = true
             )
@@ -183,13 +186,13 @@ fun AppListContent(
                             onOpenGroup = onOpenGroup,
                             onBlockSeveral = onBlockSeveral
                         )
-                        is ManageAppsRow.Header -> ListSubheader(row.title)
+                        is ManageAppsRow.Header -> ListSubheader(stringResource(row.title))
                         is ManageAppsRow.App -> {
                             val app = row.app
                             AppListItem(
                                 appName = app.appInfo.appName,
                                 icon = app.appInfo.icon,
-                                supportingText = app.supportingText,
+                                supportingText = app.supportingText?.asString(),
                                 modifier = Modifier.clickable { onNavigateToAppConfig(app.packageName) },
                                 trailingContent = {
                                     Switch(
@@ -204,7 +207,7 @@ fun AppListContent(
                 // No group and no app matched: say so, rather than showing a blank list.
                 if (searching && state.sections.nothingMatches) item(key = "no_matches") {
                     Text(
-                        "No apps or groups match \"${state.searchQuery.trim()}\"",
+                        stringResource(R.string.apps_no_matches, state.searchQuery.trim()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp)
@@ -232,15 +235,15 @@ private fun TopSection(
     onBlockSeveral: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        if (allApps.isNotEmpty()) ListSubheader("All apps")
+        if (allApps.isNotEmpty()) ListSubheader(stringResource(R.string.apps_heading_all_apps))
         allApps.forEach { rule ->
             key(rule.ruleId) {
                 ListItem(
                     headlineContent = {
-                        Text(rule.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(rule.title.asString(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
                     supportingContent = {
-                        Text(rule.summary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(rule.summary.asString(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     },
                     leadingContent = { TonalIcon(AllAppsIcon) },
                     trailingContent = {
@@ -253,15 +256,15 @@ private fun TopSection(
                 )
             }
         }
-        if (groups.isNotEmpty()) ListSubheader("Groups")
+        if (groups.isNotEmpty()) ListSubheader(stringResource(R.string.apps_heading_groups))
         groups.forEach { group ->
             key(group.groupId) {
                 ListItem(
                     headlineContent = {
-                        Text(group.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(group.title.asString(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     },
                     supportingContent = {
-                        Text(group.summary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(group.summary.asString(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                     },
                     leadingContent = { TonalIcon(Icons.Default.Folder) },
                     trailingContent = {
@@ -277,7 +280,7 @@ private fun TopSection(
         if (showNewGroup) {
             ListItem(
                 headlineContent = {
-                    Text("Block several apps", color = MaterialTheme.colorScheme.primary)
+                    Text(stringResource(R.string.apps_block_several), color = MaterialTheme.colorScheme.primary)
                 },
                 leadingContent = { TonalIcon(Icons.Default.Add, primary = true) },
                 modifier = Modifier.clickable(onClick = onBlockSeveral)

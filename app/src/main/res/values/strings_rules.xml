@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Rule summary lines (RuleSummary: one line describing a rule, shown on lists) ===== -->
+    <!-- Short weekday names used in a schedule summary, e.g. "Mon–Fri 9:00–17:00" -->
+    <string name="rule_day_short_mon">Mon</string>
+    <string name="rule_day_short_tue">Tue</string>
+    <string name="rule_day_short_wed">Wed</string>
+    <string name="rule_day_short_thu">Thu</string>
+    <string name="rule_day_short_fri">Fri</string>
+    <string name="rule_day_short_sat">Sat</string>
+    <string name="rule_day_short_sun">Sun</string>
+    <!-- A run of three or more days: %1$s first day, %2$s last day, e.g. "Mon–Fri" -->
+    <string name="rule_summary_day_range">%1$s–%2$s</string>
+    <!-- A start and end clock time: %1$s start, %2$s end, e.g. "9:00–17:00" -->
+    <string name="rule_summary_time_range">%1$s–%2$s</string>
+    <!-- Days then times: %1$s days (e.g. "Mon–Fri"), %2$s times (e.g. "9:00–17:00") -->
+    <string name="rule_summary_days_times">%1$s %2$s</string>
+    <!-- Times with no days, so every day: %1$s times, e.g. "22:00–6:00" -->
+    <string name="rule_summary_every_day">Every day %1$s</string>
+    <!-- A rule's mode followed by its schedule: %1$s the mode or limit (e.g. "Hard Block"), %2$s the schedule (e.g. "Sat, Sun") -->
+    <string name="rule_summary_with_schedule">%1$s %2$s</string>
+    <!-- An in-app feature rule: %1$s feature name (e.g. "Reels"), %2$s mode (e.g. "Hard Block") -->
+    <string name="rule_summary_feature_mode">%1$s: %2$s</string>
+    <!-- Daily limit in minutes, shown compactly: %1$d minutes -->
+    <string name="rule_summary_daily_limit">%1$dmin limit</string>
+    <string name="rule_summary_configured">Configured</string>
+    <string name="rule_summary_not_blocked">Not blocked</string>
+    <!-- Block modes with a wait: %1$d seconds -->
+    <string name="rule_summary_delay">Delay %1$ds</string>
+    <string name="rule_summary_hold">Hold %1$ds</string>
+    <string name="rule_summary_breathing">Breathing %1$ds</string>
+    <string name="rule_summary_mirror">Mirror %1$ds</string>
+    <!-- %1$s the clock time the current block ends, e.g. "8:42 AM" -->
+    <string name="rule_summary_until">Until %1$s</string>
+    <!-- Length of a first-unlock window: whole hours (e.g. "4 h") and minutes (e.g. "30min") -->
+    <string name="rule_summary_duration_hours">%1$d h</string>
+    <string name="rule_summary_duration_minutes">%1$dmin</string>
+    <!-- First-unlock rule: %1$s length (e.g. "30min"), %2$s days (e.g. "Mon–Fri") -->
+    <string name="rule_summary_first_unlock">%1$s after first unlock</string>
+    <string name="rule_summary_first_unlock_on">%1$s after first unlock on %2$s</string>
+    <!-- Second line of an app covered by groups: %1$s the group names, e.g. "Social, Work" -->
+    <string name="rule_summary_in_groups">In %1$s</string>
+    <!-- Used for three or more groups: %1$d how many -->
+    <plurals name="rule_summary_in_many_groups">
+        <item quantity="one">In %1$d group</item>
+        <item quantity="other">In %1$d groups</item>
+    </plurals>
+    <!-- Group row title: %1$s the group name, %2$d how many apps it holds -->
+    <plurals name="rule_summary_group_title">
+        <item quantity="one">%1$s · %2$d app</item>
+        <item quantity="other">%1$s · %2$d apps</item>
+    </plurals>
+    <string name="rule_all_apps">All apps</string>
+    <!-- %1$s the allowed groups and apps, e.g. "Work, Spotify" -->
+    <string name="rule_all_apps_except">All apps except %1$s</string>
+    <!-- %1$s the first two allowed names, %2$d how many more are allowed -->
+    <string name="rule_all_apps_except_more">All apps except %1$s +%2$d</string>
+
+    <!-- ===== Manage Apps ===== -->
+    <string name="apps_screen_title">Manage Apps</string>
+    <string name="apps_search_hint">Search apps and groups</string>
+    <!-- %1$s what the user typed in search -->
+    <string name="apps_no_matches">No apps or groups match \"%1$s\"</string>
+    <string name="apps_heading_all_apps">All apps</string>
+    <string name="apps_heading_groups">Groups</string>
+    <string name="apps_heading_apps">Apps</string>
+    <string name="apps_heading_other_apps">Other apps</string>
+    <string name="apps_heading_apps_with_rules">Apps with rules</string>
+    <string name="apps_block_several">Block several apps</string>
+    <string name="apps_option_group_title">A group of apps</string>
+    <string name="apps_option_group_subtitle">Pick the apps to block together</string>
+    <string name="apps_option_all_apps_title">All apps except a few</string>
+    <string name="apps_option_all_apps_subtitle">Only the apps you choose stay open</string>
+    <!-- Shown in the Strict Mode unlock dialog: what is being unlocked -->
+    <string name="apps_challenge_turn_off_app">Turn off blocking for this app</string>
+    <string name="apps_challenge_turn_off_group">Turn off blocking for this group</string>
+    <string name="apps_challenge_turn_off_apps">Turn off blocking for these apps</string>
+
+    <!-- ===== "All apps except a few" rule editor ===== -->
+    <string name="allapps_screen_title">All apps except a few</string>
+    <string name="allapps_discard_title">Discard changes?</string>
+    <!-- Dialog button: throw away unsaved edits -->
+    <string name="allapps_discard">Discard</string>
+    <!-- Dialog button: go back to editing -->
+    <string name="allapps_keep_editing">Keep editing</string>
+    <string name="allapps_delete_title">Delete this rule?</string>
+    <string name="allapps_delete_body">Apps will no longer be blocked by this rule.</string>
+    <!-- Button that deletes the whole rule -->
+    <string name="allapps_delete_rule">Delete rule</string>
+    <!-- Switch label: whether the rule is on -->
+    <string name="allapps_enabled">Enabled</string>
+    <string name="allapps_except_these">Except these</string>
+    <string name="allapps_add_apps_or_groups">Add apps or groups</string>
+    <!-- Content description of the remove button: %1$s the app or group name -->
+    <string name="allapps_remove_item">Remove %1$s</string>
+    <string name="allapps_always_allowed_title">Always allowed</string>
+    <string name="allapps_always_allowed_body">These apps are never blocked by a group or an All apps rule.</string>
+    <!-- Confirm dialog button: turn the rule on anyway -->
+    <string name="allapps_confirm_block_them">Block them</string>
+    <string name="allapps_confirm_body">Only the apps you listed and your essentials will open.</string>
+    <!-- Title of the confirm dialog: %1$d how many apps would be blocked -->
+    <plurals name="allapps_confirm_title">
+        <item quantity="one">Block %1$d app all the time?</item>
+        <item quantity="other">Block %1$d apps all the time?</item>
+    </plurals>
+    <!-- Line under the Enabled switch: %1$d how many apps the rule blocks -->
+    <plurals name="allapps_blocks_apps">
+        <item quantity="one">Blocks %1$d app</item>
+        <item quantity="other">Blocks %1$d apps</item>
+    </plurals>
+    <!-- Same line while the rule is off: %1$d how many apps it would block -->
+    <plurals name="allapps_would_block_apps">
+        <item quantity="one">Would block %1$d app</item>
+        <item quantity="other">Would block %1$d apps</item>
+    </plurals>
+    <!-- Under an allowed group: %1$d how many of its apps another rule still blocks -->
+    <plurals name="allapps_still_blocked">
+        <item quantity="one">%1$d still blocked by another rule</item>
+        <item quantity="other">%1$d still blocked by other rules</item>
+    </plurals>
+    <!-- Names another rule that blocks an app, as the thing that blocks it -->
+    <string name="allapps_own_rule">its own rule</string>
+    <!-- %1$s the single rule or group that still blocks it -->
+    <string name="allapps_also_blocked_by_one">Also blocked by %1$s</string>
+    <!-- %1$s and %2$s the two rules or groups that still block it -->
+    <string name="allapps_also_blocked_by_two">Also blocked by %1$s and %2$s</string>
+    <!-- %1$d how many rules (three or more) still block it -->
+    <plurals name="allapps_also_blocked_by_rules">
+        <item quantity="one">Also blocked by %1$d rule</item>
+        <item quantity="other">Also blocked by %1$d rules</item>
+    </plurals>
+    <string name="allapps_always_allowed_essentials">Always allowed: your essential apps</string>
+    <!-- %1$s the name of the one always-allowed app -->
+    <string name="allapps_always_allowed_one">Always allowed: %1$s</string>
+    <!-- %1$s the first one or two app names (comma separated), %2$s the last app name -->
+    <string name="allapps_always_allowed_list">Always allowed: %1$s and %2$s</string>
+    <!-- %1$s three app names (comma separated), %2$d how many more -->
+    <plurals name="allapps_always_allowed_more">
+        <item quantity="one">Always allowed: %1$s and %2$d more</item>
+        <item quantity="other">Always allowed: %1$s and %2$d more</item>
+    </plurals>
+    <!-- Strict Mode unlock dialog: what is being unlocked -->
+    <string name="allapps_challenge_day_start">Change when your day starts</string>
+    <string name="allapps_challenge_save_weaker">Save changes that reduce blocking</string>
+    <string name="allapps_challenge_delete_rule">Delete this rule</string>
+
+    <!-- ===== App rule screen: "Also covered by" rows ===== -->
+    <!-- One row naming a group or All apps rule that covers this app: %1$s its name, %2$s what it does (e.g. "Hard Block") -->
+    <string name="config_covering_row">%1$s · %2$s</string>
+
+</resources>

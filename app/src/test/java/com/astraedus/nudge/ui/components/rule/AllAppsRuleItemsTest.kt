@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.components.rule
 
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aBlockRuleData
 import com.astraedus.nudge.testing.anAppGroup
@@ -15,6 +17,9 @@ import org.junit.Test
  */
 class AllAppsRuleItemsTest {
 
+    /** The English a person reads for [text]. */
+    private fun en(text: UiText): String = EnglishStrings.resolve(text)
+
     private val labels = mapOf("com.spotify" to "Spotify", "com.maps" to "Maps", "com.mail" to "Mail")
     private val work = anAppGroup("Work", id = 1)
     private val family = anAppGroup("Family", id = 2)
@@ -27,17 +32,17 @@ class AllAppsRuleItemsTest {
 
     @Test
     fun `no exceptions - All apps`() {
-        assertEquals("All apps", RuleSummary.allAppsTitle(listOf<String>()))
-        assertEquals("All apps", allAppsRuleItems(listOf(allAppsRule.copy(id = 1)), groups, labels).single().title)
+        assertEquals("All apps", en(RuleSummary.allAppsTitle(listOf<String>())))
+        assertEquals("All apps", en(allAppsRuleItems(listOf(allAppsRule.copy(id = 1)), groups, labels).single().title))
     }
 
     @Test
     fun `one or two exceptions are named, more are counted`() {
-        assertEquals("All apps except Spotify", RuleSummary.allAppsTitle(listOf("Spotify")))
-        assertEquals("All apps except Spotify, Maps", RuleSummary.allAppsTitle(listOf("Spotify", "Maps")))
+        assertEquals("All apps except Spotify", en(RuleSummary.allAppsTitle(listOf("Spotify"))))
+        assertEquals("All apps except Spotify, Maps", en(RuleSummary.allAppsTitle(listOf("Spotify", "Maps"))))
         assertEquals(
             "All apps except Spotify, Maps +2",
-            RuleSummary.allAppsTitle(listOf("Spotify", "Maps", "Mail", "Chat"))
+            en(RuleSummary.allAppsTitle(listOf("Spotify", "Maps", "Mail", "Chat")))
         )
     }
 
@@ -49,7 +54,7 @@ class AllAppsRuleItemsTest {
             labels
         ).single()
 
-        assertEquals("All apps except Family, Spotify", item.title)
+        assertEquals("All apps except Family, Spotify", en(item.title))
     }
 
     @Test
@@ -61,8 +66,8 @@ class AllAppsRuleItemsTest {
         )
 
         assertEquals(
-            allAppsRuleItems(listOf(row), groups, labels).single().title,
-            RuleSummary.allAppsTitle(domain, labels)
+            en(allAppsRuleItems(listOf(row), groups, labels).single().title),
+            en(RuleSummary.allAppsTitle(domain, labels))
         )
     }
 
@@ -70,12 +75,14 @@ class AllAppsRuleItemsTest {
 
     @Test
     fun `summary is the mode, then the schedule`() {
-        assertEquals("Hard Block", RuleSummary.allAppsSummaryText(allAppsRule.copy(id = 1)))
-        assertEquals("Delay 15s", RuleSummary.allAppsSummaryText(allAppsRule.copy(id = 1, mode = "DELAY", delaySeconds = 15)))
+        assertEquals("Hard Block", en(RuleSummary.allAppsSummaryText(allAppsRule.copy(id = 1))))
+        assertEquals("Delay 15s", en(RuleSummary.allAppsSummaryText(allAppsRule.copy(id = 1, mode = "DELAY", delaySeconds = 15))))
         assertEquals(
             "Hard Block Mon–Fri 9:00–17:00",
-            RuleSummary.allAppsSummaryText(
-                allAppsRule.copy(id = 1, scheduleDays = "1,2,3,4,5", scheduleStartMinute = 9 * 60, scheduleEndMinute = 17 * 60)
+            en(
+                RuleSummary.allAppsSummaryText(
+                    allAppsRule.copy(id = 1, scheduleDays = "1,2,3,4,5", scheduleStartMinute = 9 * 60, scheduleEndMinute = 17 * 60)
+                )
             )
         )
     }
@@ -108,7 +115,7 @@ class AllAppsRuleItemsTest {
 
         assertEquals(listOf(1L, 3L), allowed.map { it.ruleId })
         assertEquals(listOf(true, false), allowed.map { it.enabled })
-        assertEquals("All apps except Work", allowed.first().title)
+        assertEquals("All apps except Work", en(allowed.first().title))
     }
 
     @Test

@@ -28,12 +28,15 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.ui.components.AppListItem
 import com.astraedus.nudge.ui.components.TonalIcon
+import com.astraedus.nudge.ui.text.asString
 
 /*
  * The All apps editor's own rows. The headings, "+ Add" row and When options both editors share
@@ -51,7 +54,7 @@ internal fun EnabledRow(enabled: Boolean, blocksText: String, onEnabledChange: (
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("Enabled", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Text(stringResource(R.string.allapps_enabled), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
             Text(
                 blocksText,
                 style = MaterialTheme.typography.bodyMedium,
@@ -66,8 +69,8 @@ internal fun EnabledRow(enabled: Boolean, blocksText: String, onEnabledChange: (
 @Composable
 internal fun AllowedGroupItem(row: AllowedGroupRow, onOpen: () -> Unit, onRemove: () -> Unit) {
     ListItem(
-        headlineContent = { Text(row.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = row.stillBlocked?.let { text -> { Text(text) } },
+        headlineContent = { Text(row.title.asString(), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        supportingContent = row.stillBlocked?.let { text -> { Text(text.asString()) } },
         leadingContent = { TonalIcon(Icons.Default.Folder) },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -77,7 +80,7 @@ internal fun AllowedGroupItem(row: AllowedGroupRow, onOpen: () -> Unit, onRemove
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Default.Close, contentDescription = "Remove ${row.title}")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.allapps_remove_item, row.title.asString()))
                 }
             }
         },
@@ -90,10 +93,10 @@ internal fun AllowedAppItem(row: AllowedAppRow, onRemove: () -> Unit) {
     AppListItem(
         appName = row.appName,
         icon = row.icon,
-        supportingText = row.alsoBlocked,
+        supportingText = row.alsoBlocked?.asString(),
         trailingContent = {
             IconButton(onClick = onRemove) {
-                Icon(Icons.Default.Close, contentDescription = "Remove ${row.appName}")
+                Icon(Icons.Default.Close, contentDescription = stringResource(R.string.allapps_remove_item, row.appName))
             }
         }
     )
@@ -136,12 +139,12 @@ internal fun AlwaysAllowedSheet(
                 .verticalScroll(rememberScrollState())
         ) {
             Text(
-                "Always allowed",
+                stringResource(R.string.allapps_always_allowed_title),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 16.dp)
             )
             Text(
-                "These apps are never blocked by a group or an All apps rule.",
+                stringResource(R.string.allapps_always_allowed_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp)
@@ -153,7 +156,7 @@ internal fun AlwaysAllowedSheet(
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onClose) { Text("Close") }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.common_close)) }
             }
         }
     }
@@ -167,12 +170,10 @@ internal fun AlwaysAllowedSheet(
 fun AllTheTimeConfirmDialog(blockedCount: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(confirmTitle(blockedCount)) },
-        text = { Text(ALL_THE_TIME_CONFIRM_BODY) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Block them") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } }
+        title = { Text(confirmTitle(blockedCount).asString()) },
+        text = { Text(stringResource(R.string.allapps_confirm_body)) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.allapps_confirm_block_them)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
     )
 }
 
-/** The confirm's body, word for word from the spec. */
-const val ALL_THE_TIME_CONFIRM_BODY = "Only the apps you listed and your essentials will open."

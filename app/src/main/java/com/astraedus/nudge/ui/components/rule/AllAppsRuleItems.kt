@@ -9,6 +9,7 @@ import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.target
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.text.UiText
 
 /** The stock icon of an All apps rule, in the same 40dp tonal container a group's folder uses. */
 val AllAppsIcon: ImageVector get() = Icons.Default.Apps
@@ -22,11 +23,32 @@ val AllAppsIcon: ImageVector get() = Icons.Default.Apps
 @Immutable
 data class AllAppsRuleItem(
     val ruleId: Long,
-    val title: String,
-    val summary: String,
+    val title: UiText,
+    val summary: UiText,
     val enabled: Boolean,
     val rule: BlockRule
-)
+) {
+    /**
+     * Whether a Manage Apps search finds this row. Matches the names inside the title (the allowed
+     * groups and apps, which are the user's own words), not the words "All apps" / "except": those
+     * change with the language, and the row is found by what it names.
+     */
+    fun matchesSearch(needle: String): Boolean = title.mentions(needle)
+}
+
+/** Whether [needle] appears, ignoring case, in any text the user typed or the launcher named inside this. */
+private fun UiText.mentions(needle: String): Boolean = when (this) {
+    is UiText.Raw -> value.contains(needle, ignoreCase = true)
+    is UiText.Res -> args.any { it.mentions(needle) }
+    is UiText.Plural -> args.any { it.mentions(needle) }
+    is UiText.Joined -> parts.any { it.mentions(needle) }
+}
+
+private fun Any.mentions(needle: String): Boolean = when (this) {
+    is UiText -> mentions(needle)
+    is String -> contains(needle, ignoreCase = true)
+    else -> false
+}
 
 /**
  * The All apps rules among [rules] as rows, oldest first (by id). [groups] names the rule's allowed

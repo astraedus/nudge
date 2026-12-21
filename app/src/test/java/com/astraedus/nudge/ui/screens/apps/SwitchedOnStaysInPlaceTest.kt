@@ -2,6 +2,7 @@ package com.astraedus.nudge.ui.screens.apps
 
 import com.astraedus.nudge.MainDispatcherRule
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeRuleDatabase
@@ -57,9 +58,10 @@ class SwitchedOnStaysInPlaceTest {
         assertEquals(1, db.rules.size)
         assertTrue(after.appsWithRules.isEmpty())
         assertEquals(listOf("Calculator", "Calendar", "Camera"), after.otherApps.map { it.appInfo.appName })
-        assertEquals("Delay 15s", after.otherApps[0].summary)
+        assertEquals("Delay 15s", EnglishStrings.resolve(after.otherApps[0].summary!!))
         assertTrue(after.otherApps[0].isOn)
-        assertEquals("Apps", after.otherAppsTitle)
+        assertEquals(ManageAppsSections.APPS_TITLE, after.otherAppsTitle)
+        assertEquals("Apps", EnglishStrings.string(after.otherAppsTitle))
     }
 
     @Test

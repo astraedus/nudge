@@ -1,10 +1,13 @@
 package com.astraedus.nudge.ui.screens.apps
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.InstalledAppsRepository.AppInfo
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aGroupMember
 import com.astraedus.nudge.testing.anApp
@@ -19,6 +22,9 @@ import org.junit.Test
  * heading, for an empty phone, a typical one and a heavy setup, and what a search keeps.
  */
 class ManageAppsSectionsTest {
+
+    /** The English a person reads for [text] (null for no line). */
+    private fun en(text: UiText?): String? = text?.let { EnglishStrings.resolve(it) }
 
     private val installed = listOf(
         anApp("com.android.calculator", "Calculator"),
@@ -49,11 +55,11 @@ class ManageAppsSectionsTest {
         assertTrue(s.groups.isEmpty())
         assertTrue(s.showNewGroup)
         assertTrue(s.appsWithRules.isEmpty())
-        assertEquals("Apps", s.otherAppsTitle)
+        assertEquals("Apps", EnglishStrings.string(s.otherAppsTitle))
         assertEquals(installed.map { it.appName }, s.names(s.otherApps))
         assertTrue(s.otherApps.none { it.hasRule || it.isOn })
         assertEquals(
-            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.OTHER_APPS_KEY, "Apps")) +
+            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.OTHER_APPS_KEY, R.string.apps_heading_apps)) +
                 s.otherApps.map { ManageAppsRow.App(it) },
             manageAppsRows(s)
         )
@@ -73,14 +79,14 @@ class ManageAppsSectionsTest {
     fun `typical - groups, the row, apps with rules by name, then Other apps`() {
         val s = sections(listOf(social), typicalMembers, typicalRules)
 
-        assertEquals(listOf("Social · 2 apps"), s.groups.map { it.title })
-        assertEquals(listOf("Delay 15s"), s.groups.map { it.summary })
+        assertEquals(listOf("Social · 2 apps"), s.groups.map { en(it.title) })
+        assertEquals(listOf("Delay 15s"), s.groups.map { en(it.summary) })
         assertTrue(s.showNewGroup)
         assertEquals(listOf("Instagram", "YouTube"), s.names(s.appsWithRules))
-        assertEquals(listOf("Hard Block", "Delay 15s · 30min limit"), s.appsWithRules.map { it.summary })
+        assertEquals(listOf("Hard Block", "Delay 15s · 30min limit"), s.appsWithRules.map { en(it.summary) })
         // The switch shows the app's own rule: Instagram's is off.
         assertEquals(listOf(false, true), s.appsWithRules.map { it.isOn })
-        assertEquals("Other apps", s.otherAppsTitle)
+        assertEquals("Other apps", EnglishStrings.string(s.otherAppsTitle))
         // A group member with no rule of its own is an "other" app; the group row covers it.
         assertEquals(listOf("Calculator", "Camera", "Reddit", "TikTok"), s.names(s.otherApps))
         assertTrue(s.otherApps.none { it.hasRule })
@@ -98,8 +104,8 @@ class ManageAppsSectionsTest {
         val s = sections(listOf(social), typicalMembers, typicalRules)
 
         val byName = s.otherApps.associateBy { it.appInfo.appName }
-        assertEquals("In Social", byName.getValue("TikTok").coveredBy)
-        assertEquals("In Social", byName.getValue("Reddit").supportingText)
+        assertEquals("In Social", en(byName.getValue("TikTok").coveredBy))
+        assertEquals("In Social", en(byName.getValue("Reddit").supportingText))
         assertFalse(byName.getValue("TikTok").isOn)
         assertFalse(byName.getValue("TikTok").hasRule)
         // Not in a group: no line at all.
@@ -133,35 +139,35 @@ class ManageAppsSectionsTest {
 
         val byName = s.otherApps.associateBy { it.appInfo.appName }
         // TikTok: Social + Work blocking, Evening off.
-        assertEquals("In Social, Work", byName.getValue("TikTok").coveredBy)
+        assertEquals("In Social, Work", en(byName.getValue("TikTok").coveredBy))
         // Reddit: Reading + Social + Work blocking, Evening off.
-        assertEquals("In 3 groups", byName.getValue("Reddit").coveredBy)
+        assertEquals("In 3 groups", en(byName.getValue("Reddit").coveredBy))
     }
 
     @Test
     fun `search results keep the covered-by line`() {
         val s = sections(listOf(social), typicalMembers, typicalRules, query = "tik")
         assertEquals(listOf("TikTok"), s.names(s.otherApps))
-        assertEquals("In Social", s.otherApps.single().supportingText)
+        assertEquals("In Social", en(s.otherApps.single().supportingText))
     }
 
     @Test
     fun `an app's own rule is its line, even when a group also covers it`() {
         val rules = typicalRules + aBlockRule(id = 9, packageName = "com.tiktok", mode = "HARD_BLOCK")
         val tiktok = sections(listOf(social), typicalMembers, rules).appsWithRules.single { it.appInfo.appName == "TikTok" }
-        assertEquals("Hard Block", tiktok.supportingText)
+        assertEquals("Hard Block", en(tiktok.supportingText))
         assertEquals(null, tiktok.coveredBy)
     }
 
     @Test
     fun `a group alone already makes the rest Other apps`() {
-        assertEquals("Other apps", sections(groups = listOf(social)).otherAppsTitle)
+        assertEquals("Other apps", EnglishStrings.string(sections(groups = listOf(social)).otherAppsTitle))
     }
 
     @Test
     fun `an app rule alone already makes the rest Other apps`() {
         val s = sections(rules = typicalRules.take(1))
-        assertEquals("Other apps", s.otherAppsTitle)
+        assertEquals("Other apps", EnglishStrings.string(s.otherAppsTitle))
         assertTrue(s.groups.isEmpty())
     }
 
@@ -182,13 +188,13 @@ class ManageAppsSectionsTest {
         )
         val s = buildManageAppsSections(installed + many, groups, emptyList(), rules, emptySet(), query = "", browsers = emptySet())
 
-        assertEquals(listOf("games · 0 apps", "Social · 0 apps", "Work · 0 apps"), s.groups.map { it.title })
+        assertEquals(listOf("games · 0 apps", "Social · 0 apps", "Work · 0 apps"), s.groups.map { en(it.title) })
         assertEquals(listOf(true, false, false), s.groups.map { it.blocking })
-        assertEquals("Not blocked", s.groups.last().summary)
+        assertEquals("Not blocked", en(s.groups.last().summary))
         assertEquals((1..8).map { "App $it" }, s.names(s.appsWithRules))
         assertEquals(
             "Delay 15s · Hard Block Sat, Sun · Reels: Hard Block",
-            s.appsWithRules.first().summary
+            en(s.appsWithRules.first().summary)
         )
         // App 1's plain rule is off, but its other two are on: the row is on (Active Rules' "any").
         assertTrue(s.appsWithRules.first().isOn)
@@ -205,7 +211,7 @@ class ManageAppsSectionsTest {
     fun `search matching a group name keeps the group and hides the new-group row`() {
         val s = sections(listOf(social), typicalMembers, typicalRules, query = "soc")
 
-        assertEquals(listOf("Social · 2 apps"), s.groups.map { it.title })
+        assertEquals(listOf("Social · 2 apps"), s.groups.map { en(it.title) })
         assertFalse(s.showNewGroup)
         assertTrue(s.appsWithRules.isEmpty())
         assertTrue(s.otherApps.isEmpty())
@@ -218,10 +224,10 @@ class ManageAppsSectionsTest {
 
         assertTrue(s.groups.isEmpty())
         assertEquals(listOf("Instagram"), s.names(s.appsWithRules))
-        assertEquals("Hard Block", s.appsWithRules.single().summary)
+        assertEquals("Hard Block", en(s.appsWithRules.single().summary))
         assertTrue(s.otherApps.isEmpty())
         assertEquals(
-            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.WITH_RULES_KEY, "Apps with rules")) +
+            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.WITH_RULES_KEY, R.string.apps_heading_apps_with_rules)) +
                 ManageAppsRow.App(s.appsWithRules.single()),
             manageAppsRows(s)
         )
@@ -233,7 +239,7 @@ class ManageAppsSectionsTest {
         assertEquals(listOf("Calculator", "Camera"), s.names(s.otherApps))
         assertTrue(s.appsWithRules.isEmpty())
         // The heading does not flip back to "Apps" just because the rules are filtered out.
-        assertEquals("Other apps", s.otherAppsTitle)
+        assertEquals("Other apps", EnglishStrings.string(s.otherAppsTitle))
     }
 
     /**
@@ -263,7 +269,7 @@ class ManageAppsSectionsTest {
         assertEquals(listOf("Instagram", "YouTube"), kept.names(kept.appsWithRules))
         assertEquals(listOf("Calculator", "Camera", "Reddit", "TikTok"), kept.names(kept.otherApps))
         val camera = kept.otherApps[1]
-        assertEquals("Delay 15s", camera.summary)
+        assertEquals("Delay 15s", en(camera.summary))
         assertTrue(camera.isOn)
 
         // Next visit (nothing kept): it has moved up, in name order.
@@ -276,7 +282,7 @@ class ManageAppsSectionsTest {
         val rules = listOf(aBlockRule(id = 1, packageName = "com.android.camera", mode = "DELAY", delaySeconds = 15))
         val s = sections(rules = rules, keepInPlace = setOf("com.android.camera"))
 
-        assertEquals("Apps", s.otherAppsTitle)
+        assertEquals("Apps", EnglishStrings.string(s.otherAppsTitle))
         assertTrue(s.appsWithRules.isEmpty())
         assertEquals(installed.map { it.appName }, s.names(s.otherApps))
     }
@@ -291,7 +297,7 @@ class ManageAppsSectionsTest {
 
         val s = sections(rules = rules, extraApps = mapOf("com.gone" to anApp("com.gone", "Gone")))
         assertEquals(listOf("Gone"), s.names(s.appsWithRules))
-        assertEquals("Hard Block", s.appsWithRules.single().summary)
+        assertEquals("Hard Block", en(s.appsWithRules.single().summary))
         assertTrue(s.otherApps.none { it.packageName == "com.gone" })
     }
 
@@ -319,7 +325,7 @@ class ManageAppsSectionsTest {
             emptyList(), setOf("com.dialer"), query = "", browsers = emptySet()
         )
 
-        assertEquals(listOf("Social apps · 1 app"), s.groups.map { it.title })
+        assertEquals(listOf("Social apps · 1 app"), s.groups.map { en(it.title) })
     }
 
     @Test
@@ -328,7 +334,7 @@ class ManageAppsSectionsTest {
         val s = buildManageAppsSections(phone, listOf(socialApps), emptyList(), rules, setOf("com.dialer"), query = "", browsers = emptySet())
         val byName = s.otherApps.associateBy { it.appInfo.appName }
 
-        assertEquals("In Social apps", byName.getValue("Instagram").coveredBy)
+        assertEquals("In Social apps", en(byName.getValue("Instagram").coveredBy))
         assertEquals(null, byName.getValue("Chess").coveredBy)
         // The essential app carries the category but is never covered.
         assertEquals(null, byName.getValue("Phone").coveredBy)

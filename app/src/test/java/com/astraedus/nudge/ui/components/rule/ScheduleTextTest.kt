@@ -1,5 +1,7 @@
 package com.astraedus.nudge.ui.components.rule
 
+import com.astraedus.nudge.data.db.entity.BlockRule
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -9,7 +11,11 @@ import org.junit.Test
 class ScheduleTextTest {
 
     private fun text(days: List<Int>?, start: Int? = null, end: Int? = null) =
-        RuleSummary.scheduleText(days, start, end)
+        RuleSummary.scheduleText(days, start, end)?.let { EnglishStrings.resolve(it) }
+
+    private fun schedule(rule: BlockRule) = RuleSummary.scheduleText(rule)?.let { EnglishStrings.resolve(it) }
+
+    private fun groupSummary(rule: BlockRule?) = EnglishStrings.resolve(RuleSummary.groupSummaryText(rule))
 
     @Test
     fun `all the time is left out`() {
@@ -50,11 +56,11 @@ class ScheduleTextTest {
 
     @Test
     fun `a one-window rule reads exactly as before`() {
-        assertEquals("Mon–Fri 9:00–16:00", RuleSummary.scheduleText(weekdays9to4))
-        assertEquals(RuleSummary.scheduleText(weekdays9to4), RuleSummary.scheduleText(weekdays9to4.copy(extraScheduleWindows = null)))
+        assertEquals("Mon–Fri 9:00–16:00", schedule(weekdays9to4))
+        assertEquals(schedule(weekdays9to4), schedule(weekdays9to4.copy(extraScheduleWindows = null)))
         assertEquals(
             "Hard Block Mon–Fri 9:00–16:00",
-            RuleSummary.groupSummaryText(weekdays9to4.copy(mode = "HARD_BLOCK"))
+            groupSummary(weekdays9to4.copy(mode = "HARD_BLOCK"))
         )
     }
 
@@ -62,7 +68,7 @@ class ScheduleTextTest {
     fun `windows on the same days share one days label`() {
         assertEquals(
             "Mon–Fri 9:00–16:00, 20:00–22:00",
-            RuleSummary.scheduleText(weekdays9to4.copy(extraScheduleWindows = "1,2,3,4,5|1200|1320"))
+            schedule(weekdays9to4.copy(extraScheduleWindows = "1,2,3,4,5|1200|1320"))
         )
     }
 
@@ -70,19 +76,19 @@ class ScheduleTextTest {
     fun `windows on different days are grouped by days and joined by a semicolon`() {
         assertEquals(
             "Mon–Fri 9:00–16:00; Sat, Sun 10:00–12:00",
-            RuleSummary.scheduleText(weekdays9to4.copy(extraScheduleWindows = "6,7|600|720"))
+            schedule(weekdays9to4.copy(extraScheduleWindows = "6,7|600|720"))
         )
         // A days group collects every window on those days, wherever the editor lists them; groups
         // follow the order their first window appears in (window 1's group first).
         assertEquals(
             "Mon–Fri 9:00–16:00, 20:00–22:00; Every day 23:00–1:00",
-            RuleSummary.scheduleText(weekdays9to4.copy(extraScheduleWindows = "|1380|60;1,2,3,4,5|1200|1320"))
+            schedule(weekdays9to4.copy(extraScheduleWindows = "|1380|60;1,2,3,4,5|1200|1320"))
         )
     }
 
     @Test
     fun `a rule line never reads a window group as a rule of its own`() {
-        val line = RuleSummary.groupSummaryText(weekdays9to4.copy(mode = "HARD_BLOCK", extraScheduleWindows = "6,7|600|720"))
+        val line = groupSummary(weekdays9to4.copy(mode = "HARD_BLOCK", extraScheduleWindows = "6,7|600|720"))
         assertEquals("Hard Block Mon–Fri 9:00–16:00; Sat, Sun 10:00–12:00", line)
         assertEquals(1, line.split(" · ").size)
     }
@@ -90,8 +96,8 @@ class ScheduleTextTest {
     @Test
     fun `extras are not named on a rule they do not count for`() {
         val allTime = aBlockRule(groupId = 1, extraScheduleWindows = "6,7|600|720")
-        assertNull(RuleSummary.scheduleText(allTime))
+        assertNull(schedule(allTime))
         val firstUnlock = weekdays9to4.copy(firstUnlockMinutes = 30, extraScheduleWindows = "6,7|600|720")
-        assertEquals("30min after first unlock on Mon–Fri", RuleSummary.scheduleText(firstUnlock))
+        assertEquals("30min after first unlock on Mon–Fri", schedule(firstUnlock))
     }
 }

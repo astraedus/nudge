@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.screens.apps
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
@@ -13,6 +14,7 @@ import com.astraedus.nudge.data.repository.InstalledAppsRepository.AppInfo
 import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.packages.EssentialPackages
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.ui.components.rule.AllAppsRuleItem
 import com.astraedus.nudge.ui.lock.StrictModeGate
 import com.astraedus.nudge.ui.screens.allapps.DeviceApps
@@ -20,21 +22,21 @@ import com.astraedus.nudge.ui.screens.allapps.RuleTables
 import com.astraedus.nudge.ui.screens.allapps.blockedCount
 import com.astraedus.nudge.ui.screens.allapps.confirmsSwitchOn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @Immutable
 data class AppListUiState(
@@ -208,7 +210,7 @@ class AppListViewModel @Inject constructor(
                         creating.remove(pkg)
                     }
                 }
-                row.isOn -> strictModeGate.run(prompt = "Turn off blocking for this app") {
+                row.isOn -> strictModeGate.run(prompt = text(R.string.apps_challenge_turn_off_app)) {
                     blockRuleRepository.setEnabledForPackage(pkg, false)
                 }
                 else -> blockRuleRepository.setEnabledForPackage(pkg, true)
@@ -228,7 +230,7 @@ class AppListViewModel @Inject constructor(
                 rule == null -> blockRuleRepository.addRule(
                     BlockRule(groupId = row.groupId, mode = BlockMode.DELAY.name, delaySeconds = 15)
                 )
-                row.blocking -> strictModeGate.run(prompt = "Turn off blocking for this group") {
+                row.blocking -> strictModeGate.run(prompt = text(R.string.apps_challenge_turn_off_group)) {
                     blockRuleRepository.updateRule(rule.copy(enabled = false))
                 }
                 else -> blockRuleRepository.updateRule(rule.copy(enabled = true))
@@ -245,7 +247,7 @@ class AppListViewModel @Inject constructor(
         viewModelScope.launch {
             val rule = item.rule
             when {
-                item.enabled -> strictModeGate.run(prompt = "Turn off blocking for these apps") {
+                item.enabled -> strictModeGate.run(prompt = text(R.string.apps_challenge_turn_off_apps)) {
                     blockRuleRepository.saveAllAppsRule(rule.copy(enabled = false))
                 }
                 // Hard block, all the time: the editor's question first ("Block N apps all the

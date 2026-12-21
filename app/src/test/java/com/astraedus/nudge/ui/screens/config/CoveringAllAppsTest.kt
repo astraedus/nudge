@@ -4,6 +4,7 @@ import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aGroupMember
 import com.astraedus.nudge.testing.anAppGroup
@@ -24,6 +25,9 @@ class CoveringAllAppsTest {
     private val work = anAppGroup("Work", id = 1)
     private val groups = listOf(work)
     private val labels = mapOf("com.spotify" to "Spotify", app to "Instagram")
+
+    /** Each row as (rule id, the English a person reads). */
+    private fun List<CoveringAllApps>.english() = map { it.ruleId to EnglishStrings.resolve(it.label) }
 
     private fun cover(
         rules: List<BlockRule>,
@@ -47,8 +51,8 @@ class CoveringAllAppsTest {
         val covering = cover(listOf(allApps(7, mode = "DELAY", exceptPackages = "com.spotify").copy(delaySeconds = 15)))
 
         assertEquals(
-            listOf(CoveringAllApps(7, "All apps except Spotify · Delay 15s")),
-            covering
+            listOf(7L to "All apps except Spotify · Delay 15s"),
+            covering.english()
         )
     }
 

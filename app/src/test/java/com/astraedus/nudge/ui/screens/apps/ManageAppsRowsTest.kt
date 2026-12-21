@@ -1,5 +1,7 @@
 package com.astraedus.nudge.ui.screens.apps
 
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.testing.anApp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,7 +18,7 @@ class ManageAppsRowsTest {
 
     private fun app(pkg: String, summary: String? = null) = AppRow(
         appInfo = anApp(pkg),
-        summary = summary,
+        summary = summary?.let { raw(it) },
         isOn = summary != null
     )
 
@@ -68,9 +70,9 @@ class ManageAppsRowsTest {
     fun `apps with rules come before the other apps, each under its heading`() {
         assertEquals(
             listOf(ManageAppsRow.Top) +
-                ManageAppsRow.Header(ManageAppsRow.WITH_RULES_KEY, "Apps with rules") +
+                ManageAppsRow.Header(ManageAppsRow.WITH_RULES_KEY, R.string.apps_heading_apps_with_rules) +
                 withRules.map { ManageAppsRow.App(it) } +
-                ManageAppsRow.Header(ManageAppsRow.OTHER_APPS_KEY, "Other apps") +
+                ManageAppsRow.Header(ManageAppsRow.OTHER_APPS_KEY, R.string.apps_heading_other_apps) +
                 others.map { ManageAppsRow.App(it) },
             manageAppsRows(states.last())
         )
@@ -79,12 +81,12 @@ class ManageAppsRowsTest {
     @Test
     fun `a section with no rows has no heading`() {
         assertEquals(
-            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.OTHER_APPS_KEY, "Apps")) +
+            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.OTHER_APPS_KEY, R.string.apps_heading_apps)) +
                 ManageAppsRow.App(others.first()),
             manageAppsRows(states[1])
         )
         assertEquals(
-            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.WITH_RULES_KEY, "Apps with rules")) +
+            listOf(ManageAppsRow.Top, ManageAppsRow.Header(ManageAppsRow.WITH_RULES_KEY, R.string.apps_heading_apps_with_rules)) +
                 withRules.map { ManageAppsRow.App(it) },
             manageAppsRows(states[3])
         )
