@@ -60,6 +60,26 @@ object SettingsWeakening {
         strictModeEnabled: Boolean
     ): Boolean = strictModeEnabled && hasEnabledFirstUnlockRule && currentMinute != newMinute
 
+    /**
+     * True when changing the Strict Mode difficulty from [currentLength] to [newLength] characters
+     * must pass the unlock challenge first ([#242](https://github.com/astraedus/nudge/issues/242)).
+     *
+     * LOWERING it weakens the lock even though the lock stays on: a shorter code is less friction
+     * between the impulse and the unlock, which is the whole mechanism, and the Settings escape
+     * guard asks for a code of the same length. Raising it is strengthening and stays free. This is
+     * the same direction the backup import already judges (`ImportedSettingsWeakening`); the two
+     * are pinned together by `SettingsWeakeningDifficultyTest`, so the screen and the import can
+     * not disagree again.
+     *
+     * Not a [LockedToggle] for the same reason as [requiresDayStartUnlock]: it is a value change on
+     * a row, not a switch.
+     */
+    fun requiresDifficultyUnlock(
+        currentLength: Int,
+        newLength: Int,
+        strictModeEnabled: Boolean
+    ): Boolean = strictModeEnabled && newLength < currentLength
+
     private fun isWeakening(toggle: LockedToggle, enable: Boolean): Boolean = when (toggle) {
         LockedToggle.STRICT_MODE,
         LockedToggle.CONTENT_FILTER,

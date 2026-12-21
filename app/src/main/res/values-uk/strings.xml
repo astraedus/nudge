@@ -924,6 +924,7 @@
     <string name="settings_emergency_pass_desc_strict">Дозволяє один 2-хвилинний вихід на день, спільний для всіх заблокованих застосунків. Щоб увімкнути, треба ввести код розблокування.</string>
 
     <string name="settings_unlock_prompt_strict_mode">Вимкнути суворий режим</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Знизити складність суворого режиму</string>
     <string name="settings_unlock_prompt_emergency_pass">Увімкнути щоденну 2-хвилинну перепустку</string>
     <string name="settings_unlock_prompt_content_filter">Вимкнути блокування сайтів</string>
     <string name="settings_unlock_prompt_strict_keywords">Вимкнути суворий пошук ключових слів</string>

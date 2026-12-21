@@ -910,6 +910,7 @@
          Shown in the unlock-challenge dialog: what the user is about to do once they type the
          challenge. -->
     <string name="settings_unlock_prompt_strict_mode">Выключить строгий режим</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Понизить сложность строгого режима</string>
     <string name="settings_unlock_prompt_emergency_pass">Включить пропуск на 2 минуты в день</string>
     <string name="settings_unlock_prompt_content_filter">Выключить блокировку сайтов</string>
     <string name="settings_unlock_prompt_strict_keywords">Выключить строгую проверку слов</string>

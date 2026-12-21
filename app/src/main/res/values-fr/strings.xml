@@ -889,6 +889,7 @@
     <string name="settings_emergency_pass_desc_strict">Autorise une échappée de 2 minutes par jour, partagée entre toutes les apps bloquées. L’activer demande le code de déverrouillage.</string>
 
     <string name="settings_unlock_prompt_strict_mode">Désactiver le mode strict</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Baisser la difficulté du mode strict</string>
     <string name="settings_unlock_prompt_emergency_pass">Activer le pass quotidien de 2 minutes</string>
     <string name="settings_unlock_prompt_content_filter">Désactiver le blocage des sites</string>
     <string name="settings_unlock_prompt_strict_keywords">Désactiver les mots-clés stricts</string>

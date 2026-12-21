@@ -914,6 +914,7 @@
 
     <!-- ===== Settings: Strict Mode unlock prompts ===== -->
     <string name="settings_unlock_prompt_strict_mode">Desactivar el modo estricto</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Bajar la dificultad del modo estricto</string>
     <string name="settings_unlock_prompt_emergency_pass">Activar el pase diario de 2 minutos</string>
     <string name="settings_unlock_prompt_content_filter">Desactivar el bloqueo de sitios web</string>
     <string name="settings_unlock_prompt_strict_keywords">Desactivar la coincidencia estricta de palabras clave</string>

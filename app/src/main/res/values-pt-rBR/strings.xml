@@ -851,6 +851,7 @@
          Shown in the unlock-challenge dialog: what the user is about to do once they type the
          challenge. -->
     <string name="settings_unlock_prompt_strict_mode">Desativar o Modo rígido</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Diminuir a dificuldade do Modo rígido</string>
     <string name="settings_unlock_prompt_emergency_pass">Ativar o passe diário de 2 minutos</string>
     <string name="settings_unlock_prompt_content_filter">Desativar o bloqueio de sites</string>
     <string name="settings_unlock_prompt_strict_keywords">Desativar o filtro rígido de palavras-chave</string>
