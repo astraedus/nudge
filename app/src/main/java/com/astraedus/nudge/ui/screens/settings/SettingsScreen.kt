@@ -89,10 +89,8 @@ import com.astraedus.nudge.ui.backup.BackupViewModel
 import com.astraedus.nudge.ui.backup.rememberBackupActions
 import com.astraedus.nudge.ui.components.AccessibilityDisclosureDialog
 import com.astraedus.nudge.ui.components.ChallengeDialog
-import com.astraedus.nudge.ui.guide.GUIDE_TITLE
 import com.astraedus.nudge.ui.hasGrayscalePermission
 import com.astraedus.nudge.ui.feedback.FeedbackSheet
-import com.astraedus.nudge.ui.whatsnew.WHATS_NEW_TITLE
 import com.astraedus.nudge.ui.whatsnew.WhatsNew
 import com.astraedus.nudge.ui.whatsnew.WhatsNewSheet
 import com.astraedus.nudge.ui.redirect.RedirectAppSettingsRow
@@ -226,7 +224,7 @@ fun SettingsScreen(
         ) {
             // First, above every setting: it is where someone who is lost looks.
             ListItem(
-                headlineContent = { Text(GUIDE_TITLE) },
+                headlineContent = { Text(stringResource(R.string.guide_title)) },
                 leadingContent = {
                     Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = null)
                 },
@@ -382,7 +380,7 @@ fun SettingsScreen(
                             coroutineScope.launch { preferences.removeContentFilterBlocklistEntry(entry) }
                         }
                         if (blocklistRemoveNeedsUnlock(entry, contentFilterBlocklist, strictModeEnabled)) {
-                            requestUnlock(BLOCKLIST_UNLOCK_PROMPT, remove)
+                            requestUnlock(R.string.settings_filter_blocklist_unlock_prompt, remove)
                         } else {
                             remove()
                         }
@@ -403,7 +401,7 @@ fun SettingsScreen(
                         val add: () -> Unit = {
                             coroutineScope.launch { preferences.addContentFilterAllowlistEntry(entry) }
                         }
-                        if (needsUnlock) requestUnlock(ALLOWLIST_UNLOCK_PROMPT, add) else add()
+                        if (needsUnlock) requestUnlock(R.string.settings_filter_allowlist_unlock_prompt, add) else add()
                     },
                     // Removing an exception only ever blocks more, so it is never gated.
                     onRemove = { entry ->
@@ -623,7 +621,7 @@ fun SettingsScreen(
             )
 
             ListItem(
-                headlineContent = { Text(WHATS_NEW_TITLE) },
+                headlineContent = { Text(stringResource(R.string.whats_new_title)) },
                 leadingContent = { Icon(Icons.Outlined.NewReleases, contentDescription = null) },
                 modifier = Modifier.clickable { showWhatsNew = true }
             )

@@ -3,7 +3,9 @@ package com.astraedus.nudge.ui.whatsnew
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.preferencesOf
 import com.astraedus.nudge.BuildConfig
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.InMemoryPreferencesDataStore
 import kotlinx.coroutines.flow.first
@@ -18,8 +20,12 @@ import org.junit.Test
  */
 class WhatsNewTest {
 
-    private fun note(code: Int) =
-        ReleaseNote(code, "v$code", listOf(WhatsNewItem("Title $code", "Detail $code.")))
+    // Which words a note carries does not matter to which notes are shown; any real pair will do.
+    private fun note(code: Int) = ReleaseNote(
+        code,
+        "v$code",
+        listOf(WhatsNewItem(R.string.whats_new_1_37_recap_title, R.string.whats_new_1_37_recap_detail))
+    )
 
     private val notes = listOf(note(50), note(40), note(30), note(20), note(10))
 
@@ -157,9 +163,27 @@ class WhatsNewTest {
         WhatsNew.releases.forEach { note ->
             assertTrue("${note.versionName} needs 1 to 4 items", note.items.size in 1..4)
             note.items.forEach { item ->
-                assertTrue("title too long (max 44): ${item.title}", item.title.length in 1..44)
-                assertTrue("detail too long (max 90): ${item.detail}", item.detail.length in 1..90)
+                // In English, from the shipped strings: the lengths an English phone shows.
+                val title = EnglishStrings.string(item.title)
+                val detail = EnglishStrings.string(item.detail)
+                assertTrue("title too long (max 44): $title", title.length in 1..44)
+                assertTrue("detail too long (max 90): $detail", detail.length in 1..90)
             }
         }
+    }
+
+    @Test
+    fun `the notes kept their words when they moved to strings_guide xml`() {
+        val newest = WhatsNew.releases.first { it.versionName == "1.37.0" }
+        assertEquals(
+            listOf(
+                "Your year recap" to "Your year with Nudge, card by card. On Home until mid-January, and in Usage Stats.",
+                "Send feedback" to "Settings → About → Send feedback. By email or on GitHub."
+            ),
+            newest.items.map { EnglishStrings.string(it.title) to EnglishStrings.string(it.detail) }
+        )
+        val guideNote = WhatsNew.releases.first { it.versionName == "1.35.0" }
+        assertEquals(listOf(true, false), guideNote.items.map { it.opensGuide })
+        assertEquals("What's new", EnglishStrings.string(guideNote.items[1].title))
     }
 }

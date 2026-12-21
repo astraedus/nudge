@@ -37,13 +37,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-
-/** The Settings row and this screen's title: one name for the guide wherever it is mentioned. */
-const val GUIDE_TITLE = "How Nudge works"
+import com.astraedus.nudge.R
 
 /**
  * Settings > How Nudge works: the tour again, then one row per topic. A row is only a title; what
@@ -90,10 +90,10 @@ fun GuideContentList(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(GUIDE_TITLE) },
+                title = { Text(stringResource(R.string.guide_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -125,12 +125,16 @@ fun GuideContentList(
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Take the tour",
+                            stringResource(R.string.guide_take_tour),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            "The basics in ${GuideContent.tour.size} short pages",
+                            pluralStringResource(
+                                R.plurals.guide_tour_pages,
+                                GuideContent.tour.size,
+                                GuideContent.tour.size
+                            ),
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
@@ -139,7 +143,7 @@ fun GuideContentList(
             }
 
             Text(
-                "Topics",
+                stringResource(R.string.guide_topics_heading),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier
@@ -150,7 +154,7 @@ fun GuideContentList(
 
             GuideContent.topics.forEachIndexed { index, topic ->
                 ListItem(
-                    headlineContent = { Text(topic.title) },
+                    headlineContent = { Text(stringResource(topic.title)) },
                     leadingContent = { Icon(topic.icon, contentDescription = null) },
                     trailingContent = {
                         Icon(
@@ -183,7 +187,7 @@ fun GuideTopicBody(topic: GuideTopic) {
             Icon(topic.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
             Text(
-                topic.title,
+                stringResource(topic.title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.semantics { heading() }
@@ -193,14 +197,14 @@ fun GuideTopicBody(topic: GuideTopic) {
             Column {
                 if (point.lead != null) {
                     Text(
-                        point.lead,
+                        stringResource(point.lead),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(Modifier.height(2.dp))
                 }
                 Text(
-                    point.text,
+                    stringResource(point.text),
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (point.lead != null) {
                         MaterialTheme.colorScheme.onSurfaceVariant
