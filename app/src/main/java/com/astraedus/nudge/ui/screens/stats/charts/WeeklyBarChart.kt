@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.text.asString
+import com.astraedus.nudge.domain.text.listText
+import com.astraedus.nudge.domain.text.text
 
 data class DayData(
     val label: String,
@@ -89,13 +91,9 @@ fun WeeklyBarChart(
     val barCount = days.size
     val currentOnSelect by rememberUpdatedState(onSelectDay)
 
-    val summary = days.joinToString(", ") {
-        stringResource(
-            R.string.chart_day_duration,
-            it.label,
-            chartDuration(it.totalMs, zeroAsLessThanMinute = true).asString()
-        )
-    }
+    val summary = listText(
+        days.map { text(R.string.chart_day_duration, it.label, chartDuration(it.totalMs, zeroAsLessThanMinute = true)) }
+    ).asString()
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(

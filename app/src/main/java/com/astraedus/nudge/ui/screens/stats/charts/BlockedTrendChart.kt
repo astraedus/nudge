@@ -32,6 +32,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.listText
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.asString
 
 data class TrendDay(
     val label: String,
@@ -83,9 +86,9 @@ fun BlockedTrendChart(
     val barCount = days.size
     val currentOnSelect by rememberUpdatedState(onSelectDay)
 
-    val summary = days.joinToString(", ") {
-        stringResource(R.string.chart_day_summary, it.label, it.blockedCount, it.walkedAwayCount)
-    }
+    val summary = listText(
+        days.map { text(R.string.chart_day_summary, it.label, it.blockedCount, it.walkedAwayCount) }
+    ).asString()
 
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(

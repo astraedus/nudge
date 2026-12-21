@@ -19,6 +19,7 @@ import com.astraedus.nudge.domain.text.plural
 import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.ui.components.rule.RuleSummary
+import com.astraedus.nudge.domain.text.listText
 
 /**
  * The rule tables the editor reads live: every rule, every group and every group's members. Live,
@@ -177,13 +178,13 @@ fun alwaysAllowedText(labels: List<String>): UiText = when (labels.size) {
     1 -> text(R.string.allapps_always_allowed_one, labels[0])
     2, 3 -> text(
         R.string.allapps_always_allowed_list,
-        UiText.Joined(labels.dropLast(1).map { raw(it) }, ", "),
+        listText(labels.dropLast(1).map { raw(it) }),
         labels.last()
     )
     else -> plural(
         R.plurals.allapps_always_allowed_more,
         labels.size - 3,
-        UiText.Joined(labels.take(3).map { raw(it) }, ", "),
+        listText(labels.take(3).map { raw(it) }),
         labels.size - 3
     )
 }
