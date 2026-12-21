@@ -103,6 +103,8 @@ data class ManageAppsSections(
  *   the next time Manage Apps opens.
  *
  * A search matches app names and package names in both app sections, and group names.
+ * [titleText] resolves an All apps title to the words on screen, in the user's language, so its
+ * search matches what the user reads.
  */
 fun buildManageAppsSections(
     installed: List<AppInfo>,
@@ -113,7 +115,8 @@ fun buildManageAppsSections(
     browsers: Set<String>,
     query: String,
     extraApps: Map<String, AppInfo> = emptyMap(),
-    keepInPlace: Set<String> = emptySet()
+    keepInPlace: Set<String> = emptySet(),
+    titleText: (UiText) -> String
 ): ManageAppsSections {
     val needle = query.trim()
     fun AppInfo.matches() = needle.isEmpty() ||
@@ -168,7 +171,7 @@ fun buildManageAppsSections(
     val allAppsAll = allAppsRuleItems(rules, groups, installed.associate { it.packageName to it.appName })
     val firstRun = allAppsAll.isEmpty() && groups.isEmpty() && rulesByPackage.keys.none(::belowWithRules)
     return ManageAppsSections(
-        allApps = allAppsAll.filter { needle.isEmpty() || it.matchesSearch(needle) },
+        allApps = allAppsAll.filter { needle.isEmpty() || it.matchesSearch(needle, titleText) },
         groups = buildGroupRows(groups, membership, categories, essentials, browsers, rules, needle),
         showNewGroup = needle.isEmpty(),
         appsWithRules = appsWithRules,

@@ -1,6 +1,7 @@
 package com.astraedus.nudge.domain.apps
 
 import com.astraedus.nudge.service.InAppDetector
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.ui.screens.config.FeatureInfo
 import com.astraedus.nudge.ui.screens.config.UnifiedAppConfigState
 import org.junit.Assert.assertEquals
@@ -37,6 +38,16 @@ class SupportedAppsTest {
             ),
             InAppFeature.entries.map { it.key to it.displayName }
         )
+    }
+
+    @Test
+    fun `every feature's names on screen come from resources whose English matches the log names`() {
+        // The class, not one feature: a new feature without resources, or whose English drifted
+        // from the name the logs use, fails here.
+        InAppFeature.entries.forEach { feature ->
+            assertEquals(feature.displayName, EnglishStrings.string(feature.nameRes))
+            assertEquals(feature.shortLabel, EnglishStrings.string(feature.shortLabelRes))
+        }
     }
 
     @Test

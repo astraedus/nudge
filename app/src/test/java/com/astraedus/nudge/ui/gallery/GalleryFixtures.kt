@@ -23,6 +23,7 @@ import com.astraedus.nudge.ui.screens.home.TopBlockedApp
 import com.astraedus.nudge.ui.screens.nuke.NukeUiState
 import com.astraedus.nudge.ui.screens.stats.charts.DayData
 import com.astraedus.nudge.ui.screens.stats.charts.TrendDay
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * The fixed states [ScreenGalleryTest] renders. Fictional, never real user data, and free of
@@ -173,7 +174,8 @@ internal object GalleryFixtures {
                 rules = rules,
                 essentials = emptySet(),
                 browsers = setOf("com.android.chrome"),
-                query = ""
+                query = "",
+                titleText = EnglishStrings::resolve
             ),
             isLoading = false
         )

@@ -1,7 +1,10 @@
 package com.astraedus.nudge.ui.components.rule
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.domain.model.ScheduleWindow
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.ui.screens.groups.GroupRuleForm
@@ -104,6 +107,35 @@ class BuildSummaryTextTest {
             listOf(appRule.copy(mode = "HARD_BLOCK", inAppFeatures = "REELS,EXPLORE"))
         )
         assertEquals("Reels/Explore: Hard Block", result)
+    }
+
+    @Test
+    fun `every feature reads by its short name from the resources, a key this build does not know as before`() {
+        // Feature names are translated copy, read from InAppFeature.shortLabelRes. TIKTOK_FEED used
+        // to read as its raw key in title case ("Tiktok_feed"); it now reads "Feed", the name the
+        // TikTok rule editor shows. An unknown key keeps the old title-case fallback.
+        assertEquals("Feed: Hard Block", summary(listOf(appRule.copy(mode = "HARD_BLOCK", inAppFeatures = "TIKTOK_FEED"))))
+        assertEquals("Shorts: Delay 15s", summary(listOf(appRule.copy(mode = "DELAY", delaySeconds = 15, inAppFeatures = "SHORTS"))))
+        assertEquals("Stories: Hard Block", summary(listOf(appRule.copy(mode = "HARD_BLOCK", inAppFeatures = "STORIES"))))
+    }
+
+    @Test
+    fun `list separators come from resources, so a translation can change them`() {
+        // Structure, not English: the days, the features and the window groups are joined by the
+        // two-item list resources, never by a ", " or "; " written in code.
+        val days = RuleSummary.scheduleText(days = listOf(6, 7), startMinute = null, endMinute = null) as UiText.Res
+        assertEquals(R.string.common_list_pair, days.id)
+
+        val featureSummary = RuleSummary.buildSummaryText(listOf(appRule.copy(mode = "HARD_BLOCK", inAppFeatures = "REELS,EXPLORE")))
+        val featureRule = (featureSummary as UiText.Joined).parts.single() as UiText.Res
+        assertEquals(R.string.rule_summary_feature_mode, featureRule.id)
+        assertEquals(R.string.rule_summary_features_pair, (featureRule.args[0] as UiText.Res).id)
+
+        val windows = RuleSummary.windowsText(
+            listOf(ScheduleWindow(listOf(1, 2, 3, 4, 5), 540, 960), ScheduleWindow(listOf(6, 7), 600, 720))
+        ) as UiText.Res
+        assertEquals(R.string.rule_summary_window_groups_pair, windows.id)
+        assertEquals("Mon–Fri 9:00–16:00; Sat, Sun 10:00–12:00", EnglishStrings.resolve(windows))
     }
 
     @Test

@@ -37,7 +37,7 @@ class ManageAppsAllAppsTest {
         groups: List<AppGroup> = emptyList(),
         members: List<AppGroupMember> = emptyList(),
         query: String = ""
-    ) = buildManageAppsSections(installed, groups, members, rules, emptySet(), emptySet(), query, emptyMap(), emptySet())
+    ) = buildManageAppsSections(installed, groups, members, rules, emptySet(), emptySet(), query, emptyMap(), emptySet(), EnglishStrings::resolve)
 
     // -- Visibility ---------------------------------------------------------------------------
 
@@ -110,21 +110,32 @@ class ManageAppsAllAppsTest {
 
     @Test
     fun `a search only an All apps title matches is not an empty result`() {
-        // The title names the allowed app, and that name is what the row is found by.
-        val s = sections(rules = listOf(allApps), query = "spotify")
+        val s = sections(rules = listOf(allApps), query = "except")
 
         assertEquals(listOf(10L), s.allApps.map { it.ruleId })
         assertFalse(s.nothingMatches)
     }
 
     @Test
-    fun `search finds an All apps row by what it names, not by the words around the names`() {
-        // "except" is the English around the names. Those words change with the language, so
-        // they are not searched (a deliberate change from matching the whole English title).
-        val s = sections(rules = listOf(allApps), query = "except")
+    fun `search matches an All apps row by the words of its title and by the names in it`() {
+        // The whole title as the user reads it: "all" finds every All apps row, the allowed app's
+        // name finds its row.
+        assertEquals(listOf(10L, 11L), sections(rules = listOf(allApps, allAppsOff), groups = listOf(work), query = "all").allApps.map { it.ruleId })
+        assertEquals(listOf(10L), sections(rules = listOf(allApps), query = "spotify").allApps.map { it.ruleId })
+    }
 
-        assertTrue(s.allApps.isEmpty())
-        assertTrue(s.nothingMatches)
+    @Test
+    fun `search matches the All apps title in the user's language, not in English`() {
+        // A resolver standing in for another language: the row is found by the words on screen.
+        val german: (com.astraedus.nudge.domain.text.UiText) -> String = { "Alle Apps außer Spotify" }
+        val installedApps = listOf(anApp("com.spotify", "Spotify"))
+        fun search(query: String) = buildManageAppsSections(
+            installedApps, emptyList(), emptyList(), listOf(allApps), emptySet(), emptySet(), query,
+            titleText = german
+        ).allApps.map { it.ruleId }
+
+        assertEquals(listOf(10L), search("außer"))
+        assertEquals(emptyList<Long>(), search("except"))
     }
 
     @Test

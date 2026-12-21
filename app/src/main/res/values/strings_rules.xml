@@ -21,6 +21,10 @@
     <string name="rule_summary_with_schedule">%1$s %2$s</string>
     <!-- An in-app feature rule: %1$s feature name (e.g. "Reels"), %2$s mode (e.g. "Hard Block") -->
     <string name="rule_summary_feature_mode">%1$s: %2$s</string>
+    <!-- Joins two in-app features named in one rule, e.g. "Reels/Explore: Hard Block". -->
+    <string name="rule_summary_features_pair">%1$s/%2$s</string>
+    <!-- Joins two schedule windows on different days inside one rule, e.g. "Mon–Fri 9:00–16:00; Sat, Sun 10:00–12:00". -->
+    <string name="rule_summary_window_groups_pair">%1$s; %2$s</string>
     <!-- Daily limit in minutes, shown compactly: %1$d minutes -->
     <string name="rule_summary_daily_limit">%1$dmin limit</string>
     <string name="rule_summary_configured">Configured</string>

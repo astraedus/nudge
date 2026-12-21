@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.astraedus.nudge.ui.text.TextResolver
 
 /**
  * Device QA (PR 3): switching on an app with no rule moved its row up into "Apps with rules" while
@@ -41,7 +42,8 @@ class SwitchedOnStaysInPlaceTest {
     private val db = FakeRuleDatabase()
 
     private fun viewModel(): AppListViewModel = AppListViewModel(
-        FakeInstalledAppsRepository(*apps.toTypedArray()), db.repository, FakeNudgePreferences(), FakeEssentialPackages()
+        FakeInstalledAppsRepository(*apps.toTypedArray()), db.repository, FakeNudgePreferences(), FakeEssentialPackages(),
+        TextResolver(EnglishStrings::resolve)
     )
 
     @Test

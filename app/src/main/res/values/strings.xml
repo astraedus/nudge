@@ -123,6 +123,24 @@
     <string name="common_today">Today</string>
     <!-- The previous day, as a label or day-picker option. -->
     <string name="common_yesterday">Yesterday</string>
+    <!-- Joins two items of a short list: app names, group names, days ("Sat, Sun"). A longer list
+         applies it again from the left ("Mon, Wed, Fri"), so translate only the separator; there
+         is no "and" before the last item. -->
+    <string name="common_list_pair">%1$s, %2$s</string>
+
+    <!-- In-app features Nudge can block inside another app. The full name is shown where the app
+         is not named (block screen, Tab Vanish cover, settings); the short name inside that app's
+         own rule editor and rule summaries. Reels, Shorts and Explore are Instagram's and
+         YouTube's own names: use the name those apps show in your language. -->
+    <string name="feature_reels_name">Instagram Reels</string>
+    <string name="feature_reels_short">Reels</string>
+    <string name="feature_shorts_name">YouTube Shorts</string>
+    <string name="feature_shorts_short">Shorts</string>
+    <string name="feature_explore_name">Instagram Explore</string>
+    <string name="feature_explore_short">Explore</string>
+    <!-- TikTok's main video feed (the For You page). -->
+    <string name="feature_tiktok_feed_name">TikTok Feed</string>
+    <string name="feature_tiktok_feed_short">Feed</string>
 
     <!-- Block modes: what happens when a blocked app opens. Shown on segmented buttons a quarter
          of the screen wide, so keep each to one short word if at all possible. -->

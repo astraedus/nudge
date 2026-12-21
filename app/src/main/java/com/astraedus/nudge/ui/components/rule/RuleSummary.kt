@@ -2,11 +2,13 @@ package com.astraedus.nudge.ui.components.rule
 
 import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.BlockRule
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.ScheduleWindow
 import com.astraedus.nudge.domain.model.ScheduleWindows
 import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.listText
 import com.astraedus.nudge.domain.text.plural
 import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.domain.text.text
@@ -23,9 +25,6 @@ object RuleSummary {
 
     /** Between the pieces of a summary line: punctuation, not a word, so it stays in code. */
     private const val SEPARATOR = " · "
-
-    /** Between groups of windows on different days, inside one rule's schedule ([windowsText]). */
-    private const val WINDOW_GROUP_SEPARATOR = "; "
 
     /**
      * Every rule row of ONE target (an app's direct rules, or a group's own rule) as one line.
@@ -56,7 +55,7 @@ object RuleSummary {
                 ?.split(",")
                 ?.map { it.trim() }
                 ?.filter { it.isNotEmpty() }
-                ?.joinToString("/") { it.lowercase().replaceFirstChar { c -> c.uppercase() } }
+                ?.let { keys -> listText(keys.map(::featureName), R.string.rule_summary_features_pair) }
             val mode = formatMode(rule.mode, rule.delaySeconds)
             val pieces = listOfNotNull(
                 // A NONE rule with a limit is only a limit: "30min limit", not "Not blocked · 30min limit".
@@ -88,8 +87,17 @@ object RuleSummary {
         else -> plural(R.plurals.rule_summary_in_many_groups, groupNames.size)
     }
 
-    /** Names the user typed or the launcher gave, listed with ", " (no words of ours in it). */
-    private fun namesJoined(names: List<String>): UiText = UiText.Joined(names.map { raw(it) }, ", ")
+    /** Names the user typed or the launcher gave, as a list in the reader's language ("Work, Spotify"). */
+    private fun namesJoined(names: List<String>): UiText = listText(names.map { raw(it) })
+
+    /**
+     * A feature key on a rule ("REELS") as the short name the user reads ("Reels"). A key this build
+     * does not know (a rule imported from a newer version) keeps the old fallback, the key in title
+     * case, rather than vanishing from the summary.
+     */
+    private fun featureName(key: String): UiText =
+        InAppFeature.forKey(key)?.let { text(it.shortLabelRes) }
+            ?: raw(key.lowercase().replaceFirstChar { it.uppercase() })
 
     /** A group row's title on Manage Apps: "Social · 9 apps", "Work · 1 app". */
     fun groupTitle(name: String, memberCount: Int): UiText =
@@ -188,13 +196,13 @@ object RuleSummary {
     fun windowsText(windows: List<ScheduleWindow>): UiText {
         val byDays = LinkedHashMap<UiText?, MutableList<ScheduleWindow>>()
         windows.forEach { byDays.getOrPut(dayText(it.days)) { mutableListOf() } += it }
-        return UiText.Joined(
+        return listText(
             byDays.entries.map { (dayText, group) ->
-                val times = UiText.Joined(group.map { timeRange(it.startMinute, it.endMinute) }, ", ")
+                val times = listText(group.map { timeRange(it.startMinute, it.endMinute) })
                 if (dayText == null) text(R.string.rule_summary_every_day, times)
                 else text(R.string.rule_summary_days_times, dayText, times)
             },
-            WINDOW_GROUP_SEPARATOR
+            R.string.rule_summary_window_groups_pair
         )
     }
 
@@ -250,15 +258,14 @@ object RuleSummary {
             else runs += day..day
         }
         // A run of three or more reads as a range; two days read better as a pair ("Sat, Sun").
-        return UiText.Joined(
-            runs.map { run ->
+        return listText(
+            runs.flatMap { run ->
                 if (run.last - run.first >= 2) {
-                    text(R.string.rule_summary_day_range, dayName(run.first), dayName(run.last))
+                    listOf(text(R.string.rule_summary_day_range, dayName(run.first), dayName(run.last)))
                 } else {
-                    UiText.Joined(run.map { dayName(it) }, ", ")
+                    run.map { dayName(it) }
                 }
-            },
-            ", "
+            }
         )
     }
 

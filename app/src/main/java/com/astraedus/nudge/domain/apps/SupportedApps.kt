@@ -1,24 +1,32 @@
 package com.astraedus.nudge.domain.apps
 
+import com.astraedus.nudge.R
+
 /**
  * An in-app surface Nudge can tell apart from the rest of its host app (Reels, Shorts, ...).
  *
- * @param displayName the full name shown on block screens and the tab cover ("Instagram Reels").
+ * @param displayName the full name in English ("Instagram Reels"), for logs. The user reads [nameRes].
  * @param key the stable identifier stored on rules and in `surface_usage`. Never rename one.
- * @param shortLabel the name inside the app's own rule editor, where the app is already named.
+ * @param shortLabel the short name in English ("Reels"), for logs. The user reads [shortLabelRes].
  * @param countNoun what the interaction counter calls one item on this surface ("reels"), or null
  *   when the surface is not a feed of countable items.
+ * @param nameRes the full name the user reads ("Instagram Reels"): block screens, the tab cover,
+ *   settings, where the app is not otherwise named.
+ * @param shortLabelRes the short name the user reads inside the app's own rule editor and in rule
+ *   summaries ("Reels"), where the app is already named.
  */
 enum class InAppFeature(
     val displayName: String,
     val key: String,
     val shortLabel: String,
-    val countNoun: String?
+    val countNoun: String?,
+    val nameRes: Int,
+    val shortLabelRes: Int
 ) {
-    REELS("Instagram Reels", "REELS", "Reels", "reels"),
-    SHORTS("YouTube Shorts", "SHORTS", "Shorts", "shorts"),
-    EXPLORE("Instagram Explore", "EXPLORE", "Explore", null),
-    TIKTOK_FEED("TikTok Feed", "TIKTOK_FEED", "Feed", "videos");
+    REELS("Instagram Reels", "REELS", "Reels", "reels", R.string.feature_reels_name, R.string.feature_reels_short),
+    SHORTS("YouTube Shorts", "SHORTS", "Shorts", "shorts", R.string.feature_shorts_name, R.string.feature_shorts_short),
+    EXPLORE("Instagram Explore", "EXPLORE", "Explore", null, R.string.feature_explore_name, R.string.feature_explore_short),
+    TIKTOK_FEED("TikTok Feed", "TIKTOK_FEED", "Feed", "videos", R.string.feature_tiktok_feed_name, R.string.feature_tiktok_feed_short);
 
     companion object {
         /** The feature stored as [key], or null for a key this build does not know. */

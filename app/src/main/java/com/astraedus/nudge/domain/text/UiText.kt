@@ -1,5 +1,7 @@
 package com.astraedus.nudge.domain.text
 
+import com.astraedus.nudge.R
+
 /**
  * Words a person will read, described without resolving them, so pure code (domain, view models,
  * copy builders) can say WHAT to show while staying JVM-testable and locale-free.
@@ -48,3 +50,11 @@ fun plural(id: Int, count: Int, vararg args: Any): UiText = UiText.Plural(id, co
 
 /** Final text that needs no translation (a name, a label from the system). */
 fun raw(value: String): UiText = UiText.Raw(value)
+
+/**
+ * [items] as one list in the reader's language ("Sat, Sun", "Work, Spotify"). Each next item is
+ * joined on with the two-item pattern [pairId] (`%1$s, %2$s` in English), so a translation chooses
+ * its own separator ("、", " ; "). Empty when there are no items.
+ */
+fun listText(items: List<UiText>, pairId: Int = R.string.common_list_pair): UiText =
+    items.reduceOrNull { joined, next -> UiText.Res(pairId, listOf(joined, next)) } ?: raw("")

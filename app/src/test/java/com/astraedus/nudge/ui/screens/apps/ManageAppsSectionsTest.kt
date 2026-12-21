@@ -42,7 +42,7 @@ class ManageAppsSectionsTest {
         query: String = "",
         extraApps: Map<String, AppInfo> = emptyMap(),
         keepInPlace: Set<String> = emptySet()
-    ) = buildManageAppsSections(installed, groups, members, rules, emptySet(), emptySet(), query, extraApps, keepInPlace)
+    ) = buildManageAppsSections(installed, groups, members, rules, emptySet(), emptySet(), query, extraApps, keepInPlace, EnglishStrings::resolve)
 
     private fun ManageAppsSections.names(list: List<AppRow>) = list.map { it.appInfo.appName }
 
@@ -186,7 +186,7 @@ class ManageAppsSectionsTest {
             aBlockRule(id = 40, groupId = 1, mode = "HARD_BLOCK"),
             aBlockRule(id = 41, groupId = 2, mode = "DELAY", enabled = false)
         )
-        val s = buildManageAppsSections(installed + many, groups, emptyList(), rules, emptySet(), query = "", browsers = emptySet())
+        val s = buildManageAppsSections(installed + many, groups, emptyList(), rules, emptySet(), query = "", browsers = emptySet(), titleText = EnglishStrings::resolve)
 
         assertEquals(listOf("games · 0 apps", "Social · 0 apps", "Work · 0 apps"), s.groups.map { en(it.title) })
         assertEquals(listOf(true, false, false), s.groups.map { it.blocking })
@@ -322,7 +322,7 @@ class ManageAppsSectionsTest {
     fun `a category group row counts its category apps, minus essentials and removed ones`() {
         val s = buildManageAppsSections(
             phone, listOf(socialApps), listOf(aGroupMember(7, "com.tiktok", excluded = true)),
-            emptyList(), setOf("com.dialer"), query = "", browsers = emptySet()
+            emptyList(), setOf("com.dialer"), query = "", browsers = emptySet(), titleText = EnglishStrings::resolve
         )
 
         assertEquals(listOf("Social apps · 1 app"), s.groups.map { en(it.title) })
@@ -331,7 +331,7 @@ class ManageAppsSectionsTest {
     @Test
     fun `an app covered only by a blocking category group reads In that group`() {
         val rules = listOf(aBlockRule(id = 1, groupId = 7, mode = "HARD_BLOCK"))
-        val s = buildManageAppsSections(phone, listOf(socialApps), emptyList(), rules, setOf("com.dialer"), query = "", browsers = emptySet())
+        val s = buildManageAppsSections(phone, listOf(socialApps), emptyList(), rules, setOf("com.dialer"), query = "", browsers = emptySet(), titleText = EnglishStrings::resolve)
         val byName = s.otherApps.associateBy { it.appInfo.appName }
 
         assertEquals("In Social apps", en(byName.getValue("Instagram").coveredBy))

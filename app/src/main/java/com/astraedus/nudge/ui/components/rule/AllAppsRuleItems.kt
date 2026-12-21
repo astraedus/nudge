@@ -29,25 +29,12 @@ data class AllAppsRuleItem(
     val rule: BlockRule
 ) {
     /**
-     * Whether a Manage Apps search finds this row. Matches the names inside the title (the allowed
-     * groups and apps, which are the user's own words), not the words "All apps" / "except": those
-     * change with the language, and the row is found by what it names.
+     * Whether a Manage Apps search finds this row: [needle] anywhere in the title as the user reads
+     * it ([titleText] resolves it in their language), so "all" or "except" finds it as well as an
+     * allowed app's name.
      */
-    fun matchesSearch(needle: String): Boolean = title.mentions(needle)
-}
-
-/** Whether [needle] appears, ignoring case, in any text the user typed or the launcher named inside this. */
-private fun UiText.mentions(needle: String): Boolean = when (this) {
-    is UiText.Raw -> value.contains(needle, ignoreCase = true)
-    is UiText.Res -> args.any { it.mentions(needle) }
-    is UiText.Plural -> args.any { it.mentions(needle) }
-    is UiText.Joined -> parts.any { it.mentions(needle) }
-}
-
-private fun Any.mentions(needle: String): Boolean = when (this) {
-    is UiText -> mentions(needle)
-    is String -> contains(needle, ignoreCase = true)
-    else -> false
+    fun matchesSearch(needle: String, titleText: (UiText) -> String): Boolean =
+        titleText(title).contains(needle, ignoreCase = true)
 }
 
 /**

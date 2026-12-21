@@ -21,6 +21,7 @@ import com.astraedus.nudge.ui.screens.allapps.DeviceApps
 import com.astraedus.nudge.ui.screens.allapps.RuleTables
 import com.astraedus.nudge.ui.screens.allapps.blockedCount
 import com.astraedus.nudge.ui.screens.allapps.confirmsSwitchOn
+import com.astraedus.nudge.ui.text.TextResolver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -75,7 +76,9 @@ class AppListViewModel @Inject constructor(
     private val blockRuleRepository: BlockRuleRepository,
     nudgePreferences: NudgePreferences,
     /** The one essentials list, for the "Block N apps all the time?" count (spec 5.4). */
-    private val essentialPackages: EssentialPackages
+    private val essentialPackages: EssentialPackages,
+    /** The All apps titles as the user reads them, for the search (see [buildManageAppsSections]). */
+    private val textResolver: TextResolver
 ) : ViewModel() {
 
     private val strictModeGate = StrictModeGate(nudgePreferences)
@@ -162,7 +165,8 @@ class AppListViewModel @Inject constructor(
                 browsers = data.browsers,
                 query = query,
                 extraApps = extras,
-                keepInPlace = keepInPlace
+                keepInPlace = keepInPlace,
+                titleText = textResolver::resolve
             ),
             searchQuery = query,
             isLoading = false,

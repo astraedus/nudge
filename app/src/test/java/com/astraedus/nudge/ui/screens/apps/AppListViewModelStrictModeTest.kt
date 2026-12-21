@@ -23,6 +23,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
+import com.astraedus.nudge.ui.text.TextResolver
 
 /**
  * Every switch on Manage Apps obeys one Strict Mode contract (the one Active Rules had, before it
@@ -63,7 +65,8 @@ class AppListViewModelStrictModeTest {
             FakeInstalledAppsRepository(*installedApps.toTypedArray()),
             db.repository,
             FakeNudgePreferences { setStrictModeEnabled(strictOn) },
-            FakeEssentialPackages(essentials)
+            FakeEssentialPackages(essentials),
+            TextResolver(EnglishStrings::resolve)
         )
     }
 
