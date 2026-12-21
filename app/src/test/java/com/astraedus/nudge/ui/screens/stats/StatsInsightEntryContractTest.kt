@@ -1,5 +1,7 @@
 package com.astraedus.nudge.ui.screens.stats
 
+import com.astraedus.nudge.R
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.SourceScan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -129,7 +131,12 @@ class StatsInsightEntryContractTest {
             )
         }
 
-        val supportingLines = Regex("\"[^\"\\\\\\n]{20,}\"").findAll(region).count()
+        // The copy lives in strings.xml, so measure the English each `R.string` key in the region
+        // resolves to. A literal left in the code still counts (lint flags it separately).
+        val resolved = Regex("""R\.string\.(\w+)""").findAll(region)
+            .map { EnglishStrings.string(R.string::class.java.getField(it.groupValues[1]).getInt(null)) }
+        val literals = Regex("\"[^\"\\\\\\n]{20,}\"").findAll(region).map { it.value }
+        val supportingLines = (resolved + literals).count { it.length >= 20 }
         assertTrue(
             "Each of the two insight entry cards owes a supporting line saying what is behind " +
                 "it — found $supportingLines strings long enough to be one, expected at least 2. " +
