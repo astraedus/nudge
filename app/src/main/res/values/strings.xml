@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nudge - App Blocker</string>
+    <!-- Not translated: the accessibility service finds its own row in system Settings by this
+         label (SettingsEscapeGuard), and scripts/device-qa.sh greps "label=Nudge" in dumpsys. A
+         per-app language could make Settings and the service read two different labels. -->
+    <string name="app_name" translatable="false">Nudge - App Blocker</string>
     <string name="accessibility_service_description">Nudge monitors which app is in the foreground to apply your blocking rules. No data leaves your device.</string>
     <string name="notification_channel_name">Nudge Monitor</string>
     <string name="notification_channel_description">Shows when Nudge is actively monitoring apps</string>
@@ -44,7 +47,7 @@
 
     <!-- Home-screen widgets (Jetpack Glance): picker labels/descriptions, the Today widget,
          the Blocked-most widget, and the Protection widget. -->
-    <string name="app_name_short">Nudge</string>
+    <string name="app_name_short" translatable="false">Nudge</string>
     <string name="widget_today_label">Nudge: Today</string>
     <string name="widget_today_description">Today\'s screen time, blocks and walk-aways at a glance.</string>
     <string name="widget_top_blocked_label">Nudge: Blocked most</string>
@@ -81,4 +84,86 @@
     <string name="home_top_blocked_empty">Nothing blocked in the last 7 days. Rules you add will show up here.</string>
     <!-- TalkBack action label for a row that opens one app's detail screen. -->
     <string name="home_top_blocked_row_open">Open %1$s details</string>
+
+    <!-- ===================== Shared words =====================
+         Used on many screens. Buttons must stay short: they sit in dialogs and narrow rows. -->
+    <!-- Button: closes a dialog or sheet without changing anything. -->
+    <string name="common_cancel">Cancel</string>
+    <!-- Button / navigation: goes to the previous screen or step. -->
+    <string name="common_back">Back</string>
+    <!-- Button: stores the changes on this screen. -->
+    <string name="common_save">Save</string>
+    <!-- Button: finishes the current step or closes a finished screen. -->
+    <string name="common_done">Done</string>
+    <!-- Button: removes the item for good. -->
+    <string name="common_delete">Delete</string>
+    <!-- Button: removes the item from a list. -->
+    <string name="common_remove">Remove</string>
+    <!-- Button: acknowledges a message. -->
+    <string name="common_ok">OK</string>
+    <!-- Button: acknowledges an explanation. -->
+    <string name="common_got_it">Got it</string>
+    <!-- Button: declines an offer for now (it may be offered again later). -->
+    <string name="common_not_now">Not now</string>
+    <!-- Button: opens the phone's system Settings. -->
+    <string name="common_open_settings">Open settings</string>
+    <!-- Button: goes to the next step. -->
+    <string name="common_next">Next</string>
+    <!-- Button: closes a dialog, sheet or window. -->
+    <string name="common_close">Close</string>
+    <!-- Button: adds a new item. -->
+    <string name="common_add">Add</string>
+    <!-- Button: skips the current step or tour. -->
+    <string name="common_skip">Skip</string>
+    <!-- Button: reverts the last action. -->
+    <string name="common_undo">Undo</string>
+    <!-- Chip / option: lets the person type their own value instead of a preset. -->
+    <string name="common_custom">Custom</string>
+    <!-- The current day, as a label or day-picker option. -->
+    <string name="common_today">Today</string>
+    <!-- The previous day, as a label or day-picker option. -->
+    <string name="common_yesterday">Yesterday</string>
+
+    <!-- Block modes: what happens when a blocked app opens. Shown on segmented buttons a quarter
+         of the screen wide, so keep each to one short word if at all possible. -->
+    <!-- Block mode: nothing happens (the rule is off). -->
+    <string name="block_mode_off">Off</string>
+    <!-- Block mode: the app does not open at all. -->
+    <string name="block_mode_hard_block">Hard Block</string>
+    <!-- Short form of block_mode_hard_block for a segment too narrow for two words. -->
+    <string name="block_mode_hard_block_short">Hard</string>
+    <!-- Block mode: a countdown before the app opens. -->
+    <string name="block_mode_delay">Delay</string>
+    <!-- Block mode: press and hold a button to open the app. -->
+    <string name="block_mode_hold">Hold</string>
+    <!-- Block mode: a breathing exercise before the app opens. -->
+    <string name="block_mode_breathing">Breathing</string>
+    <!-- Block mode: the front camera shows your own face before the app opens. -->
+    <string name="block_mode_mirror">Mirror</string>
+
+    <!-- Durations. Compact forms are for tight spaces (counters, chips): "1h 5m". Translate the unit
+         letters to the usual abbreviation in your language (de: 1 Std. 5 Min.; ru: 1 ч 5 мин). -->
+    <string name="duration_compact_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_compact_hours">%1$dh</string>
+    <string name="duration_compact_minutes_seconds">%1$dm %2$ds</string>
+    <string name="duration_compact_minutes">%1$dm</string>
+    <string name="duration_compact_seconds">%1$ds</string>
+    <!-- A number of minutes, abbreviated: "20 min". -->
+    <string name="duration_min">%1$d min</string>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>
