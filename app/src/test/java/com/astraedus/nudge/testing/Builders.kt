@@ -16,6 +16,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.ScheduleWindow
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.domain.text.UiText
 import android.graphics.drawable.Drawable
 
 /*
@@ -185,7 +186,7 @@ fun anActiveRule(
     scheduleEndMinute: Int? = SHIPPED_DATA.scheduleEndMinute,
     inAppFeatures: List<String>? = SHIPPED_DATA.inAppFeatures,
     grayscale: Boolean = SHIPPED_DATA.grayscale,
-    ruleName: String? = ACTIVE_DEFAULTS.ruleName,
+    ruleName: UiText? = ACTIVE_DEFAULTS.ruleName,
     tabVanish: Boolean = SHIPPED_DATA.tabVanish,
     followingSteer: Boolean = SHIPPED_DATA.followingSteer,
     keepPassOnShortTrips: Boolean = SHIPPED_DATA.keepPassOnShortTrips,
