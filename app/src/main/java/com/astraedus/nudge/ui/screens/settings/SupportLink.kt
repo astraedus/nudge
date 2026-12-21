@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import com.astraedus.nudge.R
 
 /**
  * The "Support the developer" row in Settings → About: a voluntary Ko-fi tip, the same link
@@ -22,6 +23,7 @@ internal fun openExternalLink(context: Context, url: String) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "No browser found to open $url", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.settings_support_no_browser, url), Toast.LENGTH_LONG)
+            .show()
     }
 }

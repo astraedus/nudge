@@ -34,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -75,10 +77,10 @@ fun MessagesEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Block Messages") },
+                title = { Text(stringResource(R.string.settings_messages_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -94,8 +96,7 @@ fun MessagesEditorScreen(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                "Customize the messages shown when an app is blocked or delayed. " +
-                    "One message per line — a random one is picked each time.",
+                stringResource(R.string.settings_messages_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -103,7 +104,7 @@ fun MessagesEditorScreen(
             Spacer(Modifier.height(16.dp))
 
             MessageField(
-                label = "Delay title",
+                label = stringResource(R.string.settings_messages_delay_title_label),
                 value = titles ?: "",
                 onValueChange = { titles = it },
                 onReset = {
@@ -113,7 +114,7 @@ fun MessagesEditorScreen(
             )
 
             MessageField(
-                label = "Delay subtitle",
+                label = stringResource(R.string.settings_messages_delay_subtitle_label),
                 value = subtitles ?: "",
                 onValueChange = { subtitles = it },
                 onReset = {
@@ -123,7 +124,7 @@ fun MessagesEditorScreen(
             )
 
             MessageField(
-                label = "Hard-block message",
+                label = stringResource(R.string.settings_messages_hard_block_label),
                 value = hardBlock ?: "",
                 onValueChange = { hardBlock = it },
                 onReset = {
@@ -134,18 +135,20 @@ fun MessagesEditorScreen(
 
             Spacer(Modifier.height(8.dp))
 
+            // Resolved here: the toast is shown from a coroutine, not a composable scope.
+            val savedMessage = stringResource(R.string.settings_messages_saved)
             Button(
                 onClick = {
                     scope.launch {
                         preferences.setCustomDelayTitles(titles ?: "")
                         preferences.setCustomDelaySubtitles(subtitles ?: "")
                         preferences.setCustomHardBlockMessages(hardBlock ?: "")
-                        Toast.makeText(context, "Messages saved", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, savedMessage, Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Save")
+                Text(stringResource(R.string.common_save))
             }
 
             Spacer(Modifier.height(24.dp))
@@ -172,7 +175,7 @@ private fun MessageField(
             color = MaterialTheme.colorScheme.primary
         )
         TextButton(onClick = onReset) {
-            Text("Reset to defaults")
+            Text(stringResource(R.string.settings_messages_reset))
         }
     }
 
@@ -182,7 +185,7 @@ private fun MessageField(
         modifier = Modifier.fillMaxWidth(),
         minLines = 3,
         supportingText = {
-            Text("One message per line. Leave empty to use the defaults.")
+            Text(stringResource(R.string.settings_messages_field_hint))
         }
     )
 
