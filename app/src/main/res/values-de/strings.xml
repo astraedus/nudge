@@ -1175,7 +1175,7 @@
     <string name="recap_rough_day_note">Kommt vor.</string>
     <string name="recap_months_eyebrow">Monat für Monat</string>
     <string name="recap_months_headline">So oft ist Nudge eingeschritten</string>
-    <string name="recap_trend_line">Verzichtet: %1$d %% im %2$s, %3$d %% im %4$s. %5$s</string>
+    <string name="recap_trend_line">Im %2$s hast du in %1$d %% der Fälle verzichtet, im %4$s in %3$d %%. %5$s</string>
     <string name="recap_trend_stronger">Du wirst stärker.</string>
     <string name="recap_trend_slip">Ein Ausrutscher. Der Januar ist ein Neuanfang.</string>
     <string name="recap_trend_steady">Du hältst die Linie.</string>
@@ -1293,8 +1293,8 @@
     <string name="insights_range_30_days">30 Tage</string>
     <string name="insights_websites">Websites</string>
     <string name="insights_percent">%1$d %%</string>
-    <string name="insights_hour_am">%1$d AM</string>
-    <string name="insights_hour_pm">%1$d PM</string>
+    <string name="insights_hour_am">%2$d Uhr</string>
+    <string name="insights_hour_pm">%2$d Uhr</string>
     <string name="insights_mode_hard_block">Komplettsperre</string>
     <string name="insights_mode_delay">Wartezeit</string>
     <string name="insights_mode_hold">Halten</string>
@@ -1341,7 +1341,7 @@
     <string name="interventions_hero_all_time">Insgesamt</string>
     <string name="interventions_clock_title">Versuchungsuhr</string>
     <string name="interventions_clock_subtitle">Wann du am ehesten auf eine Sperre triffst</string>
-    <string name="interventions_danger_hour">Deine kritische Stunde ist %1$s</string>
+    <string name="interventions_danger_hour">Deine kritische Stunde: %1$s</string>
     <string name="interventions_weekday_title">Wochentag</string>
     <string name="interventions_weekday_subtitle">Welche Tage deine Willenskraft am meisten fordern</string>
     <string name="interventions_toughest_day">Härtester Tag: %1$s</string>
