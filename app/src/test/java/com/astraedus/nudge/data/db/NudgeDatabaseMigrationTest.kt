@@ -337,6 +337,31 @@ class NudgeDatabaseMigrationTest {
         }
     }
 
+    /**
+     * Long-range screen-time history: one new table and nothing else, so an upgraded install keeps
+     * every rule, group and history row exactly.
+     */
+    @Test
+    fun `MIGRATION_18_19 creates the daily_app_usage table and touches nothing else`() {
+        val db = RecordingDatabase()
+
+        NudgeDatabase.MIGRATION_18_19.migrate(db.proxy)
+
+        assertEquals(listOf(NudgeDatabase.CREATE_DAILY_APP_USAGE), db.sql)
+        val create = db.sql.single()
+        assert(create.startsWith("CREATE TABLE IF NOT EXISTS `daily_app_usage`")) { create }
+        listOf("block_rules", "app_groups", "app_group_members", "usage_events", "surface_usage").forEach { table ->
+            assert(!create.contains(table)) { "18->19 must not touch $table: $create" }
+        }
+        // The hand-written CREATE must be the table Room generates for the entity, or Room's
+        // validation throws on the first open after the upgrade: every entity field is a NOT NULL
+        // column, and the key is (dayStart, packageName) in that order.
+        com.astraedus.nudge.data.db.entity.DailyAppUsage::class.java.declaredFields
+            .filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) }
+            .forEach { field -> assert(create.contains("`${field.name}`") && create.contains("NOT NULL")) { field.name } }
+        assert(create.contains("PRIMARY KEY(`dayStart`, `packageName`)")) { create }
+    }
+
     @Test
     fun `all migrations registered from version 1 to current`() {
         val allMigrations = listOf(
@@ -356,7 +381,8 @@ class NudgeDatabaseMigrationTest {
             NudgeDatabase.MIGRATION_14_15,
             NudgeDatabase.MIGRATION_15_16,
             NudgeDatabase.MIGRATION_16_17,
-            NudgeDatabase.MIGRATION_17_18
+            NudgeDatabase.MIGRATION_17_18,
+            NudgeDatabase.MIGRATION_18_19
         )
 
         // Read from production, not hand-typed: a hand-kept constant here is exactly the

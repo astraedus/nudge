@@ -1536,4 +1536,23 @@
         <item quantity="many">" днів поспіль"</item>
         <item quantity="other">" дня поспіль"</item>
     </plurals>
+
+    <!-- ============================ Usage history ============================ -->
+    <string name="stats_entry_history_title">Історія</string>
+    <string name="stats_entry_history_supporting">Екранний час і блокування за 30 днів, 6 місяців або рік</string>
+    <string name="history_title">Історія</string>
+    <string name="history_range_month">30 днів</string>
+    <string name="history_range_six_months">6 місяців</string>
+    <string name="history_range_year">Рік</string>
+    <string name="history_tap_a_bar">Натисни на стовпчик, щоб побачити лише його</string>
+    <string name="history_screen_empty">Екранний час ще не збережено. Відтепер Nudge зберігає кожен день.</string>
+    <string name="history_daily_average">У середньому %1$s на день</string>
+    <string name="history_screen_since">Екранний час зберігається з %1$s</string>
+    <string name="history_blocks_title">Блокування і відмови</string>
+    <string name="history_walk_away_rate">Частка відмов</string>
+    <string name="history_apps_title">Найчастіше</string>
+    <string name="history_bucket_span">%1$s – %2$s</string>
+    <string name="history_month_year">%1$s %2$d</string>
+    <string name="whats_new_1_39_history_title">Довша історія</string>
+    <string name="whats_new_1_39_history_detail">Екранний час і блокування за місяць, пів року або рік. У «Статистиці використання».</string>
 </resources>

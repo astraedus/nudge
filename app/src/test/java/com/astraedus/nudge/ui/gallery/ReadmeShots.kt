@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.ui.feedback.FeedbackForm
+import com.astraedus.nudge.ui.screens.stats.HistoryRange
+import com.astraedus.nudge.ui.screens.stats.UsageHistoryContent
 import com.astraedus.nudge.ui.screens.recap.RecapAppRow
 import com.astraedus.nudge.ui.screens.recap.RecapBanner
 import com.astraedus.nudge.ui.screens.recap.RecapCalculator
@@ -223,6 +225,23 @@ class ReadmeShots {
         val calc = RecapCalculator()
         val summary = calc.summarize(events, calc.window(ts(12, 21, 10), zone), zone)
         return RecapUiState(false, summary, summary.apps.take(3).map { RecapAppRow(raw(it.packageName), it.attempts, it.walkAways) })
+    }
+
+    // ---- Usage history (1.39.0): a fictional year of screen time and block screens.
+
+    @Test fun historyMonth() = history(HistoryRange.MONTH, dark = false, selected = null)
+    @Test fun historySixMonths() = history(HistoryRange.SIX_MONTHS, dark = true, selected = 20)
+    @Test fun historyYear() = history(HistoryRange.YEAR, dark = false, selected = null)
+    @Test fun historyNew() = history(HistoryRange.YEAR, dark = false, selected = null, daysKept = 6)
+
+    private fun history(range: HistoryRange, dark: Boolean, selected: Int?, daysKept: Int = 400) = shot(dark) {
+        UsageHistoryContent(
+            state = GalleryFixtures.usageHistory(range, selected, daysKept),
+            onNavigateBack = {},
+            onSelectRange = {},
+            onSelectBucket = {},
+            onNavigateToAppDetail = {}
+        )
     }
 
     private fun shot(dark: Boolean, content: @Composable () -> Unit) {

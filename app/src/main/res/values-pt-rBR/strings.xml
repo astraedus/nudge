@@ -1428,4 +1428,23 @@
         <item quantity="many">" dias seguidos"</item>
         <item quantity="other">" dias seguidos"</item>
     </plurals>
+
+    <!-- ============================ Usage history ============================ -->
+    <string name="stats_entry_history_title">Histórico</string>
+    <string name="stats_entry_history_supporting">Tempo de tela e bloqueios em 30 dias, 6 meses ou um ano</string>
+    <string name="history_title">Histórico</string>
+    <string name="history_range_month">30 dias</string>
+    <string name="history_range_six_months">6 meses</string>
+    <string name="history_range_year">Ano</string>
+    <string name="history_tap_a_bar">Toque numa barra para ver só ela</string>
+    <string name="history_screen_empty">Nenhum tempo de tela salvo ainda. O Nudge salva cada dia a partir de agora.</string>
+    <string name="history_daily_average">%1$s por dia em média</string>
+    <string name="history_screen_since">Tempo de tela salvo desde %1$s</string>
+    <string name="history_blocks_title">Bloqueios e desistências</string>
+    <string name="history_walk_away_rate">Taxa de desistência</string>
+    <string name="history_apps_title">Mais usados</string>
+    <string name="history_bucket_span">De %1$s a %2$s</string>
+    <string name="history_month_year">%1$s de %2$d</string>
+    <string name="whats_new_1_39_history_title">Histórico mais longo</string>
+    <string name="whats_new_1_39_history_detail">Tempo de tela e bloqueios em um mês, 6 meses ou um ano. Em Estatísticas de uso.</string>
 </resources>

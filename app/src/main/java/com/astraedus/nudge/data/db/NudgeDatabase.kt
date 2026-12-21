@@ -6,6 +6,8 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.astraedus.nudge.data.db.dao.AppGroupDao
 import com.astraedus.nudge.data.db.dao.BlockRuleDao
+import com.astraedus.nudge.data.db.dao.DailyAppUsageDao
+import com.astraedus.nudge.data.db.entity.DailyAppUsage
 import com.astraedus.nudge.data.db.dao.SurfaceUsageDao
 import com.astraedus.nudge.data.db.dao.UsageEventDao
 import com.astraedus.nudge.data.db.entity.AppGroup
@@ -30,7 +32,7 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
  * keeps passing forever after a bump nobody remembered to make twice. One constant, two readers, and
  * the compiler holds them together.
  */
-internal const val NUDGE_DB_VERSION = 18
+internal const val NUDGE_DB_VERSION = 19
 
 @Database(
     entities = [
@@ -38,7 +40,8 @@ internal const val NUDGE_DB_VERSION = 18
         AppGroup::class,
         AppGroupMember::class,
         UsageEvent::class,
-        SurfaceUsageDay::class
+        SurfaceUsageDay::class,
+        DailyAppUsage::class
     ],
     version = NUDGE_DB_VERSION,
     exportSchema = false
@@ -48,6 +51,7 @@ abstract class NudgeDatabase : RoomDatabase() {
     abstract fun appGroupDao(): AppGroupDao
     abstract fun usageEventDao(): UsageEventDao
     abstract fun surfaceUsageDao(): SurfaceUsageDao
+    abstract fun dailyAppUsageDao(): DailyAppUsageDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -282,6 +286,22 @@ abstract class NudgeDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE block_rules ADD COLUMN extraScheduleWindows TEXT DEFAULT NULL")
             }
         }
+
+        /**
+         * Long-range screen-time history: one row per app per finished day, backing
+         * [com.astraedus.nudge.data.db.entity.DailyAppUsage]. A new table and nothing else, so
+         * no existing row is read or rewritten.
+         */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(CREATE_DAILY_APP_USAGE)
+            }
+        }
+
+        internal const val CREATE_DAILY_APP_USAGE =
+            "CREATE TABLE IF NOT EXISTS `daily_app_usage` (" +
+                "`dayStart` INTEGER NOT NULL, `packageName` TEXT NOT NULL, `ms` INTEGER NOT NULL, " +
+                "PRIMARY KEY(`dayStart`, `packageName`))"
 
         internal const val CREATE_SURFACE_USAGE =
             "CREATE TABLE IF NOT EXISTS `surface_usage` (" +

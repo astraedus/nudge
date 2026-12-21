@@ -4,6 +4,17 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.39.0] - 2026-12-21
+
+### Added
+- **History: screen time, blocks and walk-aways over 30 days, 6 months or a year.** Usage Stats → History (the row under the week chart). Two bar charts share one range switch: screen time, and block screens with the walked-away part drawn inside each bar. Tap a bar to see that day, week or month on its own. Below them, the apps with the most screen time in the range; tap one for its detail page.
+- **Nudge now saves each day's screen time per app.** Android only keeps about a week of detailed usage, so until now nothing older could be shown. From this release each finished day is written to Nudge's own database (`daily_app_usage`, about ten thousand small rows a year), by the 15-minute background check and whenever History is opened. Blocks and walk-aways were already saved for good, so those charts go back as far as your install. Screen time starts with the days Android still held at the update; the screen says from which date.
+- A "What's new" note for this release.
+
+### Internal
+- DB 18 → 19: one new table, nothing existing touched. `UsageArchivePlan` (pure) decides which days are written: finished days only, never one already stored, and on a first run not the oldest day Android returned, which may be a fragment.
+- The saved screen time is not in the backup file yet.
+
 ## [1.38.0] - 2026-12-21
 
 ### Added
