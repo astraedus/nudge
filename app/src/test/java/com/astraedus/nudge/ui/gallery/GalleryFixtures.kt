@@ -24,6 +24,8 @@ import com.astraedus.nudge.ui.screens.nuke.NukeUiState
 import com.astraedus.nudge.ui.screens.stats.charts.DayData
 import com.astraedus.nudge.ui.screens.stats.charts.TrendDay
 import com.astraedus.nudge.testing.EnglishStrings
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.compactDuration
 
 /**
  * The fixed states [ScreenGalleryTest] renders. Fictional, never real user data, and free of
@@ -38,14 +40,14 @@ internal object GalleryFixtures {
     const val BLOCKED_LABEL = "Instagram"
 
     /** A real shipped overlay line, so the golden shows the copy users see. */
-    fun hardBlockMessage(): String = NudgeMessages.hardBlockMessages.first()
+    fun hardBlockMessage(): String = EnglishStrings.string(NudgeMessages.hardBlockMessageIds.first())
 
     private const val MINUTE_MS = 60_000L
     private const val HOUR_MS = 60 * MINUTE_MS
 
     /** Real shipped delay-screen lines (NudgeMessages), so the golden shows the copy users see. */
-    fun delayTitle(): String = NudgeMessages.delayTitles.first()
-    fun delaySubtitle(): String = NudgeMessages.delaySubtitles.first()
+    fun delayTitle(): String = EnglishStrings.string(NudgeMessages.delayTitleIds.first())
+    fun delaySubtitle(): String = EnglishStrings.string(NudgeMessages.delaySubtitleIds.first())
 
     /** A 90-minute daily limit with 1h 12m used today, so the two lines beside each other agree. */
     const val DELAY_DAILY_LIMIT_MINUTES = 90
@@ -53,7 +55,7 @@ internal object GalleryFixtures {
     const val DELAY_REMAINING_TODAY_MS = DELAY_DAILY_LIMIT_MINUTES * MINUTE_MS - DELAY_USED_TODAY_MS
 
     /** The line through the production function, never retyped copy. */
-    fun todayUsageLine(): String? = OverlayBlockInfo.todayUsageLine(BLOCKED_LABEL, DELAY_USED_TODAY_MS)
+    fun todayUsageLine(): UiText? = OverlayBlockInfo.todayUsageLine(BLOCKED_LABEL, DELAY_USED_TODAY_MS)
 
     /**
      * A typical mid-week dashboard: protection on, usage permission granted, a week of history
@@ -81,7 +83,7 @@ internal object GalleryFixtures {
         )
         return HomeUiState(
             isGlobalEnabled = true,
-            todayTotalUsageFormatted = "2h 14m",
+            todayTotalUsageFormatted = compactDuration(2 * HOUR_MS + 14 * MINUTE_MS),
             activeAppCount = 6,
             blockedCountToday = 7,
             changedMindCountToday = 3,
@@ -95,7 +97,7 @@ internal object GalleryFixtures {
                 weekBlocked = trend.sumOf { it.blockedCount },
                 weekWalkedAway = trend.sumOf { it.walkedAwayCount }
             ),
-            weekTotalFormatted = "16h 32m",
+            weekTotalFormatted = compactDuration(screenTime.sumOf { it.totalMs }),
             // icon = null: the card's generic glyph. A launcher icon would need a real
             // PackageManager, which is exactly what this JVM render does not have.
             topBlocked = listOf(
