@@ -13,7 +13,8 @@ Checks:
   3. Unescaped apostrophes (aapt2 rejects them) and non-positional placeholders when a string has
      more than one (`%s ... %d` cannot be reordered by a translator).
   4. Each res/values-<lang>/strings.xml: no key the default lacks, no translatable="false" key,
-     the same placeholders as English per key, and the plural quantities that language needs.
+     the same placeholders as English per key, the plural quantities that language needs, and
+     (lint's ImpliedQuantity) a count in `one` where that category is more than the number 1.
      Missing keys are listed (a warning, like lint's MissingTranslation) unless --strict.
 
 Usage: tools/i18n/check_strings.py [--strict]   (run from the repo root)
@@ -49,6 +50,12 @@ CHOICE_ARGS = {
     'insights_hour_pm': {(1, 'd'), (2, 'd')},
 }
 
+# Languages whose CLDR `one` covers more numbers than 1: fr and pt also 0, ru and uk also 21, 31,
+# 101 ... A `one` item with no count ("Le tout en un seul jour.") then reads wrong for those, and
+# lint's ImpliedQuantity is an ERROR that only surfaces six minutes into CI. en, de, es: `one` is 1.
+ONE_COVERS_MORE = {'fr', 'pt', 'ru', 'uk'}
+TOOLS_IGNORE = '{http://schemas.android.com/tools}ignore'
+
 PLACEHOLDER = re.compile(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([sdfxXc%])')
 
 
@@ -69,13 +76,24 @@ def placeholders(text):
     return found
 
 
+def implied_quantity_errors(where, name, lang, items, ignored):
+    """Mirror of lint's ImpliedQuantity for one plural. `ignored` = it carries
+    tools:ignore="ImpliedQuantity", which is right only for a suffix drawn after a separately
+    rendered number (its `one` form then agrees with every number in that category)."""
+    one = items.get('one')
+    if lang not in ONE_COVERS_MORE or one is None or ignored or placeholders(one):
+        return []
+    return [f'{where}: plurals {name}[one] has no count, but "one" in {lang} is not only 1 '
+            f'(ImpliedQuantity): add the %1$d/%1$s, or tools:ignore if the number is drawn apart']
+
+
 def strip_quoted(text):
     """Text with "..." segments removed (an apostrophe inside quotes is legal)."""
     return re.sub(r'(?<!\\)"[^"]*(?<!\\)"', '', text)
 
 
 def load(path):
-    """name -> ('string', text, translatable) | ('plurals', {quantity: text}, translatable)."""
+    """name -> ('string', text, translatable) | ('plurals', {quantity: text}, translatable, ignore)."""
     out = {}
     errors = []
     root = ET.parse(path).getroot()
@@ -89,7 +107,7 @@ def load(path):
             kind = ('string', text, translatable)
         elif el.tag == 'plurals':
             items = {i.get('quantity'): ''.join(i.itertext()) for i in el.findall('item')}
-            kind = ('plurals', items, translatable)
+            kind = ('plurals', items, translatable, 'ImpliedQuantity' in (el.get(TOOLS_IGNORE) or ''))
         elif el.tag == 'string-array':
             errors.append(f'{path}: <string-array name="{name}"> (use named <string>s; Weblate)')
             continue
@@ -200,6 +218,7 @@ def main():
                     errors.append(f'{d}: {name}: placeholders {placeholders(entry[1])} '
                                   f'!= English {placeholders(src[1])}')
             else:
+                errors += implied_quantity_errors(d, name, lang, entry[1], entry[3])
                 need = REQUIRED_QUANTITIES[lang]
                 if not need <= set(entry[1]):
                     errors.append(f'{d}: plurals {name} lacks {sorted(need - set(entry[1]))}')

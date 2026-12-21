@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>    <string name="accessibility_service_description">Nudge стежить, який застосунок відкрито, щоб застосовувати твої правила блокування. Жодні дані не залишають твій пристрій.</string>
+<resources xmlns:tools="http://schemas.android.com/tools">    <string name="accessibility_service_description">Nudge стежить, який застосунок відкрито, щоб застосовувати твої правила блокування. Жодні дані не залишають твій пристрій.</string>
     <string name="notification_channel_name">Моніторинг Nudge</string>
     <string name="notification_channel_description">Показує, коли Nudge стежить за застосунками</string>
 
@@ -1332,7 +1332,8 @@
     <string name="recap_persona_newcomer_line">Поки замало, щоб щось сказати. Наступний рік покаже.</string>
 
     <string name="recap_not_enough_eyebrow">Поки замало</string>
-    <plurals name="recap_not_enough_times">
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="recap_not_enough_times" tools:ignore="ImpliedQuantity">
         <item quantity="one">раз втрутився Nudge</item>
         <item quantity="few">рази втрутився Nudge</item>
         <item quantity="many">разів втрутився Nudge</item>
@@ -1526,7 +1527,8 @@
     <string name="chart_hour_duration">%1$s: %2$s</string>
     <string name="chart_walked_away">передумано</string>
     <string name="chart_streak_description">Серія</string>
-    <plurals name="chart_streak_days">
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="chart_streak_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">" день поспіль"</item>
         <item quantity="few">" дні поспіль"</item>
         <item quantity="many">" днів поспіль"</item>

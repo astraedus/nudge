@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="accessibility_service_description">Nudge surveille quelle app est au premier plan pour appliquer tes règles de blocage. Aucune donnée ne quitte ton appareil.</string>
     <string name="notification_channel_name">Surveillance Nudge</string>
     <string name="notification_channel_description">S’affiche quand Nudge surveille les apps</string>
@@ -1234,7 +1234,7 @@
     <string name="recap_total_eyebrow">Cette année</string>
     <string name="recap_times_nudge_stepped_in">interventions de Nudge</string>
     <plurals name="recap_total_days">
-        <item quantity="one">Le tout en un seul jour.</item>
+        <item quantity="one">Sur %1$s jour.</item>
         <item quantity="many">Sur %1$s jours.</item>
         <item quantity="other">Sur %1$s jours.</item>
     </plurals>
@@ -1281,7 +1281,8 @@
     <string name="recap_persona_newcomer_line">Pas encore assez pour le dire. L’an prochain, on saura.</string>
 
     <string name="recap_not_enough_eyebrow">Pas encore assez</string>
-    <plurals name="recap_not_enough_times">
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="recap_not_enough_times" tools:ignore="ImpliedQuantity">
         <item quantity="one">intervention de Nudge</item>
         <item quantity="many">interventions de Nudge</item>
         <item quantity="other">interventions de Nudge</item>
@@ -1469,7 +1470,8 @@
     <string name="chart_hour_duration">%1$s : %2$s</string>
     <string name="chart_walked_away">de renoncements</string>
     <string name="chart_streak_description">Série</string>
-    <plurals name="chart_streak_days">
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="chart_streak_days" tools:ignore="ImpliedQuantity">
         <item quantity="one">" jour de série"</item>
         <item quantity="many">" jours de série"</item>
         <item quantity="other">" jours de série"</item>

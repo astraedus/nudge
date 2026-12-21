@@ -51,5 +51,28 @@ class PositionalRuleTest(unittest.TestCase):
         self.assertEqual([], lint("don\\'t"))
 
 
+
+class ImpliedQuantityTest(unittest.TestCase):
+    """fr/pt `one` is 0 and 1, ru/uk `one` is 1, 21, 31 ...: a countless `one` fails lint (CI run
+    50712036958 failed on ten of them after six minutes)."""
+
+    def errors(self, lang, one, ignored=False):
+        return check_strings.implied_quantity_errors('values-xx', 'p', lang, {'one': one}, ignored)
+
+    def test_a_countless_one_fails_where_one_is_more_than_1(self):
+        for lang in ('fr', 'pt', 'ru', 'uk'):
+            with self.subTest(lang=lang):
+                self.assertTrue(self.errors(lang, 'Le tout en un seul jour.'))
+
+    def test_a_count_or_a_tools_ignore_passes(self):
+        self.assertEqual([], self.errors('fr', 'Sur %1$s jour.'))
+        self.assertEqual([], self.errors('ru', ' день подряд', ignored=True))
+
+    def test_languages_whose_one_is_exactly_1_may_drop_the_count(self):
+        for lang in ('en', 'de', 'es'):
+            with self.subTest(lang=lang):
+                self.assertEqual([], self.errors(lang, 'All on one day.'))
+
+
 if __name__ == '__main__':
     unittest.main()
