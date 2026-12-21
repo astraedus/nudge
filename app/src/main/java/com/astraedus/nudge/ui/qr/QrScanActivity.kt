@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.theme.NudgeTheme
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
@@ -198,7 +199,7 @@ class QrScanActivity : ComponentActivity() {
             .firstOrNull { selector -> runCatching { provider.hasCamera(selector) }.getOrDefault(false) }
 
     private fun cameraUnavailable() {
-        Toast.makeText(this, "Couldn't open the camera", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.qr_camera_unavailable), Toast.LENGTH_SHORT).show()
         finishWith(null)
     }
 
@@ -231,7 +232,7 @@ class QrScanActivity : ComponentActivity() {
         try {
             startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, "Open Settings > Apps > Nudge > Permissions", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.qr_open_settings_fallback), Toast.LENGTH_LONG).show()
         }
     }
 }

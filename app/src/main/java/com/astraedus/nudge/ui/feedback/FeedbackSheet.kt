@@ -25,8 +25,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.BuildConfig
+import com.astraedus.nudge.R
 
 /**
  * Settings > Send feedback, and the last card of the recap: one text box, two ways to send it.
@@ -37,6 +39,8 @@ import com.astraedus.nudge.BuildConfig
 fun FeedbackSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     var message by rememberSaveable { mutableStateOf("") }
+    val noEmailApp = stringResource(R.string.feedback_no_email_app)
+    val noBrowser = stringResource(R.string.feedback_no_browser)
 
     fun body() = Feedback.body(
         message = message,
@@ -50,12 +54,12 @@ fun FeedbackSheet(onDismiss: () -> Unit) {
             message = message,
             onMessageChange = { message = it },
             onEmail = {
-                if (open(context, Intent(Intent.ACTION_SENDTO, Uri.parse(Feedback.mailto(body()))), "No email app found")) {
+                if (open(context, Intent(Intent.ACTION_SENDTO, Uri.parse(Feedback.mailto(body()))), noEmailApp)) {
                     onDismiss()
                 }
             },
             onGitHub = {
-                if (open(context, Intent(Intent.ACTION_VIEW, Uri.parse(Feedback.issueUrl(body()))), "No browser found")) {
+                if (open(context, Intent(Intent.ACTION_VIEW, Uri.parse(Feedback.issueUrl(body()))), noBrowser)) {
                     onDismiss()
                 }
             }
@@ -72,23 +76,23 @@ fun FeedbackForm(
     onGitHub: () -> Unit
 ) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 28.dp)) {
-        Text("Send feedback", style = MaterialTheme.typography.titleLarge)
+        Text(stringResource(R.string.feedback_title), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             value = message,
             onValueChange = onMessageChange,
-            label = { Text("What's working, what isn't?") },
+            label = { Text(stringResource(R.string.feedback_message_label)) },
             minLines = 4,
             maxLines = 8,
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(Modifier.height(16.dp))
         Button(onClick = onEmail, enabled = message.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-            Text("Send by email")
+            Text(stringResource(R.string.feedback_send_email))
         }
         Spacer(Modifier.height(8.dp))
         OutlinedButton(onClick = onGitHub, enabled = message.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-            Text("Post on GitHub")
+            Text(stringResource(R.string.feedback_post_github))
         }
     }
 }
