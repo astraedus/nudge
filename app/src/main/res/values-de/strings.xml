@@ -820,6 +820,7 @@
          Shown in the unlock-challenge dialog: what the user is about to do once they type the
          challenge. -->
     <string name="settings_unlock_prompt_strict_mode">Strengen Modus ausschalten</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Schwierigkeit des Strengen Modus senken</string>
     <string name="settings_unlock_prompt_emergency_pass">Täglichen 2-Minuten-Pass einschalten</string>
     <string name="settings_unlock_prompt_content_filter">Website-Blockierung ausschalten</string>
     <string name="settings_unlock_prompt_strict_keywords">Strengen Stichwortabgleich ausschalten</string>

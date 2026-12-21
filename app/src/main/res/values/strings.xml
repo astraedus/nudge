@@ -1374,6 +1374,7 @@
          Shown in the unlock-challenge dialog: what the user is about to do once they type the
          challenge. -->
     <string name="settings_unlock_prompt_strict_mode">Turn off Strict Mode</string>
+    <string name="settings_unlock_prompt_strict_difficulty">Lower the Strict Mode difficulty</string>
     <string name="settings_unlock_prompt_emergency_pass">Turn on the daily 2-minute pass</string>
     <string name="settings_unlock_prompt_content_filter">Turn off website blocking</string>
     <string name="settings_unlock_prompt_strict_keywords">Turn off strict keyword matching</string>

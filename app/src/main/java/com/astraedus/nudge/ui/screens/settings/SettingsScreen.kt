@@ -173,6 +173,18 @@ fun SettingsScreen(
         )
     }
 
+    // Strict Mode difficulty: lowering it surfaces a challenge at the CURRENT (higher) difficulty,
+    // since requestUnlock generates at strictModeLength; raising it, or any change while Strict Mode
+    // is off, applies immediately (#242).
+    fun applyDifficulty(length: Int) {
+        val apply = { coroutineScope.launch { preferences.setStrictModeChallengeLength(length) }; Unit }
+        if (SettingsWeakening.requiresDifficultyUnlock(strictModeLength, length, strictModeEnabled)) {
+            requestUnlock(R.string.settings_unlock_prompt_strict_difficulty, apply)
+        } else {
+            apply()
+        }
+    }
+
     // Route a toggle flip through the Strict Mode policy: weakening flips surface a fresh challenge,
     // strengthening flips (and everything while Strict Mode is off) apply immediately.
     fun applyLockedToggle(toggle: LockedToggle, enable: Boolean, apply: () -> Unit) {
@@ -440,8 +452,9 @@ fun SettingsScreen(
                 modifier = Modifier.clickable { onStrictModeChange(!strictModeEnabled) }
             )
 
-            // Difficulty selector. Changing difficulty is not a weakening action (it doesn't undo
-            // any block), so it's editable freely even while Strict Mode is on.
+            // Difficulty selector. Under Strict Mode, LOWERING the difficulty weakens the lock (a
+            // shorter code to type), so it asks for a code at the current difficulty first; raising
+            // it is free (#242, SettingsWeakening.requiresDifficultyUnlock).
             // Scrolls sideways when three chips are wider than the screen (longer languages),
             // instead of squeezing the last one onto two lines.
             Row(
@@ -454,19 +467,19 @@ fun SettingsScreen(
                     label = stringResource(R.string.settings_strict_mode_difficulty_easy),
                     length = StrictModeChallenge.LENGTH_EASY,
                     selected = strictModeLength == StrictModeChallenge.LENGTH_EASY,
-                    onSelect = { coroutineScope.launch { preferences.setStrictModeChallengeLength(it) } }
+                    onSelect = { applyDifficulty(it) }
                 )
                 StrictModeDifficultyChip(
                     label = stringResource(R.string.settings_strict_mode_difficulty_medium),
                     length = StrictModeChallenge.LENGTH_MEDIUM,
                     selected = strictModeLength == StrictModeChallenge.LENGTH_MEDIUM,
-                    onSelect = { coroutineScope.launch { preferences.setStrictModeChallengeLength(it) } }
+                    onSelect = { applyDifficulty(it) }
                 )
                 StrictModeDifficultyChip(
                     label = stringResource(R.string.settings_strict_mode_difficulty_hard),
                     length = StrictModeChallenge.LENGTH_HARD,
                     selected = strictModeLength == StrictModeChallenge.LENGTH_HARD,
-                    onSelect = { coroutineScope.launch { preferences.setStrictModeChallengeLength(it) } }
+                    onSelect = { applyDifficulty(it) }
                 )
             }
 
