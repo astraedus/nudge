@@ -10,6 +10,7 @@ import com.astraedus.nudge.data.repository.UsageRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -114,6 +115,20 @@ class NudgeWidgetUpdater @Inject constructor(
                 .collect { eventRefreshes.request() }
         }
     }
+
+    /**
+     * Re-renders every widget in the language now in effect.
+     *
+     * The widgets' words are resolved when a snapshot is published, so a language change alone
+     * would leave them in the old language until the next data change: nothing observed above
+     * changes when the user switches the phone's language or Nudge's own language. The system says
+     * so with `ACTION_LOCALE_CHANGED`, which covers both (Android sends it to an app whose per-app
+     * language changed too), and `LocaleChangedReceiver` calls this. Not a writer announcing a
+     * write: the locale is a source of truth the widgets read that has no flow to collect.
+     *
+     * Returns the refresh so the receiver can hold its broadcast open until the widgets are drawn.
+     */
+    fun refreshForLocaleChange(): Job = scope.launch { pushAll("locale") }
 
     /**
      * Refreshes all three widgets CONCURRENTLY, each isolated from the others.

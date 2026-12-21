@@ -107,6 +107,30 @@ class WidgetManifestContractTest {
         }
     }
 
+    /**
+     * A language change must redraw the widgets. Their words are resolved when a snapshot is
+     * published, and switching the phone's or Nudge's language writes nothing the updater
+     * observes, so without a LOCALE_CHANGED receiver they stayed in the old language until the
+     * next block. Fails if the receiver is undeclared, names a missing class, or never asks the
+     * updater to refresh.
+     */
+    @Test
+    fun `a language change redraws the widgets`() {
+        val block = Regex("""<receiver\b[\s\S]*?</receiver>""").findAll(manifestText)
+            .map { it.value }
+            .singleOrNull { it.contains("""<action android:name="android.intent.action.LOCALE_CHANGED" />""") }
+            ?: error("No single <receiver> in AndroidManifest.xml listens for LOCALE_CHANGED")
+        val name = Regex("""android:name="\.([^"]+)"""").find(block)?.groupValues?.get(1)
+            ?: error("The LOCALE_CHANGED receiver has no relative android:name\n$block")
+        val source = SourceScan.kotlinFile("com/astraedus/nudge/" + name.replace('.', '/'))
+        assertTrue("$name is declared but $source does not exist", source.isFile)
+        SourceScan.assertCall(
+            source,
+            ".refreshForLocaleChange()",
+            "The LOCALE_CHANGED receiver must ask NudgeWidgetUpdater to redraw the widgets"
+        )
+    }
+
     /** A meta-data resource that does not exist makes the widget un-placeable. */
     @Test
     fun `every referenced widget info XML exists and is a valid provider`() {
