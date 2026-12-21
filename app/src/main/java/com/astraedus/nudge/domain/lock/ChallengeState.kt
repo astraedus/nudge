@@ -1,5 +1,7 @@
 package com.astraedus.nudge.domain.lock
 
+import com.astraedus.nudge.domain.text.UiText
+
 /**
  * UI-facing state for an in-flight Strict Mode unlock challenge.
  *
@@ -7,9 +9,10 @@ package com.astraedus.nudge.domain.lock
  * while Strict Mode is on; the screen observes it to show the [com.astraedus.nudge.ui.components.ChallengeDialog].
  *
  * @param target the raw challenge string the user must type (compare via [StrictModeChallenge.verify]).
- * @param prompt short human description of what is being unlocked (e.g. "Turn off Strict Mode").
+ * @param prompt short description of what is being unlocked (e.g. "Turn off Strict Mode"), as text
+ *   the dialog resolves in the reader's language.
  */
 data class ChallengeState(
     val target: String,
-    val prompt: String
+    val prompt: UiText
 )
