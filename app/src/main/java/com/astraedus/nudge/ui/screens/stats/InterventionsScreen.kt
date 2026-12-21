@@ -41,6 +41,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.text.plural
 import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.screens.stats.charts.BarSegment
 import com.astraedus.nudge.ui.screens.stats.charts.RateBar
 import com.astraedus.nudge.ui.screens.stats.charts.RateBarChart
@@ -311,13 +313,12 @@ private fun InterventionAppRowItem(
             modifier = Modifier.fillMaxWidth()
         )
         Text(
-            presentModes.joinToString(" · ") { mode ->
-                stringResource(
-                    R.string.interventions_mode_count,
-                    calculator.modeLabel(mode).asString(),
-                    row.byMode[mode] ?: 0
-                )
-            },
+            UiText.Joined(
+                presentModes.map { mode ->
+                    text(R.string.interventions_mode_count, calculator.modeLabel(mode), row.byMode[mode] ?: 0)
+                },
+                " · "
+            ).asString(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
