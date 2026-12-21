@@ -176,7 +176,9 @@ fun RedirectAppBubble(
                 } else {
                     MaterialTheme.colorScheme.onBackground
                 },
-                maxLines = 1,
+                // An app name stays on one line; the empty prompt is a sentence and may take two
+                // in a longer language ("Выбери приложение получше").
+                maxLines = if (target == null) 2 else 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center
             )

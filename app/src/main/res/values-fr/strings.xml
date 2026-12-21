@@ -812,6 +812,8 @@
 
     <string name="whats_new_title">Nouveautés</string>
 
+    <string name="whats_new_1_38_languages_title">Nudge en français</string>
+    <string name="whats_new_1_38_languages_detail">Nudge suit maintenant la langue de ton téléphone. Aussi en allemand, espagnol et plus.</string>
     <string name="whats_new_1_37_recap_title">Ton bilan de l’année</string>
     <string name="whats_new_1_37_recap_detail">Ton année avec Nudge, carte par carte. Sur l’écran d’accueil jusqu’à mi-janvier, et dans Statistiques d’utilisation.</string>
     <string name="whats_new_1_37_feedback_title">Envoyer un avis</string>

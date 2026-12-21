@@ -1,0 +1,2 @@
+• New: Nudge now comes in German, French, Spanish, Brazilian Portuguese, Russian and Ukrainian. It follows your phone's language; on Android 13 and up you can also pick one just for Nudge in your phone's app settings.
+• Fixed: small wording slips such as "1 seconds", and block screens that showed rule names in capitals.

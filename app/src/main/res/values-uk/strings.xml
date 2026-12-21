@@ -679,13 +679,13 @@
     <string name="component_day_friday">Пʼятниця</string>
     <string name="component_day_saturday">Субота</string>
     <string name="component_day_sunday">Неділя</string>
-    <string name="component_day_monday_chip">П</string>
-    <string name="component_day_tuesday_chip">В</string>
-    <string name="component_day_wednesday_chip">С</string>
-    <string name="component_day_thursday_chip">Ч</string>
-    <string name="component_day_friday_chip">П</string>
-    <string name="component_day_saturday_chip">С</string>
-    <string name="component_day_sunday_chip">Н</string>
+    <string name="component_day_monday_chip">Пн</string>
+    <string name="component_day_tuesday_chip">Вт</string>
+    <string name="component_day_wednesday_chip">Ср</string>
+    <string name="component_day_thursday_chip">Чт</string>
+    <string name="component_day_friday_chip">Пт</string>
+    <string name="component_day_saturday_chip">Сб</string>
+    <string name="component_day_sunday_chip">Нд</string>
     <string name="component_schedule_start_time">Час початку</string>
     <string name="component_schedule_end_time">Час завершення</string>
     <string name="component_schedule_remove_this_time">Прибрати цей час</string>
@@ -847,6 +847,8 @@
 
     <string name="whats_new_title">Що нового</string>
 
+    <string name="whats_new_1_38_languages_title">Nudge українською</string>
+    <string name="whats_new_1_38_languages_detail">Тепер Nudge говорить мовою твого телефона. Є також німецька, французька та інші.</string>
     <string name="whats_new_1_37_recap_title">Твій рік у підсумках</string>
     <string name="whats_new_1_37_recap_detail">Твій рік із Nudge, картка за карткою. На головній сторінці до середини січня і в «Статистиці використання».</string>
     <string name="whats_new_1_37_feedback_title">Надіслати відгук</string>
