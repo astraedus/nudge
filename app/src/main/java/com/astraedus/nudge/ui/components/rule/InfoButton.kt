@@ -15,7 +15,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 
 /** A small "?" that opens a dialog with [explanation]. Shared by every rule editor. */
 @Composable
@@ -28,7 +30,7 @@ fun InfoButton(explanation: String) {
     ) {
         Icon(
             Icons.AutoMirrored.Outlined.HelpOutline,
-            contentDescription = "More info",
+            contentDescription = stringResource(R.string.component_info_more),
             modifier = Modifier.size(20.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
         )
@@ -39,7 +41,7 @@ fun InfoButton(explanation: String) {
             onDismissRequest = { showDialog = false },
             confirmButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text("Got it")
+                    Text(stringResource(R.string.common_got_it))
                 }
             },
             text = {

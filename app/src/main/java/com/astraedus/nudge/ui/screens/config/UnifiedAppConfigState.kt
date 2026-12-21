@@ -1,10 +1,13 @@
 package com.astraedus.nudge.ui.screens.config
 
 import androidx.compose.runtime.Immutable
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.apps.SupportedApps
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.surfaces.PlatformSurfacesRegistry
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 
 @Immutable
 data class FeatureOverride(
@@ -184,31 +187,32 @@ data class UnifiedAppConfigState(
      * one enforced. Read off what this screen saves: a feature turned on is a feature override with
      * a mode ([FeatureMode.toBlockMode] non-null), the only overrides written as rules.
      */
-    val dailyLimitInfo: String
+    val dailyLimitInfo: UiText
         get() {
-            val counts = when {
-                isBrowser -> if (webDomainEnabled) {
-                    "It counts only time on the websites below. When it runs out, those websites " +
-                        "are blocked for the rest of the day. The rest of the browser stays open."
-                } else {
-                    "In a browser it counts only time on websites you add below. With none added, " +
-                        "it has nothing to count."
+            val counts = text(
+                when {
+                    isBrowser ->
+                        if (webDomainEnabled) R.string.config_daily_limit_info_browser_sites
+                        else R.string.config_daily_limit_info_browser_none
+                    !blocksWholeApp && featureOverrides.values.any { it.mode.toBlockMode() != null } ->
+                        R.string.config_daily_limit_info_features
+                    else -> R.string.config_daily_limit_info_whole_app
                 }
-                !blocksWholeApp && featureOverrides.values.any { it.mode.toBlockMode() != null } ->
-                    "With \"Block the whole app\" off, it counts only time on the features turned " +
-                        "on below. When it runs out, those features are blocked for the rest of the " +
-                        "day. The rest of the app stays open."
-                else ->
-                    "It counts all your time in the app. When it runs out, the app is blocked for " +
-                        "the rest of the day."
-            }
-            val websites = if (webDomainEnabled && !isBrowser) {
-                "\n\nTime on the websites below counts too, and they are blocked when it runs out."
+            )
+            // Each part is a whole sentence of its own: the explanation (plus "right away" except for a
+            // browser with no websites, which has nothing to count) is one paragraph, the websites
+            // sentence another.
+            val explanation = if (isBrowser && !webDomainEnabled) {
+                counts
             } else {
-                ""
+                UiText.Joined(listOf(counts, text(R.string.config_daily_limit_info_right_away)), " ")
             }
-            val rightAway = if (isBrowser && !webDomainEnabled) "" else " This happens right away, even mid-use."
-            return "Set how much time you can spend here each day.\n\n$counts$rightAway$websites"
+            val paragraphs = listOfNotNull(
+                text(R.string.config_daily_limit_info_intro),
+                explanation,
+                if (webDomainEnabled && !isBrowser) text(R.string.config_daily_limit_info_websites_too) else null
+            )
+            return UiText.Joined(paragraphs, "\n\n")
         }
 
     /**
@@ -216,8 +220,16 @@ data class UnifiedAppConfigState(
      * are how long a thumb has to stay down, and "Delay Duration" over a hold picker reads as a
      * second, separate wait.
      */
-    val delayDurationLabel: String
-        get() = if (durationMode == BlockMode.HOLD) "Hold Duration" else "Delay Duration"
+    val delayDurationLabelRes: Int
+        get() = if (durationMode == BlockMode.HOLD) R.string.config_hold_duration else R.string.config_delay_duration
+
+    /** The title of the custom-duration dialog for that control: "Custom Hold Duration" / "Custom Delay Duration". */
+    val customDelayDurationTitleRes: Int
+        get() = if (durationMode == BlockMode.HOLD) {
+            R.string.config_custom_hold_duration
+        } else {
+            R.string.config_custom_delay_duration
+        }
 
     /**
      * Whether this package exposes a vanishable in-app tab to cover (e.g. Instagram's Reels

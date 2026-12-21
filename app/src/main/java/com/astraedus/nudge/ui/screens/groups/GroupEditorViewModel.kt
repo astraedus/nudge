@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.BlockRuleRepository
@@ -16,6 +17,7 @@ import com.astraedus.nudge.domain.groups.GroupDefinition
 import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.lock.GroupUsage
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.usecase.SetDayStartMinuteUseCase
 import com.astraedus.nudge.service.EssentialApps
 import com.astraedus.nudge.ui.components.rule.AllAppsRuleItem
@@ -23,6 +25,7 @@ import com.astraedus.nudge.ui.components.rule.allAppsRulesAllowingGroup
 import com.astraedus.nudge.ui.lock.StrictModeGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -36,7 +39,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 /** One member row: the app, and the checked category that brings it in (its trailing text), if any. */
 @Immutable
@@ -336,7 +338,7 @@ class GroupEditorViewModel @Inject constructor(
                 refreshFirstUnlockHints()
             }
             if (setDayStartMinuteUseCase.requiresUnlock(minute)) {
-                strictModeGate.run(prompt = "Change when your day starts", action = write)
+                strictModeGate.run(prompt = text(R.string.group_challenge_change_day_start), action = write)
             } else {
                 write()
             }
@@ -364,7 +366,7 @@ class GroupEditorViewModel @Inject constructor(
                 repository.saveGroup(groupId, s.name, draft.categories, draft.includes, draft.excludes, newRule)
                 _state.update { it.copy(isFinished = true) }
             }
-            if (weakens) strictModeGate.run(prompt = "Save changes that reduce blocking", action = write)
+            if (weakens) strictModeGate.run(prompt = text(R.string.group_challenge_save_reduces_blocking), action = write)
             else write()
         }
     }
@@ -401,7 +403,7 @@ class GroupEditorViewModel @Inject constructor(
                 repository.deleteGroupWithRules(groupId)
                 _state.update { it.copy(isFinished = true) }
             }
-            if (weakens) strictModeGate.run(prompt = "Delete this group", action = delete)
+            if (weakens) strictModeGate.run(prompt = text(R.string.group_challenge_delete_group), action = delete)
             else delete()
         }
     }

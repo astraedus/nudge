@@ -34,8 +34,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.domain.redirect.RedirectAppPolicy
 import com.astraedus.nudge.ui.components.AppListItem
@@ -127,20 +129,19 @@ internal fun RedirectAppPickerBody(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Pick better apps",
+                    text = stringResource(R.string.redirect_picker_title),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Up to ${RedirectAppPolicy.MAX_APPS}, on every block screen. " +
-                        "One tap takes you there instead.",
+                    text = stringResource(R.string.redirect_picker_subtitle, RedirectAppPolicy.MAX_APPS),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = { onDone() }) { Text("Done") }
+            TextButton(onClick = { onDone() }) { Text(stringResource(R.string.common_done)) }
         }
 
         OutlinedTextField(
@@ -149,7 +150,7 @@ internal fun RedirectAppPickerBody(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp),
-            placeholder = { Text("Search apps…") },
+            placeholder = { Text(stringResource(R.string.redirect_picker_search_placeholder)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true
         )
@@ -161,7 +162,11 @@ internal fun RedirectAppPickerBody(
             ) { CircularProgressIndicator() }
 
             rows.isEmpty() -> Text(
-                text = if (query.isBlank()) "No apps to offer." else "No apps match \"$query\".",
+                text = if (query.isBlank()) {
+                    stringResource(R.string.redirect_picker_empty)
+                } else {
+                    stringResource(R.string.redirect_picker_no_match, query)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
@@ -189,8 +194,7 @@ internal fun RedirectAppPickerBody(
                 }
                 item {
                     Text(
-                        text = "Apps you block, and apps on your Nuke list, are not offered: " +
-                            "going there would only meet another block.",
+                        text = stringResource(R.string.redirect_picker_footer),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)

@@ -148,4 +148,361 @@
     <!-- One row naming a group or All apps rule that covers this app: %1$s its name, %2$s what it does (e.g. "Hard Block") -->
     <string name="config_covering_row">%1$s · %2$s</string>
 
+    <!-- ===== App rule screen (per-app config) ===== -->
+    <!-- Section headers -->
+    <string name="config_section_always_active">Always Active</string>
+    <string name="config_section_default_behavior">Default Behavior</string>
+    <string name="config_section_feature_rules">Feature Rules</string>
+    <string name="config_section_scheduled_override">Scheduled Override</string>
+
+    <!-- Daily limit -->
+    <string name="config_daily_limit_title">Daily Time Limit</string>
+    <string name="config_daily_limit_custom_title">Custom Daily Limit</string>
+    <!-- The first part of the Daily Time Limit help dialog; the explanation of what the limit counts follows it -->
+    <string name="config_daily_limit_info_intro">Set how much time you can spend here each day.</string>
+    <!-- Help dialog, for a browser with websites added -->
+    <string name="config_daily_limit_info_browser_sites">It counts only time on the websites below. When it runs out, those websites are blocked for the rest of the day. The rest of the browser stays open.</string>
+    <!-- Help dialog, for a browser with no websites added yet -->
+    <string name="config_daily_limit_info_browser_none">In a browser it counts only time on websites you add below. With none added, it has nothing to count.</string>
+    <!-- Help dialog, when "Block the whole app" is switched off but features are turned on. The quoted words are that switch's label -->
+    <string name="config_daily_limit_info_features">With \"Block the whole app\" off, it counts only time on the features turned on below. When it runs out, those features are blocked for the rest of the day. The rest of the app stays open.</string>
+    <!-- Help dialog, the normal case: the whole app is counted -->
+    <string name="config_daily_limit_info_whole_app">It counts all your time in the app. When it runs out, the app is blocked for the rest of the day.</string>
+    <!-- Help dialog, a sentence added after the explanation of what the limit counts -->
+    <string name="config_daily_limit_info_right_away">This happens right away, even mid-use.</string>
+    <!-- Help dialog, a sentence added when websites are configured for an app that is not a browser -->
+    <string name="config_daily_limit_info_websites_too">Time on the websites below counts too, and they are blocked when it runs out.</string>
+    <string name="config_show_time_remaining">Show time remaining</string>
+    <!-- Help dialog: the percent signs are literal; the colours are the overlay colours -->
+    <string name="config_show_time_remaining_info" formatted="false">Displays remaining daily time as a floating overlay.\n\nChanges color as time runs out: green (>50%), orange (25-50%), red (&lt;25%).</string>
+
+    <!-- Interaction counter and grayscale -->
+    <string name="config_interaction_counter">Interaction counter</string>
+    <string name="config_interaction_counter_info">Shows a floating counter while you use this app.\n\nFor YouTube/Instagram/TikTok: counts Reels or Shorts scrolled.\nFor other apps: counts screen taps.\n\nTurns orange at 10, deep orange at 20, red at 30.</string>
+    <string name="config_grayscale">Grayscale</string>
+    <string name="config_grayscale_info">Makes your screen black-and-white while this app is open.\n\nRemoves the color reward that makes scrolling engaging.\n\nRequires one-time ADB setup -- check Settings for the guide.</string>
+    <string name="config_grayscale_hint">Requires ADB permission setup</string>
+    <!-- Shown when the whole app is not blocked, so grayscale can only follow a blocked feature -->
+    <string name="config_grayscale_hint_features_only">Requires ADB permission setup. With the whole app unblocked, this only applies while a blocked feature below is on screen.</string>
+    <!-- Snackbar after switching grayscale on without the ADB permission -->
+    <string name="config_grayscale_needs_setup">Grayscale requires setup -- check Settings</string>
+
+    <!-- Websites -->
+    <string name="config_block_on_web_too">Block on web too</string>
+    <string name="config_block_on_web_too_info">Also blocks this app\'s website in the browser.\n\nWorks even with \"Block the whole app\" off — the app opens normally while the website is still blocked, with the mode you pick here.\n\nCurrently supports Chrome only.</string>
+    <string name="config_web_domains_label">Domains (comma-separated)</string>
+    <!-- Example website addresses shown as a hint in the empty field; not translated -->
+    <string name="config_web_domains_placeholder" translatable="false">instagram.com, www.instagram.com</string>
+    <string name="config_web_subdomains_note">Subdomains like www. and m. are matched automatically</string>
+    <string name="config_web_same_mode">Websites use the same block mode as the app.</string>
+    <string name="config_web_block_mode_title">Website block mode</string>
+    <!-- %1$s the app name. A sentence on the screen is shown before the description of the chosen block mode -->
+    <string name="config_web_opens_normally">%1$s opens normally; these websites are still blocked.</string>
+
+    <!-- Default behaviour -->
+    <string name="config_default_behavior_info">These settings apply whenever no scheduled override is active.</string>
+    <string name="config_block_whole_app">Block the whole app</string>
+    <!-- Under the "Block the whole app" switch when it is on. %1$s the app name -->
+    <string name="config_block_whole_app_on">Opening %1$s triggers the block below.</string>
+    <!-- Under the "Block the whole app" switch when it is off and the app has features that can be blocked. %1$s the app name -->
+    <string name="config_block_whole_app_off_features">%1$s opens normally. Only the features you turn on below are blocked.</string>
+    <!-- Under the "Block the whole app" switch when it is off and the app has no features. %1$s the app name -->
+    <string name="config_block_whole_app_off_limit">%1$s opens normally. Any daily limit below still applies.</string>
+    <!-- The duration of a Delay or Breathing wait -->
+    <string name="config_delay_duration">Delay Duration</string>
+    <!-- The duration of a Hold wait: how long a finger has to stay down -->
+    <string name="config_hold_duration">Hold Duration</string>
+    <string name="config_custom_delay_duration">Custom Delay Duration</string>
+    <string name="config_custom_hold_duration">Custom Hold Duration</string>
+    <string name="config_keep_pass_title">Keep the pass on short trips</string>
+    <string name="config_keep_pass_info">Once you have waited, going to the home screen or switching apps for a moment keeps your pass. Come back within 2 minutes and the app opens straight away.\n\nOff: going to the home screen ends the pass, and the next open waits again.</string>
+
+    <!-- Auto-kick -->
+    <string name="config_auto_kick_title">Auto-kick</string>
+    <string name="config_auto_kick_info">Sends you to the home screen after a set number of scrolls/taps, or after a set amount of time in the app -- whichever fires first.\n\nThe counter and timer reset when you re-open the app. This is the nuclear option for stopping infinite scroll.</string>
+    <!-- A paragraph added to the Auto-kick help when websites are configured -->
+    <string name="config_auto_kick_info_websites">The time trigger also covers the websites below -- each site gets its own timer and its own cooldown. The interaction trigger is app-only.</string>
+    <string name="config_auto_kick_hint">Whichever trigger fires first sends you to the home screen.</string>
+    <!-- Label of the switch for the interaction-count trigger (N stands for a number) -->
+    <string name="config_auto_kick_after_n">After N interactions</string>
+    <!-- Slider value: %1$d how many interactions -->
+    <plurals name="config_auto_kick_after_interactions">
+        <item quantity="one">After %1$d interaction</item>
+        <item quantity="other">After %1$d interactions</item>
+    </plurals>
+    <!-- Slider value on a feature override: %1$d how many scrolls -->
+    <plurals name="config_auto_kick_after_scrolls">
+        <item quantity="one">After %1$d scroll</item>
+        <item quantity="other">After %1$d scrolls</item>
+    </plurals>
+    <string name="config_auto_kick_time_label">Or after this long in the app</string>
+    <string name="config_auto_kick_time_support">Counts foreground time in one session. Leave blank for off.</string>
+    <!-- A waiting time before an app can be opened again after it was closed for you -->
+    <string name="config_cooldown">Cooldown</string>
+    <string name="config_cooldown_support">Wait this long before you can re-open the app after an auto-close.</string>
+
+    <!-- Feature rules -->
+    <string name="config_feature_rules_info">Override behavior for specific app features. \'Inherit\' uses the default behavior above.</string>
+    <!-- Mode chip on a feature: use the app\'s own behaviour -->
+    <string name="config_feature_mode_inherit">Inherit</string>
+    <!-- Mode chip on a feature: block it outright -->
+    <string name="config_feature_mode_block">Block</string>
+    <!-- Used when the app has no named tab to hide; the name of Instagram\'s short-video tab -->
+    <string name="config_hide_tab_default_name">Reels</string>
+    <!-- %1$s the name of the in-app tab, e.g. Reels -->
+    <string name="config_hide_tab_title">Hide the %1$s tab</string>
+    <!-- %1$s the name of the in-app tab, e.g. Reels -->
+    <string name="config_hide_tab_body">While %1$s is blocked, Nudge covers the %1$s tab in Instagram\'s bottom bar, so the icon is not there and tapping it does nothing. The rest of Instagram works as normal.</string>
+    <string name="config_following_title">Open to Following instead of Home</string>
+    <string name="config_following_body">Experimental. When you open Instagram\'s home feed, Nudge switches it to Following, so you see posts from people you follow rather than suggested ones. You can switch back at any time. If Instagram changes its layout this quietly stops working.</string>
+
+    <!-- Scheduled override -->
+    <string name="config_scheduled_override_info">Apply different settings during specific times. Outside this schedule, the default behavior above is used.</string>
+    <string name="config_enable_schedule">Enable schedule</string>
+    <string name="config_schedule_kind_days_times">Days and times</string>
+    <string name="config_schedule_kind_first_unlock">After first unlock</string>
+    <string name="config_feature_overrides_during_schedule">Feature overrides during schedule</string>
+
+    <!-- Remove all rules -->
+    <string name="config_remove_all_rules">Remove All Rules</string>
+    <string name="config_remove_all_title">Remove all rules?</string>
+    <!-- %1$s the app name (or its package name when the name is unknown) -->
+    <string name="config_remove_all_text">This will delete all rules for %1$s. The app will no longer be blocked.</string>
+
+    <!-- Also covered by -->
+    <!-- Heading above the groups and All apps rules that also block this app -->
+    <string name="config_also_covered_by">Also covered by</string>
+
+    <!-- Strict Mode unlock dialog: what is being unlocked -->
+    <string name="config_challenge_weaken">Weaken blocking for this app</string>
+    <string name="config_challenge_delete">Delete blocking for this app</string>
+
+    <!-- Group editor (ui/screens/groups) -->
+    <string name="group_new_title">New group</string>
+    <!-- Label of the text field holding the group's name -->
+    <string name="group_name_label">Name</string>
+    <string name="group_discard_title">Discard changes?</string>
+    <!-- Confirm button of the "Discard changes?" dialog -->
+    <string name="group_discard_confirm">Discard</string>
+    <string name="group_discard_keep_editing">Keep editing</string>
+    <string name="group_delete_title">Delete this group?</string>
+    <string name="group_delete_message">Its apps will no longer be blocked by this group.</string>
+    <!-- Button at the bottom of the editor that deletes the whole group -->
+    <string name="group_delete_button">Delete group</string>
+    <!-- Section heading above the group's member apps when there are none yet -->
+    <string name="group_apps_section_title">Apps</string>
+    <!-- Section heading above the member apps; %1$d is how many apps are in the group -->
+    <string name="group_apps_section_title_count">Apps · %1$d</string>
+    <string name="group_add_apps">Add apps</string>
+    <!-- Screen-reader description of a category chip; %1$s is the category name (e.g. Social), %2$d how many apps it brings in -->
+    <plurals name="group_category_chip_description">
+        <item quantity="one">%1$s, %2$d app</item>
+        <item quantity="other">%1$s, %2$d apps</item>
+    </plurals>
+    <string name="group_categories_auto_join">New apps in these categories join automatically.</string>
+    <!-- Screen-reader description of the X button on a member row; %1$s is the app name -->
+    <string name="group_remove_member">Remove %1$s</string>
+    <!-- Collapsible row listing apps the user took out of a category; %1$d is how many -->
+    <string name="group_removed_by_you_count">Removed by you · %1$d</string>
+    <!-- Click action of the collapsible "Removed by you" row, read by screen readers -->
+    <string name="group_removed_hide">Hide</string>
+    <!-- Click action of the collapsible "Removed by you" row, read by screen readers -->
+    <string name="group_removed_show">Show</string>
+    <!-- Button on a removed app that puts it back into the group -->
+    <string name="group_add_back">Add back</string>
+    <string name="group_daily_limit_label">Daily limit for each app</string>
+    <string name="group_daily_limit_custom_title">Custom daily limit</string>
+    <!-- Heading of the list of "All apps" rules that let this group through -->
+    <string name="group_allowed_during_title">Allowed during</string>
+    <!-- Switch that turns blocking on for the group's apps -->
+    <string name="group_block_switch_title">Block these apps</string>
+    <!-- Strict Mode challenge prompts: what is being unlocked -->
+    <string name="group_challenge_change_day_start">Change when your day starts</string>
+    <string name="group_challenge_save_reduces_blocking">Save changes that reduce blocking</string>
+    <string name="group_challenge_delete_group">Delete this group</string>
+
+    <!-- Shared components: Accessibility disclosure dialog.
+         GOOGLE PLAY POLICY TEXT (prominent disclosure before the Accessibility permission request).
+         Do not reword, shorten or "improve" these strings in English or in a translation without
+         re-checking the Play policy: the meaning of every sentence must be kept exactly. -->
+    <string name="component_a11y_disclosure_title">How Nudge Works</string>
+    <string name="component_a11y_disclosure_detect">Nudge uses Android\'s Accessibility Service to detect which app is currently open on your screen.</string>
+    <string name="component_a11y_disclosure_purpose">This lets Nudge show breathing exercises, delays, or blocks when you open apps you\'ve chosen to limit.</string>
+    <string name="component_a11y_disclosure_reads">Nudge only reads the name of the app in the foreground. It does not read your messages, keystrokes, passwords, or screen content.</string>
+    <string name="component_a11y_disclosure_local">All data stays on your device. Nudge has no internet permission and cannot send data anywhere.</string>
+    <!-- Button that grants consent to the Accessibility disclosure. -->
+    <string name="component_a11y_disclosure_confirm">I Understand</string>
+    <!-- Button that dismisses the Accessibility disclosure without consent. -->
+    <string name="component_a11y_disclosure_dismiss">Not Now</string>
+
+    <!-- Shared components: App picker (full-screen multi-select of apps and groups) -->
+    <string name="picker_search_apps_and_groups">Search apps and groups</string>
+    <string name="picker_search_apps">Search apps</string>
+    <string name="picker_clear_search">Clear search</string>
+    <!-- Section heading above the groups in the picker. -->
+    <string name="picker_groups_header">Groups</string>
+    <!-- Section heading above the individual apps in the picker, shown under the Groups heading. -->
+    <string name="picker_apps_header">Apps</string>
+    <string name="picker_title_add_apps_or_groups">Add apps or groups</string>
+    <string name="picker_title_add_apps">Add apps</string>
+    <!-- Top bar title once something is picked; %1$d is the number of apps and groups picked together. -->
+    <plurals name="picker_title_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <!-- Empty search result; %1$s is the text the person typed in the search box. -->
+    <string name="picker_no_match_apps_and_groups">No apps or groups match \"%1$s\"</string>
+    <!-- Empty search result; %1$s is the text the person typed in the search box. -->
+    <string name="picker_no_match_apps">No apps match \"%1$s\"</string>
+
+    <!-- Shared components: App category names (chips in the group editor) -->
+    <string name="component_category_social">Social &amp; Communication</string>
+    <string name="component_category_video">Movies &amp; Video</string>
+    <string name="component_category_game">Games</string>
+    <string name="component_category_news">News &amp; Magazines</string>
+    <string name="component_category_audio">Music &amp; Audio</string>
+    <string name="component_category_image">Photos &amp; Images</string>
+    <string name="component_category_maps">Maps &amp; Navigation</string>
+    <string name="component_category_productivity">Productivity</string>
+    <!-- App category used when the app has no category. -->
+    <string name="component_category_other">Other</string>
+    <!-- Short tag shown on a member row: the first word of the category name (Social, Movies...). -->
+    <string name="component_category_social_short">Social</string>
+    <string name="component_category_video_short">Movies</string>
+    <string name="component_category_news_short">News</string>
+    <string name="component_category_audio_short">Music</string>
+    <string name="component_category_image_short">Photos</string>
+    <string name="component_category_maps_short">Maps</string>
+
+    <!-- Shared components: Strict Mode challenge dialog -->
+    <string name="component_challenge_title">Strict Mode locked</string>
+    <!-- Confirm button; enabled once the typed code matches. -->
+    <string name="component_challenge_unlock">Unlock</string>
+    <string name="component_challenge_type_code">Type the code to continue:</string>
+    <!-- Label of the text field where the person retypes the code. -->
+    <string name="component_challenge_code_label">Unlock code</string>
+    <!-- Error shown when the typed code is as long as the code but wrong. -->
+    <string name="component_challenge_mismatch">Doesn\'t match</string>
+    <!-- Button that backs out of the challenge. -->
+    <string name="component_challenge_cancel">I changed my mind</string>
+
+    <!-- Shared components: Custom time dialog -->
+    <!-- Field label; %1$s is the unit name, e.g. "minutes" or "seconds". -->
+    <string name="component_custom_time_value_label">Value (%1$s)</string>
+    <!-- Unit name filled into the "Value (...)" field label. -->
+    <string name="component_custom_time_unit_minutes">minutes</string>
+    <!-- Unit name filled into the "Value (...)" field label. -->
+    <string name="component_custom_time_unit_seconds">seconds</string>
+    <!-- Error under the field; %1$d is the smallest allowed number, %2$d the largest. -->
+    <string name="component_custom_time_range_error">Enter a number between %1$d and %2$d</string>
+    <!-- Confirm button of a small dialog that sets a value (custom time, start of the day). -->
+    <string name="component_set">Set</string>
+
+    <!-- Shared components: Minutes field -->
+    <!-- Unit shown inside the field after the number: minutes. -->
+    <string name="component_minutes_suffix">min</string>
+    <!-- Placeholder of an empty minutes field: leaving it blank turns the feature off. -->
+    <string name="component_minutes_placeholder_off">Off</string>
+    <!-- Error under the field; %1$d is the largest allowed number of minutes. -->
+    <string name="component_minutes_invalid">Enter 1-%1$d minutes, or leave blank for off</string>
+
+    <!-- Shared components: Usage reminder section -->
+    <string name="component_usage_reminder_title">Usage reminder</string>
+    <!-- Label of the minutes field of the usage reminder. -->
+    <string name="component_usage_reminder_field_label">Remind me after</string>
+    <string name="component_usage_reminder_field_supporting">Counts time in the app in one sitting. One heads-up, nothing closes.</string>
+    <string name="component_usage_reminder_blocked_warning">Notifications are off for Nudge, so this reminder can\'t reach you. Tap to turn them on.</string>
+    <!-- %1$d is the number of minutes of the auto-kick that comes first. -->
+    <string name="component_usage_reminder_superseded_hint">Auto-kick at %1$d min comes first, so this reminder won\'t show. Set it below %1$d min to get both.</string>
+    <!-- Help dialog of the usage reminder; \n\n is a paragraph break. -->
+    <string name="component_usage_reminder_info">Get one gentle notification once you\'ve spent this long in the app in one sitting. It doesn\'t close anything, it just lets you know.\n\nIt resets the same way auto-kick does: a short trip to another app keeps the sitting going, a real break (5 minutes or more) starts a new one. If auto-kick by time is set for the same or a shorter time, auto-kick wins and the reminder is skipped.</string>
+    <!-- Extra paragraph of the usage reminder help, only when the rule also blocks websites. -->
+    <string name="component_usage_reminder_info_websites">Apps only: it does not cover the websites below.</string>
+
+    <!-- Shared components: Rule editor, "When" section -->
+    <string name="component_when_all_time">All the time</string>
+    <string name="component_when_days_and_times">Days and times</string>
+    <!-- Button that adds one more day-and-time window to the rule. -->
+    <string name="component_when_add_another_time">Add another time</string>
+    <string name="component_when_after_first_unlock">After first unlock</string>
+    <!-- Label before the duration chips of "After first unlock" (For 15 min). -->
+    <string name="component_when_for">For</string>
+    <!-- Label before the day-of-week chips. -->
+    <string name="component_when_days">Days</string>
+    <string name="component_when_starts_next_unlock">Starts at your next first unlock.</string>
+    <string name="component_when_custom_duration">Custom duration</string>
+    <!-- Duration chip in hours; %1$d is the number of hours, e.g. "1 h". -->
+    <string name="component_when_hours_chip">%1$d h</string>
+    <!-- Row that opens the picker for the time the logical day starts; %1$s is a time like 4:00 AM. -->
+    <string name="component_when_new_day_starts_at_time">New day starts at %1$s</string>
+    <!-- Title of the dialog where the person picks the time the logical day starts. -->
+    <string name="component_when_new_day_starts_at">New day starts at</string>
+
+    <!-- Shared components: Rule editor, "How" and "When" headings and custom wait dialog -->
+    <string name="component_how_title">How</string>
+    <string name="component_when_title">When</string>
+    <string name="component_custom_wait_title">Custom wait</string>
+
+    <!-- Shared components: Rule editor, schedule (days and times) -->
+    <string name="component_day_monday">Monday</string>
+    <string name="component_day_tuesday">Tuesday</string>
+    <string name="component_day_wednesday">Wednesday</string>
+    <string name="component_day_thursday">Thursday</string>
+    <string name="component_day_friday">Friday</string>
+    <string name="component_day_saturday">Saturday</string>
+    <string name="component_day_sunday">Sunday</string>
+    <!-- Single-letter day chips: the first letter of the day name. Two days may share a letter. -->
+    <string name="component_day_monday_chip">M</string>
+    <string name="component_day_tuesday_chip">T</string>
+    <string name="component_day_wednesday_chip">W</string>
+    <string name="component_day_thursday_chip">T</string>
+    <string name="component_day_friday_chip">F</string>
+    <string name="component_day_saturday_chip">S</string>
+    <string name="component_day_sunday_chip">S</string>
+    <string name="component_schedule_start_time">Start time</string>
+    <string name="component_schedule_end_time">End time</string>
+    <!-- Content description of the button that removes one extra day-and-time window. -->
+    <string name="component_schedule_remove_this_time">Remove this time</string>
+    <!-- Label above the day-of-week chips. -->
+    <string name="component_schedule_active_days">Active days</string>
+
+    <!-- Shared components: Mirror camera access -->
+    <string name="component_mirror_camera_off_note">Camera is off, so Mirror shows a countdown instead.</string>
+    <!-- Button that asks for the camera permission. -->
+    <string name="component_mirror_camera_allow">Allow camera</string>
+    <!-- Toast shown when the app settings screen cannot be opened; the arrows are the menu path. -->
+    <string name="component_mirror_camera_settings_path">Open Settings &gt; Apps &gt; Nudge &gt; Permissions</string>
+
+    <!-- Shared components: Info button -->
+    <!-- Content description of the small question-mark button that opens a help dialog. -->
+    <string name="component_info_more">More info</string>
+
+    <!-- Redirect apps: Settings row -->
+    <string name="redirect_settings_title">Redirect apps</string>
+    <string name="redirect_apps_summary_none">None</string>
+    <!-- %1$s is the name of the first chosen redirect app, %2$d is how many more apps are chosen after it. Example: "Wikipedia +2" -->
+    <string name="redirect_apps_summary_more">%1$s +%2$d</string>
+
+    <!-- Redirect apps: picker sheet -->
+    <string name="redirect_picker_title">Pick better apps</string>
+    <!-- %1$d is the largest number of redirect apps a person can choose -->
+    <string name="redirect_picker_subtitle">Up to %1$d, on every block screen. One tap takes you there instead.</string>
+    <string name="redirect_picker_search_placeholder">Search apps…</string>
+    <string name="redirect_picker_empty">No apps to offer.</string>
+    <!-- %1$s is the text the person typed into the search box -->
+    <string name="redirect_picker_no_match">No apps match \"%1$s\".</string>
+    <string name="redirect_picker_footer">Apps you block, and apps on your Nuke list, are not offered: going there would only meet another block.</string>
+
+    <!-- Redirect apps: bubble on the block screen -->
+    <string name="redirect_bubble_description_empty">Pick a better app to go to instead</string>
+    <!-- %1$s is the name of the app the bubble opens -->
+    <string name="redirect_bubble_description_target">Go to %1$s instead</string>
+    <string name="redirect_bubble_click_label_empty">Pick an app</string>
+    <!-- %1$s is the name of the app the bubble opens -->
+    <string name="redirect_bubble_click_label_target">Open %1$s</string>
+    <string name="redirect_bubble_long_click_label">Change app</string>
+    <string name="redirect_bubble_empty_title">Pick a better app</string>
+    <string name="redirect_bubble_empty_caption">Somewhere worth going instead</string>
+    <string name="redirect_bubble_target_caption">Go here instead</string>
+
 </resources>

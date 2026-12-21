@@ -51,10 +51,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.ui.components.blockModeDescription
 import com.astraedus.nudge.domain.model.FeatureMode
@@ -76,6 +79,7 @@ import com.astraedus.nudge.ui.components.rule.shouldRequestCameraFor
 import com.astraedus.nudge.ui.components.rule.ScheduleSection
 import com.astraedus.nudge.ui.components.rule.WaitTimeChips
 import com.astraedus.nudge.ui.hasGrayscalePermission
+import com.astraedus.nudge.ui.text.asString
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -96,6 +100,7 @@ fun UnifiedAppConfigScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showDayStartDialog by remember { mutableStateOf(false) }
+    val grayscaleNeedsSetup = stringResource(R.string.config_grayscale_needs_setup)
 
     LaunchedEffect(state.isSaved) {
         if (state.isSaved) onNavigateBack()
@@ -115,12 +120,12 @@ fun UnifiedAppConfigScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     TextButton(onClick = viewModel::save) {
-                        Text("Save")
+                        Text(stringResource(R.string.common_save))
                     }
                 }
             )
@@ -144,7 +149,7 @@ fun UnifiedAppConfigScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Enabled",
+                    stringResource(R.string.allapps_enabled),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Medium
                 )
@@ -166,7 +171,7 @@ fun UnifiedAppConfigScreen(
             HorizontalDivider()
 
             // ═══ ALWAYS ACTIVE ═══
-            SectionHeader("Always Active")
+            SectionHeader(stringResource(R.string.config_section_always_active))
 
             // Daily Time Limit
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -180,12 +185,12 @@ fun UnifiedAppConfigScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "Daily Time Limit",
+                            stringResource(R.string.config_daily_limit_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
                         // What the limit counts and blocks depends on the rest of the screen (#190).
-                        InfoButton(state.dailyLimitInfo)
+                        InfoButton(state.dailyLimitInfo.asString())
                     }
                     Switch(
                         checked = state.dailyLimitEnabled,
@@ -197,7 +202,7 @@ fun UnifiedAppConfigScreen(
                     DailyLimitChips(
                         minutes = state.dailyLimitMinutes,
                         onSelect = viewModel::setDailyLimitMinutes,
-                        customDialogTitle = "Custom Daily Limit"
+                        customDialogTitle = stringResource(R.string.config_daily_limit_custom_title)
                     )
 
                     // Show time remaining sub-toggle
@@ -211,13 +216,10 @@ fun UnifiedAppConfigScreen(
                             horizontalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
-                                "Show time remaining",
+                                stringResource(R.string.config_show_time_remaining),
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            InfoButton(
-                                "Displays remaining daily time as a floating overlay.\n\n" +
-                                "Changes color as time runs out: green (>50%), orange (25-50%), red (<25%)."
-                            )
+                            InfoButton(stringResource(R.string.config_show_time_remaining_info))
                         }
                         Switch(
                             checked = state.showTimeRemaining,
@@ -238,16 +240,11 @@ fun UnifiedAppConfigScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        "Interaction counter",
+                        stringResource(R.string.config_interaction_counter),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium
                     )
-                    InfoButton(
-                        "Shows a floating counter while you use this app.\n\n" +
-                        "For YouTube/Instagram/TikTok: counts Reels or Shorts scrolled.\n" +
-                        "For other apps: counts screen taps.\n\n" +
-                        "Turns orange at 10, deep orange at 20, red at 30."
-                    )
+                    InfoButton(stringResource(R.string.config_interaction_counter_info))
                 }
                 Switch(
                     checked = state.showCounter,
@@ -267,15 +264,11 @@ fun UnifiedAppConfigScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "Grayscale",
+                            stringResource(R.string.config_grayscale),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
-                        InfoButton(
-                            "Makes your screen black-and-white while this app is open.\n\n" +
-                            "Removes the color reward that makes scrolling engaging.\n\n" +
-                            "Requires one-time ADB setup -- check Settings for the guide."
-                        )
+                        InfoButton(stringResource(R.string.config_grayscale_info))
                     }
                     Text(
                         // Honest about the limitation rather than promising a setting that
@@ -283,10 +276,9 @@ fun UnifiedAppConfigScreen(
                         // with the app itself unblocked only a feature override can trigger it.
                         // See BlockMode.NONE.
                         if (state.blocksWholeApp) {
-                            "Requires ADB permission setup"
+                            stringResource(R.string.config_grayscale_hint)
                         } else {
-                            "Requires ADB permission setup. With the whole app unblocked, this " +
-                                "only applies while a blocked feature below is on screen."
+                            stringResource(R.string.config_grayscale_hint_features_only)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -297,9 +289,7 @@ fun UnifiedAppConfigScreen(
                     onCheckedChange = { enabled ->
                         if (enabled && !hasGrayscalePermission(context)) {
                             scope.launch {
-                                snackbarHostState.showSnackbar(
-                                    "Grayscale requires setup -- check Settings"
-                                )
+                                snackbarHostState.showSnackbar(grayscaleNeedsSetup)
                             }
                         } else {
                             viewModel.setGrayscale(enabled)
@@ -320,17 +310,11 @@ fun UnifiedAppConfigScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "Block on web too",
+                            stringResource(R.string.config_block_on_web_too),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
-                        InfoButton(
-                            "Also blocks this app's website in the browser.\n\n" +
-                            "Works even with \"Block the whole app\" off — the app opens " +
-                            "normally while the website is still blocked, with the mode you " +
-                            "pick here.\n\n" +
-                            "Currently supports Chrome only."
-                        )
+                        InfoButton(stringResource(R.string.config_block_on_web_too_info))
                     }
                     Switch(
                         checked = state.webDomainEnabled,
@@ -342,15 +326,15 @@ fun UnifiedAppConfigScreen(
                     OutlinedTextField(
                         value = state.webDomains,
                         onValueChange = viewModel::setWebDomains,
-                        label = { Text("Domains (comma-separated)") },
-                        placeholder = { Text("instagram.com, www.instagram.com") },
+                        label = { Text(stringResource(R.string.config_web_domains_label)) },
+                        placeholder = { Text(stringResource(R.string.config_web_domains_placeholder)) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = false,
                         maxLines = 3,
                         textStyle = MaterialTheme.typography.bodySmall
                     )
                     Text(
-                        "Subdomains like www. and m. are matched automatically",
+                        stringResource(R.string.config_web_subdomains_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -361,13 +345,13 @@ fun UnifiedAppConfigScreen(
                     // silently enforcing nothing (which is what used to happen).
                     if (state.blocksWholeApp) {
                         Text(
-                            "Websites use the same block mode as the app.",
+                            stringResource(R.string.config_web_same_mode),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
                         Text(
-                            "Website block mode",
+                            stringResource(R.string.config_web_block_mode_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
@@ -376,7 +360,7 @@ fun UnifiedAppConfigScreen(
                             onSelect = viewModel::setWebBlockMode
                         )
                         Text(
-                            "${state.appName} opens normally; these websites are still blocked. " +
+                            stringResource(R.string.config_web_opens_normally, state.appName) + " " +
                                 blockModeDescription(state.webBlockMode, manyApps = false),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -392,8 +376,8 @@ fun UnifiedAppConfigScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                SectionHeader("Default Behavior")
-                InfoButton("These settings apply whenever no scheduled override is active.")
+                SectionHeader(stringResource(R.string.config_section_default_behavior))
+                InfoButton(stringResource(R.string.config_default_behavior_info))
             }
 
             // Whether the app itself is gated at all. Off => the app-level rule is BlockMode.NONE,
@@ -405,14 +389,14 @@ fun UnifiedAppConfigScreen(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Block the whole app", style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.config_block_whole_app), style = MaterialTheme.typography.bodyLarge)
                     Text(
                         if (state.blocksWholeApp) {
-                            "Opening ${state.appName} triggers the block below."
+                            stringResource(R.string.config_block_whole_app_on, state.appName)
                         } else if (state.supportsFeatures) {
-                            "${state.appName} opens normally. Only the features you turn on below are blocked."
+                            stringResource(R.string.config_block_whole_app_off_features, state.appName)
                         } else {
-                            "${state.appName} opens normally. Any daily limit below still applies."
+                            stringResource(R.string.config_block_whole_app_off_limit, state.appName)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -448,14 +432,14 @@ fun UnifiedAppConfigScreen(
             if (state.showDelayDuration) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        state.delayDurationLabel,
+                        stringResource(state.delayDurationLabelRes),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium
                     )
                     WaitTimeChips(
                         seconds = state.defaultDelaySeconds,
                         onSelect = viewModel::setDefaultDelaySeconds,
-                        customDialogTitle = "Custom ${state.delayDurationLabel}"
+                        customDialogTitle = stringResource(state.customDelayDurationTitleRes)
                     )
                 }
             }
@@ -475,16 +459,11 @@ fun UnifiedAppConfigScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "Keep the pass on short trips",
+                            stringResource(R.string.config_keep_pass_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
-                        InfoButton(
-                            "Once you have waited, going to the home screen or switching apps for a " +
-                                "moment keeps your pass. Come back within 2 minutes and the app opens " +
-                                "straight away.\n\n" +
-                                "Off: going to the home screen ends the pass, and the next open waits again."
-                        )
+                        InfoButton(stringResource(R.string.config_keep_pass_info))
                     }
                     Switch(
                         checked = state.keepPassOnShortTrips,
@@ -505,21 +484,17 @@ fun UnifiedAppConfigScreen(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(
-                            "Auto-kick",
+                            stringResource(R.string.config_auto_kick_title),
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Medium
                         )
                         InfoButton(
-                            "Sends you to the home screen after a set number of scrolls/taps, or after a set amount " +
-                            "of time in the app -- whichever fires first.\n\n" +
-                            "The counter and timer reset when you re-open the app. This is the nuclear option for stopping infinite scroll." +
+                            stringResource(R.string.config_auto_kick_info) +
                             // The two triggers differ on the web: the timer measures browser time on
                             // the blocked site, while scrolls/taps arrive carrying the browser's
                             // package, not the site's, so they cannot be attributed to it.
                             if (state.webDomainEnabled) {
-                                "\n\nThe time trigger also covers the websites below -- each site " +
-                                    "gets its own timer and its own cooldown. The interaction " +
-                                    "trigger is app-only."
+                                "\n\n" + stringResource(R.string.config_auto_kick_info_websites)
                             } else {
                                 ""
                             }
@@ -537,7 +512,7 @@ fun UnifiedAppConfigScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            "Whichever trigger fires first sends you to the home screen.",
+                            stringResource(R.string.config_auto_kick_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -548,7 +523,7 @@ fun UnifiedAppConfigScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                "After N interactions",
+                                stringResource(R.string.config_auto_kick_after_n),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
                             )
@@ -561,7 +536,11 @@ fun UnifiedAppConfigScreen(
                         if (state.defaultAutoKickByInteractions) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(
-                                    "After ${state.defaultAutoKickAfter} interactions",
+                                    pluralStringResource(
+                                        R.plurals.config_auto_kick_after_interactions,
+                                        state.defaultAutoKickAfter,
+                                        state.defaultAutoKickAfter
+                                    ),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
                                 Slider(
@@ -584,15 +563,15 @@ fun UnifiedAppConfigScreen(
                         MinutesField(
                             value = state.defaultAutoKickAfterMinutesText,
                             onValueChange = viewModel::setDefaultAutoKickAfterMinutesText,
-                            labelText = "Or after this long in the app",
-                            supportingText = "Counts foreground time in one session. Leave blank for off."
+                            labelText = stringResource(R.string.config_auto_kick_time_label),
+                            supportingText = stringResource(R.string.config_auto_kick_time_support)
                         )
 
                         MinutesField(
                             value = state.defaultAutoKickCooldownMinutesText,
                             onValueChange = viewModel::setDefaultAutoKickCooldownMinutesText,
-                            labelText = "Cooldown",
-                            supportingText = "Wait this long before you can re-open the app after an auto-close."
+                            labelText = stringResource(R.string.config_cooldown),
+                            supportingText = stringResource(R.string.config_cooldown_support)
                         )
                     }
                 }
@@ -623,8 +602,8 @@ fun UnifiedAppConfigScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    SectionHeader("Feature Rules")
-                    InfoButton("Override behavior for specific app features. 'Inherit' uses the default behavior above.")
+                    SectionHeader(stringResource(R.string.config_section_feature_rules))
+                    InfoButton(stringResource(R.string.config_feature_rules_info))
                 }
 
                 state.availableFeatures.forEach { feature ->
@@ -640,18 +619,16 @@ fun UnifiedAppConfigScreen(
                 // than merely refusing to open. Visibility asks the registry (supportsTabVanish),
                 // never a hardcoded package check.
                 if (state.supportsTabVanish) {
-                    val vanishLabel = state.vanishableFeatureLabel ?: "Reels"
+                    val vanishLabel = state.vanishableFeatureLabel ?: stringResource(R.string.config_hide_tab_default_name)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Hide the $vanishLabel tab", style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(R.string.config_hide_tab_title, vanishLabel), style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                "While $vanishLabel is blocked, Nudge covers the $vanishLabel tab in " +
-                                    "Instagram's bottom bar, so the icon is not there and tapping it does " +
-                                    "nothing. The rest of Instagram works as normal.",
+                                stringResource(R.string.config_hide_tab_body, vanishLabel),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -673,14 +650,11 @@ fun UnifiedAppConfigScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Open to Following instead of Home",
+                                stringResource(R.string.config_following_title),
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Text(
-                                "Experimental. When you open Instagram's home feed, Nudge switches it to " +
-                                    "Following, so you see posts from people you follow rather than " +
-                                    "suggested ones. You can switch back at any time. If Instagram changes " +
-                                    "its layout this quietly stops working.",
+                                stringResource(R.string.config_following_body),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -700,8 +674,8 @@ fun UnifiedAppConfigScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                SectionHeader("Scheduled Override")
-                InfoButton("Apply different settings during specific times. Outside this schedule, the default behavior above is used.")
+                SectionHeader(stringResource(R.string.config_section_scheduled_override))
+                InfoButton(stringResource(R.string.config_scheduled_override_info))
             }
 
             Row(
@@ -710,7 +684,7 @@ fun UnifiedAppConfigScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Enable schedule",
+                    stringResource(R.string.config_enable_schedule),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium
                 )
@@ -722,8 +696,8 @@ fun UnifiedAppConfigScreen(
 
             if (state.scheduledOverrideEnabled) {
                 val scheduleKinds = listOf(
-                    "Days and times" to false,
-                    "After first unlock" to true
+                    stringResource(R.string.config_schedule_kind_days_times) to false,
+                    stringResource(R.string.config_schedule_kind_first_unlock) to true
                 )
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     scheduleKinds.forEachIndexed { index, (label, isFirstUnlock) ->
@@ -770,7 +744,7 @@ fun UnifiedAppConfigScreen(
                             WaitTimeChips(
                                 seconds = state.scheduledDelaySeconds,
                                 onSelect = viewModel::setScheduledDelaySeconds,
-                                customDialogTitle = "Custom ${state.delayDurationLabel}"
+                                customDialogTitle = stringResource(state.customDelayDurationTitleRes)
                             )
                         }
                         // The same layout the group and All apps editors use, labels to the
@@ -810,7 +784,7 @@ fun UnifiedAppConfigScreen(
                     ),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Remove All Rules")
+                    Text(stringResource(R.string.config_remove_all_rules))
                 }
             }
 
@@ -822,11 +796,13 @@ fun UnifiedAppConfigScreen(
     if (state.showDeleteConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDeleteConfirmation,
-            title = { Text("Remove all rules?") },
+            title = { Text(stringResource(R.string.config_remove_all_title)) },
             text = {
                 Text(
-                    "This will delete all rules for ${state.appName.ifEmpty { state.packageName }}. " +
-                    "The app will no longer be blocked."
+                    stringResource(
+                        R.string.config_remove_all_text,
+                        state.appName.ifEmpty { state.packageName }
+                    )
                 )
             },
             confirmButton = {
@@ -836,12 +812,12 @@ fun UnifiedAppConfigScreen(
                         viewModel.deleteAllRules()
                     }
                 ) {
-                    Text("Remove", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.common_remove), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissDeleteConfirmation) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -860,7 +836,7 @@ private fun ScheduledFeatureOverridesSection(
     if (!state.supportsFeatures) return
     Spacer(Modifier.height(8.dp))
     Text(
-        "Feature overrides during schedule",
+        stringResource(R.string.config_feature_overrides_during_schedule),
         style = MaterialTheme.typography.titleSmall,
         fontWeight = FontWeight.Medium
     )
@@ -922,7 +898,7 @@ private fun FeatureOverrideCard(
                         },
                         label = {
                             Text(
-                                featureModeLabel(mode),
+                                stringResource(featureModeLabelRes(mode)),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -945,7 +921,7 @@ private fun FeatureOverrideCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Auto-kick", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.config_auto_kick_title), style = MaterialTheme.typography.bodySmall)
                     Switch(
                         checked = override.autoKickEnabled,
                         onCheckedChange = { onUpdate(override.copy(autoKickEnabled = it)) }
@@ -954,7 +930,11 @@ private fun FeatureOverrideCard(
 
                 if (override.autoKickEnabled) {
                     Text(
-                        "After ${override.autoKickAfter} scrolls",
+                        pluralStringResource(
+                            R.plurals.config_auto_kick_after_scrolls,
+                            override.autoKickAfter,
+                            override.autoKickAfter
+                        ),
                         style = MaterialTheme.typography.bodySmall
                     )
                     Slider(
@@ -967,7 +947,7 @@ private fun FeatureOverrideCard(
                     MinutesField(
                         value = override.autoKickCooldownMinutesText,
                         onValueChange = { onUpdate(override.copy(autoKickCooldownMinutesText = it)) },
-                        labelText = "Cooldown"
+                        labelText = stringResource(R.string.config_cooldown)
                     )
                 }
             }
@@ -980,13 +960,13 @@ private fun FeatureOverrideCard(
  * [FeatureMode] carries [FeatureMode.INHERIT], which is not a block mode at all; the rest read the
  * same as the app-level picker on purpose.
  */
-private fun featureModeLabel(mode: FeatureMode): String = when (mode) {
-    FeatureMode.INHERIT -> "Inherit"
-    FeatureMode.BLOCK -> "Block"
-    FeatureMode.DELAY -> "Delay"
-    FeatureMode.HOLD -> "Hold"
-    FeatureMode.BREATHING -> "Breathing"
-    FeatureMode.MIRROR -> "Mirror"
+private fun featureModeLabelRes(mode: FeatureMode): Int = when (mode) {
+    FeatureMode.INHERIT -> R.string.config_feature_mode_inherit
+    FeatureMode.BLOCK -> R.string.config_feature_mode_block
+    FeatureMode.DELAY -> R.string.block_mode_delay
+    FeatureMode.HOLD -> R.string.block_mode_hold
+    FeatureMode.BREATHING -> R.string.block_mode_breathing
+    FeatureMode.MIRROR -> R.string.block_mode_mirror
 }
 
 /**
@@ -1002,17 +982,17 @@ private fun AlsoCoveredBy(
 ) {
     Column {
         Text(
-            "Also covered by",
+            stringResource(R.string.config_also_covered_by),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         groups.forEach { group ->
             // The same 40dp tonal folder a group row has on Manage Apps: one look per group.
-            CoveringRow(Icons.Default.Folder, group.label) { onOpenGroup(group.groupId) }
+            CoveringRow(Icons.Default.Folder, group.label.asString()) { onOpenGroup(group.groupId) }
         }
         allApps.forEach { rule ->
-            CoveringRow(AllAppsIcon, rule.label) { onOpenAllAppsRule(rule.ruleId) }
+            CoveringRow(AllAppsIcon, rule.label.asString()) { onOpenAllAppsRule(rule.ruleId) }
         }
     }
 }

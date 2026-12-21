@@ -42,10 +42,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -54,21 +56,23 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.ui.components.AppListItem
 import com.astraedus.nudge.ui.components.AppPicker
-import com.astraedus.nudge.ui.components.rule.HowAndWhenFields
-import com.astraedus.nudge.ui.components.rule.scheduleKindOf
 import com.astraedus.nudge.ui.components.StrictModeChallengeHost
 import com.astraedus.nudge.ui.components.TonalIcon
 import com.astraedus.nudge.ui.components.categoryTitle
-import com.astraedus.nudge.ui.components.shortCategoryTitle
 import com.astraedus.nudge.ui.components.rule.AllAppsIcon
 import com.astraedus.nudge.ui.components.rule.AllAppsRuleItem
 import com.astraedus.nudge.ui.components.rule.DailyLimitChips
 import com.astraedus.nudge.ui.components.rule.EditorAddRow
 import com.astraedus.nudge.ui.components.rule.EditorSectionTitle
+import com.astraedus.nudge.ui.components.rule.HowAndWhenFields
+import com.astraedus.nudge.ui.components.rule.scheduleKindOf
+import com.astraedus.nudge.ui.components.shortCategoryTitle
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The group editor (spec 3.3), laid out in the user's question order: which apps, then what happens
@@ -120,12 +124,12 @@ fun GroupEditorScreen(
     if (state.showDiscardConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::keepEditing,
-            title = { Text("Discard changes?") },
+            title = { Text(stringResource(R.string.group_discard_title)) },
             confirmButton = {
-                TextButton(onClick = viewModel::discardChanges) { Text("Discard") }
+                TextButton(onClick = viewModel::discardChanges) { Text(stringResource(R.string.group_discard_confirm)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::keepEditing) { Text("Keep editing") }
+                TextButton(onClick = viewModel::keepEditing) { Text(stringResource(R.string.group_discard_keep_editing)) }
             }
         )
     }
@@ -133,16 +137,16 @@ fun GroupEditorScreen(
     if (state.showDeleteConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Delete this group?") },
-            text = { Text("Its apps will no longer be blocked by this group.") },
+            title = { Text(stringResource(R.string.group_delete_title)) },
+            text = { Text(stringResource(R.string.group_delete_message)) },
             confirmButton = {
                 TextButton(
                     onClick = viewModel::confirmDelete,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::dismissDelete) { Text("Cancel") }
+                TextButton(onClick = viewModel::dismissDelete) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -150,15 +154,15 @@ fun GroupEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(state.savedName.ifBlank { "New group" }) },
+                title = { Text(state.savedName.ifBlank { stringResource(R.string.group_new_title) }) },
                 navigationIcon = {
                     IconButton(onClick = viewModel::requestLeave) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     TextButton(onClick = viewModel::save, enabled = state.canSave) {
-                        Text("Save")
+                        Text(stringResource(R.string.common_save))
                     }
                 }
             )
@@ -174,7 +178,7 @@ fun GroupEditorScreen(
             OutlinedTextField(
                 value = state.name,
                 onValueChange = viewModel::setName,
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.group_name_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier
@@ -184,7 +188,13 @@ fun GroupEditorScreen(
 
             val members = state.members
             Spacer(Modifier.height(16.dp))
-            EditorSectionTitle(if (members.isEmpty()) "Apps" else "Apps · ${members.size}")
+            EditorSectionTitle(
+                if (members.isEmpty()) {
+                    stringResource(R.string.group_apps_section_title)
+                } else {
+                    stringResource(R.string.group_apps_section_title_count, members.size)
+                }
+            )
             CategoryChips(
                 chips = state.chips,
                 onToggle = viewModel::toggleCategory
@@ -192,7 +202,7 @@ fun GroupEditorScreen(
             members.forEach { row ->
                 MemberRow(row = row, onRemove = { viewModel.removeMember(row.app.packageName) })
             }
-            EditorAddRow("Add apps", onClick = viewModel::openPicker)
+            EditorAddRow(stringResource(R.string.group_add_apps), onClick = viewModel::openPicker)
             RemovedByYouSection(
                 removed = state.removed,
                 expanded = state.showRemoved,
@@ -228,7 +238,7 @@ fun GroupEditorScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                ) { Text("Delete group") }
+                ) { Text(stringResource(R.string.group_delete_button)) }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -252,6 +262,9 @@ private fun CategoryChips(chips: List<CategoryChip>, onToggle: (AppCategory) -> 
     ) {
         chips.forEach { chip ->
             val title = categoryTitle(chip.category)
+            val chipDescription = pluralStringResource(
+                R.plurals.group_category_chip_description, chip.count, title, chip.count
+            )
             FilterChip(
                 selected = chip.checked,
                 onClick = { onToggle(chip.category) },
@@ -268,14 +281,14 @@ private fun CategoryChips(chips: List<CategoryChip>, onToggle: (AppCategory) -> 
                     null
                 },
                 modifier = Modifier.semantics {
-                    contentDescription = "$title, ${chip.count} ${if (chip.count == 1) "app" else "apps"}"
+                    contentDescription = chipDescription
                 }
             )
         }
     }
     if (chips.any { it.checked }) {
         Text(
-            "New apps in these categories join automatically.",
+            stringResource(R.string.group_categories_auto_join),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp)
@@ -289,6 +302,7 @@ private fun CategoryChips(chips: List<CategoryChip>, onToggle: (AppCategory) -> 
  */
 @Composable
 private fun MemberRow(row: GroupMemberRow, onRemove: () -> Unit) {
+    val removeDescription = stringResource(R.string.group_remove_member, row.app.appName)
     AppListItem(
         appName = row.app.appName,
         icon = row.app.icon,
@@ -305,7 +319,7 @@ private fun MemberRow(row: GroupMemberRow, onRemove: () -> Unit) {
                     )
                 }
                 IconButton(onClick = onRemove) {
-                    Icon(Icons.Default.Close, contentDescription = "Remove ${row.app.appName}")
+                    Icon(Icons.Default.Close, contentDescription = removeDescription)
                 }
             }
         }
@@ -327,7 +341,7 @@ private fun RemovedByYouSection(
     ListItem(
         headlineContent = {
             Text(
-                "Removed by you · ${removed.size}",
+                stringResource(R.string.group_removed_by_you_count, removed.size),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
@@ -340,7 +354,7 @@ private fun RemovedByYouSection(
         },
         modifier = Modifier.clickable(
             role = Role.Button,
-            onClickLabel = if (expanded) "Hide" else "Show",
+            onClickLabel = stringResource(if (expanded) R.string.group_removed_hide else R.string.group_removed_show),
             onClick = onToggle
         )
     )
@@ -351,7 +365,7 @@ private fun RemovedByYouSection(
                     appName = app.appName,
                     icon = app.icon,
                     trailingContent = {
-                        TextButton(onClick = { onAddBack(app.packageName) }) { Text("Add back") }
+                        TextButton(onClick = { onAddBack(app.packageName) }) { Text(stringResource(R.string.group_add_back)) }
                     }
                 )
             }
@@ -395,7 +409,7 @@ internal fun BlockingFields(
         afterWaitTime = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LabelledSwitch(
-                    label = "Daily limit for each app",
+                    label = stringResource(R.string.group_daily_limit_label),
                     checked = form.dailyLimitEnabled,
                     onCheckedChange = { on -> onFormChange { it.copy(dailyLimitEnabled = on) } }
                 )
@@ -403,7 +417,7 @@ internal fun BlockingFields(
                     DailyLimitChips(
                         minutes = form.dailyLimitMinutes,
                         onSelect = { minutes -> onFormChange { it.copy(dailyLimitMinutes = minutes) } },
-                        customDialogTitle = "Custom daily limit"
+                        customDialogTitle = stringResource(R.string.group_daily_limit_custom_title)
                     )
                 }
             }
@@ -418,10 +432,10 @@ internal fun BlockingFields(
 @Composable
 private fun AllowedDuringSection(rules: List<AllAppsRuleItem>, onOpen: (Long) -> Unit) {
     Spacer(Modifier.height(16.dp))
-    EditorSectionTitle("Allowed during")
+    EditorSectionTitle(stringResource(R.string.group_allowed_during_title))
     rules.forEach { rule ->
         ListItem(
-            headlineContent = { Text(rule.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            headlineContent = { Text(rule.title.asString(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
             leadingContent = { TonalIcon(AllAppsIcon) },
             trailingContent = {
                 Icon(
@@ -446,7 +460,7 @@ private fun BlockSwitchRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit)
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "Block these apps",
+            stringResource(R.string.group_block_switch_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium
         )

@@ -2,7 +2,6 @@ package com.astraedus.nudge.ui.components
 
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.ui.components.rule.BLOCKING_MODES
-import com.astraedus.nudge.ui.components.rule.MIRROR_CAMERA_OFF_NOTE
 import com.astraedus.nudge.ui.components.rule.shouldRequestCameraFor
 import com.astraedus.nudge.ui.components.rule.showsWaitTime
 import com.astraedus.nudge.testing.EnglishStrings
@@ -68,6 +67,9 @@ class MirrorModeLabelsTest {
 
     @Test
     fun `the camera-off note says what happens instead, plainly`() {
-        assertEquals("Camera is off, so Mirror shows a countdown instead.", MIRROR_CAMERA_OFF_NOTE)
+        assertEquals(
+            "Camera is off, so Mirror shows a countdown instead.",
+            EnglishStrings.strings["component_mirror_camera_off_note"]
+        )
     }
 }

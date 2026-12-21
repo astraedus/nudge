@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.components.rule
 
+import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -26,19 +27,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import android.text.format.DateFormat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.CustomTimeDialog
 import com.astraedus.nudge.ui.components.formatMinutesDisplay
 import java.util.Calendar
@@ -50,9 +53,18 @@ enum class ScheduleKind {
     FIRST_UNLOCK
 }
 
-/** Preset durations for "after first unlock", in minutes, with their chip labels. */
-private val FIRST_UNLOCK_PRESETS: List<Pair<Int, String>> =
-    listOf(15 to "15 min", 30 to "30 min", 60 to "1 h")
+/** Preset durations for "after first unlock", in minutes. Their chip labels: [firstUnlockPresetLabel]. */
+private val FIRST_UNLOCK_PRESETS: List<Int> = listOf(15, 30, 60)
+
+/** "15 min", "30 min", "1 h": whole hours read in hours, anything else in minutes. */
+@Composable
+@ReadOnlyComposable
+private fun firstUnlockPresetLabel(minutes: Int): String =
+    if (minutes % 60 == 0) {
+        stringResource(R.string.component_when_hours_chip, minutes / 60)
+    } else {
+        stringResource(R.string.duration_min, minutes)
+    }
 
 /**
  * The shared "When" section for the group editor and the All apps editor (spec 3.5).
@@ -89,12 +101,12 @@ fun WhenSection(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         EditorWhenOption(
-            label = "All the time",
+            label = stringResource(R.string.component_when_all_time),
             selected = kind == ScheduleKind.ALL_TIME,
             onSelect = { onKindChange(ScheduleKind.ALL_TIME) }
         )
         EditorWhenOption(
-            label = "Days and times",
+            label = stringResource(R.string.component_when_days_and_times),
             selected = kind == ScheduleKind.DAYS_TIMES,
             onSelect = { onKindChange(ScheduleKind.DAYS_TIMES) }
         )
@@ -114,12 +126,12 @@ fun WhenSection(
                 // x: the text on the labels' column (the TextButton's 12dp start padding moves out);
                 // y: 4dp nearer the windows than the option below. The 48dp touch target stays.
                 TextButton(onClick = onAddWindow, modifier = Modifier.offset(x = (-12).dp, y = (-4).dp)) {
-                    Text("Add another time")
+                    Text(stringResource(R.string.component_when_add_another_time))
                 }
             }
         }
         EditorWhenOption(
-            label = "After first unlock",
+            label = stringResource(R.string.component_when_after_first_unlock),
             selected = kind == ScheduleKind.FIRST_UNLOCK,
             onSelect = { onKindChange(ScheduleKind.FIRST_UNLOCK) }
         )
@@ -178,14 +190,14 @@ internal fun FirstUnlockFields(
     startsAtNextUnlock: Boolean
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        LabeledChipsRow(label = "For") {
+        LabeledChipsRow(label = stringResource(R.string.component_when_for)) {
             FirstUnlockMinuteChips(
                 minutes = firstUnlockMinutes,
                 onSelect = onFirstUnlockMinutesChange
             )
         }
 
-        LabeledChipsRow(label = "Days") {
+        LabeledChipsRow(label = stringResource(R.string.component_when_days)) {
             DayOfWeekChips(days = days, onDaysChange = onDaysChange)
         }
 
@@ -193,7 +205,7 @@ internal fun FirstUnlockFields(
 
         if (startsAtNextUnlock) {
             Text(
-                "Starts at your next first unlock.",
+                stringResource(R.string.component_when_starts_next_unlock),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -237,33 +249,33 @@ private fun LabeledChipsRow(
 fun FirstUnlockMinuteChips(
     minutes: Int,
     onSelect: (Int) -> Unit,
-    customDialogTitle: String = "Custom duration"
+    customDialogTitle: String? = null
 ) {
     var showDialog by remember { mutableStateOf(false) }
-    val isCustom = FIRST_UNLOCK_PRESETS.none { it.first == minutes }
+    val isCustom = minutes !in FIRST_UNLOCK_PRESETS
 
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        FIRST_UNLOCK_PRESETS.forEach { (preset, label) ->
+        FIRST_UNLOCK_PRESETS.forEach { preset ->
             CompactFilterChip(
                 selected = minutes == preset,
                 onClick = { onSelect(preset) },
-                label = { Text(label) }
+                label = { Text(firstUnlockPresetLabel(preset)) }
             )
         }
         CompactFilterChip(
             selected = isCustom,
             onClick = { showDialog = true },
-            label = { Text(if (isCustom) formatMinutesDisplay(minutes) else "Custom") }
+            label = { Text(if (isCustom) formatMinutesDisplay(minutes) else stringResource(R.string.common_custom)) }
         )
     }
 
     if (showDialog) {
         CustomTimeDialog(
-            title = customDialogTitle,
-            unit = "minutes",
+            title = customDialogTitle ?: stringResource(R.string.component_when_custom_duration),
+            unit = stringResource(R.string.component_custom_time_unit_minutes),
             currentValue = minutes,
             min = 5,
             max = 240,
@@ -357,7 +369,7 @@ fun DayStartRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            "New day starts at $timeText",
+            stringResource(R.string.component_when_new_day_starts_at_time, timeText),
             style = MaterialTheme.typography.bodyLarge
         )
         Icon(
@@ -381,7 +393,7 @@ fun DayStartDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New day starts at") },
+        title = { Text(stringResource(R.string.component_when_new_day_starts_at)) },
         text = {
             TimeSelector(
                 hour = selected / 60,
@@ -391,12 +403,12 @@ fun DayStartDialog(
         },
         confirmButton = {
             TextButton(onClick = { onPick(selected); onDismiss() }) {
-                Text("Set")
+                Text(stringResource(R.string.component_set))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(R.string.common_cancel))
             }
         }
     )

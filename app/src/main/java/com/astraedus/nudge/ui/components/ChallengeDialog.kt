@@ -24,6 +24,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.TextToolbar
 import androidx.compose.ui.platform.TextToolbarStatus
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
@@ -45,9 +47,10 @@ import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
-import androidx.compose.runtime.CompositionLocalProvider
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.lock.StrictModeChallenge
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * No-op [TextToolbar] used to suppress the copy/paste/cut/select-all floating menu inside the
@@ -123,8 +126,8 @@ fun ChallengeDialog(
     onUnlock: (String) -> Unit,
     onCancel: () -> Unit,
     /** Nuke Mode reuses this dialog for its 64-character emergency code under its own title. */
-    title: String = "Strict Mode locked",
-    confirmLabel: String = "Unlock"
+    title: String? = null,
+    confirmLabel: String? = null
 ) {
     val focusManager = LocalFocusManager.current
     var input by remember(target) { mutableStateOf("") }
@@ -144,7 +147,7 @@ fun ChallengeDialog(
     AlertDialog(
         onDismissRequest = onCancel,
         icon = { Icon(Icons.Outlined.Lock, contentDescription = null) },
-        title = { Text(title) },
+        title = { Text(title ?: stringResource(R.string.component_challenge_title)) },
         text = {
             // Keeps the buttons above the keyboard; the column below scrolls instead.
             ResizeDialogWindowForKeyboard()
@@ -160,7 +163,7 @@ fun ChallengeDialog(
                 Text(
                     // Dashes are display-only grouping; input is dash-insensitive (typing
                     // with OR without the dashes both pass), so we must NOT claim "exactly".
-                    "Type the code to continue:",
+                    stringResource(R.string.component_challenge_type_code),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -186,7 +189,7 @@ fun ChallengeDialog(
                             value = input,
                             onValueChange = { input = it },
                             modifier = Modifier.fillMaxWidth(),
-                            label = { Text("Unlock code") },
+                            label = { Text(stringResource(R.string.component_challenge_code_label)) },
                             singleLine = false,
                             isError = input.isNotEmpty() && !matches && typedLength >= rawLength,
                             textStyle = TextStyle(fontFamily = FontFamily.Monospace),
@@ -212,7 +215,7 @@ fun ChallengeDialog(
                         )
                         if (input.isNotEmpty() && !matches && typedLength >= rawLength) {
                             Text(
-                                "Doesn't match",
+                                stringResource(R.string.component_challenge_mismatch),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.error
                             )
@@ -226,12 +229,12 @@ fun ChallengeDialog(
                 onClick = { onUnlock(input) },
                 enabled = matches
             ) {
-                Text(confirmLabel)
+                Text(confirmLabel ?: stringResource(R.string.component_challenge_unlock))
             }
         },
         dismissButton = {
             TextButton(onClick = onCancel) {
-                Text("I changed my mind")
+                Text(stringResource(R.string.component_challenge_cancel))
             }
         }
     )
@@ -251,7 +254,8 @@ fun StrictModeChallengeHost(
     challenge?.let {
         ChallengeDialog(
             target = it.target,
-            prompt = it.prompt,
+            // ChallengeState.prompt is a UiText (the Strict Mode gate builds it from string resources).
+            prompt = it.prompt.asString(),
             onUnlock = { input -> onVerify(input) },
             onCancel = onCancel
         )

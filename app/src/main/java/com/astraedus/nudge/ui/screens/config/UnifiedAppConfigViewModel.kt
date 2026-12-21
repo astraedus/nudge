@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.screens.config
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.BlockRuleRepository
@@ -10,6 +11,7 @@ import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.lock.RuleWeakening
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import com.astraedus.nudge.domain.packages.PackageFacts
 import com.astraedus.nudge.domain.model.BlockMode
@@ -470,7 +472,7 @@ class UnifiedAppConfigViewModel @Inject constructor(
             )
             val weakens = defaultWeakens || scheduledWeakens
             if (weakens) {
-                strictModeGate.run(prompt = "Weaken blocking for this app") {
+                strictModeGate.run(prompt = text(R.string.config_challenge_weaken)) {
                     performSave(state, newDefault)
                 }
             } else {
@@ -600,7 +602,7 @@ class UnifiedAppConfigViewModel @Inject constructor(
             // Deleting an existing rule weakens protection; gate it under Strict Mode.
             // (No existing rule = nothing to weaken; delete proceeds freely.)
             if (existingDefaultRule != null) {
-                strictModeGate.run(prompt = "Delete blocking for this app") {
+                strictModeGate.run(prompt = text(R.string.config_challenge_delete)) {
                     performDelete()
                 }
             } else {
@@ -806,7 +808,7 @@ class UnifiedAppConfigViewModel @Inject constructor(
                 refreshFirstUnlockHints()
             }
             if (setDayStartMinuteUseCase.requiresUnlock(minute)) {
-                strictModeGate.run(prompt = "Change when your day starts", action = write)
+                strictModeGate.run(prompt = text(R.string.allapps_challenge_day_start), action = write)
             } else {
                 write()
             }

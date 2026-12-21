@@ -27,10 +27,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.ui.qr.CameraPermissionFlow
 import com.astraedus.nudge.ui.qr.ScanScreenState
@@ -91,35 +93,34 @@ fun rememberMirrorCameraAccess(): MirrorCameraAccess {
 
 /**
  * The one line under a picker showing Mirror while the camera is off: what the block will do
- * instead ([text]), and the button that fixes it. Renders nothing once the camera is granted.
+ * instead ([text], or the plain "Camera is off, so Mirror shows a countdown instead." line when
+ * null), and the button that fixes it. Renders nothing once the camera is granted.
  */
 @Composable
 fun MirrorCameraNote(
     access: MirrorCameraAccess,
     modifier: Modifier = Modifier.fillMaxWidth(),
-    text: String = MIRROR_CAMERA_OFF_NOTE
+    text: String? = null
 ) {
     if (access.granted) return
     val context = LocalContext.current
+    val offNote = text ?: stringResource(R.string.component_mirror_camera_off_note)
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text,
+            offNote,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f)
         )
         TextButton(onClick = { if (access.blocked) openAppSettings(context) else access.launch() }) {
-            Text(if (access.blocked) "Open settings" else "Allow camera")
+            Text(stringResource(if (access.blocked) R.string.common_open_settings else R.string.component_mirror_camera_allow))
         }
     }
 }
-
-/** The fallback, said plainly. */
-internal const val MIRROR_CAMERA_OFF_NOTE = "Camera is off, so Mirror shows a countdown instead."
 
 private fun hasCameraPermission(context: Context): Boolean =
     ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -137,6 +138,6 @@ private fun openAppSettings(context: Context) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, "Open Settings > Apps > Nudge > Permissions", Toast.LENGTH_LONG).show()
+        Toast.makeText(context, context.getString(R.string.component_mirror_camera_settings_path), Toast.LENGTH_LONG).show()
     }
 }

@@ -11,7 +11,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.CustomTimeDialog
 
 /** The wait-time presets, in seconds. */
@@ -37,7 +39,7 @@ fun WaitTimeChips(
                 FilterChip(
                     selected = seconds == preset,
                     onClick = { onSelect(preset) },
-                    label = { Text("${preset}s") }
+                    label = { Text(stringResource(R.string.duration_compact_seconds, preset)) }
                 )
             }
         }
@@ -55,20 +57,20 @@ fun WaitTimeChips(
             FilterChip(
                 selected = seconds == preset,
                 onClick = { onSelect(preset) },
-                label = { Text("${preset}s") }
+                label = { Text(stringResource(R.string.duration_compact_seconds, preset)) }
             )
         }
         FilterChip(
             selected = isCustom,
             onClick = { showDialog = true },
-            label = { Text(if (isCustom) "${seconds}s" else "Custom") }
+            label = { Text(if (isCustom) stringResource(R.string.duration_compact_seconds, seconds) else stringResource(R.string.common_custom)) }
         )
     }
 
     if (showDialog) {
         CustomTimeDialog(
             title = customDialogTitle,
-            unit = "seconds",
+            unit = stringResource(R.string.component_custom_time_unit_seconds),
             currentValue = seconds,
             min = 1,
             max = 300,

@@ -9,7 +9,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 
 /**
  * Prominent disclosure dialog shown BEFORE requesting the Accessibility Service permission.
@@ -28,45 +30,42 @@ fun AccessibilityDisclosureDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        // The strings below are Google Play prominent-disclosure policy text: keep the wording
+        // exactly as in res/values/strings.xml (component_a11y_disclosure_*), also in translations.
         title = {
-            Text("How Nudge Works")
+            Text(stringResource(R.string.component_a11y_disclosure_title))
         },
         text = {
             Column {
                 Text(
-                    "Nudge uses Android's Accessibility Service to detect which app " +
-                        "is currently open on your screen.",
+                    stringResource(R.string.component_a11y_disclosure_detect),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "This lets Nudge show breathing exercises, delays, or blocks " +
-                        "when you open apps you've chosen to limit.",
+                    stringResource(R.string.component_a11y_disclosure_purpose),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Nudge only reads the name of the app in the foreground. " +
-                        "It does not read your messages, keystrokes, passwords, " +
-                        "or screen content.",
+                    stringResource(R.string.component_a11y_disclosure_reads),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "All data stays on your device. Nudge has no internet " +
-                        "permission and cannot send data anywhere.",
+                    stringResource(R.string.component_a11y_disclosure_local),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text("I Understand")
+                Text(stringResource(R.string.component_a11y_disclosure_confirm))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Not Now")
+                Text(stringResource(R.string.component_a11y_disclosure_dismiss))
             }
         }
     )
