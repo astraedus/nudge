@@ -702,7 +702,7 @@
     <string name="redirect_apps_summary_more">%1$s +%2$d</string>
 
     <string name="redirect_picker_title">Вибери кращі застосунки</string>
-    <string name="redirect_picker_subtitle">До %1$d, на кожному екрані блокування. Один дотик — і ти там замість цього.</string>
+    <string name="redirect_picker_subtitle">До %1$d, на кожному стоп-екрані. Один дотик — і ти там замість цього.</string>
     <string name="redirect_picker_search_placeholder">Шукати застосунки…</string>
     <string name="redirect_picker_empty">Немає застосунків, які можна запропонувати.</string>
     <string name="redirect_picker_no_match">Немає застосунків за запитом «%1$s».</string>
@@ -816,7 +816,7 @@
     <string name="guide_several_apps_all">Блокується все, крім дозволених тобою застосунків. Необхідні застосунки завжди лишаються відкритими.</string>
 
     <string name="guide_topic_daily_pass">Щоденна 2-хвилинна перепустка</string>
-    <string name="guide_daily_pass_button">Кнопка на екрані блокування, яка відкриває застосунок на 2 хвилини.</string>
+    <string name="guide_daily_pass_button">Кнопка на стоп-екрані, яка відкриває застосунок на 2 хвилини.</string>
     <string name="guide_daily_pass_one_a_day">Ти отримуєш одну раз на 24 години, спільну для всіх застосунків.</string>
     <string name="guide_daily_pass_turn_off">Якщо вона тобі не потрібна, вимкни її в налаштуваннях.</string>
 
@@ -833,7 +833,7 @@
 
     <string name="guide_topic_more_tools">Інші інструменти</string>
     <string name="guide_more_tools_redirect_lead">Альтернативні застосунки</string>
-    <string name="guide_more_tools_redirect">До чотирьох кращих застосунків на відстані одного дотику на кожному екрані блокування. У налаштуваннях.</string>
+    <string name="guide_more_tools_redirect">До чотирьох кращих застосунків на відстані одного дотику на кожному стоп-екрані. У налаштуваннях.</string>
     <string name="guide_more_tools_auto_kick_lead">Автовихід</string>
     <string name="guide_more_tools_auto_kick">Повертає тебе на головний екран після певної кількості гортань чи хвилин. У правилі застосунку.</string>
     <string name="guide_more_tools_counter_lead">Лічильник взаємодій</string>
@@ -868,7 +868,7 @@
     <string name="whats_new_1_33_usage_title">Сьогоднішнє використання на екрані очікування</string>
     <string name="whats_new_1_33_usage_detail">Зворотний відлік показує, скільки часу ти сьогодні вже в застосунку.</string>
     <string name="whats_new_1_33_redirect_title">До чотирьох альтернативних застосунків</string>
-    <string name="whats_new_1_33_redirect_detail">Кращі місця, куди можна піти, на відстані одного дотику на кожному екрані блокування.</string>
+    <string name="whats_new_1_33_redirect_detail">Кращі місця, куди можна піти, на відстані одного дотику на кожному стоп-екрані.</string>
     <string name="whats_new_1_33_nuke_title">Довше блокування коду ядерного режиму</string>
     <string name="whats_new_1_33_nuke_detail">Заблокуй код ядерного режиму на свій термін, до 7 днів.</string>
 
@@ -894,8 +894,8 @@
     <string name="settings_permission_accessibility_crashed">Увімкнено, але телефон її зупинив — вимкни й знову ввімкни, щоб відновити блокування.</string>
     <string name="settings_permission_accessibility_desc">Потрібна, щоб визначати відкритий застосунок</string>
     <string name="settings_permission_overlay_title">Показ поверх інших застосунків</string>
-    <string name="settings_permission_overlay_granted">Показує екрани блокування й допомагає Nudge перезапускати захист, якщо Android зупинить його у фоновому режимі</string>
-    <string name="settings_permission_overlay_off">Вимкнено — Nudge не може показувати екрани блокування, а Android частіше зупинятиме захист, доки ти знову не відкриєш застосунок</string>
+    <string name="settings_permission_overlay_granted">Показує стоп-екрани й допомагає Nudge перезапускати захист, якщо Android зупинить його у фоновому режимі</string>
+    <string name="settings_permission_overlay_off">Вимкнено — Nudge не може показувати стоп-екрани, а Android частіше зупинятиме захист, доки ти знову не відкриєш застосунок</string>
     <string name="settings_permission_usage_title">Доступ до даних про використання</string>
     <string name="settings_permission_usage_desc">Потрібен, щоб відстежувати використання застосунків</string>
     <string name="settings_permission_grayscale_title">Дозвіл для відтінків сірого</string>
@@ -930,7 +930,7 @@
 
     <string name="settings_section_personalize">Персоналізація</string>
     <string name="settings_edit_messages_title">Змінити повідомлення блокування</string>
-    <string name="settings_edit_messages_desc">Налаштуй мотиваційний текст на екранах блокування й затримки.</string>
+    <string name="settings_edit_messages_desc">Налаштуй мотиваційний текст на стоп-екранах: з повним блокуванням і із затримкою.</string>
 
     <string name="settings_section_backup">Резервна копія</string>
     <string name="settings_backup_save_title">Зберегти резервну копію</string>
@@ -1033,9 +1033,9 @@
 
     <string name="settings_support_no_browser">Не знайдено браузера, щоб відкрити %1$s</string>
 
-    <string name="settings_camera_title">Показувати камеру на екранах блокування</string>
+    <string name="settings_camera_title">Показувати камеру на стоп-екранах</string>
     <string name="settings_camera_subtitle">Ти бачиш себе замість порожнього екрана. Нічого не записується.</string>
-    <string name="settings_camera_off_note">Камеру вимкнено, тож екрани блокування лишаються звичайними.</string>
+    <string name="settings_camera_off_note">Камеру вимкнено, тож стоп-екрани лишаються звичайними.</string>
 
     <!-- ===================== Block screens and Nuke mode ===================== -->
     <string name="overlay_delay_title_1">Подумай хвилинку…</string>
@@ -1444,8 +1444,8 @@
     <string name="insights_range_30_days">30 днів</string>
     <string name="insights_websites">Сайти</string>
     <string name="insights_percent">%1$d%%</string>
-    <string name="insights_hour_am">%1$d дп</string>
-    <string name="insights_hour_pm">%1$d пп</string>
+    <string name="insights_hour_am">%2$d:00</string>
+    <string name="insights_hour_pm">%2$d:00</string>
     <string name="insights_mode_hard_block">Повне блокування</string>
     <string name="insights_mode_delay">Затримка</string>
     <string name="insights_mode_hold">Утримання</string>
