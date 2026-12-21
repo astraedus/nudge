@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.screens.settings
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
  * repo has already had about the accessibility tick, so the row says so and the tap goes to the fix.
  * [subtitle] is a string resource id, resolved by the row.
  */
-internal data class BounceCheckInRowCopy(val subtitle: Int, val tapFixesNotifications: Boolean)
+internal data class BounceCheckInRowCopy(@StringRes val subtitle: Int, val tapFixesNotifications: Boolean)
 
 internal fun bounceCheckInRowCopy(enabled: Boolean, canPostNotifications: Boolean): BounceCheckInRowCopy =
     if (enabled && !canPostNotifications) {
