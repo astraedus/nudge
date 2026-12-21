@@ -98,6 +98,18 @@ Both are read-only extras: neither writes a rule, a setting or a row.
 - `ui/feedback/`: `Feedback` builds a `mailto:` and a GitHub new-issue link; `FeedbackSheet` hands one to the mail app or browser. Nudge still has no internet permission. Entry points: Settings → About → Send feedback, and the recap's last card.
 - Look at the cards without a device: `./gradlew :app:recordPaparazziDebug --tests '*ReadmeShots*' --max-workers=2` writes `app/build/readme-shots/recap*.png`.
 
+## Adding or changing a string
+
+The app ships in English (`res/values/`), German, French, Spanish, Brazilian Portuguese, Russian and Ukrainian (`res/values-{de,fr,es,pt-rBR,ru,uk}/`). Community translation is planned on Weblate.
+
+- **Every word a person reads comes from `res/values/strings.xml`**: screens, dialogs, overlays, notifications and channel names, widgets, toasts, content descriptions. One `strings.xml` per language, no `<string-array>` (Weblate cannot edit it: name each string and build the list in Kotlin), a descriptive key, and an XML comment wherever the English alone is ambiguous (a one-word button, any `%1$s`).
+- **Pure code never resolves text.** Domain, view models and copy builders return a `domain/text/UiText` (`text(R.string.x, arg)`, `plural(R.plurals.x, n)`, `raw(userText)`); a composable calls `asString()`, a service or notifier `resolve(context)` (`ui/text/UiTextResolver.kt`). Tests assert the structure, or the real English through `testing/EnglishStrings` (no Robolectric).
+- **Whole sentences with positional args** (`%1$s`, `%2$d`), never concatenated fragments: word order differs per language. A count that changes the words is a `<plurals>` (Russian and Ukrainian need one/few/many/other, French/Spanish/Portuguese one/many/other).
+- **Add or change a string = add or change all six translations in the same PR.** Lint's `MissingTranslation` is only a warning (a gap shows English), but `i18n/StringResourcesTest` fails on a translation with different placeholders, missing plural forms, or a key the English no longer has. Fast local check without Gradle: `python3 tools/i18n/check_strings.py` (and `tools/i18n/find_hardcoded_copy.py` lists literals that look like copy).
+- **Never translated:** log messages, DataStore/Room keys, package names, intent actions, URLs, test tags; anything the accessibility pipeline matches in other apps' UI (Instagram's "Following", tab ids, Settings' "Force stop", everything under `domain/surfaces` and the a11y capture fixtures); `app_name` (the service finds its own row in Settings by that label); the feedback email subject `Nudge feedback` and the diagnostic footer (an inbox filter matches them). "Nudge" stays "Nudge" in every language.
+- Store listing translations: `fastlane/metadata/android/{de-DE,fr-FR,es-ES,pt-BR,ru-RU,uk}/` (title ≤ 30, short ≤ 80, full ≤ 4000; `StringResourcesTest` checks the limits). Release notes stay en-US only.
+- Per-app language (Android 13+ Settings → Apps → Nudge → Language) comes from `generateLocaleConfig` + `res/resources.properties`; there is no in-app language picker.
+
 ## Block modes
 
 - `HARD_BLOCK` — cannot open the app at all
