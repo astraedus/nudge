@@ -161,6 +161,16 @@ class StringResourcesTest {
     }
 
     @Test
+    fun `an English plural whose one form equals its other form is a word with no singular`() {
+        // "1 points", "1 times", "1 blocks" shipped because a one form was copied from other. An
+        // identical pair is only right when no word in it changes with the count; such keys are
+        // listed here on purpose.
+        val noSingular = setOf("import_count_new", "import_reasons_more", "allapps_always_allowed_more", "picker_title_selected")
+        val identical = default.filter { (_, entry) -> entry is Plurals && entry.items["one"] == entry.items["other"] }.keys
+        assertEquals("English plurals with a copied one form", noSingular, identical)
+    }
+
+    @Test
     fun `every language has a store listing within Play's limits`() {
         val listings = SourceScan.rootFile("fastlane/metadata/android")
         (listOf("en-US") + translationDirs.map { listingFolder.getValue(it.name.removePrefix("values-")) })

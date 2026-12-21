@@ -260,7 +260,7 @@
     <string name="willpower_title">Willpower</string>
     <!-- Hero line. %1$d walk-aways out of %2$d block screens. Quantity follows %2$d. -->
     <plurals name="willpower_hero_walked_away">
-        <item quantity="one">You walked away %1$d of %2$d times</item>
+        <item quantity="one">You walked away %1$d of %2$d time</item>
         <item quantity="other">You walked away %1$d of %2$d times</item>
     </plurals>
     <string name="willpower_hero_empty">No blocks yet in this period — that is a clean slate, not a failure.</string>
@@ -284,11 +284,11 @@
     <string name="willpower_weekly_title">Weekly Trend</string>
     <!-- Percentage-point change in the walk-away rate against last week. %1$d is the size of the change. -->
     <plurals name="willpower_trend_up">
-        <item quantity="one">Up %1$d points vs last week</item>
+        <item quantity="one">Up %1$d point vs last week</item>
         <item quantity="other">Up %1$d points vs last week</item>
     </plurals>
     <plurals name="willpower_trend_down">
-        <item quantity="one">Down %1$d points vs last week</item>
+        <item quantity="one">Down %1$d point vs last week</item>
         <item quantity="other">Down %1$d points vs last week</item>
     </plurals>
     <string name="willpower_trend_level">Level with last week</string>
@@ -313,7 +313,7 @@
     <string name="interventions_fingerprint_subtitle">Darker means more blocks at that hour.</string>
     <!-- Shown when a bar is tapped. %1$s is an hour or weekday label, %2$d the block count (also the quantity). -->
     <plurals name="interventions_blocks_readout">
-        <item quantity="one">%1$s: %2$d blocks</item>
+        <item quantity="one">%1$s: %2$d block</item>
         <item quantity="other">%1$s: %2$d blocks</item>
     </plurals>
     <!-- One mode and its count, e.g. "Delay 4". Joined with " · " by the caller. -->

@@ -53,11 +53,22 @@ class StatsTextTest {
     fun `streak and trend plurals read right for one and many`() {
         assertEquals(" day streak", EnglishStrings.plural(R.plurals.chart_streak_days, 1))
         assertEquals(" days streak", EnglishStrings.plural(R.plurals.chart_streak_days, 5))
-        assertEquals("Up 1 points vs last week", EnglishStrings.plural(R.plurals.willpower_trend_up, 1, 1))
+        // English grammar fixed with the extraction: these read "1 points", "1 times", "1 blocks"
+        // before (the one form was never written).
+        assertEquals("Up 1 point vs last week", EnglishStrings.plural(R.plurals.willpower_trend_up, 1, 1))
+        assertEquals("Up 4 points vs last week", EnglishStrings.plural(R.plurals.willpower_trend_up, 4, 4))
+        assertEquals("Down 1 point vs last week", EnglishStrings.plural(R.plurals.willpower_trend_down, 1, 1))
         assertEquals("Down 7 points vs last week", EnglishStrings.plural(R.plurals.willpower_trend_down, 7, 7))
+        // The quantity is the number of block screens (%2$d), as WillpowerScreen passes it.
         assertEquals(
-            "You walked away 3 of 1 times",
-            EnglishStrings.plural(R.plurals.willpower_hero_walked_away, 1, 3, 1)
+            "You walked away 1 of 1 time",
+            EnglishStrings.plural(R.plurals.willpower_hero_walked_away, 1, 1, 1)
         )
+        assertEquals(
+            "You walked away 2 of 5 times",
+            EnglishStrings.plural(R.plurals.willpower_hero_walked_away, 5, 2, 5)
+        )
+        assertEquals("9 AM: 1 block", EnglishStrings.plural(R.plurals.interventions_blocks_readout, 1, "9 AM", 1))
+        assertEquals("Mon: 3 blocks", EnglishStrings.plural(R.plurals.interventions_blocks_readout, 3, "Mon", 3))
     }
 }
