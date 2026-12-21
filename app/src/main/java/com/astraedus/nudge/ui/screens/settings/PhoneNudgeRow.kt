@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -104,7 +105,7 @@ private fun InlineDropdownRow(
     label: String,
     selected: Int,
     choices: List<Int>,
-    valueFormat: Int,
+    @StringRes valueFormat: Int,
     onSelect: (Int) -> Unit,
     footnote: String? = null
 ) {

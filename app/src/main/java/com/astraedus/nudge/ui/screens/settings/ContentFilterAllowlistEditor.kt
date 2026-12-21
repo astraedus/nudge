@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -63,10 +64,10 @@ internal sealed interface UserListSubmit {
  * words and the gated direction differ.
  */
 internal data class UserListCopy(
-    val title: Int,
+    @StringRes val title: Int,
     val icon: ImageVector,
     val subtitle: UiText,
-    val empty: Int
+    @StringRes val empty: Int
 )
 
 /**

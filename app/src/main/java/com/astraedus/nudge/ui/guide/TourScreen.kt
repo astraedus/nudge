@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.guide
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -50,10 +51,10 @@ import kotlinx.coroutines.launch
  * tap the English of [SKIP] ("Skip"), so it must not change without them.
  */
 object TourLabels {
-    val SKIP = R.string.common_skip
-    val NEXT = R.string.common_next
-    val DONE = R.string.common_done
-    val PICK_APPS = R.string.tour_pick_my_apps
+    @StringRes val SKIP = R.string.common_skip
+    @StringRes val NEXT = R.string.common_next
+    @StringRes val DONE = R.string.common_done
+    @StringRes val PICK_APPS = R.string.tour_pick_my_apps
 }
 
 /**
