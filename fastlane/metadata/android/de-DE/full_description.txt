@@ -1,0 +1,29 @@
+Nudge ist ein kostenloser Open-Source-App-Blocker für Android. Er setzt eine kurze Pause zwischen dich und die Apps, die du auf Autopilot öffnest: Instagram Reels, YouTube Shorts, TikTok, Spiele, Nachrichten, jede Website. Entwickelt von jemandem mit ADHS, für den Moment, bevor das Doomscrolling losgeht.
+
+Blocker nutzen die Bedienungshilfen, die mächtigste Berechtigung unter Android: Damit lässt sich sehen, was auf deinem Bildschirm ist. Nudge nutzt sie nur, um zu erkennen, welche App, welcher Bildschirm oder welche Website geöffnet ist, und hat überhaupt keine Internetberechtigung, also kann nichts dein Handy verlassen. Keine Werbung, keine Analyse, kein Konto.
+
+WAS NUDGE KANN
+• Wartezeit vor dem Öffnen: Warte einen Countdown oder eine Atemübung ab, bevor sich eine blockierte App öffnet, oder tippe auf „Ich hab's mir anders überlegt“ und lass es bleiben.
+• Halten zum Öffnen: Lass deinen Finger die ganze Wartezeit über auf dem Bildschirm. Lässt du los, beginnt sie von vorn.
+• Komplettsperre: Die App öffnet sich nicht.
+• Tägliche Zeitlimits: Erlaube 30 Minuten Instagram am Tag und blockiere es danach. Ein Limit zählt nur die Zeit in dem, was es betrifft, ein Reels-Limit also Reels und nicht deine Nachrichten.
+• Blockiere Reels, YouTube Shorts und den Für-dich-Feed von TikTok, ohne die ganze App zu blockieren. Startseite und Nachrichten von Instagram bleiben nutzbar.
+• Blockiere Websites in deinem Browser, mit eigenen Limits, dazu ein Stichwortfilter, den du mit eigenen erlaubten und blockierten Wörtern anpassen kannst.
+• Zeitpläne: Blockiere Social Media werktags von 9 bis 17 Uhr, über Nacht oder für eine feste Zeit, nachdem du dein Handy zum ersten Mal am Tag entsperrt hast.
+• App-Gruppen: Leg einmal eine Gruppe „Social Media“ an und wende eine Regel auf die ganze Gruppe an.
+• Nuke-Modus: eine eigene Liste von Apps, die sich überhaupt nicht öffnen, bis du einen Code scannst, den du an einem unpraktischen Ort aufbewahrst. Du kannst den Code für eine feste Zeit sperren, bis zu 7 Tage.
+• Strenger Modus: Alles, was deinen Schutz schwächt (Nudge ausschalten, eine Regel löschen, eine Wartezeit verkürzen), braucht zuerst einen zufälligen Entsperrcode.
+• Spiegelmodus: Während der Wartezeit siehst du über die Frontkamera dein eigenes Gesicht statt eines Block-Bildschirms. Es wird nie aufgenommen oder gespeichert.
+• Alternativ-Apps: Leg bis zu vier Apps, die du lieber nutzen würdest, etwa eine To-do-Liste oder Wikipedia, auf jeden Block-Bildschirm, nur einen Tipp entfernt.
+• Eine Zeile auf dem Countdown-Bildschirm: „Du hast Instagram heute 1 Std. 12 Min. genutzt“.
+• Optionale Handy-Pause und Nutzungserinnerungen: eine Pause, nachdem du lange am Handy warst.
+• Graustufenmodus, ein täglicher 2-Minuten-Pass für die Momente, in denen du eine App wirklich brauchst, Widgets für den Startbildschirm und Statistiken dazu, wohin deine Zeit geht.
+• Sichere deine Regeln und Einstellungen in einer Datei auf deinem Handy und stell sie daraus wieder her.
+
+WARUM EINE PAUSE
+Eine harte Sperre ist schnell ausgeschaltet. Eine kurze, bewusste Wartezeit reicht oft, um den Autopiloten zu unterbrechen, und Nudge zeigt dir, wie oft du stattdessen verzichtet hast.
+
+DATENSCHUTZ, DEN DU PRÜFEN KANNST
+Nudge fordert in seinem Manifest keine Internetberechtigung an und kann sich deshalb mit nichts verbinden. Es gibt keine Server, kein Tracking und keine Datenerfassung. Deine Regeln und Statistiken bleiben auf deinem Gerät. Der Code liegt auf GitHub (github.com/astraedus/nudge) unter der GPL-3.0, und dieselbe App gibt es auch auf F-Droid.
+
+Nudge ist kostenlos, ohne Werbung und ohne Abo.
