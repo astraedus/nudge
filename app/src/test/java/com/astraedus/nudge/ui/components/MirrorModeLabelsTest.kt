@@ -5,6 +5,7 @@ import com.astraedus.nudge.ui.components.rule.BLOCKING_MODES
 import com.astraedus.nudge.ui.components.rule.MIRROR_CAMERA_OFF_NOTE
 import com.astraedus.nudge.ui.components.rule.shouldRequestCameraFor
 import com.astraedus.nudge.ui.components.rule.showsWaitTime
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -18,15 +19,15 @@ class MirrorModeLabelsTest {
 
     @Test
     fun `MIRROR reads as Mirror with a plain one-line description`() {
-        assertEquals("Mirror", blockModeLabel(BlockMode.MIRROR))
-        assertEquals("Mirror", blockModeShortLabel(BlockMode.MIRROR))
+        assertEquals("Mirror", EnglishStrings.string(blockModeLabelRes(BlockMode.MIRROR)))
+        assertEquals("Mirror", EnglishStrings.string(blockModeShortLabelRes(BlockMode.MIRROR)))
         assertEquals(
             "Shows your front camera for the wait, before the app opens.",
-            blockModeDescription(BlockMode.MIRROR, manyApps = false)
+            EnglishStrings.string(blockModeDescriptionRes(BlockMode.MIRROR, manyApps = false))
         )
         assertEquals(
             "Shows your front camera for the wait, before they open.",
-            blockModeDescription(BlockMode.MIRROR, manyApps = true)
+            EnglishStrings.string(blockModeDescriptionRes(BlockMode.MIRROR, manyApps = true))
         )
     }
 
@@ -40,12 +41,12 @@ class MirrorModeLabelsTest {
 
     @Test
     fun `every mode has a distinct non-blank label and description`() {
-        val labels = BlockMode.entries.map { blockModeLabel(it) }
+        val labels = BlockMode.entries.map { EnglishStrings.string(blockModeLabelRes(it)) }
         assertTrue(labels.all { it.isNotBlank() })
         assertEquals("labels must not collide", labels.size, labels.distinct().size)
         BlockMode.entries.forEach { mode ->
             listOf(true, false).forEach { many ->
-                assertTrue("$mode description", blockModeDescription(mode, manyApps = many).isNotBlank())
+                assertTrue("$mode description", EnglishStrings.string(blockModeDescriptionRes(mode, manyApps = many)).isNotBlank())
             }
         }
     }

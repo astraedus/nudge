@@ -140,6 +140,16 @@
     <string name="block_mode_breathing">Breathing</string>
     <!-- Block mode: the front camera shows your own face before the app opens. -->
     <string name="block_mode_mirror">Mirror</string>
+    <!-- One line under the mode picker saying what the selected mode does. "_one" variants are for
+         a rule on a single app, "_many" for a group or All apps rule. -->
+    <string name="block_mode_desc_off">Not blocked.</string>
+    <string name="block_mode_desc_hard_block_one">Completely blocks the app. You can only go back to the home screen.</string>
+    <string name="block_mode_desc_hard_block_many">Completely blocks these apps. You can only go back to the home screen.</string>
+    <string name="block_mode_desc_delay">Shows a countdown timer before letting you in. Gives you time to reconsider.</string>
+    <string name="block_mode_desc_hold">You hold a button for the whole wait. Let go and it starts over.</string>
+    <string name="block_mode_desc_breathing">Guides you through a breathing exercise before opening. Calms the impulse.</string>
+    <string name="block_mode_desc_mirror_one">Shows your front camera for the wait, before the app opens.</string>
+    <string name="block_mode_desc_mirror_many">Shows your front camera for the wait, before they open.</string>
 
     <!-- Durations. Compact forms are for tight spaces (counters, chips): "1h 5m". Translate the unit
          letters to the usual abbreviation in your language (de: 1 Std. 5 Min.; ru: 1 ч 5 мин). -->
