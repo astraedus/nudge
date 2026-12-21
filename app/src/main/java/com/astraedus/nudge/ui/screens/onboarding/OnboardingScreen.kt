@@ -39,9 +39,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.AccessibilityDisclosureDialog
 import com.astraedus.nudge.ui.guide.TourScreen
 import kotlinx.coroutines.launch
@@ -113,14 +115,14 @@ fun OnboardingScreen(
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Next")
+                    Text(stringResource(R.string.common_next))
                 }
             } else {
                 Button(
                     onClick = { showTour = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Get Started")
+                    Text(stringResource(R.string.onboarding_get_started))
                 }
             }
         }
@@ -144,20 +146,20 @@ private fun WelcomePage() {
         )
         Spacer(Modifier.height(32.dp))
         Text(
-            "Nudge",
+            stringResource(R.string.app_name_short),
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Mindful app usage through gentle friction",
+            stringResource(R.string.onboarding_welcome_tagline),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            "Take back control of your screen time with breathing exercises, delays, and daily limits.",
+            stringResource(R.string.onboarding_welcome_body),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -194,13 +196,13 @@ private fun PermissionsPage(
     ) {
         Spacer(Modifier.height(24.dp))
         Text(
-            "Permissions",
+            stringResource(R.string.onboarding_permissions_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Nudge needs these permissions to work. No data is ever sent anywhere — the app has no internet permission.",
+            stringResource(R.string.onboarding_permissions_intro),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -209,8 +211,8 @@ private fun PermissionsPage(
 
         PermissionCard(
             icon = Icons.Outlined.Accessibility,
-            title = "Accessibility Service",
-            description = "Detects which app is in the foreground so Nudge can trigger your block rules. Also identifies in-app screens (like YouTube Shorts or Instagram Reels) by checking navigation elements. Does not read your messages, keystrokes, or screen content.",
+            title = stringResource(R.string.onboarding_permission_accessibility_title),
+            description = stringResource(R.string.onboarding_permission_accessibility_body),
             onClick = { showAccessibilityDisclosure = true }
         )
 
@@ -218,8 +220,8 @@ private fun PermissionsPage(
 
         PermissionCard(
             icon = Icons.Outlined.Layers,
-            title = "Display Over Other Apps",
-            description = "Shows the delay countdown or breathing exercise overlay on top of blocked apps — this is how Nudge presents the pause before opening. Granting it also helps Nudge restart its own protection if Android stops it in the background. Either way, opening Nudge yourself always brings blocking back if it's stopped.",
+            title = stringResource(R.string.onboarding_permission_overlay_title),
+            description = stringResource(R.string.onboarding_permission_overlay_body),
             onClick = onGrantOverlay
         )
 
@@ -227,8 +229,8 @@ private fun PermissionsPage(
 
         PermissionCard(
             icon = Icons.Outlined.QueryStats,
-            title = "Usage Stats Access",
-            description = "Tracks how long you use each app per day to enforce daily time budgets. Usage data is stored locally on your device only.",
+            title = stringResource(R.string.onboarding_permission_usage_title),
+            description = stringResource(R.string.onboarding_permission_usage_body),
             onClick = onGrantUsageStats
         )
         Spacer(Modifier.height(24.dp))
@@ -259,7 +261,7 @@ private fun PermissionCard(
             )
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-                Text("Grant Permission")
+                Text(stringResource(R.string.onboarding_grant_permission))
             }
         }
     }
@@ -282,13 +284,13 @@ private fun ReadyPage() {
         )
         Spacer(Modifier.height(32.dp))
         Text(
-            "You're all set",
+            stringResource(R.string.onboarding_ready_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Add apps to start building healthier habits",
+            stringResource(R.string.onboarding_ready_body),
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant
