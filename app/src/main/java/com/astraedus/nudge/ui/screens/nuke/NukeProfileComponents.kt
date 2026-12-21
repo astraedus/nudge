@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,6 +56,7 @@ import com.astraedus.nudge.ui.nuke.NukeCustomDuration
 import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.nuke.NukeTimerCopy
 import com.astraedus.nudge.ui.text.asString
+import com.astraedus.nudge.ui.text.resolve
 import kotlinx.coroutines.launch
 
 /*
@@ -168,13 +170,15 @@ fun NukeProfileNameDialog(
         mutableStateOf(TextFieldValue(initialName, selection = TextRange(0, initialName.length)))
     }
     val name = field.text
-    // Not saveable (a UiText is not a Bundle value): a rotation clears the message, never the name.
-    var error by remember { mutableStateOf<UiText?>(null) }
+    // Resolved when it is shown, then saved as text, so a rotation keeps the message (a UiText is not
+    // a Bundle value).
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val resources = LocalContext.current.resources
     val scope = rememberCoroutineScope()
     val save: () -> Unit = {
         scope.launch {
             val refusal = submit(name)
-            if (refusal == null) onDismiss() else error = refusal
+            if (refusal == null) onDismiss() else error = refusal.resolve(resources)
         }
     }
     // Open ready to type: the Name field focused and the keyboard up.
@@ -202,7 +206,7 @@ fun NukeProfileNameDialog(
                 label = { Text(stringResource(R.string.nuke_profile_name_label)) },
                 singleLine = true,
                 isError = error != null,
-                supportingText = error?.let { message -> { Text(message.asString()) } },
+                supportingText = error?.let { message -> { Text(message) } },
                 modifier = Modifier.fillMaxWidth().focusRequester(focus)
             )
         },
