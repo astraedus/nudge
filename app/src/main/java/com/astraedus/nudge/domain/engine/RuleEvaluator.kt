@@ -1,6 +1,7 @@
 package com.astraedus.nudge.domain.engine
 
 import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.apps.InAppFeature
 import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.AllAppsBlock
 import com.astraedus.nudge.domain.model.BlockMode
@@ -8,6 +9,7 @@ import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.groups.GroupMembershipResolver
 import com.astraedus.nudge.domain.model.RuleTarget
 import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.listText
 import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.usage.LimitScope
@@ -123,13 +125,12 @@ class RuleEvaluator @Inject constructor() {
             is RuleTarget.App, null -> modeName
         }
 
-        // Feature prefix (e.g. "Reels", "Reels, Shorts"): the features' own names, not translated.
+        // Feature prefix (e.g. "Reels", "Reels, Shorts"): each feature's short name, as the rule
+        // editor shows it. Stored keys are upper case ("REELS"), so the old title-casing of the key
+        // printed "REELS, SHORTS" and "TIKTOK_FEED".
         val features = rule.inAppFeatures
         val label = if (!features.isNullOrEmpty()) {
-            val prefix = features.joinToString(", ") { feature ->
-                feature.replaceFirstChar { it.uppercaseChar() }
-            }
-            text(R.string.engine_rule_name_with_feature, raw(prefix), target)
+            text(R.string.engine_rule_name_with_feature, listText(features.map(::featureName)), target)
         } else {
             target
         }
@@ -145,6 +146,14 @@ class RuleEvaluator @Inject constructor() {
             else -> label
         }
     }
+
+    /**
+     * A feature key as its short name ("REELS" -> "Reels"). A key this build does not know (a rule
+     * imported from a newer version) is shown title-cased rather than dropped.
+     */
+    private fun featureName(key: String): UiText =
+        InAppFeature.forKey(key)?.let { text(it.shortLabelRes) }
+            ?: raw(key.lowercase().replaceFirstChar { it.uppercaseChar() })
 
     companion object {
         /** The label of a group rule whose group name is unknown. */

@@ -238,8 +238,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             evaluateBlock = entryPoint.evaluateBlockUseCase(),
             preferences = entryPoint.nudgePreferences(),
             followingSteer = followingSteer,
-            syntheticClicks = syntheticClicks,
-            ownAppLabel = { ownAppLabel }
+            syntheticClicks = syntheticClicks
         )
     }
 

@@ -86,4 +86,38 @@
     <!-- Same as the auto-kick cooldown rule name, for a website. %1$s = the website's domain
          (e.g. youtube.com). -->
     <string name="service_autokick_cooldown_rule_site">Auto-kick cooldown — %1$s</string>
+
+    <!-- ===================== Interaction counter overlay =====================
+         A small floating bubble over an app: a big number (how many taps or scrolls this session),
+         a one-word caption under it, and today's total under that. Lowercase on purpose. -->
+    <!-- Caption under the counter's number. It names what is counted, like a column heading, and
+         does not change with the number. -->
+    <string name="service_counter_label_taps">taps</string>
+    <!-- Caption under the counter's number: scrolls through a feed. -->
+    <string name="service_counter_label_scrolls">scrolls</string>
+    <!-- Caption under the counter's number: Instagram Reels videos scrolled past. -->
+    <string name="service_counter_label_reels">reels</string>
+    <!-- Caption under the counter's number: YouTube Shorts videos scrolled past. -->
+    <string name="service_counter_label_shorts">shorts</string>
+    <!-- Caption under the counter's number: TikTok videos scrolled past. -->
+    <string name="service_counter_label_videos">videos</string>
+    <!-- Bottom line of the counter bubble. %1$d = taps or scrolls counted today in this app. -->
+    <string name="service_counter_today">today: %1$d</string>
+
+    <!-- ===================== Time-remaining overlay =====================
+         A small pill in the top corner of an app with a daily limit. -->
+    <!-- %1$s = time left today, already formatted short (e.g. "1h 12m", "42m", "45s"). -->
+    <string name="service_time_remaining_left">%1$s left</string>
+
+    <!-- ===================== Covers drawn over other apps ===================== -->
+    <!-- Title of the cover over a blocked app's floating (pop-up) window, and its screen-reader
+         label. Also what a screen reader says for a covered tab when the tab's name is unknown. -->
+    <string name="cover_blocked_by_nudge">Blocked by Nudge</string>
+    <!-- Body text of the cover over a blocked app's floating (pop-up) window. -->
+    <string name="cover_floating_window_body">This app is blocked right now, floating window included.</string>
+    <!-- Button on the floating-window cover; it closes the floating window. -->
+    <string name="cover_floating_window_close">Close window</string>
+    <!-- Screen-reader label of the cover hiding a tab in another app's bottom bar. %1$s = the
+         covered feature (e.g. "Instagram Reels"). -->
+    <string name="cover_tab_blocked_by_nudge">%1$s blocked by Nudge</string>
 </resources>

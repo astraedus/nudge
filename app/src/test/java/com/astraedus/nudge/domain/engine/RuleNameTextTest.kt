@@ -59,6 +59,26 @@ class RuleNameTextTest {
         )
     }
 
+    /**
+     * Real rules store the enum key ("REELS"). Title-casing the key printed "REELS, SHORTS - Delay"
+     * and "TIKTOK_FEED - Delay" on the block screen; the prefix is now each feature's short name.
+     */
+    @Test
+    fun `stored feature keys read as the features' short names`() {
+        assertEquals(
+            "Reels, Shorts - Delay",
+            name(evaluator.buildRuleName(directRule.copy(mode = BlockMode.DELAY, inAppFeatures = listOf("REELS", "SHORTS"))))
+        )
+        assertEquals(
+            "Feed - Delay",
+            name(evaluator.buildRuleName(directRule.copy(mode = BlockMode.DELAY, inAppFeatures = listOf("TIKTOK_FEED"))))
+        )
+        assertEquals(
+            "Future_thing - Delay",
+            name(evaluator.buildRuleName(directRule.copy(mode = BlockMode.DELAY, inAppFeatures = listOf("FUTURE_THING"))))
+        )
+    }
+
     @Test
     fun `the fixed rule names`() {
         assertEquals("All apps", name(RuleEvaluator.ALL_APPS_NAME))

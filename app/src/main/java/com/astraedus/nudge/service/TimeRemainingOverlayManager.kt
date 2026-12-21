@@ -9,6 +9,8 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
+import com.astraedus.nudge.R
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.util.NudgeLogger
 import com.astraedus.nudge.domain.logging.NudgeLog
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -80,7 +82,10 @@ class TimeRemainingOverlayManager @Inject constructor(
         if (!isShowing) show()
 
         val tv = timeText ?: return
-        tv.text = "${CounterOverlayManager.formatCompactDuration(remainingMs)} left"
+        tv.text = tv.context.getString(
+            R.string.service_time_remaining_left,
+            CounterOverlayManager.formatCompactDuration(remainingMs).resolve(tv.context)
+        )
 
         val limitMs = limitMinutes.toLong() * 60L * 1000L
         val pct = if (limitMs > 0) remainingMs.toFloat() / limitMs else 1f

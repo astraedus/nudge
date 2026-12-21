@@ -41,8 +41,7 @@ internal class HostSurfaceActuator(
     private val evaluateBlock: EvaluateBlockUseCase,
     private val preferences: NudgePreferences,
     private val followingSteer: FollowingSteer,
-    private val syntheticClicks: SyntheticClickWindow,
-    private val ownAppLabel: () -> String
+    private val syntheticClicks: SyntheticClickWindow
 ) {
 
     /**
@@ -304,7 +303,11 @@ internal class HostSurfaceActuator(
      * already has one (`docs/TESTING.md`, fixture honesty).
      */
     private fun coverLabel(featureKey: String?): String {
-        val feature = InAppFeature.forKey(featureKey)
-        return "${feature?.displayName ?: "This tab"} blocked by ${ownAppLabel()}"
+        // Only the feature's name: the cover adds "blocked by Nudge" itself
+        // ([TabCoverOverlayManager.describeCover]). Saying it here as well made TalkBack read
+        // "Instagram Reels blocked by Nudge blocked by Nudge". Unknown feature: blank, and the cover
+        // says "Blocked by Nudge".
+        val feature = InAppFeature.forKey(featureKey) ?: return ""
+        return service.getString(feature.nameRes)
     }
 }
