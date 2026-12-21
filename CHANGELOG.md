@@ -17,6 +17,8 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [1.38.0] - 2026-12-21
 
+Not tagged or published on its own: 1.39.0 was merged before it was cut, so these changes first shipped in 1.39.0.
+
 ### Added
 - **Six more languages: German, French, Spanish, Brazilian Portuguese, Russian and Ukrainian.** Nudge follows the phone's language, and Android 13+ offers a per-app choice under Settings → Apps → Nudge → Language. There is no in-app language picker. The Play / F-Droid listing is translated too (`fastlane/metadata/android/{de-DE,fr-FR,es-ES,pt-BR,ru-RU,uk}/`).
 - A "What's new" note for this release.
