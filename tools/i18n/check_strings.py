@@ -40,6 +40,15 @@ REQUIRED_QUANTITIES = {
     'uk': {'one', 'few', 'many', 'other'},
 }
 
+# Strings whose code passes MORE args than the English uses, so a language picks the one it reads
+# naturally. The hour labels get %1$d = the 12-hour number and %2$d = the 0-23 hour: English draws
+# "9am" from %1$d, and a 24-hour language writes "21 Uhr" / "21:00" from %2$d. Exact parity would
+# force every language onto the English 12-hour clock. Mirrored in StringResourcesTest.
+CHOICE_ARGS = {
+    'insights_hour_am': {(1, 'd'), (2, 'd')},
+    'insights_hour_pm': {(1, 'd'), (2, 'd')},
+}
+
 PLACEHOLDER = re.compile(r'%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([sdfxXc%])')
 
 
@@ -181,7 +190,12 @@ def main():
                 continue
             for t in texts(entry):
                 errors += lint_text(d, name, t)
-            if entry[0] == 'string':
+            if entry[0] == 'string' and name in CHOICE_ARGS:
+                got = set(placeholders(entry[1]))
+                if not got or not got <= CHOICE_ARGS[name]:
+                    errors.append(f'{d}: {name}: placeholders {sorted(got)} must be a non-empty '
+                                  f'subset of {sorted(CHOICE_ARGS[name])}')
+            elif entry[0] == 'string':
                 if sorted(placeholders(entry[1])) != sorted(placeholders(src[1])):
                     errors.append(f'{d}: {name}: placeholders {placeholders(entry[1])} '
                                   f'!= English {placeholders(src[1])}')

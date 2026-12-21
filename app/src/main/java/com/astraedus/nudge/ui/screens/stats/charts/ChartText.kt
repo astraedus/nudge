@@ -21,12 +21,14 @@ internal fun chartDuration(ms: Long, zeroAsLessThanMinute: Boolean): UiText = wh
     else -> compactDuration(ms, DurationPrecision.MINUTES)
 }
 
-/** A clock hour on the 12-hour axis the heatmaps use ("12am", "9am", "12pm", "6pm"). */
-internal fun axisHour(hour: Int): UiText = when {
-    hour == 0 -> text(R.string.insights_hour_am, 12)
-    hour in 1..11 -> text(R.string.insights_hour_am, hour)
-    hour == 12 -> text(R.string.insights_hour_pm, 12)
-    else -> text(R.string.insights_hour_pm, hour - 12)
+/**
+ * A clock hour (0-23) on the heatmap axes and in the insight sentences. The resource gets both
+ * forms: %1$d the 12-hour number and %2$d the 0-23 hour. English draws "12am", "9am", "12pm",
+ * "6pm" from %1$d; a language that reads 24-hour time writes "21 Uhr" or "21:00" from %2$d.
+ */
+internal fun axisHour(hour: Int): UiText {
+    val twelveHour = if (hour % 12 == 0) 12 else hour % 12
+    return text(if (hour < 12) R.string.insights_hour_am else R.string.insights_hour_pm, twelveHour, hour)
 }
 
 /** Monday-first short weekday names, the row order of the week-by-hour grid. */

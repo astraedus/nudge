@@ -137,7 +137,13 @@ class StringResourcesTest {
             load(File(dir, "strings.xml")).forEach { (name, entry) ->
                 val source = default[name]
                 if (entry is Str && source is Str) {
-                    assertEquals("${dir.name}: $name", placeholders(source.text), placeholders(entry.text))
+                    val choice = CHOICE_ARGS[name]
+                    if (choice == null) {
+                        assertEquals("${dir.name}: $name", placeholders(source.text), placeholders(entry.text))
+                    } else {
+                        val got = placeholders(entry.text).toSet()
+                        assertTrue("${dir.name}: $name uses $got, must pick from $choice", got.isNotEmpty() && choice.containsAll(got))
+                    }
                 }
             }
         }
@@ -192,6 +198,17 @@ class StringResourcesTest {
     }
 
     private companion object {
+        /**
+         * Strings whose code passes more args than the English uses, so each language picks the
+         * one it reads naturally: the hour labels get %1$d = the 12-hour number and %2$d = the 0-23
+         * hour ("9am" in English, "21 Uhr" / "21:00" elsewhere). Mirrors CHOICE_ARGS in
+         * tools/i18n/check_strings.py.
+         */
+        val CHOICE_ARGS = mapOf(
+            "insights_hour_am" to setOf(1 to 'd', 2 to 'd'),
+            "insights_hour_pm" to setOf(1 to 'd', 2 to 'd'),
+        )
+
         val PLACEHOLDER = Regex("""%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([sdfxXc%])""")
     }
 }

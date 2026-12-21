@@ -17,6 +17,7 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import javax.inject.Inject
 import kotlin.math.roundToInt
+import com.astraedus.nudge.ui.screens.stats.charts.axisHour
 
 /**
  * Pure aggregation behind the two insight screens (Willpower and Interventions).
@@ -359,14 +360,9 @@ class InsightsCalculator @Inject constructor() {
     fun percentOf(rate: Float): Int =
         if (rate.isNaN()) 0 else (rate.coerceIn(0f, 1f) * 100f).roundToInt()
 
-    /** 0 -> "12am", 13 -> "1pm". Out-of-range hours degrade to the raw number. */
-    fun hourLabel(hour: Int): UiText = when {
-        hour !in 0 until HOURS_PER_DAY -> raw(hour.toString())
-        hour == 0 -> text(R.string.insights_hour_am, 12)
-        hour < 12 -> text(R.string.insights_hour_am, hour)
-        hour == 12 -> text(R.string.insights_hour_pm, 12)
-        else -> text(R.string.insights_hour_pm, hour - 12)
-    }
+    /** 0 -> "12am", 13 -> "1pm" ([axisHour]). Out-of-range hours degrade to the raw number. */
+    fun hourLabel(hour: Int): UiText =
+        if (hour !in 0 until HOURS_PER_DAY) raw(hour.toString()) else axisHour(hour)
 
     /** Short axis label for a weekday index. Index 0 is Monday — see [interventions]. */
     fun weekdayLabel(index: Int): String = weekdayName(index, TextStyle.SHORT)

@@ -632,6 +632,17 @@ class InsightsCalculatorTest {
     }
 
     @Test
+    fun `every hour label also carries the 24-hour hour, so a 24-hour language can draw it`() {
+        // A German or Russian phone reads "21 Uhr" / "21:00", not "9 PM": the label hands its
+        // resource both numbers and the translation picks one (StringResourcesTest CHOICE_ARGS).
+        for (h in 0..23) {
+            val label = calculator.hourLabel(h) as com.astraedus.nudge.domain.text.UiText.Res
+            assertEquals("hour $h", listOf(if (h % 12 == 0) 12 else h % 12, h), label.args)
+            assertEquals("$h:00", "%2\$d:00".format(*label.args.toTypedArray()))
+        }
+    }
+
+    @Test
     fun `percent formatting rounds and clamps`() {
         assertEquals("0%", percent(0f))
         assertEquals("38%", percent(0.375f))

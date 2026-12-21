@@ -2102,7 +2102,10 @@
     <string name="insights_websites">Websites</string>
     <!-- A rate as a whole-number percentage, e.g. "38%". %1$d is the number. -->
     <string name="insights_percent">%1$d%%</string>
-    <!-- A clock hour on a 12-hour axis, e.g. "12am", "9am", "1pm". %1$d is the hour, 1 to 12. -->
+    <!-- A clock hour on the insight charts and in their sentences, e.g. "12am", "9am", "1pm".
+         %1$d is the hour on a 12-hour clock (1 to 12); %2$d is the same hour on a 24-hour clock
+         (0 to 23). Use whichever your language reads naturally, e.g. "%2$d Uhr", "%2$d h",
+         "%2$d:00"; then am and pm read the same. English uses %1$d. -->
     <string name="insights_hour_am">%1$dam</string>
     <string name="insights_hour_pm">%1$dpm</string>
     <!-- Block mode names on the insight charts. Hard block is lower-case "b" here, unlike the settings label. -->
