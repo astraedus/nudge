@@ -32,6 +32,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -44,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.hold.HoldProgress
 import kotlin.math.ceil
 
@@ -175,6 +178,11 @@ fun HoldTarget(
     val remainingSeconds =
         ceil((holdDurationMs * (1f - drawnFraction)) / 1000f).toLong().coerceIn(0L, totalSeconds)
 
+    val holdDescription =
+        pluralStringResource(R.plurals.overlay_hold_description, totalSeconds.toInt(), totalSeconds.toInt())
+    val holdOpenLabel =
+        pluralStringResource(R.plurals.overlay_hold_open_action, totalSeconds.toInt(), totalSeconds.toInt())
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -189,9 +197,8 @@ fun HoldTarget(
                 // number and a word.
                 .semantics(mergeDescendants = true) {
                     role = Role.Button
-                    contentDescription = "Hold to open. Press and hold for $totalSeconds seconds. " +
-                        "Let go and it starts over."
-                    onClick(label = "Open after $totalSeconds seconds") {
+                    contentDescription = holdDescription
+                    onClick(label = holdOpenLabel) {
                         accessibilityHold = true
                         true
                     }
@@ -235,7 +242,7 @@ fun HoldTarget(
                     color = faceContentColor
                 )
                 Text(
-                    text = if (holding) "KEEP HOLDING" else "HOLD",
+                    text = stringResource(if (holding) R.string.overlay_hold_keep_holding else R.string.overlay_hold_label),
                     style = MaterialTheme.typography.labelLarge.copy(
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 2.sp
@@ -248,7 +255,7 @@ fun HoldTarget(
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "Hold to open. Let go and it starts over.",
+            text = stringResource(R.string.overlay_hold_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

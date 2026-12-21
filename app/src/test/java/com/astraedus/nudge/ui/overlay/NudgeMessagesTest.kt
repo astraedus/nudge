@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -11,18 +12,50 @@ class NudgeMessagesTest {
 
     @Test
     fun `message lists are non-empty`() {
-        assertFalse(NudgeMessages.delayTitles.isEmpty())
-        assertFalse(NudgeMessages.delaySubtitles.isEmpty())
-        assertFalse(NudgeMessages.hardBlockMessages.isEmpty())
+        assertFalse(NudgeMessages.delayTitleIds.isEmpty())
+        assertFalse(NudgeMessages.delaySubtitleIds.isEmpty())
+        assertFalse(NudgeMessages.hardBlockMessageIds.isEmpty())
     }
 
     @Test
-    fun `getRandom returns a valid message`() {
-        repeat(20) {
-            val message = NudgeMessages.getRandom()
+    fun `every default message resolves to its English`() {
+        assertEquals(
+            listOf(
+                "Take a moment to think...",
+                "Pause and reflect",
+                "Is this intentional?",
+                "Before you scroll...",
+                "A moment of awareness"
+            ),
+            NudgeMessages.delayTitleIds.map { EnglishStrings.string(it) }
+        )
+        assertEquals(
+            listOf(
+                "Do you really need to open this app right now?",
+                "What were you about to do instead?",
+                "Will this bring you closer to your goals?",
+                "You chose to add friction here for a reason.",
+                "This is your future self thanking you."
+            ),
+            NudgeMessages.delaySubtitleIds.map { EnglishStrings.string(it) }
+        )
+        assertEquals(
+            listOf(
+                "You've blocked access to this app",
+                "This app is off-limits right now",
+                "Your future self will thank you",
+                "Time to do something else",
+                "You set this boundary for a reason"
+            ),
+            NudgeMessages.hardBlockMessageIds.map { EnglishStrings.string(it) }
+        )
+        NudgeMessages.allMessageIds.forEach { assertTrue(EnglishStrings.string(it).isNotBlank()) }
+    }
 
-            assertTrue(message.isNotBlank())
-            assertTrue(message in NudgeMessages.allMessages)
+    @Test
+    fun `getRandomId returns a valid message id`() {
+        repeat(20) {
+            assertTrue(NudgeMessages.getRandomId() in NudgeMessages.allMessageIds)
         }
     }
 

@@ -6,6 +6,7 @@ import com.astraedus.nudge.domain.nuke.NukeKey
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.service.EssentialApps
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeNukeClock
@@ -253,5 +254,22 @@ class NukeViewModelTest {
         assertFalse(state().hasKey)
         assertNull(vm.unlock.value)
         assertTrue(preferences.isGlobalEnabled.first())
+    }
+
+    @Test
+    fun `the messages keep their exact English`() {
+        fun en(t: com.astraedus.nudge.domain.text.UiText) = EnglishStrings.resolve(t)
+        assertEquals("Nuke is on.", en(NukeViewModel.ARMED_MESSAGE))
+        assertEquals("Nuke is off.", en(NukeViewModel.DISARMED_MESSAGE))
+        assertEquals("Pair a Nuke code first.", en(NukeViewModel.NO_KEY_MESSAGE))
+        assertEquals("Add at least one app to your Nuke list first.", en(NukeViewModel.EMPTY_LIST_MESSAGE))
+        assertEquals("Paired. Keep that code somewhere inconvenient.", en(NukeViewModel.PAIRED_MESSAGE))
+        assertEquals("End Nuke to switch profiles.", en(NukeViewModel.PROFILE_WHILE_ON_MESSAGE))
+        assertEquals("Nuke code removed.", en(NukeViewModel.CODE_REMOVED_MESSAGE))
+        assertEquals(
+            "That's not the code on screen. Scan the one you just saved.",
+            en(NukeViewModel.WRONG_CODE_ON_SCREEN_MESSAGE)
+        )
+        assertEquals("That's not your Nuke code.", en(NukeGate.WRONG_KEY_MESSAGE))
     }
 }

@@ -29,13 +29,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.ui.nuke.NukeTimerCopy
 import com.astraedus.nudge.ui.qr.QrCodeGenerator
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The one-time explainer shown until [NukeViewModel.dismissIntro] fires. Plain, a bit dry: this
@@ -49,22 +53,22 @@ fun NukeIntroCard(onDismiss: () -> Unit) {
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Nuke is a second list, separate from your rules. When it's on, those apps don't open. At all.",
+                stringResource(R.string.nuke_intro_1),
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "You turn it on and off by scanning a code you keep somewhere inconvenient.",
+                stringResource(R.string.nuke_intro_2),
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Lost the code? There's an emergency way out: typing 64 characters by hand. It's meant to be annoying.",
+                stringResource(R.string.nuke_intro_3),
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(Modifier.height(12.dp))
             Button(onClick = onDismiss) {
-                Text("Got it")
+                Text(stringResource(R.string.common_got_it))
             }
         }
     }
@@ -102,7 +106,11 @@ fun NukeStatusCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                if (state.active) "Nuke is on · ${pluralApps(state.nukedCount)}" else "Nuke is off",
+                if (state.active) {
+                    pluralStringResource(R.plurals.nuke_status_on, state.nukedCount, state.nukedCount)
+                } else {
+                    stringResource(R.string.nuke_status_off)
+                },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = contentColor
@@ -111,7 +119,7 @@ fun NukeStatusCard(
             // is exactly the plain ON card.
             NukeTimerCopy.statusLine(timerLeftMs)?.let { line ->
                 Spacer(Modifier.height(4.dp))
-                Text(line, style = MaterialTheme.typography.bodyMedium, color = contentColor)
+                Text(line.asString(), style = MaterialTheme.typography.bodyMedium, color = contentColor)
             }
             Spacer(Modifier.height(12.dp))
 
@@ -123,15 +131,15 @@ fun NukeStatusCard(
                 ) {
                     Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Scan to end")
+                    Text(stringResource(R.string.nuke_scan_to_end))
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = onEmergencyEnd, modifier = Modifier.fillMaxWidth()) {
-                    Text("Emergency: end without your code")
+                    Text(stringResource(R.string.nuke_emergency_end))
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Removing apps or changing the code needs the code too.",
+                    stringResource(R.string.nuke_active_footnote),
                     style = MaterialTheme.typography.labelSmall,
                     color = contentColor.copy(alpha = 0.75f)
                 )
@@ -152,7 +160,7 @@ fun NukeStatusCard(
                 ) {
                     Icon(Icons.Outlined.QrCodeScanner, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Scan to start")
+                    Text(stringResource(R.string.nuke_scan_to_start))
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(
@@ -160,11 +168,11 @@ fun NukeStatusCard(
                     enabled = state.canArm,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Nuke now")
+                    Text(stringResource(R.string.nuke_now))
                 }
                 val hint = when (state.armBlocker) {
-                    NukePolicy.ArmBlocker.NO_KEY -> "Pair a Nuke code first."
-                    NukePolicy.ArmBlocker.EMPTY_LIST -> "Add at least one app below first."
+                    NukePolicy.ArmBlocker.NO_KEY -> stringResource(R.string.nuke_no_key_message)
+                    NukePolicy.ArmBlocker.EMPTY_LIST -> stringResource(R.string.nuke_arm_hint_empty_list)
                     null -> null
                 }
                 if (hint != null) {
@@ -198,7 +206,7 @@ fun NukeKeyCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                "Your Nuke code",
+                stringResource(R.string.nuke_code_title),
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Medium
             )
@@ -209,43 +217,43 @@ fun NukeKeyCard(
                 // ever silently fail. Say so instead. An already-paired phone keeps the emergency
                 // code as its way out (the unlock dialog says the same).
                 Text(
-                    "Pairing a Nuke code needs a camera, and this phone doesn't have one.",
+                    stringResource(R.string.nuke_key_no_camera),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
             if (!state.hasKey) {
                 Text(
-                    "Pair a code first. Stick it somewhere inconvenient: the other side of the house, your car, a friend.",
+                    stringResource(R.string.nuke_key_unpaired_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onCreateQr, enabled = hasCamera, modifier = Modifier.fillMaxWidth()) {
-                    Text("Create a Nuke QR")
+                    Text(stringResource(R.string.nuke_create_qr))
                 }
                 Spacer(Modifier.height(8.dp))
                 OutlinedButton(onClick = onPairExisting, enabled = hasCamera, modifier = Modifier.fillMaxWidth()) {
-                    Text("Use a barcode I already have")
+                    Text(stringResource(R.string.nuke_use_existing_barcode))
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Any QR or product barcode works. The one on a cereal box is fine.",
+                    stringResource(R.string.nuke_key_barcode_hint),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             } else {
                 Text(
                     when (state.keyKind) {
-                        NukeKeyKind.GENERATED_QR -> "Paired: Nuke QR"
-                        NukeKeyKind.EXISTING_CODE -> "Paired: your own barcode"
-                        null -> "Paired"
+                        NukeKeyKind.GENERATED_QR -> stringResource(R.string.nuke_paired_generated)
+                        NukeKeyKind.EXISTING_CODE -> stringResource(R.string.nuke_paired_existing)
+                        null -> stringResource(R.string.nuke_paired)
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "Replace",
+                    stringResource(R.string.nuke_replace_heading),
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -255,15 +263,15 @@ fun NukeKeyCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     OutlinedButton(onClick = onCreateQr, enabled = hasCamera, modifier = Modifier.weight(1f)) {
-                        Text("New QR")
+                        Text(stringResource(R.string.nuke_replace_new_qr))
                     }
                     OutlinedButton(onClick = onPairExisting, enabled = hasCamera, modifier = Modifier.weight(1f)) {
-                        Text("Own barcode")
+                        Text(stringResource(R.string.nuke_replace_own_barcode))
                     }
                 }
                 Spacer(Modifier.height(8.dp))
                 TextButton(onClick = onUnpair, modifier = Modifier.fillMaxWidth()) {
-                    Text("Remove")
+                    Text(stringResource(R.string.common_remove))
                 }
             }
         }
@@ -293,7 +301,7 @@ fun NukePairingDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    "Your Nuke code",
+                    stringResource(R.string.nuke_code_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -306,31 +314,29 @@ fun NukePairingDialog(
                 ) {
                     Image(
                         bitmap = bitmap,
-                        contentDescription = "Your Nuke QR code",
+                        contentDescription = stringResource(R.string.nuke_qr_content_description),
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
                 Spacer(Modifier.height(16.dp))
                 Text(
-                    "Save it, print it, or send it somewhere hard to reach. You'll scan it to start and end Nuke.",
+                    stringResource(R.string.nuke_pairing_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(16.dp))
                 OutlinedButton(onClick = onSaveShare, modifier = Modifier.fillMaxWidth()) {
-                    Text("Save or share")
+                    Text(stringResource(R.string.nuke_pairing_save_share))
                 }
                 Spacer(Modifier.height(8.dp))
                 Button(onClick = onConfirmScan, modifier = Modifier.fillMaxWidth()) {
-                    Text("I've saved it. Scan to confirm")
+                    Text(stringResource(R.string.nuke_pairing_confirm))
                 }
                 Spacer(Modifier.height(4.dp))
                 TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         }
     }
 }
-
-private fun pluralApps(count: Int): String = if (count == 1) "1 app" else "$count apps"

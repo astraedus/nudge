@@ -7,9 +7,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.domain.emergency.EmergencyPass
+import com.astraedus.nudge.R
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * Content-filter blocks are tracked under this synthetic package (see `EvaluateBlockUseCase`); there
@@ -78,7 +81,7 @@ fun EmergencyPassAction(
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(onClick = onUse) {
                 Text(
-                    text = "Use for 2 minutes · once a day",
+                    text = stringResource(R.string.overlay_pass_use),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -91,7 +94,7 @@ fun EmergencyPassAction(
             // rather than a hidden one, so the user knows the daily pass exists but is spent.
             TextButton(onClick = {}, enabled = false) {
                 Text(
-                    text = "Daily pass used · next in ${formatDuration(nextPassMs)}",
+                    text = stringResource(R.string.overlay_pass_used, formatDuration(nextPassMs).asString()),
                     style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center
                 )

@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.domain.model.BlockMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -228,8 +229,9 @@ class HoldModeContractTest {
         assertTrue(
             "and the shared button's default label is still the one this overlay always had",
             read("java/com/astraedus/nudge/ui/overlay/LeaveButton.kt")
-                .contains("""text: String = "I changed my mind"""")
+                .contains("text: String = stringResource(R.string.overlay_leave_button)")
         )
+        assertEquals("I changed my mind", EnglishStrings.strings["overlay_leave_button"])
         assertTrue(
             "and route it to the activity's walk-away path, which never grants passthrough",
             branchFor(BlockMode.HOLD).contains("onCancel = { navigateHome() }")

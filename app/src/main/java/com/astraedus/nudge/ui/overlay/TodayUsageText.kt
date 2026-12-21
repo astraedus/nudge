@@ -5,6 +5,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The countdown screens' "You've used Instagram for 1h 12m today" line (#202), under the app name,
@@ -13,12 +15,12 @@ import androidx.compose.ui.text.style.TextAlign
  */
 @Composable
 internal fun TodayUsageText(
-    line: String?,
+    line: UiText?,
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant
 ) {
     if (line == null) return
     Text(
-        text = line,
+        text = line.asString(),
         style = MaterialTheme.typography.bodyMedium,
         color = color,
         textAlign = TextAlign.Center

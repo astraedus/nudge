@@ -1,34 +1,44 @@
 package com.astraedus.nudge.ui.overlay
 
+import android.content.res.Resources
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.astraedus.nudge.R
+
+/**
+ * The built-in block-screen messages, as string resource ids (one named `<string>` each, so a
+ * translator sees every message on its own). A user can replace any of the three pools with their own
+ * text ([resolvePool]); that text is shown as typed and never translated.
+ */
 object NudgeMessages {
-    val delayTitles = listOf(
-        "Take a moment to think...",
-        "Pause and reflect",
-        "Is this intentional?",
-        "Before you scroll...",
-        "A moment of awareness",
+    val delayTitleIds: List<Int> = listOf(
+        R.string.overlay_delay_title_1,
+        R.string.overlay_delay_title_2,
+        R.string.overlay_delay_title_3,
+        R.string.overlay_delay_title_4,
+        R.string.overlay_delay_title_5,
     )
 
-    val delaySubtitles = listOf(
-        "Do you really need to open this app right now?",
-        "What were you about to do instead?",
-        "Will this bring you closer to your goals?",
-        "You chose to add friction here for a reason.",
-        "This is your future self thanking you.",
+    val delaySubtitleIds: List<Int> = listOf(
+        R.string.overlay_delay_subtitle_1,
+        R.string.overlay_delay_subtitle_2,
+        R.string.overlay_delay_subtitle_3,
+        R.string.overlay_delay_subtitle_4,
+        R.string.overlay_delay_subtitle_5,
     )
 
-    val hardBlockMessages = listOf(
-        "You've blocked access to this app",
-        "This app is off-limits right now",
-        "Your future self will thank you",
-        "Time to do something else",
-        "You set this boundary for a reason",
+    val hardBlockMessageIds: List<Int> = listOf(
+        R.string.overlay_hard_block_message_1,
+        R.string.overlay_hard_block_message_2,
+        R.string.overlay_hard_block_message_3,
+        R.string.overlay_hard_block_message_4,
+        R.string.overlay_hard_block_message_5,
     )
 
-    val allMessages: List<String>
-        get() = delayTitles + delaySubtitles + hardBlockMessages
+    val allMessageIds: List<Int>
+        get() = delayTitleIds + delaySubtitleIds + hardBlockMessageIds
 
-    fun getRandom(): String = allMessages.random()
+    fun getRandomId(): Int = allMessageIds.random()
 
     /**
      * Resolves the pool of messages to display, given the user's custom multiline text
@@ -43,3 +53,10 @@ object NudgeMessages {
         return lines.ifEmpty { default }
     }
 }
+
+/** The ids as text in the current language, for a service or activity (not a composable). */
+fun List<Int>.resolve(resources: Resources): List<String> = map { resources.getString(it) }
+
+/** The ids as text in the current language, as the default of a composable's message pool. */
+@Composable
+fun List<Int>.resolved(): List<String> = map { stringResource(it) }

@@ -43,6 +43,7 @@ import com.astraedus.nudge.ui.redirect.REDIRECT_FIRST_FRAME_BUDGET_MS
 import com.astraedus.nudge.ui.redirect.RedirectAppBubbles
 import com.astraedus.nudge.ui.redirect.RedirectAppController
 import com.astraedus.nudge.ui.redirect.RedirectAppPickerHost
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.ui.theme.NudgeTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
@@ -457,13 +458,13 @@ class BlockOverlayActivity : ComponentActivity() {
         var cameraOnBlockScreens = false
         runBlocking {
             titlePool = NudgeMessages.resolvePool(
-                nudgePreferences.customDelayTitles.first(), NudgeMessages.delayTitles
+                nudgePreferences.customDelayTitles.first(), NudgeMessages.delayTitleIds.resolve(resources)
             )
             subtitlePool = NudgeMessages.resolvePool(
-                nudgePreferences.customDelaySubtitles.first(), NudgeMessages.delaySubtitles
+                nudgePreferences.customDelaySubtitles.first(), NudgeMessages.delaySubtitleIds.resolve(resources)
             )
             hardBlockPool = NudgeMessages.resolvePool(
-                nudgePreferences.customHardBlockMessages.first(), NudgeMessages.hardBlockMessages
+                nudgePreferences.customHardBlockMessages.first(), NudgeMessages.hardBlockMessageIds.resolve(resources)
             )
 
             cameraOnBlockScreens = nudgePreferences.cameraOnBlockScreens.first()
@@ -524,12 +525,12 @@ class BlockOverlayActivity : ComponentActivity() {
         val untilText = OverlayBlockInfo.untilLine(
             untilMs = intent.getLongExtra(EXTRA_UNTIL, -1L).takeIf { it >= 0 },
             formatClock = { android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date(it)) }
-        )
+        )?.resolve(this)
         val visibleRuleName = OverlayBlockInfo.visibleRuleName(
             ruleName = ruleName,
             isAllApps = isAllApps,
             exceptNames = if (isAllApps) resolveExceptNames(intent) else emptyList()
-        )
+        )?.resolve(this)
         val todayUsage = mutableStateOf(OverlayBlockInfo.todayUsageLine(usageSubject.label, todayUsageFirstFrame?.value))
         if (todayUsageLookup != null && todayUsageFirstFrame == null) {
             nudgeLogger.w("today's usage not read within the first-frame budget, filling in")

@@ -20,11 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.astraedus.nudge.R
 
 /** One allowed app to offer on an All apps block screen. */
 class AllowedApp(val packageName: String, val label: String, val icon: Drawable)
@@ -39,7 +41,7 @@ fun AllowedAppsRow(apps: List<AllowedApp>, onOpen: (packageName: String) -> Unit
     if (apps.isEmpty()) return
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = "Open an allowed app",
+            text = stringResource(R.string.overlay_allowed_apps_heading),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center
@@ -48,12 +50,13 @@ fun AllowedAppsRow(apps: List<AllowedApp>, onOpen: (packageName: String) -> Unit
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             apps.forEach { app ->
                 val bitmap = remember(app.packageName) { app.icon.toBitmap().asImageBitmap() }
+                val openLabel = stringResource(R.string.overlay_allowed_app_open, app.label)
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .widthIn(max = 76.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .clickable(role = Role.Button, onClickLabel = "Open ${app.label}") {
+                        .clickable(role = Role.Button, onClickLabel = openLabel) {
                             onOpen(app.packageName)
                         }
                         .padding(horizontal = 8.dp, vertical = 6.dp)

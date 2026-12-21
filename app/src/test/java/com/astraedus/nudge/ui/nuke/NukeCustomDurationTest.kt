@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.nuke
 
 import com.astraedus.nudge.domain.nuke.NukeTimer
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -13,7 +14,7 @@ class NukeCustomDurationTest {
     @Test
     fun `the hours bound is 7 days`() {
         assertEquals(7 * 24, NukeCustomDuration.MAX_HOURS)
-        assertEquals("Up to 7 days", NukeCustomDuration.BOUND_TEXT)
+        assertEquals("Up to 7 days", EnglishStrings.string(NukeCustomDuration.BOUND_TEXT))
     }
 
     @Test

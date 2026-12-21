@@ -24,6 +24,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.asString
 
 @Composable
 fun DelayContent(
@@ -36,9 +40,9 @@ fun DelayContent(
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
     dailyLimitSurface: String? = null,
-    todayUsage: String? = null,
-    titlePool: List<String> = NudgeMessages.delayTitles,
-    subtitlePool: List<String> = NudgeMessages.delaySubtitles,
+    todayUsage: UiText? = null,
+    titlePool: List<String> = NudgeMessages.delayTitleIds.resolved(),
+    subtitlePool: List<String> = NudgeMessages.delaySubtitleIds.resolved(),
     canUseEmergencyPass: Boolean = false,
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
@@ -81,7 +85,7 @@ internal fun DelayBody(
     dailyTimeRemainingMs: Long?,
     dailyLimitMinutes: Int?,
     dailyLimitSurface: String?,
-    todayUsage: String?,
+    todayUsage: UiText?,
     titlePool: List<String>,
     subtitlePool: List<String>,
     canUseEmergencyPass: Boolean,
@@ -130,7 +134,7 @@ internal fun DelayBody(
                 TodayUsageText(todayUsage)
                 if (dailyTimeRemainingMs != null && dailyLimitMinutes != null && dailyLimitMinutes > 0) {
                     Text(
-                        text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface),
+                        text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface).asString(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
                     )
@@ -200,14 +204,15 @@ internal fun DelayBody(
     }
 }
 
-internal fun formatDuration(ms: Long): String {
-    if (ms <= 0) return "0m"
+/** "0m", "25m", "1h 12m": the block screen's one spelling of a duration (whole minutes). */
+internal fun formatDuration(ms: Long): UiText {
+    if (ms <= 0) return text(R.string.duration_compact_minutes, 0)
     val totalMinutes = ms / 60_000
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     return when {
-        hours > 0 -> "${hours}h ${minutes}m"
-        else -> "${minutes}m"
+        hours > 0 -> text(R.string.duration_compact_hours_minutes, hours, minutes)
+        else -> text(R.string.duration_compact_minutes, minutes)
     }
 }
 

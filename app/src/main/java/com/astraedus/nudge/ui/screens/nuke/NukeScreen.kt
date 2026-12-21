@@ -38,10 +38,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeProfiles
 import com.astraedus.nudge.ui.components.AppListItem
 import com.astraedus.nudge.ui.nuke.NukeUnlockHost
@@ -49,6 +51,7 @@ import com.astraedus.nudge.ui.nuke.hasAnyCamera
 import com.astraedus.nudge.ui.qr.QrCodeGenerator
 import com.astraedus.nudge.ui.qr.QrShare
 import com.astraedus.nudge.ui.qr.ScanQrContract
+import com.astraedus.nudge.ui.text.resolve
 
 /**
  * The Nuke screen: the list, the paired code, and turning it on and off.
@@ -90,23 +93,28 @@ fun NukeScreen(
         val purpose = scanRequest ?: return@LaunchedEffect
         pendingPurpose = purpose
         val active = state.active
-        val title = when (purpose) {
-            NukeScanPurpose.TOGGLE ->
-                if (active) "Scan your Nuke code to end Nuke" else "Scan your Nuke code to start Nuke"
-            NukeScanPurpose.CONFIRM_NEW_QR -> "Scan the code you just saved"
-            NukeScanPurpose.PAIR_EXISTING -> "Scan any QR code or barcode"
-        }
-        val subtitle = when (purpose) {
-            NukeScanPurpose.TOGGLE -> if (active) "End Nuke" else "Start Nuke"
-            NukeScanPurpose.CONFIRM_NEW_QR -> "Proves you kept it somewhere you can reach"
-            NukeScanPurpose.PAIR_EXISTING -> "Any barcode you already have works"
-        }
+        val title = context.getString(
+            when (purpose) {
+                NukeScanPurpose.TOGGLE ->
+                    if (active) R.string.nuke_scan_title_end else R.string.nuke_scan_title_start
+                NukeScanPurpose.CONFIRM_NEW_QR -> R.string.nuke_scan_title_confirm
+                NukeScanPurpose.PAIR_EXISTING -> R.string.nuke_scan_title_pair_existing
+            }
+        )
+        val subtitle = context.getString(
+            when (purpose) {
+                NukeScanPurpose.TOGGLE ->
+                    if (active) R.string.nuke_scan_subtitle_end else R.string.nuke_scan_subtitle_start
+                NukeScanPurpose.CONFIRM_NEW_QR -> R.string.nuke_scan_subtitle_confirm
+                NukeScanPurpose.PAIR_EXISTING -> R.string.nuke_scan_subtitle_pair_existing
+            }
+        )
         scanner.launch(ScanQrContract.Request(title = title, subtitle = subtitle))
         viewModel.consumeScanRequest()
     }
 
     LaunchedEffect(message) {
-        val text = message ?: return@LaunchedEffect
+        val text = message?.resolve(context) ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(text)
         viewModel.consumeMessage()
     }
@@ -114,8 +122,8 @@ fun NukeScreen(
     LaunchedEffect(applied) {
         val switched = applied ?: return@LaunchedEffect
         val result = snackbarHostState.showSnackbar(
-            message = "Switched to “${switched.name}”.",
-            actionLabel = "Undo",
+            message = context.getString(R.string.nuke_switched_to_profile, switched.name),
+            actionLabel = context.getString(R.string.common_undo),
             duration = SnackbarDuration.Short
         )
         viewModel.consumeApplied()
@@ -125,10 +133,10 @@ fun NukeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Nuke") },
+                title = { Text(stringResource(R.string.nuke_screen_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -181,7 +189,7 @@ fun NukeScreen(
 
             item {
                 Text(
-                    "Your phone, messages, clock, launcher, keyboard and Settings are never on this list.",
+                    stringResource(R.string.nuke_list_caption),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -205,7 +213,7 @@ fun NukeScreen(
                     value = state.query,
                     onValueChange = viewModel::setQuery,
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Search apps…") },
+                    placeholder = { Text(stringResource(R.string.nuke_search_placeholder)) },
                     leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                     singleLine = true
                 )
@@ -244,12 +252,15 @@ fun NukeScreen(
     }
 
     val currentPairing = pairing
+    val saveCodeTitle = stringResource(R.string.nuke_pairing_share_title)
+    val saveLabel = stringResource(R.string.common_save)
+    val updateLabel = stringResource(R.string.nuke_profile_update)
     if (currentPairing is NukePairing.ShowingNewQr) {
         NukePairingDialog(
             token = currentPairing.token,
             onSaveShare = {
                 val bitmap = QrCodeGenerator.generate(currentPairing.token, 1024)
-                QrShare.share(context, bitmap, "nudge-nuke-code.png", "Save your Nuke code")
+                QrShare.share(context, bitmap, "nudge-nuke-code.png", saveCodeTitle)
             },
             onConfirmScan = { viewModel.requestScan(NukeScanPurpose.CONFIRM_NEW_QR) },
             onCancel = viewModel::cancelPairing
@@ -260,10 +271,10 @@ fun NukeScreen(
         // Starts empty: the link is only offered when the list is not already a saved profile.
         // Typing an existing name saves over it ("Update").
         NukeProfileNameDialog(
-            title = "Save as profile",
+            title = stringResource(R.string.nuke_save_as_profile),
             initialName = "",
             confirmLabel = { name ->
-                if (state.profiles.any { it.name.equals(NukeProfiles.normalizeName(name), ignoreCase = true) }) "Update" else "Save"
+                if (state.profiles.any { it.name.equals(NukeProfiles.normalizeName(name), ignoreCase = true) }) updateLabel else saveLabel
             },
             submit = viewModel::saveProfile,
             onDismiss = { savingProfile = false }
@@ -271,10 +282,11 @@ fun NukeScreen(
     }
 
     renamingProfile?.let { oldName ->
+        val renameLabel = stringResource(R.string.nuke_profile_rename)
         NukeProfileNameDialog(
-            title = "Rename profile",
+            title = stringResource(R.string.nuke_rename_profile),
             initialName = oldName,
-            confirmLabel = { "Rename" },
+            confirmLabel = { renameLabel },
             submit = { newName -> viewModel.renameProfile(oldName, newName) },
             onDismiss = { renamingProfile = null }
         )

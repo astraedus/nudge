@@ -1,9 +1,12 @@
 package com.astraedus.nudge.ui.nuke
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeEmergencyCode
 import com.astraedus.nudge.domain.nuke.NukeKey
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.nuke.NukeTimer
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeNukeClock
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -27,7 +30,7 @@ class NukeGateTest {
     private val clock = FakeNukeClock()
     private val gate = NukeGate(currentState = { state }, clock = clock)
 
-    private suspend fun stash() = gate.run("End Nuke", weaken = true) { ran++ }
+    private suspend fun stash() = gate.run(text(R.string.nuke_prompt_end), weaken = true) { ran++ }
 
     @Test
     fun `a change that does not weaken runs at once with no dialog`() = runTest {
@@ -40,7 +43,8 @@ class NukeGateTest {
     fun `a weakening change waits behind the dialog`() = runTest {
         stash()
         assertEquals(0, ran)
-        assertEquals("End Nuke", gate.unlock.value?.prompt)
+        assertEquals(text(R.string.nuke_prompt_end), gate.unlock.value?.prompt)
+        assertEquals("End Nuke", EnglishStrings.resolve(gate.unlock.value!!.prompt))
         assertNull(gate.unlock.value?.emergencyTarget)
     }
 
@@ -109,7 +113,7 @@ class NukeGateTest {
     @Test
     fun `the emergency code works without a key being scannable`() = runTest {
         state = state.copy(keyHash = null)
-        gate.requireEmergencyCode("End Nuke without your code") { ran++ }
+        gate.requireEmergencyCode(text(R.string.nuke_prompt_end_without_code)) { ran++ }
         val code = gate.unlock.value?.emergencyTarget!!
         assertTrue(gate.verifyEmergency(code))
         assertEquals(1, ran)
@@ -175,7 +179,7 @@ class NukeGateTest {
         assertTrue(gate.verifyEmergency(gate.unlock.value?.emergencyTarget!!))
         assertEquals(1, ran)
 
-        gate.requireEmergencyCode("End Nuke without your code") { ran++ }
+        gate.requireEmergencyCode(text(R.string.nuke_prompt_end_without_code)) { ran++ }
         assertTrue(gate.verifyEmergency(gate.unlock.value?.emergencyTarget!!))
         assertEquals(2, ran)
     }

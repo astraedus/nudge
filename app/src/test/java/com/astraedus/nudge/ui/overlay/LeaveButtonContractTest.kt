@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.SourceScan
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,8 +30,8 @@ class LeaveButtonContractTest {
         "HoldContent" to "LeaveButton(onClick = onCancel)",
         "BreathingContent" to "LeaveButton(onClick = onCancel)",
         "MirrorContent" to "LeaveButton(onClick = onCancel)",
-        "HardBlockContent" to """LeaveButton(text = "Go Back", onClick = onGoBack)""",
-        "NukeBlockContent" to """LeaveButton(text = "Go home", onClick = onGoHome)"""
+        "HardBlockContent" to """LeaveButton(text = stringResource(R.string.overlay_go_back), onClick = onGoBack)""",
+        "NukeBlockContent" to """LeaveButton(text = stringResource(R.string.overlay_go_home), onClick = onGoHome)"""
     )
 
     @Test
@@ -81,7 +83,13 @@ class LeaveButtonContractTest {
             "capped at 320dp, cap applied BEFORE fillMaxWidth or it never bites",
             source.indexOf("widthIn(max = 320.dp)") in 0 until source.indexOf("fillMaxWidth()")
         )
-        assertTrue("default label", source.contains("""text: String = "I changed my mind""""))
+        assertTrue(
+            "default label comes from the overlay_leave_button resource",
+            source.contains("text: String = stringResource(R.string.overlay_leave_button)")
+        )
+        assertEquals("I changed my mind", EnglishStrings.strings["overlay_leave_button"])
+        assertEquals("Go Back", EnglishStrings.strings["overlay_go_back"])
+        assertEquals("Go home", EnglishStrings.strings["overlay_go_home"])
     }
 
     @Test

@@ -3,6 +3,8 @@ package com.astraedus.nudge.ui.overlay
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.usage.SurfaceKey
 import com.astraedus.nudge.domain.web.WebSessionKey
+import com.astraedus.nudge.testing.EnglishStrings
+import com.astraedus.nudge.domain.text.UiText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -11,6 +13,18 @@ import org.junit.Test
 
 /** L1 (pure unit): the block screen's All apps decisions (spec 3.9) and its used-today line (#202). */
 class OverlayBlockInfoTest {
+
+    private fun en(text: UiText) = EnglishStrings.resolve(text)
+    private fun enOrNull(text: UiText?) = text?.let(EnglishStrings::resolve)
+
+    @Test
+    fun `formatDuration spells whole minutes, then hours and minutes`() {
+        assertEquals("0m", en(formatDuration(0)))
+        assertEquals("0m", en(formatDuration(-5)))
+        assertEquals("25m", en(formatDuration(25 * 60_000L)))
+        assertEquals("1h 0m", en(formatDuration(60 * 60_000L)))
+        assertEquals("1h 12m", en(formatDuration(72 * 60_000L)))
+    }
 
     private val always: (String) -> Boolean = { true }
 
@@ -64,20 +78,20 @@ class OverlayBlockInfoTest {
     fun `an All apps block shows the all apps title built from the except names`() {
         assertEquals(
             "All apps except Spotify, Maps",
-            OverlayBlockInfo.visibleRuleName("All apps", true, listOf("Spotify", "Maps"))
+            enOrNull(OverlayBlockInfo.visibleRuleName("All apps", true, listOf("Spotify", "Maps")))
         )
-        assertEquals("All apps", OverlayBlockInfo.visibleRuleName("All apps", true, emptyList()))
+        assertEquals("All apps", enOrNull(OverlayBlockInfo.visibleRuleName("All apps", true, emptyList())))
     }
 
     @Test
     fun `a normal block keeps the name the service sent`() {
-        assertEquals("Social", OverlayBlockInfo.visibleRuleName("Social", false, listOf("ignored")))
+        assertEquals("Social", enOrNull(OverlayBlockInfo.visibleRuleName("Social", false, listOf("ignored"))))
         assertNull(OverlayBlockInfo.visibleRuleName(null, false, emptyList()))
     }
 
     @Test
     fun `until line is present only when the block carries an end time`() {
-        assertEquals("Until 8:42 AM", OverlayBlockInfo.untilLine(123L) { "8:42 AM" })
+        assertEquals("Until 8:42 AM", enOrNull(OverlayBlockInfo.untilLine(123L) { "8:42 AM" }))
         assertNull(OverlayBlockInfo.untilLine(null) { error("must not format without an end time") })
     }
 
@@ -93,29 +107,29 @@ class OverlayBlockInfoTest {
 
     @Test
     fun `the used-today line names the app and the time in the overlay's duration format`() {
-        assertEquals("You've used Instagram for 25m today", OverlayBlockInfo.todayUsageLine("Instagram", 25 * minute))
+        assertEquals("You've used Instagram for 25m today", enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", 25 * minute)))
         assertEquals(
             "You've used Instagram for 1h 12m today",
-            OverlayBlockInfo.todayUsageLine("Instagram", 72 * minute + 59_000L)
+            enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", 72 * minute + 59_000L))
         )
         // Same formatter as the "X left today" line beside it, never a second spelling of a duration.
         val ms = 3 * 60 * minute + 5 * minute
-        assertEquals("You've used Instagram for ${formatDuration(ms)} today", OverlayBlockInfo.todayUsageLine("Instagram", ms))
+        assertEquals("You've used Instagram for ${en(formatDuration(ms))} today", enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", ms)))
     }
 
     @Test
     fun `under a minute there is no line, and a minute exactly is one`() {
-        assertNull(OverlayBlockInfo.todayUsageLine("Instagram", 0L))
-        assertNull(OverlayBlockInfo.todayUsageLine("Instagram", minute - 1))
-        assertEquals("You've used Instagram for 1m today", OverlayBlockInfo.todayUsageLine("Instagram", minute))
+        assertNull(enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", 0L)))
+        assertNull(enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", minute - 1)))
+        assertEquals("You've used Instagram for 1m today", enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", minute)))
     }
 
     @Test
     fun `no reading or no app name means no line, never a placeholder`() {
         // null = not read for this block, or the read failed. Usage Access missing reads as 0 (above).
-        assertNull(OverlayBlockInfo.todayUsageLine("Instagram", null))
-        assertNull(OverlayBlockInfo.todayUsageLine(null, 30 * minute))
-        assertNull(OverlayBlockInfo.todayUsageLine(" ", 30 * minute))
+        assertNull(enOrNull(OverlayBlockInfo.todayUsageLine("Instagram", null)))
+        assertNull(enOrNull(OverlayBlockInfo.todayUsageLine(null, 30 * minute)))
+        assertNull(enOrNull(OverlayBlockInfo.todayUsageLine(" ", 30 * minute)))
     }
 
     /**
@@ -148,7 +162,7 @@ class OverlayBlockInfoTest {
         assertEquals(setOf(SurfaceKey.feature("REELS", ig)), subject.surfaces)
         assertEquals(
             "You've used Instagram Reels for 12m today",
-            OverlayBlockInfo.todayUsageLine(subject.label, 12 * minute)
+            enOrNull(OverlayBlockInfo.todayUsageLine(subject.label, 12 * minute))
         )
     }
 
@@ -179,11 +193,11 @@ class OverlayBlockInfoTest {
 
     @Test
     fun `the left-today line names the surface only for a limit that counts only that surface`() {
-        assertEquals("12m left today", OverlayBlockInfo.leftTodayText(12 * minute, null))
-        assertEquals("12m left today on Instagram Reels", OverlayBlockInfo.leftTodayText(12 * minute, "Instagram Reels"))
-        assertEquals("12m left today on youtube.com", OverlayBlockInfo.leftTodayText(12 * minute, "youtube.com"))
-        assertEquals("12m left today", OverlayBlockInfo.leftTodayText(12 * minute, " "))
-        assertEquals("Daily limit reached", OverlayBlockInfo.limitReachedText(null))
-        assertEquals("Daily limit reached on Instagram Reels", OverlayBlockInfo.limitReachedText("Instagram Reels"))
+        assertEquals("12m left today", en(OverlayBlockInfo.leftTodayText(12 * minute, null)))
+        assertEquals("12m left today on Instagram Reels", en(OverlayBlockInfo.leftTodayText(12 * minute, "Instagram Reels")))
+        assertEquals("12m left today on youtube.com", en(OverlayBlockInfo.leftTodayText(12 * minute, "youtube.com")))
+        assertEquals("12m left today", en(OverlayBlockInfo.leftTodayText(12 * minute, " ")))
+        assertEquals("Daily limit reached", en(OverlayBlockInfo.limitReachedText(null)))
+        assertEquals("Daily limit reached on Instagram Reels", en(OverlayBlockInfo.limitReachedText("Instagram Reels")))
     }
 }
