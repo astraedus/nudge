@@ -70,7 +70,7 @@ The script pulls the CI-built AAB from the GitHub Release (or `SOURCE=run` for a
 
 ### In-app "What's new" note: only when the release adds something
 
-A release that adds or changes something a user would look for gets a `ReleaseNote` at the top of `WhatsNew.releases` (`app/src/main/java/com/astraedus/nudge/ui/whatsnew/WhatsNew.kt`) with the new `versionCode`: a short title and one plain sentence per item. It opens once on Home after the update and is listed under Settings → About → What's new. A bug-fix release gets no entry and shows nothing. `WhatsNewTest` holds the lengths and fails on a note whose `versionCode` is above the build's. If the release changes how a rule behaves, update the matching topic in `ui/guide/GuideContent.kt` too.
+A release that adds or changes something a user would look for gets a `ReleaseNote` at the top of `WhatsNew.releases` (`app/src/main/java/com/astraedus/nudge/ui/whatsnew/WhatsNew.kt`) with the new `versionCode`: a short title and one plain sentence per item, as `whats_new_<version>_*` strings in `res/values/strings.xml` (e.g. `whats_new_1_37_recap_title`) with all six translations (CLAUDE.md, "Adding or changing a string"). It opens once on Home after the update and is listed under Settings → About → What's new. A bug-fix release gets no entry and shows nothing. `WhatsNewTest` holds the lengths and fails on a note whose `versionCode` is above the build's. If the release changes how a rule behaves, update the matching topic in `ui/guide/GuideContent.kt` (and its `guide_*` strings) too.
 
 ### Store release notes (user-facing) — write them before tagging
 

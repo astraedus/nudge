@@ -112,6 +112,11 @@ class StringResourcesTest {
             val names = dir.listFiles().orEmpty().map { it.name }
             assertEquals("${dir.name}: one strings.xml per language (Weblate)", listOf("strings.xml"), names)
         }
+        // Weblate maps one English file to one file per language, so the English sits in one too.
+        val englishWithStrings = File(res, "values").listFiles().orEmpty()
+            .filter { it.extension == "xml" && Regex("<(string|plurals)\\b").containsMatchIn(it.readText()) }
+            .map { it.name }
+        assertEquals("values/: every string in strings.xml", listOf("strings.xml"), englishWithStrings)
     }
 
     @Test

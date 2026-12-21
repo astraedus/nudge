@@ -24,7 +24,7 @@ data class ReleaseNote(val versionCode: Int, val versionName: String, val items:
  * Only for a release that adds or changes something a user would look for. A bug-fix release gets
  * no entry, and then no sheet appears for it: nobody opens an app blocker to read that a crash is
  * gone. Keep each item to a short title and one plain sentence (`WhatsNewTest` holds the lengths),
- * both string resources in `res/values/strings_guide.xml` (`whats_new_<version>_*`).
+ * both string resources in `res/values/strings.xml` (`whats_new_<version>_*`).
  * This is separate from `CHANGELOG.md` (the full record) and the store notes under `fastlane/`.
  */
 object WhatsNew {

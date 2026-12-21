@@ -35,7 +35,7 @@ data class GuideTopic(val icon: ImageVector, @StringRes val title: Int, val poin
 
 /**
  * Every line of the tour and the guide, in one place. The English (and, under `values-<lang>/`,
- * its translations) lives in `res/values/strings_guide.xml`; this file says which line goes where.
+ * its translations) lives in `res/values/strings.xml`; this file says which line goes where.
  *
  * This is the app explaining its own rules, so each line has to stay true. A line that names a
  * control quotes the label on screen ("Block the whole app", "Block several apps"), and

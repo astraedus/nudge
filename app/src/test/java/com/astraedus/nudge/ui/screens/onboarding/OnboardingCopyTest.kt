@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * L4 (data gate) for the first-run setup pages' words, now that they live in `strings_guide.xml`.
+ * L4 (data gate) for the first-run setup pages' words, now that they live in `res/values/strings.xml`.
  *
  * Two things depend on them being exactly these words:
  * - Google Play reviews this screen as the permission disclosure (`docs/play-store.md`; the app

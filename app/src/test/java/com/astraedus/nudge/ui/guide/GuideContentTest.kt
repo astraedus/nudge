@@ -85,7 +85,7 @@ class GuideContentTest {
             assertTrue("the guide no longer mentions \"$label\"; drop it from this list", guideText.contains(label))
             assertTrue(
                 "the guide tells people to look for \"$label\", but no screen draws that label any more. " +
-                    "Update GuideContent (strings_guide.xml) to the new wording.",
+                    "Update GuideContent (res/values/strings.xml) to the new wording.",
                 aScreenDraws(label)
             )
         }

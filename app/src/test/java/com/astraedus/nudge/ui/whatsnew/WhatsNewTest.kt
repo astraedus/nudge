@@ -173,7 +173,7 @@ class WhatsNewTest {
     }
 
     @Test
-    fun `the notes kept their words when they moved to strings_guide xml`() {
+    fun `the notes kept their words when they moved to strings xml`() {
         val newest = WhatsNew.releases.first { it.versionName == "1.37.0" }
         assertEquals(
             listOf(
