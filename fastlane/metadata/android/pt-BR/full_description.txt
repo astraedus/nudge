@@ -13,8 +13,8 @@ O QUE O NUDGE FAZ
 • Grupos de apps: crie um grupo "Redes sociais" uma vez e aplique uma regra a todos os apps dele.
 • Modo nuclear: uma lista separada de apps que não abrem de jeito nenhum até você escanear um código que você guarda num lugar pouco prático. Você pode trancar o código por um tempo definido, de até 7 dias.
 • Modo rígido: qualquer coisa que enfraqueça sua proteção (desligar o Nudge, apagar uma regra, encurtar uma espera) exige antes um código de desbloqueio aleatório.
-• Modo espelho: durante a espera, aparece o seu rosto na câmera frontal em vez de uma tela de bloqueio. Nunca é gravado nem salvo.
-• Apps alternativos: coloque até quatro apps que você prefere usar, como uma lista de tarefas ou a Wikipedia, em toda tela de bloqueio, a um toque de distância.
+• Modo espelho: durante a espera, aparece o seu rosto na câmera frontal em vez da tela padrão de app bloqueado. Nunca é gravado nem salvo.
+• Apps alternativos: coloque até quatro apps que você prefere usar, como uma lista de tarefas ou a Wikipedia, em toda tela de app bloqueado, a um toque de distância.
 • Uma linha na tela da contagem regressiva: "Você usou Instagram por 1h 12min hoje".
 • Pausa no celular e lembretes de uso opcionais: uma pausa depois de muito tempo seguido no celular.
 • Modo escala de cinza, um passe diário de 2 minutos para quando você realmente precisa de um app, widgets na tela inicial e estatísticas de para onde vai o seu tempo.
