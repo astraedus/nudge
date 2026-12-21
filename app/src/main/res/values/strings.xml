@@ -2212,4 +2212,33 @@
         <item quantity="one">" day streak"</item>
         <item quantity="other">" days streak"</item>
     </plurals>
+
+    <!-- ============================ Usage history ============================ -->
+    <!-- Row on Usage Stats that opens the long-range History screen, and that screen's title. -->
+    <string name="stats_entry_history_title">History</string>
+    <string name="stats_entry_history_supporting">Screen time and blocks over 30 days, 6 months or a year</string>
+    <string name="history_title">History</string>
+    <string name="history_range_month">30 days</string>
+    <string name="history_range_six_months">6 months</string>
+    <string name="history_range_year">Year</string>
+    <!-- Hint under a chart title: tapping a bar shows that one day, week or month. -->
+    <string name="history_tap_a_bar">Tap a bar to see it on its own</string>
+    <string name="history_screen_empty">No screen time saved yet. Nudge saves each day from now on.</string>
+    <!-- %1$s is a duration, already formatted (e.g. "2h 10m"). -->
+    <string name="history_daily_average">%1$s a day on average</string>
+    <!-- Why older bars are empty. %1$s is a day and month, already formatted (e.g. "14 Dec"). -->
+    <string name="history_screen_since">Screen time is saved from %1$s</string>
+    <string name="history_blocks_title">Blocked and walked away</string>
+    <!-- Label under a percentage: the share of block screens the user walked away from. -->
+    <string name="history_walk_away_rate">Walk-away rate</string>
+    <!-- Title of the list of apps with the most screen time. -->
+    <string name="history_apps_title">Most used</string>
+    <!-- One week, named by its first and last day. %1$s and %2$s are dates, already formatted (e.g. "8 Dec"). -->
+    <string name="history_bucket_span">%1$s to %2$s</string>
+    <!-- A calendar month. %1$s is the month name, %2$d the year. -->
+    <string name="history_month_year">%1$s %2$d</string>
+    <string name="whats_new_1_39_history_title">Longer history</string>
+    <string name="whats_new_1_39_history_detail">Screen time and blocks over a month, 6 months or a year. In Usage Stats.</string>
+    <!-- Read aloud for a chart: %1$s its title, %2$s the number shown above it. -->
+    <string name="history_chart_description" translatable="false">%1$s: %2$s</string>
 </resources>

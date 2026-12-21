@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Today
@@ -66,6 +67,7 @@ fun StatsScreen(
     onNavigateToAppDetail: (String) -> Unit = {},
     onNavigateToWillpower: () -> Unit = {},
     onNavigateToInterventions: () -> Unit = {},
+    onNavigateToHistory: () -> Unit = {},
     onOpenRecap: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -204,6 +206,12 @@ fun StatsScreen(
                         modifier = Modifier.padding(horizontal = 4.dp)
                     )
                 }
+            }
+
+            // Directly under the week chart: the week is what this screen shows, and this is the
+            // way to anything longer.
+            item {
+                HistoryEntryRow(onClick = onNavigateToHistory)
             }
 
             item {
@@ -428,6 +436,58 @@ private fun DayStat(label: String, value: String) {
  * it teaches nothing. Both texts carry a fixed line count so the two cards in the row are the
  * same height at every screen width, with no intrinsic-measurement guesswork.
  */
+@Composable
+private fun HistoryEntryRow(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val title = stringResource(R.string.stats_entry_history_title)
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(
+                    onClickLabel = stringResource(R.string.stats_entry_open, title),
+                    role = Role.Button,
+                    onClick = onClick
+                )
+                .semantics(mergeDescendants = true) {}
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                Icons.Outlined.BarChart,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Text(
+                    stringResource(R.string.stats_entry_history_supporting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun InsightEntryCard(
     icon: ImageVector,

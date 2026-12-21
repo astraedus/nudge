@@ -1,5 +1,10 @@
 package com.astraedus.nudge.service
 
+import com.astraedus.nudge.data.repository.UsageHistoryRepository
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -43,9 +48,26 @@ class ProtectionWatchdogWorker(
     override suspend fun doWork(): Result {
         ProtectionCheck.run(applicationContext)
 
+        // The same wake-up also writes yesterday's screen time into the long-range history. It is
+        // one MAX query on every run but the first of the day, and it rides this worker so that a
+        // week without opening Nudge does not lose a week: the platform keeps its log about that
+        // long. A failure here must never fail the protection check above.
+        runCatching {
+            EntryPointAccessors
+                .fromApplication(applicationContext, UsageHistoryEntryPoint::class.java)
+                .usageHistoryRepository()
+                .archiveFinishedDays()
+        }
+
         // Never Result.retry(): the next periodic run is 15 minutes away and this check is only
         // ever about "right now". A retry backlog would just alert about a state that has passed.
         return Result.success()
+    }
+
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface UsageHistoryEntryPoint {
+        fun usageHistoryRepository(): UsageHistoryRepository
     }
 
     companion object {

@@ -1,5 +1,14 @@
 package com.astraedus.nudge.ui.gallery
 
+import com.astraedus.nudge.data.db.entity.UsageEvent
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.usage.UsageArchivePlan
+import com.astraedus.nudge.ui.screens.stats.HistoryAppRow
+import com.astraedus.nudge.ui.screens.stats.HistoryRange
+import com.astraedus.nudge.ui.screens.stats.UsageHistoryCalculator
+import com.astraedus.nudge.ui.screens.stats.UsageHistoryUiState
+import java.time.LocalDate
+import java.time.ZoneId
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import com.astraedus.nudge.data.db.entity.AppGroup
@@ -211,5 +220,47 @@ internal object GalleryFixtures {
             }
         }
         return AppInfo(packageName = pkg, appName = name, icon = icon, category = category)
+    }
+
+    /**
+     * A fictional year for the History screen: a slow improvement, heavier weekends, a little
+     * noise. [daysKept] is how far back screen time was saved (block history always covers it all).
+     */
+    fun usageHistory(range: HistoryRange, selected: Int? = null, daysKept: Int = 400): UsageHistoryUiState {
+        val zone = ZoneId.of("Australia/Brisbane")
+        val today = LocalDate.of(2026, 12, 21)
+        val now = today.atTime(15, 0).atZone(zone).toInstant().toEpochMilli()
+        val apps = listOf("Instagram" to 70, "YouTube" to 55, "Reddit" to 30, "TikTok" to 22, "Chrome" to 18, "Maps" to 6)
+        val rows = ArrayList<UsageArchivePlan.Row>()
+        val events = ArrayList<UsageEvent>()
+        for (back in 0 until 400) {
+            val day = today.minusDays(back.toLong())
+            val start = day.atStartOfDay(zone).toInstant().toEpochMilli()
+            // A slow improvement over the year, heavier weekends, and a little day-to-day noise.
+            val trend = 0.75 + 0.5 * back / 400.0
+            val weekend = if (day.dayOfWeek.value >= 6) 1.3 else 1.0
+            val noise = 0.8 + ((back * 37) % 40) / 100.0
+            if (back < daysKept) {
+                apps.forEachIndexed { i, (name, minutes) ->
+                    val wobble = 0.7 + ((back * (i + 3) * 13) % 60) / 100.0
+                    rows += UsageArchivePlan.Row(start, name, (minutes * 60_000L * trend * weekend * noise * wobble).toLong())
+                }
+            }
+            val shown = (6 * trend * weekend * noise).toInt()
+            repeat(shown) { n ->
+                val at = start + (8 + n) * 3_600_000L
+                events += UsageEvent(packageName = "Instagram", timestamp = at, wasBlocked = true, blockMode = "DELAY")
+                if ((n + back) % 3 == 0) {
+                    events += UsageEvent(packageName = "Instagram", timestamp = at + 1, wasBlocked = true, blockMode = "DELAY", userChangedMind = true)
+                }
+            }
+        }
+        val built = UsageHistoryCalculator().build(rows, events, range, now, zone)
+        return UsageHistoryUiState(
+            isLoading = false,
+            history = built,
+            apps = built.topApps.map { HistoryAppRow(it.packageName, raw(it.packageName), null, it.ms) },
+            selectedBucket = selected
+        )
     }
 }

@@ -1373,4 +1373,23 @@
         <item quantity="one">" Tag in Folge"</item>
         <item quantity="other">" Tage in Folge"</item>
     </plurals>
+
+    <!-- ============================ Usage history ============================ -->
+    <string name="stats_entry_history_title">Verlauf</string>
+    <string name="stats_entry_history_supporting">Bildschirmzeit und Blockierungen über 30 Tage, 6 Monate oder ein Jahr</string>
+    <string name="history_title">Verlauf</string>
+    <string name="history_range_month">30 Tage</string>
+    <string name="history_range_six_months">6 Monate</string>
+    <string name="history_range_year">Jahr</string>
+    <string name="history_tap_a_bar">Tippe auf einen Balken, um nur ihn zu sehen</string>
+    <string name="history_screen_empty">Noch keine Bildschirmzeit gespeichert. Ab jetzt speichert Nudge jeden Tag.</string>
+    <string name="history_daily_average">Im Schnitt %1$s pro Tag</string>
+    <string name="history_screen_since">Bildschirmzeit wird seit dem %1$s gespeichert</string>
+    <string name="history_blocks_title">Blockiert und verzichtet</string>
+    <string name="history_walk_away_rate">Verzichtsquote</string>
+    <string name="history_apps_title">Am meisten genutzt</string>
+    <string name="history_bucket_span">%1$s bis %2$s</string>
+    <string name="history_month_year">%1$s %2$d</string>
+    <string name="whats_new_1_39_history_title">Längerer Verlauf</string>
+    <string name="whats_new_1_39_history_detail">Bildschirmzeit und Blockierungen über bis zu ein Jahr. In der Nutzungsstatistik.</string>
 </resources>

@@ -42,6 +42,8 @@ import com.astraedus.nudge.ui.screens.stats.InterventionsScreen
 import com.astraedus.nudge.ui.screens.stats.InterventionsViewModel
 import com.astraedus.nudge.ui.screens.stats.StatsScreen
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel
+import com.astraedus.nudge.ui.screens.stats.UsageHistoryScreen
+import com.astraedus.nudge.ui.screens.stats.UsageHistoryViewModel
 import com.astraedus.nudge.ui.screens.stats.WillpowerScreen
 import com.astraedus.nudge.ui.screens.stats.WillpowerViewModel
 import kotlinx.coroutines.launch
@@ -52,6 +54,7 @@ sealed class Screen(val route: String) {
     data object Stats : Screen("stats")
     data object Willpower : Screen("willpower")
     data object Interventions : Screen("interventions")
+    data object UsageHistory : Screen("usage_history")
     data object Settings : Screen("settings")
     data object Onboarding : Screen("onboarding")
     data object GrayscaleGuide : Screen("grayscale_guide")
@@ -229,6 +232,15 @@ fun NudgeNavGraph(
             )
         }
 
+        composable(Screen.UsageHistory.route) {
+            val viewModel: UsageHistoryViewModel = hiltViewModel()
+            UsageHistoryScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToAppDetail = { pkg -> navController.navigate(Screen.AppDetail.createRoute(pkg)) }
+            )
+        }
+
         composable(Screen.Interventions.route) {
             val viewModel: InterventionsViewModel = hiltViewModel()
             InterventionsScreen(
@@ -319,6 +331,7 @@ fun NudgeNavGraph(
                 },
                 onNavigateToWillpower = { navController.navigate(Screen.Willpower.route) },
                 onNavigateToInterventions = { navController.navigate(Screen.Interventions.route) },
+                onNavigateToHistory = { navController.navigate(Screen.UsageHistory.route) },
                 onOpenRecap = { navController.navigate(Screen.Recap.route) { launchSingleTop = true } }
             )
         }

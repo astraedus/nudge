@@ -1,5 +1,7 @@
 package com.astraedus.nudge.ui.gallery
 
+import com.astraedus.nudge.ui.screens.stats.HistoryRange
+import com.astraedus.nudge.ui.screens.stats.UsageHistoryContent
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -493,6 +495,24 @@ class ScreenGalleryTest {
     @Test
     fun whatsNew_history_dark() = snapshot(dark = true) {
         Surface { WhatsNewBody(notes = WhatsNew.releases, onDismiss = {}) }
+    }
+
+    /** Usage Stats > History: a full year of data, 30 daily bars. */
+    @Test
+    fun usageHistory_month_light() = snapshot(dark = false) {
+        UsageHistoryContent(GalleryFixtures.usageHistory(HistoryRange.MONTH), {}, {}, {}, {})
+    }
+
+    /** A week tapped in the 6-month view, and screen time that starts inside the window. */
+    @Test
+    fun usageHistory_sixMonths_selected_dark() = snapshot(dark = true) {
+        UsageHistoryContent(GalleryFixtures.usageHistory(HistoryRange.SIX_MONTHS, selected = 20, daysKept = 90), {}, {}, {}, {})
+    }
+
+    /** The first week after the update: a year of block history, six days of screen time. */
+    @Test
+    fun usageHistory_year_newInstall_light() = snapshot(dark = false) {
+        UsageHistoryContent(GalleryFixtures.usageHistory(HistoryRange.YEAR, daysKept = 6), {}, {}, {}, {})
     }
 
     private fun snapshot(

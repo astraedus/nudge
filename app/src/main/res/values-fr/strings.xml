@@ -1478,4 +1478,23 @@
         <item quantity="many">" jours de série"</item>
         <item quantity="other">" jours de série"</item>
     </plurals>
+
+    <!-- ============================ Usage history ============================ -->
+    <string name="stats_entry_history_title">Historique</string>
+    <string name="stats_entry_history_supporting">Temps d’écran et blocages sur 30 jours, 6 mois ou un an</string>
+    <string name="history_title">Historique</string>
+    <string name="history_range_month">30 jours</string>
+    <string name="history_range_six_months">6 mois</string>
+    <string name="history_range_year">Année</string>
+    <string name="history_tap_a_bar">Touche une barre pour la voir seule</string>
+    <string name="history_screen_empty">Aucun temps d’écran enregistré pour l’instant. Nudge enregistre chaque jour à partir de maintenant.</string>
+    <string name="history_daily_average">%1$s par jour en moyenne</string>
+    <string name="history_screen_since">Temps d’écran enregistré depuis le %1$s</string>
+    <string name="history_blocks_title">Blocages et renoncements</string>
+    <string name="history_walk_away_rate">Taux de renoncement</string>
+    <string name="history_apps_title">Les plus utilisées</string>
+    <string name="history_bucket_span">Du %1$s au %2$s</string>
+    <string name="history_month_year">%1$s %2$d</string>
+    <string name="whats_new_1_39_history_title">Historique plus long</string>
+    <string name="whats_new_1_39_history_detail">Temps d’écran et blocages sur un mois, 6 mois ou un an. Dans Statistiques d’utilisation.</string>
 </resources>

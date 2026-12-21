@@ -1547,4 +1547,23 @@
         <item quantity="many">" дней подряд"</item>
         <item quantity="other">" дня подряд"</item>
     </plurals>
+
+    <!-- ============================ Usage history ============================ -->
+    <string name="stats_entry_history_title">История</string>
+    <string name="stats_entry_history_supporting">Экранное время и блокировки за 30 дней, 6 месяцев или год</string>
+    <string name="history_title">История</string>
+    <string name="history_range_month">30 дней</string>
+    <string name="history_range_six_months">6 месяцев</string>
+    <string name="history_range_year">Год</string>
+    <string name="history_tap_a_bar">Нажми на столбец, чтобы увидеть только его</string>
+    <string name="history_screen_empty">Экранное время пока не сохранено. С этого дня Nudge сохраняет каждый день.</string>
+    <string name="history_daily_average">В среднем %1$s в день</string>
+    <string name="history_screen_since">Экранное время сохраняется с %1$s</string>
+    <string name="history_blocks_title">Блокировки и отказы</string>
+    <string name="history_walk_away_rate">Доля отказов</string>
+    <string name="history_apps_title">Чаще всего</string>
+    <string name="history_bucket_span">%1$s – %2$s</string>
+    <string name="history_month_year">%1$s %2$d</string>
+    <string name="whats_new_1_39_history_title">Долгая история</string>
+    <string name="whats_new_1_39_history_detail">Экранное время и блокировки за месяц, полгода или год. В «Статистике».</string>
 </resources>

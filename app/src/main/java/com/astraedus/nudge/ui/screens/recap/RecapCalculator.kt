@@ -20,7 +20,8 @@ import javax.inject.Inject
  * given on [InsightsCalculator]: a walk-away row can outlive its show row, and a rate must never
  * pass 100%. The headline total is the sum over apps, so it matches the app card under it.
  *
- * Nothing here reads screen time: Nudge keeps 35 days of it, which is not a year.
+ * Nothing here reads screen time: Nudge only began saving daily totals in 1.39.0
+ * (`daily_app_usage`), so no full year of it exists yet.
  */
 class RecapCalculator @Inject constructor() {
 
