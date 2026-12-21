@@ -7,7 +7,6 @@ import com.astraedus.nudge.domain.nuke.NukeKey
 import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.text.UiText
-import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.domain.text.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -73,13 +72,6 @@ class NukeGate(
         pendingAction = action
         _unlock.value = NukeUnlockState(prompt = prompt)
     }
-
-    /**
-     * [run] with a prompt that is already final text. Kept so a caller that still passes a plain
-     * string compiles; new callers pass `text(R.string...)` so the prompt is translated.
-     */
-    suspend fun run(prompt: String, weaken: Boolean, action: suspend () -> Unit) =
-        run(raw(prompt), weaken, action)
 
     /**
      * Stash [action] behind the emergency code directly, skipping the scan-or-type choice. For the

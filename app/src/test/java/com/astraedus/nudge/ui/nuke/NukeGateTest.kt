@@ -16,6 +16,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.astraedus.nudge.domain.text.raw
 
 /**
  * L1: the gate every Nuke-weakening action goes through. Two ways past it (the key, the emergency
@@ -34,7 +35,7 @@ class NukeGateTest {
 
     @Test
     fun `a change that does not weaken runs at once with no dialog`() = runTest {
-        gate.run("Add an app", weaken = false) { ran++ }
+        gate.run(raw("Add an app"), weaken = false) { ran++ }
         assertEquals(1, ran)
         assertNull(gate.unlock.value)
     }

@@ -381,7 +381,7 @@ class BlockOverlayActivity : ComponentActivity() {
             packageName = packageName,
             appLabel = appLabel,
             featureKey = featureKey,
-            featureLabel = InAppFeature.forKey(featureKey)?.displayName,
+            featureLabel = InAppFeature.forKey(featureKey)?.let { getString(it.nameRes) },
             webDomain = intent.getStringExtra(EXTRA_WEB_DOMAIN)
         )
         val dailyLimitSurface = if (dailyLimitSurfaceOnly) usageSubject.label else null

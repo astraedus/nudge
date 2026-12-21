@@ -33,7 +33,7 @@ import com.astraedus.nudge.ui.lock.StrictModeGate
 import com.astraedus.nudge.ui.screens.stats.AppInterventionStat
 import com.astraedus.nudge.ui.screens.stats.InsightsCalculator
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel.Companion.formatDayTotal
-import com.astraedus.nudge.ui.screens.stats.compactDuration
+import com.astraedus.nudge.domain.text.compactDuration
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Calendar
@@ -463,7 +463,7 @@ class HomeViewModel @Inject constructor(
                     prompt = text(R.string.home_turn_off_blocking_prompt),
                     weaken = NukePolicy.masterToggleOffRequiresUnlock(nuke)
                 ) {
-                    strictModeGate.run(prompt = context.getString(R.string.home_turn_off_blocking_prompt)) {
+                    strictModeGate.run(prompt = text(R.string.home_turn_off_blocking_prompt)) {
                         nudgePreferences.setGlobalEnabled(false)
                     }
                 }

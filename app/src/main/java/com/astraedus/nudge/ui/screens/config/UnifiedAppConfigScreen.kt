@@ -608,7 +608,7 @@ fun UnifiedAppConfigScreen(
 
                 state.availableFeatures.forEach { feature ->
                     FeatureOverrideCard(
-                        featureName = feature.displayName,
+                        featureName = feature.label.asString(),
                         override = state.featureOverrides[feature.key] ?: FeatureOverride(),
                         onUpdate = { viewModel.setFeatureOverride(feature.key, it) }
                     )
@@ -619,7 +619,7 @@ fun UnifiedAppConfigScreen(
                 // than merely refusing to open. Visibility asks the registry (supportsTabVanish),
                 // never a hardcoded package check.
                 if (state.supportsTabVanish) {
-                    val vanishLabel = state.vanishableFeatureLabel ?: stringResource(R.string.config_hide_tab_default_name)
+                    val vanishLabel = state.vanishableFeatureLabel?.asString() ?: stringResource(R.string.config_hide_tab_default_name)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -842,7 +842,7 @@ private fun ScheduledFeatureOverridesSection(
     )
     state.availableFeatures.forEach { feature ->
         FeatureOverrideCard(
-            featureName = feature.displayName,
+            featureName = feature.label.asString(),
             override = state.scheduledFeatureOverrides[feature.key] ?: FeatureOverride(),
             onUpdate = { onUpdate(feature.key, it) }
         )

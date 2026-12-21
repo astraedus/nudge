@@ -6,6 +6,8 @@ import com.astraedus.nudge.ui.screens.config.FeatureInfo
 import com.astraedus.nudge.ui.screens.config.UnifiedAppConfigState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import com.astraedus.nudge.domain.text.UiText
 import org.junit.Test
 
 /**
@@ -69,6 +71,17 @@ class SupportedAppsTest {
             ),
             UnifiedAppConfigState.FEATURES_BY_PACKAGE
         )
+    }
+
+    @Test
+    fun `the rule editor shows each feature's name from resources`() {
+        // FeatureInfo.displayName is the English the logs use; the screen reads label, which must
+        // be a resource (so it is translated) and read as the same English.
+        UnifiedAppConfigState.FEATURES_BY_PACKAGE.values.flatten().forEach { feature ->
+            assertTrue("${feature.key} label must be a resource", feature.label is UiText.Res)
+            assertEquals(feature.displayName, EnglishStrings.resolve(feature.label))
+        }
+        assertEquals("FUTURE", EnglishStrings.resolve(FeatureInfo("FUTURE", "FUTURE").label))
     }
 
     @Test

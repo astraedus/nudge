@@ -8,6 +8,8 @@ import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.surfaces.PlatformSurfacesRegistry
 import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.text.raw
 
 @Immutable
 data class FeatureOverride(
@@ -22,8 +24,13 @@ data class FeatureOverride(
 @Immutable
 data class FeatureInfo(
     val key: String,
+    /** English, as the logs and stored-rule tests know it; the screen shows [label]. */
     val displayName: String
-)
+) {
+    /** The feature's short name in the user's language ("Reels"); an unknown key shows as stored. */
+    val label: UiText
+        get() = InAppFeature.forKey(key)?.let { text(it.shortLabelRes) } ?: raw(displayName)
+}
 
 @Immutable
 data class UnifiedAppConfigState(
@@ -251,14 +258,14 @@ data class UnifiedAppConfigState(
      * existing [FEATURES_BY_PACKAGE] map rather than hardcoded, so the Tab Vanish copy doesn't
      * bake in one platform's feature name. Null when nothing is vanishable for this package.
      */
-    val vanishableFeatureLabel: String?
+    val vanishableFeatureLabel: UiText?
         get() {
             val featureKey = PlatformSurfacesRegistry.forPackage(packageName)
                 ?.vanishableTabs
                 ?.keys
                 ?.firstOrNull()
                 ?: return null
-            return FEATURES_BY_PACKAGE[packageName]?.firstOrNull { it.key == featureKey }?.displayName
+            return FEATURES_BY_PACKAGE[packageName]?.firstOrNull { it.key == featureKey }?.label
         }
 
     companion object {
