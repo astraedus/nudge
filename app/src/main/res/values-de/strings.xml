@@ -87,7 +87,7 @@
     <string name="block_mode_desc_breathing">Führt dich vor dem Öffnen durch eine Atemübung. Beruhigt den Impuls.</string>
     <string name="block_mode_desc_mirror_one">Zeigt während der Wartezeit deine Frontkamera, bevor sich die App öffnet.</string>
     <string name="block_mode_desc_mirror_many">Zeigt während der Wartezeit deine Frontkamera, bevor sie sich öffnen.</string>
-    <string name="duration_compact_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_compact_hours_minutes">%1$dh %2$dmin</string>
     <string name="duration_compact_hours">%1$d h</string>
     <string name="duration_compact_minutes_seconds">%1$d min %2$d s</string>
     <string name="duration_compact_minutes">%1$d min</string>
