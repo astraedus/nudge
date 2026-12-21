@@ -1,0 +1,29 @@
+Nudge est un bloqueur d’apps gratuit et open source pour Android. Il glisse une courte pause entre toi et les apps que tu ouvres en pilote automatique : Instagram Reels, YouTube Shorts, TikTok, jeux, actus, n’importe quel site web. Créé par quelqu’un qui a un TDAH, pour le moment juste avant de te mettre à scroller sans fin.
+
+Les bloqueurs utilisent le service d’accessibilité, l’autorisation la plus puissante d’Android : elle peut voir ce qui s’affiche sur ton écran. Nudge s’en sert uniquement pour savoir quelle app, quel écran ou quel site est ouvert, et il n’a aucune autorisation Internet, donc rien ne peut quitter ton téléphone. Pas de pub, pas d’outils d’analyse, pas de compte.
+
+CE QUE NUDGE PEUT FAIRE
+• Délai avant ouverture : attends la fin d’un compte à rebours ou d’un exercice de respiration avant qu’une app bloquée s’ouvre, ou touche « J’ai changé d’avis » pour renoncer.
+• Maintenir pour ouvrir : garde le doigt sur l’écran pendant toute l’attente. Si tu le lèves, tout recommence.
+• Blocage total : l’app ne s’ouvre pas.
+• Limites quotidiennes : autorise 30 minutes d’Instagram par jour, puis bloque-le. Une limite ne compte que le temps passé sur ce qu’elle cible : une limite sur les Reels compte les Reels, pas tes messages.
+• Bloque les Reels, YouTube Shorts et le fil Pour toi de TikTok sans bloquer toute l’app. L’accueil et les messages d’Instagram restent utilisables.
+• Bloque des sites web dans ton navigateur, avec leurs propres limites, plus un filtre par mots-clés que tu peux régler avec tes propres mots autorisés et bloqués.
+• Plannings : bloque les réseaux sociaux de 9 h à 17 h en semaine, la nuit, ou pendant une durée fixe après ton premier déverrouillage de la journée.
+• Groupes d’apps : crée une fois un groupe « Réseaux sociaux » et applique-lui une seule règle.
+• Mode Nuke : une liste à part d’apps qui ne s’ouvrent pas du tout tant que tu n’as pas scanné un code rangé dans un endroit peu pratique. Tu peux verrouiller le code pour une durée fixe, jusqu’à 7 jours.
+• Mode strict : tout ce qui affaiblit ta protection (désactiver Nudge, supprimer une règle, raccourcir un délai) demande d’abord un code de déverrouillage aléatoire.
+• Mode miroir : pendant l’attente, la caméra frontale affiche ton visage au lieu d’un écran de blocage. Rien n’est jamais enregistré ni sauvegardé.
+• Apps alternatives : place jusqu’à quatre apps que tu préfères utiliser, comme une liste de tâches ou Wikipedia, sur chaque écran de blocage, accessibles en un seul appui.
+• Une ligne sur l’écran du compte à rebours : « Tu as utilisé Instagram pendant 1 h 12 min aujourd’hui ».
+• Pause téléphone et rappels d’utilisation, en option : une pause après un long moment passé sur ton téléphone.
+• Mode nuances de gris, un pass quotidien de 2 minutes pour les fois où tu as vraiment besoin d’une app, des widgets pour l’écran d’accueil et des statistiques pour voir où passe ton temps.
+• Sauvegarde et restaure tes règles et tes paramètres dans un fichier sur ton téléphone.
+
+POURQUOI UNE PAUSE
+Un blocage radical se désactive facilement. Une attente courte et volontaire suffit souvent à te sortir du pilote automatique, et Nudge te montre combien de fois tu as renoncé.
+
+UNE CONFIDENTIALITÉ QUE TU PEUX VÉRIFIER
+Nudge ne déclare aucune autorisation Internet dans son manifeste, il ne peut donc se connecter à rien. Il n’y a pas de serveurs, pas de pistage et aucune collecte de données. Tes règles et tes statistiques restent sur ton appareil. Le code est sur GitHub (github.com/astraedus/nudge) sous licence GPL-3.0, et la même app est disponible sur F-Droid.
+
+Nudge est gratuit, sans pub et sans abonnement.
