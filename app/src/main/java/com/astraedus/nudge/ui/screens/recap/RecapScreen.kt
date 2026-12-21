@@ -64,6 +64,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
@@ -74,7 +76,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.feedback.FeedbackSheet
+import com.astraedus.nudge.ui.text.asString
 import java.time.ZoneId
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -144,6 +148,7 @@ fun RecapContent(
     var index by rememberSaveable { mutableIntStateOf(initialPage.coerceIn(0, pages.lastIndex)) }
     var forward by remember { mutableStateOf(true) }
     val last = index == pages.lastIndex
+    val nextCardLabel = stringResource(R.string.recap_next_card_action)
 
     fun go(delta: Int) {
         val next = (index + delta).coerceIn(0, pages.lastIndex)
@@ -163,7 +168,7 @@ fun RecapContent(
                 detectTapGestures { offset -> go(if (offset.x < size.width / 3f) -1 else 1) }
             }
             .semantics {
-                if (!last) onClick(label = "Next card") { go(1); true }
+                if (!last) onClick(label = nextCardLabel) { go(1); true }
             }
     ) {
         AnimatedContent(
@@ -203,14 +208,14 @@ fun RecapContent(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 IconButton(onClick = onClose) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close recap", tint = RecapColors.Cream)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.recap_close_description), tint = RecapColors.Cream)
                 }
             }
         }
 
         if (index == 0) {
             Text(
-                "Tap to continue",
+                stringResource(R.string.recap_tap_to_continue),
                 color = RecapColors.Cream.copy(alpha = 0.7f),
                 fontSize = 14.sp,
                 modifier = Modifier
@@ -261,7 +266,7 @@ private fun RecapCard(
     val locale = Locale.getDefault()
     when (page) {
         is RecapPage.Intro -> CardFrame(Mood.GREEN, backdrop = { Snow(animate) }) {
-            Eyebrow("Nudge recap", Mood.GREEN.accent)
+            Eyebrow(stringResource(R.string.recap_intro_eyebrow), Mood.GREEN.accent)
             Text(
                 page.year.toString(),
                 color = RecapColors.Cream,
@@ -269,30 +274,30 @@ private fun RecapCard(
                 fontWeight = FontWeight.Black,
                 letterSpacing = (-3).sp
             )
-            Headline("Your year with Nudge")
-            page.since?.let { Body(it) }
+            Headline(stringResource(R.string.recap_intro_headline))
+            page.since?.let { Body(it.asString()) }
         }
 
         is RecapPage.Total -> CardFrame(Mood.BRIGHT) {
-            Eyebrow("This year", Mood.BRIGHT.accent)
+            Eyebrow(stringResource(R.string.recap_total_eyebrow), Mood.BRIGHT.accent)
             BigNumber(page.attempts, progress, RecapColors.Cream)
-            Headline("times Nudge stepped in")
-            Body(if (page.activeDays == 1) "All on one day." else "Across ${RecapPages.count(page.activeDays)} days.")
+            Headline(stringResource(R.string.recap_times_nudge_stepped_in))
+            Body(pluralStringResource(R.plurals.recap_total_days, page.activeDays, RecapPages.count(page.activeDays)))
         }
 
         is RecapPage.WalkAways -> CardFrame(Mood.GREEN) {
-            Eyebrow("The good", Mood.GREEN.accent)
+            Eyebrow(stringResource(R.string.recap_walk_aways_eyebrow), Mood.GREEN.accent)
             BigNumber(page.walkAways, progress, RecapColors.Mint)
-            Headline("times you walked away")
+            Headline(stringResource(R.string.recap_walk_aways_headline))
             Spacer(Modifier.height(28.dp))
             RateRing(page.rate, progress, RecapColors.Mint)
             Spacer(Modifier.height(12.dp))
-            Body("That is ${RecapPages.percent(page.rate)}% of the time.")
+            Body(stringResource(R.string.recap_walk_aways_rate, RecapPages.percent(page.rate)))
         }
 
         is RecapPage.TopApp -> CardFrame(Mood.BERRY) {
-            Eyebrow("The not so good", Mood.BERRY.accent)
-            Body("You reached for")
+            Eyebrow(stringResource(R.string.recap_top_app_eyebrow), Mood.BERRY.accent)
+            Body(stringResource(R.string.recap_top_app_lead_in))
             Text(
                 page.top.label,
                 color = RecapColors.Berry,
@@ -301,7 +306,7 @@ private fun RecapCard(
                 fontWeight = FontWeight.Black,
                 maxLines = 2
             )
-            Headline("${RecapPages.count((page.top.attempts * progress).roundToInt())} times")
+            Headline(stringResource(R.string.recap_top_app_times, RecapPages.count((page.top.attempts * progress).roundToInt())))
             if (page.others.isNotEmpty()) {
                 Spacer(Modifier.height(28.dp))
                 page.others.forEachIndexed { i, app ->
@@ -315,17 +320,17 @@ private fun RecapCard(
         }
 
         is RecapPage.WeakHour -> CardFrame(Mood.NIGHT) {
-            Eyebrow("Your weak hour", Mood.NIGHT.accent)
-            Text(RecapPages.hourLabel(page.hour.hour, is24Hour), color = RecapColors.Berry, fontSize = 76.sp, fontWeight = FontWeight.Black)
-            Headline("is when you give in most")
+            Eyebrow(stringResource(R.string.recap_weak_hour_eyebrow), Mood.NIGHT.accent)
+            Text(RecapPages.hourLabel(page.hour.hour, is24Hour).asString(), color = RecapColors.Berry, fontSize = 76.sp, fontWeight = FontWeight.Black)
+            Headline(stringResource(R.string.recap_weak_hour_headline))
             Spacer(Modifier.height(32.dp))
             HourBars(page.hours.map { it.wentThrough }, page.hour.hour, progress, RecapColors.Berry, is24Hour)
         }
 
         is RecapPage.StrongHour -> CardFrame(Mood.DAWN) {
-            Eyebrow("Your strong hour", Mood.DAWN.accent)
-            Text(RecapPages.hourLabel(page.hour.hour, is24Hour), color = RecapColors.Gold, fontSize = 76.sp, fontWeight = FontWeight.Black)
-            Headline("You walk away ${RecapPages.percent(page.hour.rate)}% of the time")
+            Eyebrow(stringResource(R.string.recap_strong_hour_eyebrow), Mood.DAWN.accent)
+            Text(RecapPages.hourLabel(page.hour.hour, is24Hour).asString(), color = RecapColors.Gold, fontSize = 76.sp, fontWeight = FontWeight.Black)
+            Headline(stringResource(R.string.recap_strong_hour_headline, RecapPages.percent(page.hour.rate)))
             Spacer(Modifier.height(32.dp))
             // Rate, not count, so the named hour is the tall bar: it was picked on rate. Hours with too
             // few block screens to have a rate worth drawing stay flat.
@@ -336,65 +341,65 @@ private fun RecapCard(
         }
 
         is RecapPage.RoughDay -> CardFrame(Mood.BERRY) {
-            Eyebrow("Your roughest day", Mood.BERRY.accent)
-            Text(page.date, color = RecapColors.Cream, fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.Black)
+            Eyebrow(stringResource(R.string.recap_rough_day_eyebrow), Mood.BERRY.accent)
+            Text(page.date.asString(), color = RecapColors.Cream, fontSize = 40.sp, lineHeight = 46.sp, fontWeight = FontWeight.Black)
             Spacer(Modifier.height(20.dp))
             BigNumber(page.attempts, progress, RecapColors.Berry)
-            Headline("times Nudge stepped in")
-            Body("It happens.")
+            Headline(stringResource(R.string.recap_times_nudge_stepped_in))
+            Body(stringResource(R.string.recap_rough_day_note))
         }
 
         is RecapPage.Months -> CardFrame(Mood.GREEN) {
-            Eyebrow("Month by month", Mood.GREEN.accent)
-            Headline("Times Nudge stepped in")
+            Eyebrow(stringResource(R.string.recap_months_eyebrow), Mood.GREEN.accent)
+            Headline(stringResource(R.string.recap_months_headline))
             Spacer(Modifier.height(32.dp))
             MonthBars(page.months, progress, locale)
             page.trend?.let {
                 Spacer(Modifier.height(28.dp))
-                Body(it)
+                Body(it.asString())
             }
         }
 
         is RecapPage.Type -> CardFrame(Mood.GOLD, backdrop = { Confetti(animate) }) {
-            Eyebrow("Your ${page.year} type", Mood.GOLD.accent)
+            Eyebrow(stringResource(R.string.recap_type_eyebrow, page.year), Mood.GOLD.accent)
             Text(
-                page.persona.title,
+                stringResource(page.persona.titleRes),
                 color = RecapColors.Gold,
                 fontSize = 56.sp,
                 lineHeight = 60.sp,
                 fontWeight = FontWeight.Black
             )
             Spacer(Modifier.height(12.dp))
-            Headline(page.persona.line)
+            Headline(stringResource(page.persona.lineRes))
         }
 
         is RecapPage.NotEnough -> CardFrame(Mood.GREEN) {
-            Eyebrow("Not enough yet", Mood.GREEN.accent)
+            Eyebrow(stringResource(R.string.recap_not_enough_eyebrow), Mood.GREEN.accent)
             BigNumber(page.attempts, progress, RecapColors.Cream)
-            Headline(if (page.attempts == 1) "time Nudge stepped in" else "times Nudge stepped in")
-            Body("That is too few for a recap worth reading. Keep Nudge on and there will be one next year.")
+            Headline(pluralStringResource(R.plurals.recap_not_enough_times, page.attempts))
+            Body(stringResource(R.string.recap_not_enough_body))
         }
 
         is RecapPage.End -> CardFrame(Mood.GREEN, backdrop = { Snow(animate) }) {
-            Headline("That was your ${page.year}.")
-            Body("See you next year.")
+            Headline(stringResource(R.string.recap_end_headline, page.year))
+            Body(stringResource(R.string.recap_end_body))
             Spacer(Modifier.height(36.dp))
             if (page.canShare) {
                 Button(
                     onClick = onShare,
                     colors = ButtonDefaults.buttonColors(containerColor = RecapColors.Mint, contentColor = RecapColors.Night),
                     modifier = Modifier.fillMaxWidth().height(52.dp)
-                ) { Text("Share my recap", fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
+                ) { Text(stringResource(R.string.recap_end_share), fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
                 Spacer(Modifier.height(12.dp))
             }
             OutlinedButton(
                 onClick = onFeedback,
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = RecapColors.Cream),
                 modifier = Modifier.fillMaxWidth().height(52.dp)
-            ) { Text("Send feedback", fontSize = 16.sp) }
+            ) { Text(stringResource(R.string.recap_end_send_feedback), fontSize = 16.sp) }
             Spacer(Modifier.height(4.dp))
             TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-                Text("Done", color = RecapColors.Cream.copy(alpha = 0.8f), fontSize = 16.sp)
+                Text(stringResource(R.string.common_done), color = RecapColors.Cream.copy(alpha = 0.8f), fontSize = 16.sp)
             }
         }
     }
@@ -492,7 +497,7 @@ private fun RateRing(rate: Float, progress: Float, color: Color) {
 @Composable
 private fun HourBars(values: List<Int>, highlight: Int, progress: Float, accent: Color, is24Hour: Boolean) {
     val max = (values.maxOrNull() ?: 0).coerceAtLeast(1)
-    val description = "Bar chart by hour of day. Highest at ${RecapPages.hourLabel(highlight, is24Hour)}."
+    val description = stringResource(R.string.recap_hours_chart_description, RecapPages.hourLabel(highlight, is24Hour).asString())
     Canvas(Modifier.fillMaxWidth().height(150.dp).clearAndSetSemantics { contentDescription = description }) {
         val gap = 3.dp.toPx()
         val barWidth = (size.width - gap * (values.size - 1)) / values.size
@@ -509,7 +514,7 @@ private fun HourBars(values: List<Int>, highlight: Int, progress: Float, accent:
     }
     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         listOf(0, 6, 12, 18, 23).forEach {
-            Text(RecapPages.hourLabel(it, is24Hour), color = RecapColors.Cream.copy(alpha = 0.6f), fontSize = 12.sp)
+            Text(RecapPages.hourLabel(it, is24Hour).asString(), color = RecapColors.Cream.copy(alpha = 0.6f), fontSize = 12.sp)
         }
     }
 }
@@ -517,8 +522,9 @@ private fun HourBars(values: List<Int>, highlight: Int, progress: Float, accent:
 @Composable
 private fun MonthBars(months: List<RecapMonth>, progress: Float, locale: Locale) {
     val max = (months.maxOfOrNull { it.attempts } ?: 0).coerceAtLeast(1)
+    val chartDescription = stringResource(R.string.recap_months_chart_description)
     Row(
-        Modifier.fillMaxWidth().height(170.dp).clearAndSetSemantics { contentDescription = "Bar chart by month." },
+        Modifier.fillMaxWidth().height(170.dp).clearAndSetSemantics { contentDescription = chartDescription },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.Bottom
     ) {

@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.recap
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.ui.screens.stats.InsightsCalculator
 import java.time.Instant
@@ -183,14 +184,14 @@ data class RecapMonth(val month: Int, val attempts: Int, val walkAways: Int) {
 
 data class RecapDay(val date: LocalDate, val attempts: Int)
 
-enum class RecapPersona(val title: String, val line: String) {
-    IRON_WILL("Iron Will", "You walked away more often than not."),
-    NIGHT_SCROLLER("Night Scroller", "Most of your reaching happens after 10 pm."),
-    EARLY_REACHER("Early Reacher", "Your phone gets you before breakfast does."),
-    LUNCH_BREAKER("Lunch Breaker", "Midday is when you reach for it."),
-    ONE_TRACK_MIND("One-Track Mind", "One app got most of your attention."),
-    ALL_DAY_REGULAR("All-Day Regular", "No single weak spot. You reach all day."),
-    NEWCOMER("Just Getting Started", "Not enough yet to say. Next year will tell.")
+enum class RecapPersona(val titleRes: Int, val lineRes: Int) {
+    IRON_WILL(R.string.recap_persona_iron_will_title, R.string.recap_persona_iron_will_line),
+    NIGHT_SCROLLER(R.string.recap_persona_night_scroller_title, R.string.recap_persona_night_scroller_line),
+    EARLY_REACHER(R.string.recap_persona_early_reacher_title, R.string.recap_persona_early_reacher_line),
+    LUNCH_BREAKER(R.string.recap_persona_lunch_breaker_title, R.string.recap_persona_lunch_breaker_line),
+    ONE_TRACK_MIND(R.string.recap_persona_one_track_mind_title, R.string.recap_persona_one_track_mind_line),
+    ALL_DAY_REGULAR(R.string.recap_persona_all_day_regular_title, R.string.recap_persona_all_day_regular_line),
+    NEWCOMER(R.string.recap_persona_newcomer_title, R.string.recap_persona_newcomer_line)
 }
 
 data class RecapSummary(

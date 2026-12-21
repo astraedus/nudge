@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================ Year recap ============================ -->
+
+    <!-- Recap entry banner on Home and Usage Stats. %1$d is the four-digit year. -->
+    <string name="recap_banner_title">Your %1$d recap</string>
+
+    <!-- Recap navigation and chrome -->
+    <string name="recap_next_card_action">Next card</string>
+    <string name="recap_close_description">Close recap</string>
+    <string name="recap_tap_to_continue">Tap to continue</string>
+
+    <!-- Intro card -->
+    <string name="recap_intro_eyebrow">Nudge recap</string>
+    <string name="recap_intro_headline">Your year with Nudge</string>
+    <!-- "Since 14 August". %1$s is a day and month, already formatted (recap_date_day_month). -->
+    <string name="recap_since">Since %1$s</string>
+    <!-- A day of the month and a month name, e.g. "14 August". %1$d is the day number, %2$s the month name. -->
+    <string name="recap_date_day_month">%1$d %2$s</string>
+    <!-- A weekday, day number and month, e.g. "Friday 14 August". %1$s weekday name, %2$d day number, %3$s month name. -->
+    <string name="recap_date_weekday_day_month">%1$s %2$d %3$s</string>
+
+    <!-- Total card -->
+    <string name="recap_total_eyebrow">This year</string>
+    <!-- Sits under a large number: "1,204" then "times Nudge stepped in". -->
+    <string name="recap_times_nudge_stepped_in">times Nudge stepped in</string>
+    <!-- Under the total. %1$s is a formatted number of days. -->
+    <plurals name="recap_total_days">
+        <item quantity="one">All on one day.</item>
+        <item quantity="other">Across %1$s days.</item>
+    </plurals>
+
+    <!-- Walk-aways card -->
+    <string name="recap_walk_aways_eyebrow">The good</string>
+    <!-- Sits under a large number: "312" then "times you walked away". -->
+    <string name="recap_walk_aways_headline">times you walked away</string>
+    <!-- %1$d is a whole-number percentage. -->
+    <string name="recap_walk_aways_rate">That is %1$d%% of the time.</string>
+
+    <!-- Top app card -->
+    <string name="recap_top_app_eyebrow">The not so good</string>
+    <!-- Followed on the next line by an app name. -->
+    <string name="recap_top_app_lead_in">You reached for</string>
+    <!-- Under the app name. %1$s is a formatted number. -->
+    <string name="recap_top_app_times">%1$s times</string>
+
+    <!-- Weak hour card -->
+    <string name="recap_weak_hour_eyebrow">Your weak hour</string>
+    <!-- Follows a large clock time such as "11 pm". -->
+    <string name="recap_weak_hour_headline">is when you give in most</string>
+
+    <!-- Strong hour card -->
+    <string name="recap_strong_hour_eyebrow">Your strong hour</string>
+    <!-- %1$d is a whole-number percentage. -->
+    <string name="recap_strong_hour_headline">You walk away %1$d%% of the time</string>
+
+    <!-- Rough day card -->
+    <string name="recap_rough_day_eyebrow">Your roughest day</string>
+    <string name="recap_rough_day_note">It happens.</string>
+
+    <!-- Months card -->
+    <string name="recap_months_eyebrow">Month by month</string>
+    <string name="recap_months_headline">Times Nudge stepped in</string>
+    <!-- %1$d and %3$d are whole-number percentages, %2$s and %4$s month names, %5$s one of the three verdict sentences. -->
+    <string name="recap_trend_line">You walked away %1$d%% of the time in %2$s and %3$d%% in %4$s. %5$s</string>
+    <string name="recap_trend_stronger">Getting stronger.</string>
+    <string name="recap_trend_slip">A slip. January is a fresh start.</string>
+    <string name="recap_trend_steady">Holding steady.</string>
+    <string name="recap_months_chart_description">Bar chart by month.</string>
+
+    <!-- Type (persona) card. %1$d is the year. -->
+    <string name="recap_type_eyebrow">Your %1$d type</string>
+    <string name="recap_persona_iron_will_title">Iron Will</string>
+    <string name="recap_persona_iron_will_line">You walked away more often than not.</string>
+    <string name="recap_persona_night_scroller_title">Night Scroller</string>
+    <string name="recap_persona_night_scroller_line">Most of your reaching happens after 10 pm.</string>
+    <string name="recap_persona_early_reacher_title">Early Reacher</string>
+    <string name="recap_persona_early_reacher_line">Your phone gets you before breakfast does.</string>
+    <string name="recap_persona_lunch_breaker_title">Lunch Breaker</string>
+    <string name="recap_persona_lunch_breaker_line">Midday is when you reach for it.</string>
+    <string name="recap_persona_one_track_mind_title">One-Track Mind</string>
+    <string name="recap_persona_one_track_mind_line">One app got most of your attention.</string>
+    <string name="recap_persona_all_day_regular_title">All-Day Regular</string>
+    <string name="recap_persona_all_day_regular_line">No single weak spot. You reach all day.</string>
+    <string name="recap_persona_newcomer_title">Just Getting Started</string>
+    <string name="recap_persona_newcomer_line">Not enough yet to say. Next year will tell.</string>
+
+    <!-- Not-enough-data card -->
+    <string name="recap_not_enough_eyebrow">Not enough yet</string>
+    <!-- Sits under a large number: "1" then "time Nudge stepped in". -->
+    <plurals name="recap_not_enough_times">
+        <item quantity="one">time Nudge stepped in</item>
+        <item quantity="other">times Nudge stepped in</item>
+    </plurals>
+    <string name="recap_not_enough_body">That is too few for a recap worth reading. Keep Nudge on and there will be one next year.</string>
+
+    <!-- End card. %1$d is the year. -->
+    <string name="recap_end_headline">That was your %1$d.</string>
+    <string name="recap_end_body">See you next year.</string>
+    <string name="recap_end_share">Share my recap</string>
+    <string name="recap_end_send_feedback">Send feedback</string>
+
+    <!-- Hour labels. %1$d is the hour on a 12-hour clock (1 to 12), or 0 to 23 on a 24-hour clock. -->
+    <string name="recap_hour_am">%1$d am</string>
+    <string name="recap_hour_pm">%1$d pm</string>
+    <string name="recap_hour_24">%1$02d:00</string>
+    <!-- Screen reader text for the hour bar chart. %1$s is a clock time such as "11 pm". -->
+    <string name="recap_hours_chart_description">Bar chart by hour of day. Highest at %1$s.</string>
+
+    <!-- Share picture and share sheet -->
+    <!-- Printed in capitals on the picture: "MY 2026 WITH NUDGE". %1$d is the year. -->
+    <string name="recap_share_heading">My %1$d with Nudge</string>
+    <!-- Captions under figures on the share picture. The figure is drawn above each caption. -->
+    <string name="recap_share_caption_times">times Nudge stepped in</string>
+    <string name="recap_share_caption_walked_away">of the time I walked away</string>
+    <!-- Follows an app name. -->
+    <string name="recap_share_caption_top_app">is what I reached for most</string>
+    <!-- Follows a clock time such as "11 pm". -->
+    <string name="recap_share_caption_weak_hour">is my weak hour</string>
+    <string name="recap_share_tagline">Free, open-source app blocker for Android</string>
+    <string name="recap_share_chooser_title">Share my recap</string>
+    <string name="recap_share_error_save">Couldn\'t save the recap picture to share</string>
+    <string name="recap_share_error_no_app">No app available to share with</string>
+</resources>

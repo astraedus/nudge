@@ -16,10 +16,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astraedus.nudge.R
 import java.time.Instant
 import java.time.ZoneId
 
@@ -40,7 +42,7 @@ fun RecapBanner(year: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = RecapColors.Gold)
         Text(
-            "Your $year recap",
+            stringResource(R.string.recap_banner_title, year),
             color = RecapColors.Cream,
             fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
