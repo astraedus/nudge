@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.ContentFilter
@@ -185,7 +186,7 @@ class EvaluateSpentBudgetTest {
             .evaluateSpentBudget(chrome, browser = true, urlBarText = "en.wikipedia.org")
         val block = spent.decision.hardBlock()
         assertNull("a block of the browser itself, not of a site", spent.webDomain)
-        assertTrue("named after the group, got ${block.ruleName}", block.ruleName?.startsWith("Social") == true)
+        assertTrue("named after the group, got ${block.ruleName}", block.ruleName?.let(EnglishStrings::resolve)?.startsWith("Social") == true)
     }
 
     @Test

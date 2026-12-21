@@ -4,11 +4,13 @@ import android.content.Context
 import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.updateAll
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.UsageRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -115,6 +117,20 @@ class NudgeWidgetUpdater @Inject constructor(
     }
 
     /**
+     * Re-renders every widget in the language now in effect.
+     *
+     * The widgets' words are resolved when a snapshot is published, so a language change alone
+     * would leave them in the old language until the next data change: nothing observed above
+     * changes when the user switches the phone's language or Nudge's own language. The system says
+     * so with `ACTION_LOCALE_CHANGED`, which covers both (Android sends it to an app whose per-app
+     * language changed too), and `LocaleChangedReceiver` calls this. Not a writer announcing a
+     * write: the locale is a source of truth the widgets read that has no flow to collect.
+     *
+     * Returns the refresh so the receiver can hold its broadcast open until the widgets are drawn.
+     */
+    fun refreshForLocaleChange(): Job = scope.launch { pushAll("locale") }
+
+    /**
      * Refreshes all three widgets CONCURRENTLY, each isolated from the others.
      *
      * Each widget gets its own child coroutine and its own `runCatching`. The previous version ran
@@ -162,9 +178,9 @@ class NudgeWidgetUpdater @Inject constructor(
     private suspend fun publishSnapshots() {
         val deps = NudgeWidgetEntryPoint.from(context)
         val store = deps.widgetSnapshotStore()
-        runCatching { store.publishToday(WidgetReads.today(deps)) }
+        runCatching { store.publishToday(WidgetReads.today(deps) { it.resolve(context) }) }
             .onFailure { Log.w(TAG, "today read failed", it) }
-        runCatching { store.publishTopBlocked(WidgetReads.topBlocked(deps, TopBlockedWidget.MAX_ROWS)) }
+        runCatching { store.publishTopBlocked(WidgetReads.topBlocked(deps, TopBlockedWidget.MAX_ROWS) { it.resolve(context) }) }
             .onFailure { Log.w(TAG, "top-blocked read failed", it) }
         runCatching { store.publishProtection(WidgetReads.protection(deps)) }
             .onFailure { Log.w(TAG, "protection read failed", it) }

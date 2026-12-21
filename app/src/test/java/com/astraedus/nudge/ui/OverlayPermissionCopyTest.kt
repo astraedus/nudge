@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.SourceScan
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -61,22 +62,33 @@ class OverlayPermissionCopyTest {
      * a generous fixed window). This is what keeps an unrelated edit elsewhere in either screen
      * from accidentally starving or satisfying this test.
      */
-    private fun overlaySnippet(source: String, titleLiteral: String): String {
-        val titleIndex = source.indexOf(titleLiteral)
-        assertTrue("expected to find the overlay permission row titled $titleLiteral", titleIndex >= 0)
-        val searchFrom = titleIndex + titleLiteral.length
+    private fun overlaySnippet(source: String, title: String): String {
+        // The title is either still a literal in the screen, or a resource whose English is the title
+        // (the i18n extraction moved the words into res/values). Either way anchor on it.
+        val literalIndex = source.indexOf("\"$title\"")
+        val keys = EnglishStrings.strings.filterValues { it == title }.keys
+        val keyIndex = keys.map { source.indexOf("R.string.$it") }.filter { it >= 0 }.minOrNull() ?: -1
+        val titleIndex = if (literalIndex >= 0) literalIndex else keyIndex
+        assertTrue("expected to find the overlay permission row titled $title", titleIndex >= 0)
+        val searchFrom = titleIndex + title.length
         val nextCallIndex = Regex("""PermissionCard\(|PermissionItem\(""")
             .find(source, searchFrom)?.range?.first
             ?: (searchFrom + 800).coerceAtMost(source.length)
-        return source.substring(titleIndex, nextCallIndex)
+        val snippet = source.substring(titleIndex, nextCallIndex)
+        // The copy the user reads: the snippet's own literals plus the English of every string
+        // resource it references, so the assertions below hold before and after extraction.
+        val referenced = Regex("""R\.string\.(\w+)""").findAll(snippet)
+            .mapNotNull { EnglishStrings.strings[it.groupValues[1]] }
+            .joinToString("\n")
+        return snippet + "\n" + referenced
     }
 
     private val onboardingOverlaySnippet by lazy {
-        overlaySnippet(onboardingSource, "\"Display Over Other Apps\"")
+        overlaySnippet(onboardingSource, "Display Over Other Apps")
     }
 
     private val settingsOverlaySnippet by lazy {
-        overlaySnippet(settingsSource, "\"Overlay Permission\"")
+        overlaySnippet(settingsSource, "Overlay Permission")
     }
 
     @Test

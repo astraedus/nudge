@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.components.rule
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -24,21 +25,26 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.BlockMode
 
-private val DAY_LABELS = listOf(
-    1 to "M" to "Monday",
-    2 to "T" to "Tuesday",
-    3 to "W" to "Wednesday",
-    4 to "T" to "Thursday",
-    5 to "F" to "Friday",
-    6 to "S" to "Saturday",
-    7 to "S" to "Sunday"
+/** One weekday chip: the ISO day number, the one-letter chip text and the full name (both resources). */
+private data class DayChip(val day: Int, @StringRes val chipRes: Int, @StringRes val nameRes: Int)
+
+private val DAY_CHIPS = listOf(
+    DayChip(1, R.string.component_day_monday_chip, R.string.component_day_monday),
+    DayChip(2, R.string.component_day_tuesday_chip, R.string.component_day_tuesday),
+    DayChip(3, R.string.component_day_wednesday_chip, R.string.component_day_wednesday),
+    DayChip(4, R.string.component_day_thursday_chip, R.string.component_day_thursday),
+    DayChip(5, R.string.component_day_friday_chip, R.string.component_day_friday),
+    DayChip(6, R.string.component_day_saturday_chip, R.string.component_day_saturday),
+    DayChip(7, R.string.component_day_sunday_chip, R.string.component_day_sunday)
 )
 
 /**
@@ -60,12 +66,12 @@ fun DayOfWeekChips(
             .selectableGroup(),
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        DAY_LABELS.forEach { (pair, fullName) ->
-            val (day, label) = pair
+        DAY_CHIPS.forEach { chip ->
+            val day = chip.day
             val selected = day in days
             CompactDayChip(
-                label = label,
-                fullName = fullName,
+                label = stringResource(chip.chipRes),
+                fullName = stringResource(chip.nameRes),
                 selected = selected,
                 onClick = { onDaysChange(if (selected) days - day else days + day) },
                 modifier = Modifier.weight(1f)
@@ -207,8 +213,8 @@ fun DaysAndTimesFields(
 
         DayOfWeekChips(days = days, onDaysChange = onDaysChange)
 
-        TimeRow("Start time", startHour, startMinute, onStartTimeChange)
-        TimeRow("End time", endHour, endMinute, onEndTimeChange)
+        TimeRow(stringResource(R.string.component_schedule_start_time), startHour, startMinute, onStartTimeChange)
+        TimeRow(stringResource(R.string.component_schedule_end_time), endHour, endMinute, onEndTimeChange)
     }
 }
 
@@ -228,7 +234,7 @@ private fun ActiveDaysRow(onRemove: () -> Unit) {
             IconButton(onClick = onRemove, modifier = Modifier.size(48.dp)) {
                 Icon(
                     Icons.Default.Close,
-                    contentDescription = "Remove this time",
+                    contentDescription = stringResource(R.string.component_schedule_remove_this_time),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -250,7 +256,7 @@ private fun ActiveDaysRow(onRemove: () -> Unit) {
 @Composable
 private fun ActiveDaysLabel() {
     Text(
-        "Active days",
+        stringResource(R.string.component_schedule_active_days),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

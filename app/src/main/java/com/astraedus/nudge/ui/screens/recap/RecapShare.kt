@@ -14,6 +14,11 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.widget.Toast
 import androidx.core.content.FileProvider
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.resolve
 import java.io.File
 import java.io.IOException
 import kotlin.random.Random
@@ -38,15 +43,18 @@ object RecapShare {
     fun fileName(year: Int): String = "nudge-recap-$year.png"
 
     /** The lines on the card, top to bottom. Separate from the drawing so the words are testable. */
-    internal fun lines(summary: RecapSummary, topAppLabel: String?, is24Hour: Boolean): List<Pair<String, String>> =
+    internal fun lines(summary: RecapSummary, topAppLabel: String?, is24Hour: Boolean): List<Pair<UiText, UiText>> =
         buildList {
-            add(RecapPages.count(summary.attempts) to "times Nudge stepped in")
-            add("${RecapPages.percent(summary.rate)}%" to "of the time I walked away")
-            topAppLabel?.let { add(it to "is what I reached for most") }
-            summary.weakHour?.let { add(RecapPages.hourLabel(it.hour, is24Hour) to "is my weak hour") }
+            add(raw(RecapPages.count(summary.attempts)) to text(R.string.recap_share_caption_times))
+            add(raw("${RecapPages.percent(summary.rate)}%") to text(R.string.recap_share_caption_walked_away))
+            topAppLabel?.let { add(raw(it) to text(R.string.recap_share_caption_top_app)) }
+            summary.weakHour?.let {
+                add(RecapPages.hourLabel(it.hour, is24Hour) to text(R.string.recap_share_caption_weak_hour))
+            }
         }
 
-    fun render(summary: RecapSummary, topAppLabel: String?, is24Hour: Boolean): Bitmap {
+    fun render(context: Context, summary: RecapSummary, topAppLabel: String?, is24Hour: Boolean): Bitmap {
+        val resources = context.resources
         val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val w = WIDTH.toFloat()
@@ -86,22 +94,26 @@ object RecapShare {
         paint.color = MINT
         paint.textSize = 34f
         paint.letterSpacing = 0.16f
-        canvas.drawText("MY ${summary.year} WITH NUDGE", left, 230f, paint)
+        canvas.drawText(context.getString(R.string.recap_share_heading, summary.year).uppercase(), left, 230f, paint)
         paint.letterSpacing = 0f
 
         paint.color = GOLD
-        paint.textSize = fitTextSize(paint, summary.persona.title, maxWidth = w - 2 * left, start = 124f)
-        canvas.drawText(summary.persona.title, left, 380f, paint)
+        val personaTitle = context.getString(summary.persona.titleRes)
+        val personaLine = context.getString(summary.persona.lineRes)
+        paint.textSize = fitTextSize(paint, personaTitle, maxWidth = w - 2 * left, start = 124f)
+        canvas.drawText(personaTitle, left, 380f, paint)
 
         paint.typeface = regular
         paint.color = CREAM
         paint.alpha = 215
-        paint.textSize = fitTextSize(paint, summary.persona.line, maxWidth = w - 2 * left, start = 40f)
-        canvas.drawText(summary.persona.line, left, 450f, paint)
+        paint.textSize = fitTextSize(paint, personaLine, maxWidth = w - 2 * left, start = 40f)
+        canvas.drawText(personaLine, left, 450f, paint)
         paint.alpha = 255
 
         var y = 610f
-        for ((figure, label) in lines(summary, topAppLabel, is24Hour)) {
+        for ((figureText, labelText) in lines(summary, topAppLabel, is24Hour)) {
+            val figure = figureText.resolve(resources)
+            val label = labelText.resolve(resources)
             paint.typeface = bold
             paint.color = CREAM
             paint.textSize = fitTextSize(paint, figure, maxWidth = w - 2 * left, start = 80f)
@@ -117,12 +129,12 @@ object RecapShare {
         paint.typeface = bold
         paint.color = MINT
         paint.textSize = 38f
-        canvas.drawText("Nudge", left, h - 128f, paint)
+        canvas.drawText(context.getString(R.string.app_name_short), left, h - 128f, paint)
         paint.typeface = regular
         paint.color = CREAM
         paint.alpha = 180
         paint.textSize = 30f
-        canvas.drawText("Free, open-source app blocker for Android", left, h - 84f, paint)
+        canvas.drawText(context.getString(R.string.recap_share_tagline), left, h - 84f, paint)
         return bitmap
     }
 
@@ -141,7 +153,7 @@ object RecapShare {
         try {
             val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
             val file = File(dir, fileName(summary.year))
-            val bitmap = render(summary, topAppLabel, is24Hour)
+            val bitmap = render(context, summary, topAppLabel, is24Hour)
             val written = file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
             if (!written) throw IOException("PNG encoder refused the bitmap")
@@ -155,13 +167,13 @@ object RecapShare {
                 clipData = ClipData.newUri(context.contentResolver, file.name, uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            val chooser = Intent.createChooser(send, "Share my recap")
+            val chooser = Intent.createChooser(send, context.getString(R.string.recap_share_chooser_title))
             if (context !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(chooser)
         } catch (e: IOException) {
-            Toast.makeText(context, "Couldn't save the recap picture to share", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.recap_share_error_save), Toast.LENGTH_SHORT).show()
         } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, "No app available to share with", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.recap_share_error_no_app), Toast.LENGTH_SHORT).show()
         }
     }
 

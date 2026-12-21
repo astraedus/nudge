@@ -1,0 +1,1548 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="accessibility_service_description">Nudge отслеживает, какое приложение открыто на экране, чтобы применять твои правила блокировки. Данные не покидают устройство.</string>
+    <string name="notification_channel_name">Мониторинг Nudge</string>
+    <string name="notification_channel_description">Показывается, когда Nudge отслеживает приложения</string>
+    <string name="bounce_checkin_channel_name">Прыжки между приложениями</string>
+    <string name="bounce_checkin_channel_description">Сообщение, если после блокировки ты прыгаешь между приложениями или заблокированными сайтами</string>
+    <string name="use_reminder_channel_name">Напоминания об использовании</string>
+    <string name="use_reminder_channel_description">Предупреждение после заданного времени в приложении, если правило это предусматривает</string>
+    <string name="protection_alert_channel_name">Оповещения о защите</string>
+    <string name="protection_alert_channel_description">Сообщает, если блокировка перестала работать</string>
+    <string name="protection_alert_accessibility_title">Nudge перестал блокировать</string>
+    <string name="protection_alert_accessibility_body">Разрешение специальных возможностей для Nudge выключено, поэтому приложения не блокируются. Нажми, чтобы снова включить его.</string>
+    <string name="protection_alert_crashed_title">Nudge перестал блокировать</string>
+    <string name="protection_alert_crashed_body">Телефон остановил Nudge. В настройках он всё ещё показан включённым, поэтому блокировка сама не возобновится. Выключи и снова включи Nudge в настройках специальных возможностей или перезагрузи телефон. Нажми, чтобы увидеть шаги.</string>
+    <string name="protection_alert_service_title">Телефон постоянно останавливает Nudge</string>
+    <string name="protection_alert_service_body">Nudge закрывается в фоне, поэтому блокировка может работать ненадёжно. Нажми, чтобы проверить состояние.</string>
+    <string name="protection_alert_blocked_title">Nudge не может перезапуститься</string>
+    <string name="protection_alert_blocked_body">Телефон не даёт Nudge перезапуститься, поэтому блокировка может работать ненадёжно. Если открыть Nudge, он снова запустится. Разрешение «Поверх других приложений» помогает ему перезапускаться самостоятельно. Нажми, чтобы увидеть шаги.</string>
+    <string name="widget_today_label">Nudge: сегодня</string>
+    <string name="widget_today_description">Экранное время, блокировки и отказы за сегодня с одного взгляда.</string>
+    <string name="widget_top_blocked_label">Nudge: чаще всего</string>
+    <string name="widget_top_blocked_description">Какие приложения блокировались чаще всего за последние 7 дней.</string>
+    <string name="widget_protection_label">Nudge: защита</string>
+    <string name="widget_protection_description">Показывает, включена ли блокировка, и включает или выключает её.</string>
+    <string name="widget_today_title">Сегодня</string>
+    <string name="widget_today_screen_time">Экранное время</string>
+    <string name="widget_today_blocked">Заблокировано</string>
+    <string name="widget_today_walked_away">Отказы</string>
+    <string name="widget_today_no_usage_access">Нет доступа к истории</string>
+    <string name="widget_today_compact_counts">Блокировки: %1$d, отказы: %2$d</string>
+    <string name="widget_top_blocked_rank">%1$d</string>
+    <string name="widget_top_blocked_open">Открыть «Соблазны»</string>
+    <string name="widget_top_blocked_title">Чаще всего блокируются</string>
+    <string name="widget_top_blocked_range">Последние 7 дней</string>
+    <string name="widget_top_blocked_empty">За последние 7 дней ничего не блокировалось.</string>
+    <string name="widget_protection_on">Блокировка вкл.</string>
+    <string name="widget_protection_off">Блокировка выкл.</string>
+    <string name="widget_protection_degraded">Не блокирует</string>
+    <string name="widget_protection_locked">Выключить в приложении</string>
+    <string name="widget_open_app">Открыть Nudge</string>
+    <string name="widget_pin_row_title">Добавить виджет: %1$s</string>
+    <string name="widget_pin_row_subtitle">Только в отладочных сборках. Просит лаунчер закрепить этот виджет.</string>
+    <string name="home_top_blocked_empty">За последние 7 дней ничего не блокировалось. Когда добавишь правила, блокировки появятся здесь.</string>
+    <string name="home_top_blocked_row_open">Подробнее: %1$s</string>
+
+    <!-- ===================== Shared words =====================
+         Used on many screens. Buttons must stay short: they sit in dialogs and narrow rows. -->
+    <string name="common_cancel">Отмена</string>
+    <string name="common_back">Назад</string>
+    <string name="common_save">Сохранить</string>
+    <string name="common_done">Готово</string>
+    <string name="common_delete">Удалить</string>
+    <string name="common_remove">Убрать</string>
+    <string name="common_ok">ОК</string>
+    <string name="common_got_it">Понятно</string>
+    <string name="common_not_now">Не сейчас</string>
+    <string name="common_open_settings">Открыть настройки</string>
+    <string name="common_next">Далее</string>
+    <string name="common_close">Закрыть</string>
+    <string name="common_add">Добавить</string>
+    <string name="common_skip">Пропустить</string>
+    <string name="common_undo">Отменить</string>
+    <string name="common_custom">Своё</string>
+    <string name="common_today">Сегодня</string>
+    <string name="common_yesterday">Вчера</string>
+    <string name="common_list_pair">%1$s, %2$s</string>
+    <string name="feature_reels_name">Instagram Reels</string>
+    <string name="feature_reels_short">Reels</string>
+    <string name="feature_shorts_name">YouTube Shorts</string>
+    <string name="feature_shorts_short">Shorts</string>
+    <string name="feature_explore_name">«Интересное» в Instagram</string>
+    <string name="feature_explore_short">Интересное</string>
+    <string name="feature_tiktok_feed_name">Лента TikTok</string>
+    <string name="feature_tiktok_feed_short">Лента</string>
+    <string name="block_mode_off">Выкл.</string>
+    <string name="block_mode_hard_block">Жёсткая блокировка</string>
+    <string name="block_mode_hard_block_short">Жёсткая</string>
+    <string name="block_mode_delay">Задержка</string>
+    <string name="block_mode_hold">Удержание</string>
+    <string name="block_mode_breathing">Дыхание</string>
+    <string name="block_mode_mirror">Зеркало</string>
+    <string name="block_mode_desc_off">Не блокируется.</string>
+    <string name="block_mode_desc_hard_block_one">Полностью блокирует приложение. Можно только вернуться на главный экран.</string>
+    <string name="block_mode_desc_hard_block_many">Полностью блокирует эти приложения. Можно только вернуться на главный экран.</string>
+    <string name="block_mode_desc_delay">Перед входом показывает обратный отсчёт. Даёт время передумать.</string>
+    <string name="block_mode_desc_hold">Держи кнопку всё время ожидания. Отпустишь, и отсчёт начнётся заново.</string>
+    <string name="block_mode_desc_breathing">Перед открытием проводит через дыхательное упражнение. Успокаивает импульс.</string>
+    <string name="block_mode_desc_mirror_one">Во время ожидания показывает фронтальную камеру, потом приложение открывается.</string>
+    <string name="block_mode_desc_mirror_many">Во время ожидания показывает фронтальную камеру, потом приложения открываются.</string>
+    <string name="duration_compact_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="duration_compact_hours">%1$d ч</string>
+    <string name="duration_compact_minutes_seconds">%1$d мин %2$d с</string>
+    <string name="duration_compact_minutes">%1$d мин</string>
+    <string name="duration_compact_seconds">%1$d с</string>
+    <string name="duration_min">%1$d мин</string>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунды</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунды</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d минута</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d час</item>
+        <item quantity="few">%1$d часа</item>
+        <item quantity="many">%1$d часов</item>
+        <item quantity="other">%1$d часа</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%1$d день</item>
+        <item quantity="few">%1$d дня</item>
+        <item quantity="many">%1$d дней</item>
+        <item quantity="other">%1$d дня</item>
+    </plurals>
+
+    <!-- ===================== Background service, notifications, backup, feedback, lock ===================== -->
+
+    <!-- ===================== Status notification (ongoing) =====================
+         The permanent notification of Nudge's monitor service. It must only ever say Nudge is
+         active when it really is; a degraded state tells the user what to tap. -->
+    <string name="health_notif_off_title">Nudge выключен</string>
+    <string name="health_notif_off_body">Блокировка выключена</string>
+    <string name="health_notif_not_blocking_title">Nudge не блокирует</string>
+    <string name="health_notif_permission_missing_body">Доступ к специальным возможностям выключен. Нажми, чтобы включить.</string>
+    <string name="health_notif_stopped_body">Телефон остановил Nudge. Нажми, чтобы выключить и снова включить специальные возможности.</string>
+    <string name="health_notif_active_title">Nudge работает</string>
+    <string name="health_notif_active_body">Блокировка включена</string>
+
+    <!-- ===================== Usage reminder notification =====================
+         Sent after the user has been in an app for the number of minutes they chose. Friendly,
+         never scolding. -->
+    <string name="reminder_title">Ты уже %2$s в %1$s</string>
+    <string name="reminder_body">Просто напоминание. Это всё ещё то, ради чего ты здесь?</string>
+    <string name="reminder_duration_hours">%1$d ч</string>
+    <string name="reminder_duration_hours_minutes">%1$d ч %2$d мин</string>
+
+    <!-- ===================== Bounce check-in notification =====================
+         Sent when the user hops quickly between several blocked apps or sites. The casual,
+         friend-like tone is deliberate. -->
+    <string name="bounce_title">Бро. Ну ты чего.</string>
+    <string name="bounce_body">Уже %1$s подряд (%2$s). Может, сделаешь перерыв?</string>
+    <plurals name="bounce_count_apps">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="few">%1$d приложения</item>
+        <item quantity="many">%1$d приложений</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
+    <plurals name="bounce_count_sites">
+        <item quantity="one">%1$d сайт</item>
+        <item quantity="few">%1$d сайта</item>
+        <item quantity="many">%1$d сайтов</item>
+        <item quantity="other">%1$d сайта</item>
+    </plurals>
+
+    <!-- ===================== Block screen: rule name =====================
+         The block screen's footer reads "Rule: <name>". These build that name from the rule's
+         target, mode and options. Mode names reuse the block_mode_* labels. -->
+    <string name="engine_rule_name_daily_limit">Дневной лимит</string>
+    <string name="engine_rule_name_no_block">Без блокировки</string>
+    <string name="engine_rule_name_group_fallback">Группа</string>
+    <string name="engine_rule_name_all_apps">Все приложения</string>
+    <string name="engine_rule_name_with_feature">%1$s - %2$s</string>
+    <string name="engine_rule_name_scheduled">%1$s (по расписанию)</string>
+    <string name="engine_rule_name_with_limit">%1$s (%2$d мин/день)</string>
+    <string name="engine_rule_name_scheduled_with_limit">%1$s (по расписанию, %2$d мин/день)</string>
+    <string name="engine_rule_name_limit_reached">%1$s (лимит исчерпан)</string>
+    <string name="engine_rule_name_web">Сайты - %1$s</string>
+    <string name="engine_rule_name_restricted_content">Нежелательный контент</string>
+    <string name="engine_rule_name_nuke">Ядерный режим</string>
+    <string name="service_autokick_cooldown_rule">Пауза после автовыхода</string>
+    <string name="service_autokick_cooldown_rule_site">Пауза после автовыхода: %1$s</string>
+
+    <!-- ===================== Interaction counter overlay =====================
+         A small floating bubble over an app: a big number (how many taps or scrolls this session),
+         a one-word caption under it, and today's total under that. Lowercase on purpose. -->
+    <string name="service_counter_label_taps">касания</string>
+    <string name="service_counter_label_scrolls">прокрутки</string>
+    <string name="service_counter_label_reels">reels</string>
+    <string name="service_counter_label_shorts">shorts</string>
+    <string name="service_counter_label_videos">видео</string>
+    <string name="service_counter_today">сегодня: %1$d</string>
+
+    <!-- ===================== Time-remaining overlay =====================
+         A small pill in the top corner of an app with a daily limit. -->
+    <string name="service_time_remaining_left">Осталось %1$s</string>
+
+    <!-- ===================== Covers drawn over other apps ===================== -->
+    <string name="cover_blocked_by_nudge">Заблокировано Nudge</string>
+    <string name="cover_floating_window_body">Это приложение сейчас заблокировано, включая плавающее окно.</string>
+    <string name="cover_floating_window_close">Закрыть окно</string>
+    <string name="cover_tab_blocked_by_nudge">%1$s: заблокировано Nudge</string>
+    <string name="qr_scan_hint">Держи код внутри рамки. Он отсканируется сам.</string>
+    <string name="qr_flashlight_turn_off">Выключить фонарик</string>
+    <string name="qr_flashlight_turn_on">Включить фонарик</string>
+    <string name="qr_permission_blocked_title">Доступ к камере выключен</string>
+    <string name="qr_permission_rationale_title">Nudge нужна камера для сканирования</string>
+    <string name="qr_permission_blocked_body">Android больше не спросит. Разреши Nudge доступ к камере в настройках и вернись сюда.</string>
+    <string name="qr_permission_rationale_body">Камера нужна только чтобы прочитать код. Ничего не снимается, не сохраняется и никуда не отправляется.</string>
+    <string name="qr_allow_camera">Разрешить камеру</string>
+    <string name="qr_share_save_failed">Не удалось сохранить QR-код, чтобы поделиться</string>
+    <string name="qr_share_no_app">Нет приложения, чтобы поделиться</string>
+    <string name="qr_camera_unavailable">Не удалось открыть камеру</string>
+    <string name="qr_open_settings_fallback">Открой Настройки > Приложения > Nudge > Разрешения</string>
+    <string name="lock_nuke_title">Ядерный режим включён</string>
+    <string name="lock_strict_title">Строгий режим: заблокировано</string>
+    <string name="lock_nuke_prompt">Ядерный режим включён, а через этот экран его можно обойти. Введи код, чтобы изменить системные настройки Nudge, или вернись назад.</string>
+    <string name="lock_strict_prompt">Этот экран защищён строгим режимом. Разблокируй его, чтобы изменить системные настройки Nudge, или вернись назад.</string>
+    <string name="feedback_title">Отправить отзыв</string>
+    <string name="feedback_message_label">Что работает, а что нет?</string>
+    <string name="feedback_send_email">Отправить по почте</string>
+    <string name="feedback_post_github">Написать на GitHub</string>
+    <string name="feedback_no_email_app">Почтовое приложение не найдено</string>
+    <string name="feedback_no_browser">Браузер не найден</string>
+
+    <!-- ===== Backup: save and share (Settings > Save backup / Share backup) ===== -->
+    <string name="backup_save_title">Сохранить резервную копию</string>
+    <string name="backup_save_success">Резервная копия сохранена. В ней твои правила, история и настройки приложения.</string>
+    <string name="backup_save_failure">Не удалось записать копию сюда. Попробуй ещё раз или выбери другую папку.</string>
+    <string name="backup_share_chooser_title">Поделиться резервной копией</string>
+
+    <!-- ===== Import backup: dialogs (title and buttons) ===== -->
+    <string name="import_dialog_title">Импорт резервной копии</string>
+    <string name="import_button_import">Импортировать</string>
+    <string name="import_complete_title">Импорт завершён</string>
+    <string name="import_failed_title">Ошибка импорта</string>
+    <string name="import_strict_mode_prompt">Импортировать копию, которая ослабляет защиту</string>
+
+    <!-- ===== Import backup: confirmation dialog body, shown before anything is written ===== -->
+    <plurals name="import_count_rules">
+        <item quantity="one">%1$d правило</item>
+        <item quantity="few">%1$d правила</item>
+        <item quantity="many">%1$d правил</item>
+        <item quantity="other">%1$d правила</item>
+    </plurals>
+    <plurals name="import_count_groups">
+        <item quantity="one">%1$d группу</item>
+        <item quantity="few">%1$d группы</item>
+        <item quantity="many">%1$d групп</item>
+        <item quantity="other">%1$d группы</item>
+    </plurals>
+    <plurals name="import_count_history_events">
+        <item quantity="one">%1$d событие истории</item>
+        <item quantity="few">%1$d события истории</item>
+        <item quantity="many">%1$d событий истории</item>
+        <item quantity="other">%1$d события истории</item>
+    </plurals>
+    <plurals name="import_count_new">
+        <item quantity="one">%1$d новое</item>
+        <item quantity="few">%1$d новых</item>
+        <item quantity="many">%1$d новых</item>
+        <item quantity="other">%1$d новых</item>
+    </plurals>
+    <string name="import_preview_question_rules">Импортировать %1$s?</string>
+    <string name="import_preview_question_rules_groups">Импортировать %1$s и %2$s?</string>
+    <string name="import_preview_duplicates_skipped">Повторяющиеся правила будут пропущены.</string>
+    <string name="import_preview_history">Содержит %1$s (%2$s).</string>
+    <string name="import_preview_settings_restored">Также восстанавливает настройки приложения и заменяет текущие на этом устройстве.</string>
+    <plurals name="import_preview_entries_unreadable">
+        <item quantity="one">%1$d запись не удалось прочитать, она будет пропущена:</item>
+        <item quantity="few">%1$d записи не удалось прочитать, они будут пропущены:</item>
+        <item quantity="many">%1$d записей не удалось прочитать, они будут пропущены:</item>
+        <item quantity="other">%1$d записи не удалось прочитать, они будут пропущены:</item>
+    </plurals>
+    <plurals name="import_preview_history_unreadable">
+        <item quantity="one">%1$d событие истории не удалось прочитать, оно будет пропущено:</item>
+        <item quantity="few">%1$d события истории не удалось прочитать, они будут пропущены:</item>
+        <item quantity="many">%1$d событий истории не удалось прочитать, они будут пропущены:</item>
+        <item quantity="other">%1$d события истории не удалось прочитать, они будут пропущены:</item>
+    </plurals>
+    <plurals name="import_preview_settings_unreadable">
+        <item quantity="one">%1$d настройку не удалось прочитать, она будет пропущена:</item>
+        <item quantity="few">%1$d настройки не удалось прочитать, они будут пропущены:</item>
+        <item quantity="many">%1$d настроек не удалось прочитать, они будут пропущены:</item>
+        <item quantity="other">%1$d настройки не удалось прочитать, они будут пропущены:</item>
+    </plurals>
+
+    <!-- ===== Import backup: result dialog body (one line each) ===== -->
+    <plurals name="import_outcome_imported_rules">
+        <item quantity="one">Импортировано: %1$d правило</item>
+        <item quantity="few">Импортировано: %1$d правила</item>
+        <item quantity="many">Импортировано: %1$d правил</item>
+        <item quantity="other">Импортировано: %1$d правила</item>
+    </plurals>
+    <string name="import_outcome_groups_created">Создано групп: %1$d</string>
+    <string name="import_outcome_duplicates_skipped">Пропущено (дубликаты): %1$d</string>
+    <string name="import_outcome_history_restored">Восстановлено событий истории: %1$d</string>
+    <string name="import_outcome_history_present">Уже было в истории: %1$d</string>
+    <string name="import_outcome_history_unreadable">Не удалось прочитать из истории: %1$d</string>
+    <string name="import_outcome_settings_restored">Настройки приложения восстановлены</string>
+    <string name="import_outcome_settings_unreadable">Нечитаемые настройки: %1$d</string>
+    <string name="import_outcome_unreadable_skipped">Пропущено (не удалось прочитать): %1$d</string>
+
+    <!-- ===== Import backup: why a file could not be imported (the Import Failed dialog) ===== -->
+    <string name="import_error_unreadable_file">Не удалось прочитать этот файл.</string>
+    <string name="import_error_missing_version">Поле версии отсутствует или неверно</string>
+    <string name="import_error_newer_version">Версия экспорта %1$d новее поддерживаемой (%2$d). Обнови приложение.</string>
+    <string name="import_error_invalid_json">Неверный формат JSON: %1$s</string>
+    <string name="import_error_invalid_data">Неверные данные: %1$s</string>
+    <plurals name="import_error_all_invalid">
+        <item quantity="one">Не найдено ни одного корректного правила или группы. %1$d запись некорректна:</item>
+        <item quantity="few">Не найдено ни одного корректного правила или группы. Все %1$d записи некорректны:</item>
+        <item quantity="many">Не найдено ни одного корректного правила или группы. Все %1$d записей некорректны:</item>
+        <item quantity="other">Не найдено ни одного корректного правила или группы. Все %1$d записи некорректны:</item>
+    </plurals>
+
+    <!-- ===== Import backup: per-entry reasons (why one entry of the file was left out) ===== -->
+    <string name="import_reason_list_item">• %1$s</string>
+    <plurals name="import_reasons_more">
+        <item quantity="one">...и ещё %1$d</item>
+        <item quantity="few">...и ещё %1$d</item>
+        <item quantity="many">...и ещё %1$d</item>
+        <item quantity="other">...и ещё %1$d</item>
+    </plurals>
+    <string name="import_reason_rule">Правило %1$d: %2$s</string>
+    <string name="import_reason_extended_rule">Расширенное правило %1$d: %2$s</string>
+    <string name="import_reason_group">Группа %1$d: %2$s</string>
+    <string name="import_reason_history_event">Событие истории %1$d: %2$s</string>
+    <string name="import_reason_setting">Настройка «%1$s»: %2$s</string>
+    <string name="import_reason_rule_group_missing">Правило для группы «%1$s»: группы с таким названием нет</string>
+    <string name="import_reason_unreadable">не удалось прочитать</string>
+    <string name="import_reason_unknown_mode">Неизвестный режим блокировки: %1$s</string>
+    <string name="import_reason_setting_unknown_mode">неизвестный режим блокировки: %1$s</string>
+    <string name="import_reason_no_target">Не указаны ни приложение, ни группа</string>
+    <string name="import_reason_two_targets">Указаны и приложение, и группа</string>
+    <string name="import_reason_all_apps_with_target">Указаны приложение или группа вместе со всеми приложениями</string>
+    <string name="import_reason_needs_newer_nudge">Нужна более новая версия Nudge</string>
+    <string name="import_reason_blank_package">Пустое имя пакета</string>
+    <string name="import_reason_bad_timestamp">Метка времени не является положительным числом миллисекунд Unix-времени</string>
+    <string name="import_reason_blank_group_name">Пустое название группы</string>
+    <string name="import_reason_key_missing_or_not_text">«%1$s» отсутствует или не является текстом</string>
+    <string name="import_reason_key_missing_or_not_number">«%1$s» отсутствует или не является числом</string>
+    <string name="import_reason_key_not_true_or_false">«%1$s» не равно true или false</string>
+    <string name="import_reason_key_not_text">«%1$s» не является текстом</string>
+    <string name="import_reason_key_not_number">«%1$s» не является числом</string>
+    <string name="import_reason_key_not_whole_minutes">«%1$s» не является целым числом минут</string>
+    <string name="import_reason_key_not_positive_minutes">«%1$s» должно быть положительным числом минут</string>
+    <string name="import_reason_key_not_array">«%1$s» должно быть массивом</string>
+    <string name="import_reason_key_not_object">«%1$s» должно быть объектом</string>
+    <string name="import_reason_value_not_true_or_false">не равно true или false</string>
+    <string name="import_reason_value_not_text">не является текстом</string>
+    <string name="import_reason_value_not_number">не является числом</string>
+    <string name="import_reason_value_not_list">не является списком</string>
+    <string name="import_reason_value_not_whole_minutes">не является целым числом минут</string>
+    <string name="import_reason_challenge_length_out_of_range">длина кода %1$d вне диапазона 1..%2$d</string>
+    <string name="import_reason_phone_nudge_threshold_out_of_range">порог паузы для телефона %1$d вне диапазона %2$d..%3$d</string>
+    <string name="import_reason_phone_nudge_pause_out_of_range">длительность паузы для телефона %1$d вне диапазона %2$d..%3$d</string>
+    <string name="import_reason_day_start_out_of_range">начало дня %1$d вне диапазона 0..%2$d</string>
+    <string name="import_reason_list_entry_not_text">запись %1$d не является текстом</string>
+    <string name="import_reason_list_entry_not_word_or_site">запись %1$d не является словом или сайтом</string>
+    <plurals name="import_reason_list_truncated">
+        <item quantity="one">сохранена только первая %1$d запись</item>
+        <item quantity="few">сохранены только первые %1$d записи</item>
+        <item quantity="many">сохранены только первые %1$d записей</item>
+        <item quantity="other">сохранены только первые %1$d записи</item>
+    </plurals>
+
+    <!-- ===================== Rule editor, groups, all apps, app list ===================== -->
+
+    <!-- ===== Rule summary lines (RuleSummary: one line describing a rule, shown on lists) ===== -->
+    <string name="rule_day_short_mon">Пн</string>
+    <string name="rule_day_short_tue">Вт</string>
+    <string name="rule_day_short_wed">Ср</string>
+    <string name="rule_day_short_thu">Чт</string>
+    <string name="rule_day_short_fri">Пт</string>
+    <string name="rule_day_short_sat">Сб</string>
+    <string name="rule_day_short_sun">Вс</string>
+    <string name="rule_summary_day_range">%1$s–%2$s</string>
+    <string name="rule_summary_time_range">%1$s–%2$s</string>
+    <string name="rule_summary_days_times">%1$s %2$s</string>
+    <string name="rule_summary_every_day">Каждый день %1$s</string>
+    <string name="rule_summary_with_schedule">%1$s %2$s</string>
+    <string name="rule_summary_feature_mode">%1$s: %2$s</string>
+    <string name="rule_summary_features_pair">%1$s/%2$s</string>
+    <string name="rule_summary_window_groups_pair">%1$s; %2$s</string>
+    <string name="rule_summary_daily_limit">Лимит %1$d мин</string>
+    <string name="rule_summary_configured">Настроено</string>
+    <string name="rule_summary_not_blocked">Не блокируется</string>
+    <string name="rule_summary_delay">Задержка %1$d с</string>
+    <string name="rule_summary_hold">Удержание %1$d с</string>
+    <string name="rule_summary_breathing">Дыхание %1$d с</string>
+    <string name="rule_summary_mirror">Зеркало %1$d с</string>
+    <string name="rule_summary_until">До %1$s</string>
+    <string name="rule_summary_duration_hours">%1$d ч</string>
+    <string name="rule_summary_duration_minutes">%1$d мин</string>
+    <string name="rule_summary_first_unlock">%1$s после первой разблокировки</string>
+    <string name="rule_summary_first_unlock_on">%1$s после первой разблокировки, %2$s</string>
+    <string name="rule_summary_in_groups">В группах: %1$s</string>
+    <plurals name="rule_summary_in_many_groups">
+        <item quantity="one">В %1$d группе</item>
+        <item quantity="few">В %1$d группах</item>
+        <item quantity="many">В %1$d группах</item>
+        <item quantity="other">В %1$d группах</item>
+    </plurals>
+    <plurals name="rule_summary_group_title">
+        <item quantity="one">%1$s · %2$d приложение</item>
+        <item quantity="few">%1$s · %2$d приложения</item>
+        <item quantity="many">%1$s · %2$d приложений</item>
+        <item quantity="other">%1$s · %2$d приложения</item>
+    </plurals>
+    <string name="rule_all_apps">Все приложения</string>
+    <string name="rule_all_apps_except">Все приложения, кроме %1$s</string>
+    <string name="rule_all_apps_except_more">Все приложения, кроме %1$s +%2$d</string>
+
+    <!-- ===== Manage Apps ===== -->
+    <string name="apps_screen_title">Управление приложениями</string>
+    <string name="apps_search_hint">Поиск приложений и групп</string>
+    <string name="apps_no_matches">Нет приложений или групп по запросу «%1$s»</string>
+    <string name="apps_heading_all_apps">Все приложения</string>
+    <string name="apps_heading_groups">Группы</string>
+    <string name="apps_heading_apps">Приложения</string>
+    <string name="apps_heading_other_apps">Другие приложения</string>
+    <string name="apps_heading_apps_with_rules">Приложения с правилами</string>
+    <string name="apps_block_several">Заблокировать несколько приложений</string>
+    <string name="apps_option_group_title">Группа приложений</string>
+    <string name="apps_option_group_subtitle">Выбери приложения, которые блокировать вместе</string>
+    <string name="apps_option_all_apps_title">Все приложения, кроме некоторых</string>
+    <string name="apps_option_all_apps_subtitle">Открытыми останутся только выбранные приложения</string>
+    <string name="apps_challenge_turn_off_app">Выключить блокировку для этого приложения</string>
+    <string name="apps_challenge_turn_off_group">Выключить блокировку для этой группы</string>
+    <string name="apps_challenge_turn_off_apps">Выключить блокировку для этих приложений</string>
+
+    <!-- ===== "All apps except a few" rule editor ===== -->
+    <string name="allapps_screen_title">Все приложения, кроме некоторых</string>
+    <string name="allapps_discard_title">Отменить изменения?</string>
+    <string name="allapps_discard">Не сохранять</string>
+    <string name="allapps_keep_editing">Продолжить</string>
+    <string name="allapps_delete_title">Удалить это правило?</string>
+    <string name="allapps_delete_body">Это правило больше не будет блокировать приложения.</string>
+    <string name="allapps_delete_rule">Удалить правило</string>
+    <string name="allapps_enabled">Включено</string>
+    <string name="allapps_except_these">Кроме этих</string>
+    <string name="allapps_add_apps_or_groups">Добавить приложения или группы</string>
+    <string name="allapps_remove_item">Убрать %1$s</string>
+    <string name="allapps_always_allowed_title">Всегда разрешены</string>
+    <string name="allapps_always_allowed_body">Эти приложения никогда не блокируются группой или правилом «Все приложения».</string>
+    <string name="allapps_confirm_block_them">Заблокировать</string>
+    <string name="allapps_confirm_body">Откроются только перечисленные тобой приложения и необходимые приложения.</string>
+    <plurals name="allapps_confirm_title">
+        <item quantity="one">Блокировать %1$d приложение постоянно?</item>
+        <item quantity="few">Блокировать %1$d приложения постоянно?</item>
+        <item quantity="many">Блокировать %1$d приложений постоянно?</item>
+        <item quantity="other">Блокировать %1$d приложения постоянно?</item>
+    </plurals>
+    <plurals name="allapps_blocks_apps">
+        <item quantity="one">Блокирует %1$d приложение</item>
+        <item quantity="few">Блокирует %1$d приложения</item>
+        <item quantity="many">Блокирует %1$d приложений</item>
+        <item quantity="other">Блокирует %1$d приложения</item>
+    </plurals>
+    <plurals name="allapps_would_block_apps">
+        <item quantity="one">Будет блокировать %1$d приложение</item>
+        <item quantity="few">Будет блокировать %1$d приложения</item>
+        <item quantity="many">Будет блокировать %1$d приложений</item>
+        <item quantity="other">Будет блокировать %1$d приложения</item>
+    </plurals>
+    <plurals name="allapps_still_blocked">
+        <item quantity="one">%1$d всё ещё блокируется другим правилом</item>
+        <item quantity="few">%1$d всё ещё блокируются другими правилами</item>
+        <item quantity="many">%1$d всё ещё блокируются другими правилами</item>
+        <item quantity="other">%1$d всё ещё блокируются другими правилами</item>
+    </plurals>
+    <string name="allapps_own_rule">собственное правило</string>
+    <string name="allapps_also_blocked_by_one">Ещё блокирует: %1$s</string>
+    <string name="allapps_also_blocked_by_two">Ещё блокируют: %1$s и %2$s</string>
+    <plurals name="allapps_also_blocked_by_rules">
+        <item quantity="one">Ещё блокирует %1$d правило</item>
+        <item quantity="few">Ещё блокируют %1$d правила</item>
+        <item quantity="many">Ещё блокируют %1$d правил</item>
+        <item quantity="other">Ещё блокируют %1$d правила</item>
+    </plurals>
+    <string name="allapps_always_allowed_essentials">Всегда разрешены: необходимые приложения</string>
+    <string name="allapps_always_allowed_one">Всегда разрешено: %1$s</string>
+    <string name="allapps_always_allowed_list">Всегда разрешены: %1$s и %2$s</string>
+    <plurals name="allapps_always_allowed_more">
+        <item quantity="one">Всегда разрешены: %1$s и ещё %2$d</item>
+        <item quantity="few">Всегда разрешены: %1$s и ещё %2$d</item>
+        <item quantity="many">Всегда разрешены: %1$s и ещё %2$d</item>
+        <item quantity="other">Всегда разрешены: %1$s и ещё %2$d</item>
+    </plurals>
+    <string name="allapps_challenge_day_start">Изменить начало дня</string>
+    <string name="allapps_challenge_save_weaker">Сохранить изменения, которые ослабляют блокировку</string>
+    <string name="allapps_challenge_delete_rule">Удалить это правило</string>
+
+    <!-- ===== App rule screen: "Also covered by" rows ===== -->
+    <string name="config_covering_row">%1$s · %2$s</string>
+
+    <!-- ===== App rule screen (per-app config) ===== -->
+    <string name="config_section_always_active">Всегда активно</string>
+    <string name="config_section_default_behavior">Поведение по умолчанию</string>
+    <string name="config_section_feature_rules">Правила для функций</string>
+    <string name="config_section_scheduled_override">Настройки по расписанию</string>
+    <string name="config_daily_limit_title">Дневной лимит времени</string>
+    <string name="config_daily_limit_custom_title">Свой дневной лимит</string>
+    <string name="config_daily_limit_info_intro">Задай, сколько времени в день можно здесь проводить.</string>
+    <string name="config_daily_limit_info_browser_sites">Учитывается только время на сайтах ниже. Когда лимит закончится, эти сайты будут заблокированы до конца дня. Остальной браузер останется доступен.</string>
+    <string name="config_daily_limit_info_browser_none">В браузере учитывается только время на сайтах, которые ты добавишь ниже. Пока их нет, считать нечего.</string>
+    <string name="config_daily_limit_info_features">Если «Блокировать всё приложение» выключено, учитывается только время на функциях, включённых ниже. Когда лимит закончится, эти функции будут заблокированы до конца дня. Остальное приложение останется доступно.</string>
+    <string name="config_daily_limit_info_whole_app">Учитывается всё твоё время в приложении. Когда лимит закончится, приложение будет заблокировано до конца дня.</string>
+    <string name="config_daily_limit_info_right_away">Это происходит сразу, даже посреди использования.</string>
+    <string name="config_daily_limit_info_websites_too">Время на сайтах ниже тоже учитывается, и они блокируются, когда лимит закончится.</string>
+    <string name="config_show_time_remaining">Показывать оставшееся время</string>
+    <string name="config_show_time_remaining_info" formatted="false">Показывает оставшееся на сегодня время в плавающем окне.\n\nМеняет цвет по мере того, как время заканчивается: зелёный (>50%), оранжевый (25-50%), красный (&lt;25%).</string>
+    <string name="config_interaction_counter">Счётчик действий</string>
+    <string name="config_interaction_counter_info">Показывает плавающий счётчик, пока ты пользуешься этим приложением.\n\nДля YouTube/Instagram/TikTok: считает пролистанные Reels или Shorts.\nДля других приложений: считает касания экрана.\n\nСтановится оранжевым на 10, тёмно-оранжевым на 20, красным на 30.</string>
+    <string name="config_grayscale">Чёрно-белый режим</string>
+    <string name="config_grayscale_info">Делает экран чёрно-белым, пока это приложение открыто.\n\nУбирает цветовую награду, из-за которой листать так затягивает.\n\nНужна разовая настройка через ADB: инструкция есть в настройках.</string>
+    <string name="config_grayscale_hint">Нужна настройка разрешения через ADB</string>
+    <string name="config_grayscale_hint_features_only">Нужна настройка разрешения через ADB. Пока всё приложение не заблокировано, режим работает только тогда, когда на экране заблокированная функция ниже.</string>
+    <string name="config_grayscale_needs_setup">Чёрно-белый режим нужно настроить: загляни в настройки</string>
+    <string name="config_block_on_web_too">Блокировать и на сайте</string>
+    <string name="config_block_on_web_too_info">Также блокирует сайт этого приложения в браузере.\n\nРаботает, даже если «Блокировать всё приложение» выключено: приложение открывается как обычно, а сайт остаётся заблокированным в режиме, который ты выберешь здесь.\n\nПока поддерживается только Chrome.</string>
+    <string name="config_web_domains_label">Домены (через запятую)</string>
+    <string name="config_web_subdomains_note">Поддомены вроде www. и m. учитываются автоматически</string>
+    <string name="config_web_same_mode">Для сайтов действует тот же режим блокировки, что и для приложения.</string>
+    <string name="config_web_block_mode_title">Режим блокировки сайтов</string>
+    <string name="config_web_opens_normally">%1$s открывается как обычно, а эти сайты по-прежнему заблокированы.</string>
+    <string name="config_default_behavior_info">Эти настройки действуют, когда не работают настройки по расписанию.</string>
+    <string name="config_block_whole_app">Блокировать всё приложение</string>
+    <string name="config_block_whole_app_on">При открытии %1$s срабатывает блокировка ниже.</string>
+    <string name="config_block_whole_app_off_features">%1$s открывается как обычно. Блокируются только функции, которые ты включишь ниже.</string>
+    <string name="config_block_whole_app_off_limit">%1$s открывается как обычно. Дневной лимит ниже по-прежнему действует.</string>
+    <string name="config_delay_duration">Длительность задержки</string>
+    <string name="config_hold_duration">Длительность удержания</string>
+    <string name="config_custom_delay_duration">Своя длительность задержки</string>
+    <string name="config_custom_hold_duration">Своя длительность удержания</string>
+    <string name="config_keep_pass_title">Сохранять доступ при коротких выходах</string>
+    <string name="config_keep_pass_info">После ожидания можно ненадолго выйти на главный экран или в другое приложение, и доступ сохранится. Вернись в течение 2 минут, и приложение откроется сразу.\n\nВыключено: выход на главный экран завершает доступ, и при следующем открытии снова придётся ждать.</string>
+    <string name="config_auto_kick_title">Автовыход</string>
+    <string name="config_auto_kick_info">Отправляет тебя на главный экран после заданного числа прокруток/касаний или после заданного времени в приложении, смотря что наступит раньше.\n\nСчётчик и таймер сбрасываются, когда ты снова открываешь приложение. Это крайняя мера против бесконечной ленты.</string>
+    <string name="config_auto_kick_info_websites">Триггер по времени действует и на сайты ниже: у каждого сайта свой таймер и своя пауза. Триггер по действиям работает только в приложении.</string>
+    <string name="config_auto_kick_hint">Какой триггер сработает первым, тот и отправит тебя на главный экран.</string>
+    <string name="config_auto_kick_after_n">После N действий</string>
+    <plurals name="config_auto_kick_after_interactions">
+        <item quantity="one">После %1$d действия</item>
+        <item quantity="few">После %1$d действий</item>
+        <item quantity="many">После %1$d действий</item>
+        <item quantity="other">После %1$d действия</item>
+    </plurals>
+    <plurals name="config_auto_kick_after_scrolls">
+        <item quantity="one">После %1$d прокрутки</item>
+        <item quantity="few">После %1$d прокруток</item>
+        <item quantity="many">После %1$d прокруток</item>
+        <item quantity="other">После %1$d прокрутки</item>
+    </plurals>
+    <string name="config_auto_kick_time_label">Или после стольких минут в приложении</string>
+    <string name="config_auto_kick_time_support">Считается время на экране за один сеанс. Оставь пустым, чтобы выключить.</string>
+    <string name="config_cooldown">Пауза</string>
+    <string name="config_cooldown_support">Сколько ждать, прежде чем снова открыть приложение после автозакрытия.</string>
+    <string name="config_feature_rules_info">Особое поведение для отдельных функций приложения. «По умолчанию» берёт поведение по умолчанию выше.</string>
+    <string name="config_feature_mode_inherit">По умолчанию</string>
+    <string name="config_feature_mode_block">Блокировать</string>
+    <string name="config_hide_tab_default_name">Reels</string>
+    <string name="config_hide_tab_title">Скрыть вкладку %1$s</string>
+    <string name="config_hide_tab_body">Пока %1$s под блокировкой, Nudge закрывает вкладку %1$s на нижней панели Instagram: значка не видно, и нажатие на него ничего не делает. Остальной Instagram работает как обычно.</string>
+    <string name="config_following_title">Открывать «Подписки», а не «Главную»</string>
+    <string name="config_following_body">Экспериментальная функция. Когда ты открываешь главную ленту Instagram, Nudge переключает её на «Подписки», и там посты тех, на кого ты подписан, а не рекомендации. Переключиться обратно можно в любой момент. Если Instagram изменит интерфейс, функция просто перестанет работать.</string>
+    <string name="config_scheduled_override_info">Другие настройки в определённое время. Вне расписания действует поведение по умолчанию выше.</string>
+    <string name="config_enable_schedule">Включить расписание</string>
+    <string name="config_schedule_kind_days_times">Дни и время</string>
+    <string name="config_schedule_kind_first_unlock">После первой разблокировки</string>
+    <string name="config_feature_overrides_during_schedule">Правила для функций по расписанию</string>
+    <string name="config_remove_all_rules">Удалить все правила</string>
+    <string name="config_remove_all_title">Удалить все правила?</string>
+    <string name="config_remove_all_text">Все правила для %1$s будут удалены. Приложение больше не будет блокироваться.</string>
+    <string name="config_also_covered_by">Также действуют</string>
+    <string name="config_challenge_weaken">Ослабить блокировку для этого приложения</string>
+    <string name="config_challenge_delete">Удалить блокировку для этого приложения</string>
+    <string name="group_new_title">Новая группа</string>
+    <string name="group_name_label">Название</string>
+    <string name="group_discard_title">Отменить изменения?</string>
+    <string name="group_discard_confirm">Не сохранять</string>
+    <string name="group_discard_keep_editing">Продолжить</string>
+    <string name="group_delete_title">Удалить эту группу?</string>
+    <string name="group_delete_message">Эта группа больше не будет блокировать свои приложения.</string>
+    <string name="group_delete_button">Удалить группу</string>
+    <string name="group_apps_section_title">Приложения</string>
+    <string name="group_apps_section_title_count">Приложения · %1$d</string>
+    <string name="group_add_apps">Добавить приложения</string>
+    <plurals name="group_category_chip_description">
+        <item quantity="one">%1$s, %2$d приложение</item>
+        <item quantity="few">%1$s, %2$d приложения</item>
+        <item quantity="many">%1$s, %2$d приложений</item>
+        <item quantity="other">%1$s, %2$d приложения</item>
+    </plurals>
+    <string name="group_categories_auto_join">Новые приложения из этих категорий добавляются автоматически.</string>
+    <string name="group_remove_member">Убрать %1$s</string>
+    <string name="group_removed_by_you_count">Убраны тобой · %1$d</string>
+    <string name="group_removed_hide">Скрыть</string>
+    <string name="group_removed_show">Показать</string>
+    <string name="group_add_back">Вернуть</string>
+    <string name="group_daily_limit_label">Дневной лимит для каждого приложения</string>
+    <string name="group_daily_limit_custom_title">Свой дневной лимит</string>
+    <string name="group_allowed_during_title">Разрешено во время</string>
+    <string name="group_block_switch_title">Блокировать эти приложения</string>
+    <string name="group_challenge_change_day_start">Изменить начало дня</string>
+    <string name="group_challenge_save_reduces_blocking">Сохранить изменения, которые ослабляют блокировку</string>
+    <string name="group_challenge_delete_group">Удалить эту группу</string>
+    <string name="component_a11y_disclosure_title">Как работает Nudge</string>
+    <string name="component_a11y_disclosure_detect">Nudge использует службу специальных возможностей Android, чтобы определять, какое приложение сейчас открыто на экране.</string>
+    <string name="component_a11y_disclosure_purpose">Так Nudge может показывать дыхательные упражнения, задержки или блокировки, когда ты открываешь приложения, выбранные тобой для ограничения.</string>
+    <string name="component_a11y_disclosure_reads">Nudge считывает только название приложения на переднем плане. Он не читает твои сообщения, нажатия клавиш, пароли и содержимое экрана.</string>
+    <string name="component_a11y_disclosure_local">Все данные остаются на устройстве. У Nudge нет разрешения на доступ к интернету, и он не может никуда отправлять данные.</string>
+    <string name="component_a11y_disclosure_confirm">Понятно</string>
+    <string name="component_a11y_disclosure_dismiss">Не сейчас</string>
+    <string name="picker_search_apps_and_groups">Поиск приложений и групп</string>
+    <string name="picker_search_apps">Поиск приложений</string>
+    <string name="picker_clear_search">Очистить поиск</string>
+    <string name="picker_groups_header">Группы</string>
+    <string name="picker_apps_header">Приложения</string>
+    <string name="picker_title_add_apps_or_groups">Добавить приложения или группы</string>
+    <string name="picker_title_add_apps">Добавить приложения</string>
+    <plurals name="picker_title_selected">
+        <item quantity="one">Выбрано: %1$d</item>
+        <item quantity="few">Выбрано: %1$d</item>
+        <item quantity="many">Выбрано: %1$d</item>
+        <item quantity="other">Выбрано: %1$d</item>
+    </plurals>
+    <string name="picker_no_match_apps_and_groups">Нет приложений или групп по запросу «%1$s»</string>
+    <string name="picker_no_match_apps">Нет приложений по запросу «%1$s»</string>
+    <string name="component_category_social">Общение и соцсети</string>
+    <string name="component_category_video">Фильмы и видео</string>
+    <string name="component_category_game">Игры</string>
+    <string name="component_category_news">Новости и журналы</string>
+    <string name="component_category_audio">Музыка и аудио</string>
+    <string name="component_category_image">Фото и изображения</string>
+    <string name="component_category_maps">Карты и навигация</string>
+    <string name="component_category_productivity">Продуктивность</string>
+    <string name="component_category_other">Другое</string>
+    <string name="component_category_social_short">Общение</string>
+    <string name="component_category_video_short">Фильмы</string>
+    <string name="component_category_news_short">Новости</string>
+    <string name="component_category_audio_short">Музыка</string>
+    <string name="component_category_image_short">Фото</string>
+    <string name="component_category_maps_short">Карты</string>
+    <string name="component_challenge_title">Строгий режим: заблокировано</string>
+    <string name="component_challenge_unlock">Разблокировать</string>
+    <string name="component_challenge_type_code">Введи код, чтобы продолжить:</string>
+    <string name="component_challenge_code_label">Код разблокировки</string>
+    <string name="component_challenge_mismatch">Не совпадает</string>
+    <string name="component_challenge_cancel">Передумать</string>
+    <string name="component_custom_time_value_label">Значение (%1$s)</string>
+    <string name="component_custom_time_unit_minutes">минуты</string>
+    <string name="component_custom_time_unit_seconds">секунды</string>
+    <string name="component_custom_time_range_error">Введи число от %1$d до %2$d</string>
+    <string name="component_set">Задать</string>
+    <string name="component_minutes_suffix">мин</string>
+    <string name="component_minutes_placeholder_off">Выкл.</string>
+    <string name="component_minutes_invalid">Введи от 1 до %1$d минут или оставь пустым, чтобы выключить</string>
+    <string name="component_usage_reminder_title">Напоминание об использовании</string>
+    <string name="component_usage_reminder_field_label">Напомнить через</string>
+    <string name="component_usage_reminder_field_supporting">Считается время в приложении за один заход. Одно напоминание, ничего не закрывается.</string>
+    <string name="component_usage_reminder_blocked_warning">Уведомления для Nudge выключены, поэтому это напоминание не дойдёт. Нажми, чтобы включить их.</string>
+    <string name="component_usage_reminder_superseded_hint">Автовыход через %1$d мин сработает раньше, поэтому это напоминание не появится. Поставь меньше %1$d мин, чтобы работало и то и другое.</string>
+    <string name="component_usage_reminder_info">Одно мягкое уведомление, когда ты проведёшь в приложении столько времени за один заход. Оно ничего не закрывает, а просто сообщает.\n\nСбрасывается так же, как автовыход: короткий переход в другое приложение не прерывает заход, а настоящий перерыв (5 минут или больше) начинает новый. Если автовыход по времени настроен на то же или меньшее время, срабатывает автовыход, а напоминание пропускается.</string>
+    <string name="component_usage_reminder_info_websites">Только для приложений: на сайты ниже не распространяется.</string>
+    <string name="component_when_all_time">Всегда</string>
+    <string name="component_when_days_and_times">Дни и время</string>
+    <string name="component_when_add_another_time">Добавить ещё время</string>
+    <string name="component_when_after_first_unlock">После первой разблокировки</string>
+    <string name="component_when_for">На</string>
+    <string name="component_when_days">Дни</string>
+    <string name="component_when_starts_next_unlock">Начнётся при следующей первой разблокировке.</string>
+    <string name="component_when_custom_duration">Своя длительность</string>
+    <string name="component_when_hours_chip">%1$d ч</string>
+    <string name="component_when_new_day_starts_at_time">Новый день начинается в %1$s</string>
+    <string name="component_when_new_day_starts_at">Новый день начинается в</string>
+    <string name="component_how_title">Как</string>
+    <string name="component_when_title">Когда</string>
+    <string name="component_custom_wait_title">Своё ожидание</string>
+    <string name="component_day_monday">Понедельник</string>
+    <string name="component_day_tuesday">Вторник</string>
+    <string name="component_day_wednesday">Среда</string>
+    <string name="component_day_thursday">Четверг</string>
+    <string name="component_day_friday">Пятница</string>
+    <string name="component_day_saturday">Суббота</string>
+    <string name="component_day_sunday">Воскресенье</string>
+    <string name="component_day_monday_chip">П</string>
+    <string name="component_day_tuesday_chip">В</string>
+    <string name="component_day_wednesday_chip">С</string>
+    <string name="component_day_thursday_chip">Ч</string>
+    <string name="component_day_friday_chip">П</string>
+    <string name="component_day_saturday_chip">С</string>
+    <string name="component_day_sunday_chip">В</string>
+    <string name="component_schedule_start_time">Начало</string>
+    <string name="component_schedule_end_time">Конец</string>
+    <string name="component_schedule_remove_this_time">Удалить это время</string>
+    <string name="component_schedule_active_days">Дни действия</string>
+    <string name="component_mirror_camera_off_note">Камера выключена, поэтому «Зеркало» показывает обратный отсчёт.</string>
+    <string name="component_mirror_camera_allow">Разрешить камеру</string>
+    <string name="component_mirror_camera_settings_path">Открой Настройки &gt; Приложения &gt; Nudge &gt; Разрешения</string>
+    <string name="component_info_more">Подробнее</string>
+    <string name="redirect_settings_title">Альтернативные приложения</string>
+    <string name="redirect_apps_summary_none">Нет</string>
+    <string name="redirect_apps_summary_more">%1$s +%2$d</string>
+    <string name="redirect_picker_title">Выбери приложения получше</string>
+    <string name="redirect_picker_subtitle">До %1$d, на каждом экране-заглушке. Одно касание, и ты там вместо этого.</string>
+    <string name="redirect_picker_search_placeholder">Поиск приложений…</string>
+    <string name="redirect_picker_empty">Нечего предложить.</string>
+    <string name="redirect_picker_no_match">Нет приложений по запросу «%1$s».</string>
+    <string name="redirect_picker_footer">Приложения, которые ты блокируешь, и приложения из списка ядерного режима не предлагаются: там тебя ждала бы ещё одна блокировка.</string>
+    <string name="redirect_bubble_description_empty">Выбери приложение получше, куда перейти вместо этого</string>
+    <string name="redirect_bubble_description_target">Перейти в %1$s</string>
+    <string name="redirect_bubble_click_label_empty">Выбрать приложение</string>
+    <string name="redirect_bubble_click_label_target">Открыть %1$s</string>
+    <string name="redirect_bubble_long_click_label">Сменить приложение</string>
+    <string name="redirect_bubble_empty_title">Выбери приложение получше</string>
+    <string name="redirect_bubble_empty_caption">Куда стоит пойти вместо этого</string>
+    <string name="redirect_bubble_target_caption">Лучше сюда</string>
+
+    <!-- ===================== Onboarding, tour, guide, what is new, settings ===================== -->
+    <string name="tour_pick_apps_title">Выбери приложения, которые затягивают</string>
+    <string name="tour_pick_apps_body">На экране «Главная» нажми «Активные приложения» и включи те, которые хочешь притормозить.</string>
+    <string name="tour_modes_title">Выбери, что происходит при открытии</string>
+    <string name="tour_modes_body">Нажми на приложение, чтобы изменить это. У каждого приложения может быть свой режим.</string>
+    <string name="tour_wait_title">Подожди или передумай</string>
+    <string name="tour_wait_body">Когда ожидание закончится, приложение откроется. Выйдешь из него, и в следующий раз снова придётся подождать.</string>
+    <string name="tour_limits_title">Добавь лимит или расписание</string>
+    <string name="tour_limits_body">Разреши несколько минут в день или блокируй только в определённые часы.</string>
+    <string name="tour_feeds_title">Блокируй ленту, а не приложение</string>
+    <string name="tour_feeds_body">Shorts, Reels и «Рекомендации» в TikTok можно заблокировать, не блокируя всё приложение.</string>
+    <string name="tour_pick_my_apps">Выбрать приложения</string>
+    <string name="tour_picture_app_maps">Карты</string>
+    <string name="tour_picture_mode_delay">Отсчёт</string>
+    <string name="tour_picture_mode_hold">Держи палец</string>
+    <string name="tour_picture_mode_breathing">Сначала вдох</string>
+    <string name="tour_picture_mode_mirror">Взгляни на себя</string>
+    <string name="tour_picture_mode_hard_block">Не откроется</string>
+    <string name="tour_picture_changed_my_mind">Не буду открывать</string>
+    <plurals name="tour_picture_minutes_a_day">
+        <item quantity="one">%1$d минута в день</item>
+        <item quantity="few">%1$d минуты в день</item>
+        <item quantity="many">%1$d минут в день</item>
+        <item quantity="other">%1$d минуты в день</item>
+    </plurals>
+    <string name="tour_picture_left_today">Сегодня осталось %1$s</string>
+    <string name="tour_picture_time_range">%1$s–%2$s</string>
+    <string name="tour_picture_day_mon">П</string>
+    <string name="tour_picture_day_tue">В</string>
+    <string name="tour_picture_day_wed">С</string>
+    <string name="tour_picture_day_thu">Ч</string>
+    <string name="tour_picture_day_fri">П</string>
+    <string name="tour_picture_day_sat">С</string>
+    <string name="tour_picture_day_sun">В</string>
+    <string name="tour_picture_rest_of_app">Остальное приложение</string>
+    <string name="tour_picture_status_open">Открыто</string>
+    <string name="tour_picture_status_blocked">Заблокировано</string>
+    <string name="guide_title">Как работает Nudge</string>
+    <string name="guide_take_tour">Пройти обзор</string>
+    <plurals name="guide_tour_pages">
+        <item quantity="one">Основы на %1$d короткой странице</item>
+        <item quantity="few">Основы на %1$d коротких страницах</item>
+        <item quantity="many">Основы на %1$d коротких страницах</item>
+        <item quantity="other">Основы на %1$d коротких страницах</item>
+    </plurals>
+    <string name="guide_topics_heading">Темы</string>
+    <string name="guide_topic_block_modes">Режимы блокировки</string>
+    <string name="guide_block_modes_delay">Обратный отсчёт, потом приложение открывается.</string>
+    <string name="guide_block_modes_hold">Держи палец на экране всё время ожидания. Отпустишь, и отсчёт начнётся заново.</string>
+    <string name="guide_block_modes_breathing">Дыхательное упражнение на всё время ожидания.</string>
+    <string name="guide_block_modes_mirror">Обратный отсчёт поверх фронтальной камеры. Ничего не записывается.</string>
+    <string name="guide_block_modes_hard_block">Приложение не открывается.</string>
+    <string name="guide_topic_after_wait">После ожидания</string>
+    <string name="guide_after_wait_stays_open">Приложение остаётся открытым, пока ты из него не выйдешь.</string>
+    <string name="guide_after_wait_home_ends">Выход на главный экран это завершает. При следующем открытии снова придётся ждать.</string>
+    <string name="guide_after_wait_short_trips">Переход в другое приложение или блокировка телефона не завершают доступ, если вернёшься в течение 2 минут.</string>
+    <string name="guide_after_wait_keep_pass_lead">Сохранять доступ при коротких выходах</string>
+    <string name="guide_after_wait_keep_pass">Переключатель в правиле приложения. Даёт те же 2 минуты и при выходе на главный экран.</string>
+    <string name="guide_topic_daily_limits">Дневные лимиты</string>
+    <string name="guide_daily_limits_minutes">Дай приложению несколько минут в день. Когда они закончатся, оно будет заблокировано до полуночи.</string>
+    <string name="guide_daily_limits_mode_applies">До этого его режим блокировки всё равно срабатывает при каждом открытии.</string>
+    <string name="guide_daily_limits_surfaces">Лимит на Reels, Shorts или сайт учитывает только время, проведённое там.</string>
+    <string name="guide_topic_schedules">Расписания</string>
+    <string name="guide_schedules_days_times_lead">Дни и время</string>
+    <string name="guide_schedules_days_times">Блокировка только в выбранные дни и часы. Ночью тоже работает.</string>
+    <string name="guide_schedules_add_time_lead">Добавить ещё время</string>
+    <string name="guide_schedules_add_time">В правиле для группы или «Все приложения» можно добавить ещё до трёх вариантов дней и времени. Правило блокирует в любой из них.</string>
+    <string name="guide_schedules_first_unlock_lead">После первой разблокировки</string>
+    <string name="guide_schedules_first_unlock">Блокировка на заданное время после первой разблокировки телефона за день.</string>
+    <string name="guide_schedules_single_app">Для одного приложения расписание в эти часы заменяет его обычную настройку.</string>
+    <string name="guide_topic_feeds">Shorts, Reels и ленты</string>
+    <string name="guide_feeds_open_app">Открой YouTube, Instagram или TikTok в разделе «Управление приложениями».</string>
+    <string name="guide_feeds_feature_rules_lead">Правила для функций</string>
+    <string name="guide_feeds_feature_rules">Выбери, что будет при открытии Shorts, Reels или «Рекомендаций».</string>
+    <string name="guide_feeds_whole_app_lead">Блокировать всё приложение</string>
+    <string name="guide_feeds_whole_app">Выключи это, чтобы остальное приложение оставалось открытым.</string>
+    <string name="guide_topic_websites">Сайты</string>
+    <string name="guide_websites_web_too_lead">Блокировать и на сайте</string>
+    <string name="guide_websites_web_too">Переключатель в правиле приложения. Блокирует ещё и сайт этого приложения.</string>
+    <string name="guide_websites_other_sites">Чтобы заблокировать любой другой сайт, открой свой браузер в разделе «Управление приложениями» и впиши туда адрес сайта.</string>
+    <string name="guide_websites_restricted_lead">Блокировать нежелательные сайты</string>
+    <string name="guide_websites_restricted">Переключатель в настройках, который блокирует сайты для взрослых и такие поисковые запросы.</string>
+    <string name="guide_topic_several_apps">Несколько приложений сразу</string>
+    <string name="guide_several_apps_how">В разделе «Управление приложениями» нажми «Заблокировать несколько приложений».</string>
+    <string name="guide_several_apps_group_lead">Группа приложений</string>
+    <string name="guide_several_apps_group">Одно правило для выбранных приложений.</string>
+    <string name="guide_several_apps_all_lead">Все приложения, кроме некоторых</string>
+    <string name="guide_several_apps_all">Блокируется всё, кроме разрешённых тобой приложений. Необходимые приложения всегда остаются открытыми.</string>
+    <string name="guide_topic_daily_pass">Пропуск на 2 минуты в день</string>
+    <string name="guide_daily_pass_button">Кнопка на экране-заглушке, которая открывает приложение на 2 минуты.</string>
+    <string name="guide_daily_pass_one_a_day">Он даётся раз в 24 часа, один на все приложения.</string>
+    <string name="guide_daily_pass_turn_off">Выключи его в настройках, если он тебе не нужен.</string>
+    <string name="guide_topic_strict_mode">Строгий режим</string>
+    <string name="guide_strict_mode_code">Пока он включён, всё, что ослабляет блокировку, сначала требует ввести случайный код: выключение Nudge, удаление правила, сокращение ожидания.</string>
+    <string name="guide_strict_mode_stricter">Чтобы сделать строже, код не нужен.</string>
+    <string name="guide_strict_mode_where">Включи его в настройках, в разделе «Блокировка настроек».</string>
+    <string name="guide_topic_nuke_mode">Ядерный режим</string>
+    <string name="guide_nuke_mode_list">Отдельный список приложений. Пока ядерный режим включён, они не открываются: ни ожидания, ни пропуска.</string>
+    <string name="guide_nuke_mode_key">Выключается сканированием QR-кода или штрихкода. Храни его где-нибудь в неудобном месте.</string>
+    <string name="guide_nuke_mode_emergency">Длинный экстренный код, который вводится вручную, работает всегда.</string>
+    <string name="guide_nuke_mode_setup">Настрой его на карточке ядерного режима на экране «Главная».</string>
+    <string name="guide_topic_more_tools">Другие инструменты</string>
+    <string name="guide_more_tools_redirect_lead">Альтернативные приложения</string>
+    <string name="guide_more_tools_redirect">До четырёх приложений получше, в одно касание на каждом экране-заглушке. В настройках.</string>
+    <string name="guide_more_tools_auto_kick_lead">Автовыход</string>
+    <string name="guide_more_tools_auto_kick">Отправляет на главный экран после заданного числа прокруток или минут. В правиле приложения.</string>
+    <string name="guide_more_tools_counter_lead">Счётчик действий</string>
+    <string name="guide_more_tools_counter">Показывает, сколько Shorts или Reels уже пролистано. В правиле приложения.</string>
+    <string name="guide_more_tools_grayscale_lead">Чёрно-белый режим</string>
+    <string name="guide_more_tools_grayscale">Экран чёрно-белый, пока приложение открыто. Один раз нужно настроить через настройки.</string>
+    <string name="guide_more_tools_widgets_lead">Виджеты</string>
+    <string name="guide_more_tools_widgets">Цифры за сегодня, самые блокируемые приложения и переключатель защиты.</string>
+    <string name="guide_more_tools_backup_lead">Резервная копия</string>
+    <string name="guide_more_tools_backup">Сохраняй правила и историю в файл через настройки.</string>
+    <string name="whats_new_title">Что нового</string>
+    <string name="whats_new_1_37_recap_title">Итоги твоего года</string>
+    <string name="whats_new_1_37_recap_detail">Твой год с Nudge, карточка за карточкой. На экране «Главная» до середины января и в «Статистике».</string>
+    <string name="whats_new_1_37_feedback_title">Отправить отзыв</string>
+    <string name="whats_new_1_37_feedback_detail">Настройки → О приложении → Отправить отзыв. По почте или на GitHub.</string>
+    <string name="whats_new_1_36_times_title">Несколько промежутков времени в одном правиле</string>
+    <string name="whats_new_1_36_times_detail">Группы и «Все приложения»: Дни и время → Добавить ещё время. У каждого промежутка свои дни.</string>
+    <string name="whats_new_1_35_guide_title">Руководство по Nudge</string>
+    <string name="whats_new_1_35_guide_detail">Настройки → Как работает Nudge. Короткий обзор и то, как работает каждое правило.</string>
+    <string name="whats_new_1_35_whats_new_title">Что нового</string>
+    <string name="whats_new_1_35_whats_new_detail">Эта заметка появляется после обновления, в котором есть что-то новое. Также есть в Настройки → О приложении.</string>
+    <string name="whats_new_1_34_limits_title">Лимиты считают только то, что блокируют</string>
+    <string name="whats_new_1_34_limits_detail">Дневной лимит на Reels считает время в Reels и, когда закончится, блокирует только Reels.</string>
+    <string name="whats_new_1_34_reels_title">Правила для Reels не трогают «Главную» в Instagram</string>
+    <string name="whats_new_1_34_reels_detail">Они закрывают вкладку Reels и полноэкранный плеер Reels.</string>
+    <string name="whats_new_1_33_usage_title">Время за сегодня на экране ожидания</string>
+    <string name="whats_new_1_33_usage_detail">Обратный отсчёт показывает, сколько времени за сегодня ушло на это приложение.</string>
+    <string name="whats_new_1_33_redirect_title">До четырёх альтернативных приложений</string>
+    <string name="whats_new_1_33_redirect_detail">Места получше, в одно касание на каждом экране-заглушке.</string>
+    <string name="whats_new_1_33_nuke_title">Более долгая блокировка ядерного режима</string>
+    <string name="whats_new_1_33_nuke_detail">Запри код ядерного режима на нужный срок, до 7 дней.</string>
+    <string name="onboarding_get_started">Начать</string>
+    <string name="onboarding_welcome_tagline">Осознанное использование приложений через мягкие препятствия</string>
+    <string name="onboarding_welcome_body">Верни контроль над экранным временем с помощью дыхательных упражнений, задержек и дневных лимитов.</string>
+    <string name="onboarding_permissions_title">Разрешения</string>
+    <string name="onboarding_permissions_intro">Для работы Nudge нужны эти разрешения. Данные никогда никуда не отправляются: у приложения нет разрешения на доступ к интернету.</string>
+    <string name="onboarding_permission_accessibility_title">Специальные возможности</string>
+    <string name="onboarding_permission_accessibility_body">Определяет, какое приложение на переднем плане, чтобы Nudge мог применять твои правила блокировки. Также распознаёт экраны внутри приложений (например, YouTube Shorts или Instagram Reels) по элементам навигации. Не читает твои сообщения, нажатия клавиш и содержимое экрана.</string>
+    <string name="onboarding_permission_overlay_title">Поверх других приложений</string>
+    <string name="onboarding_permission_overlay_body">Показывает обратный отсчёт или дыхательное упражнение поверх заблокированных приложений: так Nudge устраивает паузу перед открытием. Это разрешение также помогает Nudge перезапускать защиту, если Android остановит её в фоне. В любом случае, если блокировка остановлена, она всегда возобновится, когда ты откроешь Nudge.</string>
+    <string name="onboarding_permission_usage_title">Доступ к истории использования</string>
+    <string name="onboarding_permission_usage_body">Отслеживает, сколько времени в день ты проводишь в каждом приложении, чтобы соблюдать дневные лимиты. Данные об использовании хранятся только на твоём устройстве.</string>
+    <string name="onboarding_grant_permission">Предоставить</string>
+    <string name="onboarding_ready_title">Всё готово</string>
+    <string name="onboarding_ready_body">Добавь приложения, чтобы начать вырабатывать полезные привычки</string>
+
+    <!-- ===================== Settings screen (SettingsScreen.kt) ===================== -->
+    <string name="settings_title">Настройки</string>
+
+    <!-- ===== Settings: Permissions section =====
+         Play policy surface (accessibility prominent disclosure, docs/play-store.md): keep the
+         meaning of every permission row exact. -->
+    <string name="settings_section_permissions">Разрешения</string>
+    <string name="settings_permission_accessibility_title">Специальные возможности</string>
+    <string name="settings_permission_accessibility_crashed">Включено, но телефон остановил службу. Выключи её и включи снова, чтобы возобновить блокировку.</string>
+    <string name="settings_permission_accessibility_desc">Нужно, чтобы определять открытое приложение</string>
+    <string name="settings_permission_overlay_title">Поверх других приложений</string>
+    <string name="settings_permission_overlay_granted">Показывает экраны-заглушки и помогает Nudge перезапускать защиту, если Android остановит её в фоне</string>
+    <string name="settings_permission_overlay_off">Выключено: Nudge не может показывать экраны-заглушки, и Android чаще останавливает защиту, пока ты снова не откроешь приложение</string>
+    <string name="settings_permission_usage_title">Доступ к истории использования</string>
+    <string name="settings_permission_usage_desc">Нужно, чтобы учитывать время в приложениях</string>
+    <string name="settings_permission_grayscale_title">Разрешение для чёрно-белого режима</string>
+    <string name="settings_permission_grayscale_granted">Предоставлено</string>
+    <string name="settings_permission_grayscale_setup">Нажми, чтобы открыть инструкцию</string>
+
+    <!-- ===== Settings: Content Filter section ===== -->
+    <string name="settings_section_content_filter">Фильтр контента</string>
+    <string name="settings_content_filter_title">Блокировать нежелательные сайты</string>
+    <string name="settings_content_filter_desc">Блокирует сайты и поисковые запросы для взрослых и с откровенным контентом. Работает в поддерживаемых браузерах.</string>
+    <string name="settings_strict_keywords_title">Строгая проверка слов</string>
+    <string name="settings_strict_keywords_desc">Также блокирует запросы с неоднозначными словами. Может задеть безобидные запросы, но можно добавить исключения.</string>
+
+    <!-- ===== Settings: Commitment Lock section ===== -->
+    <string name="settings_section_commitment_lock">Самоограничение</string>
+    <string name="settings_strict_mode_title">Блокировка настроек (Строгий режим)</string>
+    <string name="settings_strict_mode_desc">Пока включено, чтобы ослабить любую защиту или выключить это, нужно ввести код разблокировки.</string>
+    <string name="settings_strict_mode_difficulty_easy">Лёгкий</string>
+    <string name="settings_strict_mode_difficulty_medium">Средний</string>
+    <string name="settings_strict_mode_difficulty_hard">Сложный</string>
+    <string name="settings_strict_mode_difficulty_chip">%1$s (%2$d)</string>
+
+    <!-- ===== Settings: Escape Hatch section ===== -->
+    <string name="settings_section_escape_hatch">Запасной выход</string>
+    <string name="settings_emergency_pass_title">Пропуск на 2 минуты в день</string>
+    <string name="settings_emergency_pass_desc">Один выход на 2 минуты в день, общий для всех заблокированных приложений.</string>
+    <string name="settings_emergency_pass_desc_strict">Один выход на 2 минуты в день, общий для всех заблокированных приложений. Чтобы включить его, нужно ввести код разблокировки.</string>
+
+    <!-- ===== Settings: Strict Mode unlock prompts =====
+         Shown in the unlock-challenge dialog: what the user is about to do once they type the
+         challenge. -->
+    <string name="settings_unlock_prompt_strict_mode">Выключить строгий режим</string>
+    <string name="settings_unlock_prompt_emergency_pass">Включить пропуск на 2 минуты в день</string>
+    <string name="settings_unlock_prompt_content_filter">Выключить блокировку сайтов</string>
+    <string name="settings_unlock_prompt_strict_keywords">Выключить строгую проверку слов</string>
+
+    <!-- ===== Settings: Check-ins section ===== -->
+    <string name="settings_section_check_ins">Проверки</string>
+
+    <!-- ===== Settings: Personalize section ===== -->
+    <string name="settings_section_personalize">Персонализация</string>
+    <string name="settings_edit_messages_title">Изменить сообщения блокировки</string>
+    <string name="settings_edit_messages_desc">Свой мотивирующий текст на экранах-заглушках и экранах задержки.</string>
+
+    <!-- ===== Settings: Backup section ===== -->
+    <string name="settings_section_backup">Резервная копия</string>
+    <string name="settings_backup_save_title">Сохранить резервную копию</string>
+    <string name="settings_backup_save_desc">Записать правила, историю и настройки в файл на этом устройстве.</string>
+    <string name="settings_backup_share_title">Поделиться резервной копией</string>
+    <string name="settings_backup_share_desc">Отправить этот же файл в другое приложение или на другое устройство.</string>
+    <string name="settings_backup_import_title">Импорт резервной копии</string>
+    <string name="settings_backup_import_desc">Восстановить из файла резервной копии. Уже существующие правила не меняются.</string>
+
+    <!-- ===== Settings: About section ===== -->
+    <string name="settings_section_about">О приложении</string>
+    <string name="settings_about_version_title">Версия</string>
+    <string name="settings_about_version_value">Nudge v%1$s (сборка %2$d)</string>
+    <string name="settings_about_developer_options_enabled">Режим разработчика включён</string>
+    <string name="settings_about_send_feedback">Отправить отзыв</string>
+    <string name="settings_about_source_code_title">Исходный код</string>
+    <string name="settings_about_source_code_desc">Открытый код на GitHub.</string>
+    <string name="settings_about_tip_title">Поддержать разработчика</string>
+    <string name="settings_about_tip_desc">Nudge бесплатный. Если он тебе помогает, угости меня кофе на Ko-fi.</string>
+    <string name="settings_about_license_title">Лицензия</string>
+
+    <!-- ===== Settings: Developer Options section (hidden until the version row is tapped 7 times) ===== -->
+    <string name="settings_section_developer_options">Для разработчиков</string>
+    <string name="settings_debug_logging_title">Отладочные логи</string>
+    <string name="settings_debug_logging_desc">Записывать диагностические логи в Logcat</string>
+    <string name="settings_widget_pin_unsupported">Лаунчер не поддерживает закрепление</string>
+
+    <!-- ===================== Grayscale setup guide (GrayscaleGuideScreen.kt) =====================
+         Opened from Settings when the grayscale permission is missing. The adb commands shown on
+         this screen are NOT resources: they are typed into a terminal and must stay exact. Words in
+         straight double quotes ("Build number", "Wireless debugging", ...) name Android's own
+         Settings entries: use the label Android shows in your language. -->
+    <string name="settings_grayscale_title">Настройка чёрно-белого режима</string>
+    <string name="settings_grayscale_intro">Чёрно-белый режим делает экран телефона чёрно-белым, когда открыты заблокированные приложения, и они становятся менее привлекательными.</string>
+    <string name="settings_grayscale_why">Нужна разовая настройка, потому что Android не даёт приложениям напрямую менять настройки экрана.</string>
+    <string name="settings_grayscale_option_wireless">Способ 1: без проводов (Android 11+, компьютер не нужен)</string>
+    <string name="settings_grayscale_wireless_step_1">Открой Настройки &gt; О телефоне &gt; нажми «Номер сборки» 7 раз, чтобы включить режим разработчика</string>
+    <string name="settings_grayscale_wireless_step_2">Открой Настройки &gt; Для разработчиков &gt; включи «Отладка по Wi-Fi»</string>
+    <string name="settings_grayscale_wireless_step_3">Нажми «Подключить устройство с помощью кода» и запомни код подключения и порт</string>
+    <string name="settings_grayscale_wireless_step_4">Открой приложение-терминал (например, Termux) и выполни команду подключения:</string>
+    <string name="settings_grayscale_pair_hint">Затем введи код подключения, когда его попросят</string>
+    <string name="settings_grayscale_wireless_step_5">Затем выполни эту команду, чтобы выдать разрешение:</string>
+    <string name="settings_grayscale_option_computer">Способ 2: с компьютером</string>
+    <string name="settings_grayscale_computer_step_1">Установи ADB на компьютер (поищи «install adb» для своей ОС)</string>
+    <string name="settings_grayscale_computer_step_2">Включи отладку по USB на телефоне (Настройки &gt; Для разработчиков &gt; Отладка по USB)</string>
+    <string name="settings_grayscale_computer_step_3">Подключи телефон по USB</string>
+    <string name="settings_grayscale_computer_step_4">Выполни эту команду на компьютере:</string>
+    <string name="settings_grayscale_done">Вот и всё. Настройка нужна один раз. После этого чёрно-белый режим будет работать автоматически.</string>
+    <string name="settings_grayscale_granted_title">Разрешение предоставлено</string>
+    <string name="settings_grayscale_granted_body">Чёрно-белый режим готов. Включай его для отдельных приложений в настройках правил.</string>
+    <string name="settings_grayscale_not_granted_title">Не предоставлено</string>
+    <string name="settings_grayscale_not_granted_body">Следуй инструкции ниже, чтобы включить чёрно-белый режим.</string>
+    <string name="settings_grayscale_step_number">%1$d.</string>
+    <string name="settings_grayscale_copy_command">Копировать команду</string>
+    <string name="settings_grayscale_copied">Скопировано в буфер обмена</string>
+    <string name="settings_grayscale_clip_label">Команда ADB</string>
+
+    <!-- ===================== Block messages editor (MessagesEditorScreen.kt) =====================
+         Edits the user's own messages for block screens. What the user types is never translated;
+         only the labels around the fields are. -->
+    <string name="settings_messages_title">Сообщения блокировки</string>
+    <string name="settings_messages_intro">Измени сообщения, которые видны, когда приложение заблокировано или отложено. Одно сообщение на строку, каждый раз выбирается случайное.</string>
+    <string name="settings_messages_delay_title_label">Заголовок задержки</string>
+    <string name="settings_messages_delay_subtitle_label">Подзаголовок задержки</string>
+    <string name="settings_messages_hard_block_label">Сообщение жёсткой блокировки</string>
+    <string name="settings_messages_reset">Сбросить</string>
+    <string name="settings_messages_field_hint">Одно сообщение на строку. Оставь пустым, чтобы использовать стандартные.</string>
+    <string name="settings_messages_saved">Сообщения сохранены</string>
+
+    <!-- ===================== Content filter word/site lists (ContentFilterAllowlistEditor.kt, ContentFilterBlocklistEditor.kt) =====================
+         Two editors under Settings > Content Filter: the user's own blocked words and sites, and
+         their exceptions (allowed words and sites). -->
+    <string name="settings_filter_allowlist_title">Разрешённые слова и сайты</string>
+    <string name="settings_filter_allowlist_subtitle">Эти слова отменяют срабатывания строгой проверки и твоих запрещённых слов. На разрешённом сайте не действует ни то, ни другое.</string>
+    <string name="settings_filter_allowlist_strict_note">Чтобы добавить запись, нужно ввести код разблокировки.</string>
+    <string name="settings_filter_allowlist_unlock_prompt">Добавить разрешённое слово или сайт</string>
+    <string name="settings_filter_allowlist_empty">Исключений пока нет.</string>
+    <string name="settings_filter_blocklist_title">Запрещённые слова и сайты</string>
+    <string name="settings_filter_blocklist_subtitle">Слова и фразы блокируют страницы и поисковые запросы, в которых они есть. Сайт блокирует страницы на нём и на его поддоменах.</string>
+    <string name="settings_filter_blocklist_strict_note">Чтобы удалить запись, нужно ввести код разблокировки.</string>
+    <string name="settings_filter_blocklist_unlock_prompt">Удалить запрещённое слово или сайт</string>
+    <string name="settings_filter_blocklist_empty">Пока ничего не заблокировано.</string>
+    <plurals name="settings_filter_entry_invalid">
+        <item quantity="one">Введи слово или сайт, не длиннее %1$d символа.</item>
+        <item quantity="few">Введи слово или сайт, не длиннее %1$d символов.</item>
+        <item quantity="many">Введи слово или сайт, не длиннее %1$d символов.</item>
+        <item quantity="other">Введи слово или сайт, не длиннее %1$d символа.</item>
+    </plurals>
+    <string name="settings_filter_entry_duplicate">Уже есть в списке.</string>
+    <string name="settings_filter_list_full">Список заполнен (%1$d). Сначала удали что-нибудь.</string>
+    <string name="settings_filter_field_label">Слово или сайт</string>
+    <string name="settings_filter_field_placeholder">Слово, фраза или сайт</string>
+    <string name="settings_filter_remove_entry">Удалить %1$s</string>
+
+    <!-- ===================== Phone nudge row (PhoneNudgeRow.kt) =====================
+         The whole-phone pause: after N minutes on the phone in one go, a short pause screen. -->
+    <string name="settings_phone_nudge_title">Пауза для телефона</string>
+    <plurals name="settings_phone_nudge_subtitle">
+        <item quantity="one">После %1$d минуты в телефоне без перерыва показывать экран паузы. Учитываются все приложения.</item>
+        <item quantity="few">После %1$d минут в телефоне без перерыва показывать экран паузы. Учитываются все приложения.</item>
+        <item quantity="many">После %1$d минут в телефоне без перерыва показывать экран паузы. Учитываются все приложения.</item>
+        <item quantity="other">После %1$d минуты в телефоне без перерыва показывать экран паузы. Учитываются все приложения.</item>
+    </plurals>
+    <string name="settings_phone_nudge_threshold_label">Пауза через</string>
+    <string name="settings_phone_nudge_pause_label">Длина первой паузы</string>
+    <string name="settings_phone_nudge_seconds">%1$d с</string>
+    <string name="settings_phone_nudge_later_pauses_single">Следующие паузы: %1$d с</string>
+    <string name="settings_phone_nudge_later_pauses">Следующие паузы: %1$d с, %2$d с, затем %3$d с</string>
+    <string name="settings_phone_nudge_expand">Развернуть</string>
+    <string name="settings_phone_nudge_collapse">Свернуть</string>
+
+    <!-- ===================== Bounce check-in row (BounceCheckInRow.kt) =====================
+         docs/architecture/bounce-check-in.md -->
+    <string name="settings_bounce_title">Бро. Ну ты чего.</string>
+    <string name="settings_bounce_subtitle">Сообщение, если после блокировки ты прыгаешь между приложениями или заблокированными сайтами.</string>
+    <string name="settings_bounce_blocked_subtitle">Уведомления для Nudge выключены, поэтому эти сообщения не дойдут. Нажми, чтобы включить их.</string>
+
+    <!-- ===================== External links (SupportLink.kt) ===================== -->
+    <string name="settings_support_no_browser">Не найден браузер, чтобы открыть %1$s</string>
+
+    <!-- ===================== Camera on block screens row (BlockScreenCameraRow.kt) ===================== -->
+    <string name="settings_camera_title">Камера на экранах-заглушках</string>
+    <string name="settings_camera_subtitle">Вместо пустого экрана ты видишь себя. Ничего не записывается.</string>
+    <string name="settings_camera_off_note">Камера выключена, поэтому экраны-заглушки остаются обычными.</string>
+
+    <!-- ===================== Block screens and Nuke mode ===================== -->
+
+    <!-- ===== Block screens: the message pools ===== -->
+    <string name="overlay_delay_title_1">Остановись на минутку...</string>
+    <string name="overlay_delay_title_2">Пауза. Подумай.</string>
+    <string name="overlay_delay_title_3">Это осознанно?</string>
+    <string name="overlay_delay_title_4">Прежде чем листать...</string>
+    <string name="overlay_delay_title_5">Минута осознанности</string>
+    <string name="overlay_delay_subtitle_1">Тебе правда нужно открыть это приложение прямо сейчас?</string>
+    <string name="overlay_delay_subtitle_2">Что было в планах вместо этого?</string>
+    <string name="overlay_delay_subtitle_3">Это приблизит тебя к твоим целям?</string>
+    <string name="overlay_delay_subtitle_4">Это препятствие поставлено тобой не просто так.</string>
+    <string name="overlay_delay_subtitle_5">Это твоё будущее «я» говорит тебе спасибо.</string>
+    <string name="overlay_hard_block_message_1">Это приложение заблокировано по твоему решению</string>
+    <string name="overlay_hard_block_message_2">Сейчас это приложение под запретом</string>
+    <string name="overlay_hard_block_message_3">Твоё будущее «я» скажет спасибо</string>
+    <string name="overlay_hard_block_message_4">Пора заняться чем-то другим</string>
+    <string name="overlay_hard_block_message_5">Эта граница установлена тобой не просто так</string>
+
+    <!-- ===== Block screens: shared parts ===== -->
+    <string name="overlay_blocked_icon_description">Заблокировано</string>
+    <string name="overlay_app_blocked_title">Приложение заблокировано</string>
+    <string name="overlay_go_back">Назад</string>
+    <string name="overlay_go_home">На главный экран</string>
+    <string name="overlay_leave_button">Не буду открывать</string>
+    <string name="overlay_rule_footer">Правило: %1$s</string>
+    <string name="overlay_today_usage">Сегодня в %1$s: %2$s</string>
+    <string name="overlay_left_today">Сегодня осталось %1$s</string>
+    <string name="overlay_left_today_on_surface">Сегодня в %2$s осталось %1$s</string>
+    <string name="overlay_limit_reached">Дневной лимит исчерпан</string>
+    <string name="overlay_limit_reached_on_surface">Дневной лимит в %1$s исчерпан</string>
+
+    <!-- ===== Block screens: daily emergency pass ===== -->
+    <string name="overlay_pass_use">Открыть на 2 минуты · раз в день</string>
+    <string name="overlay_pass_used">Пропуск использован · следующий через %1$s</string>
+
+    <!-- ===== Block screens: all-apps block, allowed apps ===== -->
+    <string name="overlay_allowed_apps_heading">Открыть разрешённое приложение</string>
+    <string name="overlay_allowed_app_open">Открыть %1$s</string>
+
+    <!-- ===== Block screens: breathing ===== -->
+    <string name="overlay_breathe_in">Вдох...</string>
+    <string name="overlay_breathe_out">Выдох...</string>
+    <string name="overlay_breathing_remaining">Осталось %1$d с</string>
+
+    <!-- ===== Block screens: mirror ===== -->
+    <string name="overlay_mirror_still_want_it">Всё ещё хочешь?</string>
+
+    <!-- ===== Block screens: hold ===== -->
+    <plurals name="overlay_hold_description">
+        <item quantity="one">Удерживай, чтобы открыть. Нажми и держи %1$d секунду. Отпустишь, и всё начнётся заново.</item>
+        <item quantity="few">Удерживай, чтобы открыть. Нажми и держи %1$d секунды. Отпустишь, и всё начнётся заново.</item>
+        <item quantity="many">Удерживай, чтобы открыть. Нажми и держи %1$d секунд. Отпустишь, и всё начнётся заново.</item>
+        <item quantity="other">Удерживай, чтобы открыть. Нажми и держи %1$d секунды. Отпустишь, и всё начнётся заново.</item>
+    </plurals>
+    <plurals name="overlay_hold_open_action">
+        <item quantity="one">Открыть через %1$d секунду</item>
+        <item quantity="few">Открыть через %1$d секунды</item>
+        <item quantity="many">Открыть через %1$d секунд</item>
+        <item quantity="other">Открыть через %1$d секунды</item>
+    </plurals>
+    <string name="overlay_hold_keep_holding">ДЕРЖИ ДАЛЬШЕ</string>
+    <string name="overlay_hold_label">ДЕРЖИ</string>
+    <string name="overlay_hold_hint">Удерживай, чтобы открыть. Отпустишь, и всё начнётся заново.</string>
+
+    <!-- ===== Block screens: Nuke ===== -->
+    <string name="overlay_nuke_app_fallback">Это приложение</string>
+    <string name="overlay_nuke_title">Под ядерным запретом.</string>
+    <string name="overlay_nuke_body">%1$s: доступа нет, пока ты не выключишь ядерный режим. Отсканируй код ядерного режима, чтобы выключить его.</string>
+
+    <!-- ===== Picture-in-picture explanation screen ===== -->
+    <string name="overlay_pip_heading_fallback">Картинка в картинке</string>
+    <string name="overlay_pip_subject_fallback">этого приложения</string>
+    <string name="overlay_pip_icon_description">Картинка в картинке</string>
+    <string name="overlay_pip_explanation">Видео из %1$s продолжало идти в плавающем окне «картинка в картинке», поэтому блокировка Nudge не смогла его закрыть. Android не позволяет приложению отключить это за тебя.</string>
+    <string name="overlay_pip_instruction">Отключи «Картинку в картинке» для %1$s, и Nudge сможет нормально его блокировать.</string>
+    <string name="overlay_pip_open_settings">Открыть настройки «Картинки в картинке»</string>
+    <string name="overlay_pip_settings_path">Настройки &gt; Приложения &gt; Специальный доступ &gt; Картинка в картинке</string>
+    <string name="overlay_pip_shown_once">Nudge показывает это только один раз для каждого приложения.</string>
+
+    <!-- ===== Phone nudge screen ===== -->
+    <plurals name="overlay_phone_nudge_minutes">
+        <item quantity="one">%1$d минута.</item>
+        <item quantity="few">%1$d минуты.</item>
+        <item quantity="many">%1$d минут.</item>
+        <item quantity="other">%1$d минуты.</item>
+    </plurals>
+    <string name="overlay_phone_nudge_question">Что было в планах?</string>
+    <string name="overlay_phone_nudge_done">Всё, на главный экран</string>
+    <string name="overlay_phone_nudge_keep_going">Продолжить</string>
+    <string name="overlay_phone_nudge_keep_going_in">Продолжить через %1$d</string>
+
+    <!-- ===== Nuke screen ===== -->
+    <string name="nuke_screen_title">Ядерный режим</string>
+    <string name="nuke_intro_1">Ядерный режим: отдельный список, независимый от твоих правил. Когда он включён, эти приложения не открываются. Вообще.</string>
+    <string name="nuke_intro_2">Он включается и выключается сканированием кода, который ты хранишь где-нибудь в неудобном месте.</string>
+    <string name="nuke_intro_3">Потерян код? Есть экстренный выход: ввести 64 символа вручную. Это специально сделано неудобным.</string>
+    <plurals name="nuke_status_on">
+        <item quantity="one">Ядерный режим вкл. · %1$d приложение</item>
+        <item quantity="few">Ядерный режим вкл. · %1$d приложения</item>
+        <item quantity="many">Ядерный режим вкл. · %1$d приложений</item>
+        <item quantity="other">Ядерный режим вкл. · %1$d приложения</item>
+    </plurals>
+    <string name="nuke_status_off">Ядерный режим выключен</string>
+    <string name="nuke_scan_to_end">Отсканировать, чтобы выключить</string>
+    <string name="nuke_emergency_end">Экстренно: выключить без кода</string>
+    <string name="nuke_active_footnote">Чтобы убрать приложения или сменить код, тоже нужен код.</string>
+    <string name="nuke_scan_to_start">Отсканировать, чтобы включить</string>
+    <string name="nuke_now">Включить сейчас</string>
+    <string name="nuke_no_key_message">Сначала привяжи код ядерного режима.</string>
+    <string name="nuke_arm_hint_empty_list">Сначала добавь хотя бы одно приложение ниже.</string>
+    <string name="nuke_empty_list_message">Сначала добавь хотя бы одно приложение в список ядерного режима.</string>
+    <string name="nuke_list_heading">Приложения для ядерного режима</string>
+    <string name="nuke_list_caption">Телефон, сообщения, часы, лаунчер, клавиатура и Настройки никогда не попадают в этот список.</string>
+    <string name="nuke_search_placeholder">Поиск приложений…</string>
+    <string name="nuke_armed_message">Ядерный режим включён.</string>
+    <string name="nuke_disarmed_message">Ядерный режим выключен.</string>
+
+    <!-- ===== Nuke code (the scannable key) ===== -->
+    <string name="nuke_code_title">Твой код ядерного режима</string>
+    <string name="nuke_key_no_camera">Чтобы привязать код ядерного режима, нужна камера, а на этом телефоне её нет.</string>
+    <string name="nuke_key_unpaired_body">Сначала привяжи код. Положи его где-нибудь в неудобном месте: в другом конце дома, в машине, у друга.</string>
+    <string name="nuke_create_qr">Создать QR-код</string>
+    <string name="nuke_use_existing_barcode">Использовать свой штрихкод</string>
+    <string name="nuke_key_barcode_hint">Подойдёт любой QR-код или штрихкод товара. Хоть с коробки хлопьев.</string>
+    <string name="nuke_paired_generated">Привязан: QR-код ядерного режима</string>
+    <string name="nuke_paired_existing">Привязан: твой штрихкод</string>
+    <string name="nuke_paired">Привязан</string>
+    <string name="nuke_replace_heading">Заменить</string>
+    <string name="nuke_replace_new_qr">Новый QR-код</string>
+    <string name="nuke_replace_own_barcode">Свой штрихкод</string>
+    <string name="nuke_qr_content_description">Твой QR-код ядерного режима</string>
+    <string name="nuke_pairing_body">Сохрани его, распечатай или отправь туда, куда сложно добраться. Ты будешь сканировать его, чтобы включать и выключать ядерный режим.</string>
+    <string name="nuke_pairing_save_share">Сохранить или поделиться</string>
+    <string name="nuke_pairing_confirm">Сохранено. Отсканировать для проверки</string>
+    <string name="nuke_pairing_share_title">Сохрани код ядерного режима</string>
+    <string name="nuke_paired_message">Привязан. Храни этот код где-нибудь в неудобном месте.</string>
+    <string name="nuke_code_removed_message">Код ядерного режима удалён.</string>
+    <string name="nuke_wrong_code_on_screen_message">Это не тот код, что на экране. Отсканируй только что сохранённый.</string>
+    <string name="nuke_wrong_key">Это не твой код ядерного режима.</string>
+
+    <!-- ===== Nuke scanner ===== -->
+    <string name="nuke_scan_title_end">Отсканируй код, чтобы выключить ядерный режим</string>
+    <string name="nuke_scan_title_start">Отсканируй код, чтобы включить ядерный режим</string>
+    <string name="nuke_scan_title_confirm">Отсканируй только что сохранённый код</string>
+    <string name="nuke_scan_title_pair_existing">Отсканируй любой QR-код или штрихкод</string>
+    <string name="nuke_scan_subtitle_end">Выключить ядерный режим</string>
+    <string name="nuke_scan_subtitle_start">Включить ядерный режим</string>
+    <string name="nuke_scan_subtitle_confirm">Так видно, что код лежит там, откуда его можно достать</string>
+    <string name="nuke_scan_subtitle_pair_existing">Подойдёт любой штрихкод, который у тебя уже есть</string>
+
+    <!-- ===== Nuke profiles ===== -->
+    <string name="nuke_switched_to_profile">Выбран профиль «%1$s».</string>
+    <string name="nuke_save_as_profile">Сохранить как профиль</string>
+    <string name="nuke_rename_profile">Переименовать профиль</string>
+    <string name="nuke_profile_rename">Переименовать</string>
+    <string name="nuke_profile_update">Обновить</string>
+    <string name="nuke_profile_name_label">Название</string>
+    <string name="nuke_profile_chip">Профиль %1$s</string>
+    <string name="nuke_profile_chip_in_use">Профиль %1$s, используется</string>
+    <string name="nuke_profile_delete_title">Удалить «%1$s»?</string>
+    <string name="nuke_profile_while_on_message">Выключи ядерный режим, чтобы сменить профиль.</string>
+    <string name="nuke_profile_refusal_blank_name">Дай ему название.</string>
+    <plurals name="nuke_profile_refusal_name_too_long">
+        <item quantity="one">Не больше %1$d символа.</item>
+        <item quantity="few">Не больше %1$d символов.</item>
+        <item quantity="many">Не больше %1$d символов.</item>
+        <item quantity="other">Не больше %1$d символа.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_name_taken">Профиль с таким названием уже есть.</string>
+    <plurals name="nuke_profile_refusal_too_many">
+        <item quantity="one">Можно хранить до %1$d профиля.</item>
+        <item quantity="few">Можно хранить до %1$d профилей.</item>
+        <item quantity="many">Можно хранить до %1$d профилей.</item>
+        <item quantity="other">Можно хранить до %1$d профиля.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_not_found">Этого профиля больше нет.</string>
+
+    <!-- ===== Nuke lock-code timer ===== -->
+    <string name="nuke_timer_picker_label">Заблокировать код на</string>
+    <string name="nuke_timer_picker_description">%1$s: %2$s</string>
+    <string name="nuke_timer_none">Нет</string>
+    <string name="nuke_custom_set">Задать</string>
+    <string name="nuke_custom_hours">Часы</string>
+    <string name="nuke_custom_minutes">Минуты</string>
+    <string name="nuke_custom_bound">До 7 дней</string>
+    <string name="nuke_duration_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="nuke_duration_hours_short">%1$d ч</string>
+    <plurals name="nuke_duration_days_hours">
+        <item quantity="one">%1$d день %2$d ч</item>
+        <item quantity="few">%1$d дня %2$d ч</item>
+        <item quantity="many">%1$d дней %2$d ч</item>
+        <item quantity="other">%1$d дня %2$d ч</item>
+    </plurals>
+    <plurals name="nuke_choice_days_hours_minutes">
+        <item quantity="one">%1$d день %2$d ч %3$d мин</item>
+        <item quantity="few">%1$d дня %2$d ч %3$d мин</item>
+        <item quantity="many">%1$d дней %2$d ч %3$d мин</item>
+        <item quantity="other">%1$d дня %2$d ч %3$d мин</item>
+    </plurals>
+    <plurals name="nuke_choice_days_minutes">
+        <item quantity="one">%1$d день %2$d мин</item>
+        <item quantity="few">%1$d дня %2$d мин</item>
+        <item quantity="many">%1$d дней %2$d мин</item>
+        <item quantity="other">%1$d дня %2$d мин</item>
+    </plurals>
+    <string name="nuke_more_minutes">ещё %1$d мин</string>
+    <string name="nuke_more_hours_minutes">ещё %1$d ч %2$d мин</string>
+    <plurals name="nuke_more_hours">
+        <item quantity="one">ещё %1$d час</item>
+        <item quantity="few">ещё %1$d часа</item>
+        <item quantity="many">ещё %1$d часов</item>
+        <item quantity="other">ещё %1$d часа</item>
+    </plurals>
+    <plurals name="nuke_more_days">
+        <item quantity="one">ещё %1$d день</item>
+        <item quantity="few">ещё %1$d дня</item>
+        <item quantity="many">ещё %1$d дней</item>
+        <item quantity="other">ещё %1$d дня</item>
+    </plurals>
+    <plurals name="nuke_more_days_hours">
+        <item quantity="one">ещё %1$d день %2$d ч</item>
+        <item quantity="few">ещё %1$d дня %2$d ч</item>
+        <item quantity="many">ещё %1$d дней %2$d ч</item>
+        <item quantity="other">ещё %1$d дня %2$d ч</item>
+    </plurals>
+    <string name="nuke_code_locked_refusal">Код пока заблокирован: %1$s. Потом отсканируй снова.</string>
+    <string name="nuke_code_locked_status">Код заблокирован · осталось %1$s</string>
+
+    <!-- ===== Nuke unlock dialog (shown when something would weaken Nuke) ===== -->
+    <string name="nuke_unlock_title">Ядерный режим включён</string>
+    <string name="nuke_unlock_body">%1$s? Для этого нужен код ядерного режима. Сходи за ним и отсканируй его здесь.</string>
+    <string name="nuke_unlock_body_no_camera">%1$s? Для этого нужен код ядерного режима, а на этом телефоне нет камеры, чтобы его отсканировать. Выход один: экстренный код.</string>
+    <string name="nuke_unlock_use_emergency">Кода нет с собой? Введи экстренный код</string>
+    <string name="nuke_unlock_scan">Отсканировать код</string>
+    <string name="nuke_unlock_scan_title">Отсканируй код ядерного режима</string>
+    <string name="nuke_unlock_never_mind">Не надо</string>
+    <string name="nuke_unlock_emergency_title">Экстренно: выключить ядерный режим</string>
+    <string name="nuke_unlock_emergency_prompt">%1$s. Кода нет с собой? Введи ниже все символы (%2$d) точно как есть. При каждой попытке код новый.</string>
+    <string name="nuke_unlock_emergency_confirm">Выключить</string>
+    <string name="nuke_prompt_remove_app">Убрать это приложение из списка ядерного режима</string>
+    <string name="nuke_prompt_end">Выключить ядерный режим</string>
+    <string name="nuke_prompt_end_without_code">Выключить ядерный режим без кода</string>
+    <string name="nuke_prompt_replace_code">Заменить код ядерного режима</string>
+    <string name="nuke_prompt_remove_code">Удалить код ядерного режима</string>
+    <string name="nuke_prompt_turn_off_all_blocking">Выключить всю блокировку</string>
+
+    <!-- ===================== Home, stats, year recap, widgets ===================== -->
+
+    <!-- ============================ Year recap ============================ -->
+    <string name="recap_banner_title">Итоги %1$d года</string>
+    <string name="recap_next_card_action">Следующая карточка</string>
+    <string name="recap_close_description">Закрыть итоги</string>
+    <string name="recap_tap_to_continue">Нажми, чтобы продолжить</string>
+    <string name="recap_intro_eyebrow">Итоги Nudge</string>
+    <string name="recap_intro_headline">Твой год с Nudge</string>
+    <string name="recap_since">С %1$s</string>
+    <string name="recap_date_day_month">%1$d %2$s</string>
+    <string name="recap_date_weekday_day_month">%1$s, %2$d %3$s</string>
+    <string name="recap_total_eyebrow">В этом году</string>
+    <string name="recap_times_nudge_stepped_in">столько раз вмешался Nudge</string>
+    <plurals name="recap_total_days">
+        <item quantity="one">За %1$s день.</item>
+        <item quantity="few">За %1$s дня.</item>
+        <item quantity="many">За %1$s дней.</item>
+        <item quantity="other">За %1$s дня.</item>
+    </plurals>
+    <string name="recap_walk_aways_eyebrow">Хорошее</string>
+    <string name="recap_walk_aways_headline">столько раз удалось удержаться</string>
+    <string name="recap_walk_aways_rate">Это %1$d%% случаев.</string>
+    <string name="recap_top_app_eyebrow">Не очень хорошее</string>
+    <string name="recap_top_app_lead_in">Чаще всего рука тянулась к</string>
+    <string name="recap_top_app_times">Попыток: %1$s</string>
+    <string name="recap_weak_hour_eyebrow">Твой слабый час</string>
+    <string name="recap_weak_hour_headline">время, когда ты чаще всего сдаёшься</string>
+    <string name="recap_strong_hour_eyebrow">Твой сильный час</string>
+    <string name="recap_strong_hour_headline">В это время ты удерживаешься в %1$d%% случаев</string>
+    <string name="recap_rough_day_eyebrow">Твой самый тяжёлый день</string>
+    <string name="recap_rough_day_note">Бывает.</string>
+    <string name="recap_months_eyebrow">По месяцам</string>
+    <string name="recap_months_headline">Сколько раз вмешивался Nudge</string>
+    <string name="recap_trend_line">%2$s: удержаться удалось в %1$d%% случаев, %4$s: в %3$d%%. %5$s</string>
+    <string name="recap_trend_stronger">Ты становишься сильнее.</string>
+    <string name="recap_trend_slip">Небольшой срыв. В январе можно начать заново.</string>
+    <string name="recap_trend_steady">Стабильно.</string>
+    <string name="recap_months_chart_description">Столбчатая диаграмма по месяцам.</string>
+    <string name="recap_type_eyebrow">Твой тип %1$d года</string>
+    <string name="recap_persona_iron_will_title">Железная воля</string>
+    <string name="recap_persona_iron_will_line">Удержаться удавалось чаще, чем нет.</string>
+    <string name="recap_persona_night_scroller_title">Ночной скроллинг</string>
+    <string name="recap_persona_night_scroller_line">Чаще всего тянет к телефону после 22:00.</string>
+    <string name="recap_persona_early_reacher_title">Ранний старт</string>
+    <string name="recap_persona_early_reacher_line">Телефон добирается до тебя раньше завтрака.</string>
+    <string name="recap_persona_lunch_breaker_title">Обеденный перерыв</string>
+    <string name="recap_persona_lunch_breaker_line">Тянет к телефону в середине дня.</string>
+    <string name="recap_persona_one_track_mind_title">Одно на уме</string>
+    <string name="recap_persona_one_track_mind_line">Почти всё внимание забрало одно приложение.</string>
+    <string name="recap_persona_all_day_regular_title">Весь день на связи</string>
+    <string name="recap_persona_all_day_regular_line">Слабого места нет. Тянет весь день.</string>
+    <string name="recap_persona_newcomer_title">Только начало</string>
+    <string name="recap_persona_newcomer_line">Пока рано судить. Следующий год покажет.</string>
+    <string name="recap_not_enough_eyebrow">Пока мало данных</string>
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="recap_not_enough_times" tools:ignore="ImpliedQuantity">
+        <item quantity="one">раз вмешался Nudge</item>
+        <item quantity="few">раза вмешался Nudge</item>
+        <item quantity="many">раз вмешался Nudge</item>
+        <item quantity="other">раза вмешался Nudge</item>
+    </plurals>
+    <string name="recap_not_enough_body">Этого слишком мало для итогов, которые стоит читать. Не выключай Nudge, и в следующем году итоги будут.</string>
+    <string name="recap_end_headline">Таким был твой %1$d.</string>
+    <string name="recap_end_body">До встречи в следующем году.</string>
+    <string name="recap_end_share">Поделиться итогами</string>
+    <string name="recap_end_send_feedback">Отправить отзыв</string>
+    <string name="recap_hour_am">%1$d AM</string>
+    <string name="recap_hour_pm">%1$d PM</string>
+    <string name="recap_hour_24">%1$02d:00</string>
+    <string name="recap_hours_chart_description">Столбчатая диаграмма по часам. Больше всего в %1$s.</string>
+    <string name="recap_share_heading">Мой %1$d с Nudge</string>
+    <string name="recap_share_caption_times">столько раз вмешался Nudge</string>
+    <string name="recap_share_caption_walked_away">случаев удалось удержаться</string>
+    <string name="recap_share_caption_top_app">мой главный соблазн</string>
+    <string name="recap_share_caption_weak_hour">мой слабый час</string>
+    <string name="recap_share_tagline">Бесплатный блокировщик приложений с открытым кодом для Android</string>
+    <string name="recap_share_chooser_title">Поделиться итогами</string>
+    <string name="recap_share_error_save">Не получилось сохранить картинку с итогами</string>
+    <string name="recap_share_error_no_app">Нет приложения, чтобы поделиться</string>
+
+    <!-- ============================ Home dashboard ============================ -->
+    <string name="home_section_hint">Нажми на плитку, чтобы увидеть графики</string>
+    <string name="home_section_all_time">За всё время</string>
+    <string name="home_quick_actions">Быстрые действия</string>
+    <string name="home_stat_screen_time">Экранное время</string>
+    <string name="home_stat_active_apps">Активные приложения</string>
+    <string name="home_stat_blocked">Заблокировано</string>
+    <string name="home_stat_walked_away">Отказы</string>
+    <string name="home_tile_see_breakdown">Подробнее</string>
+    <string name="home_tile_tap_to_enable">Нажми, чтобы включить</string>
+    <string name="home_tile_manage">Управлять</string>
+    <string name="home_tile_temptation_patterns">Соблазны</string>
+    <string name="home_tile_your_willpower">Твоя сила воли</string>
+    <string name="home_nav_manage_apps_title">Управление приложениями</string>
+    <string name="home_nav_manage_apps_subtitle">Правила блокировки для каждого приложения</string>
+    <string name="home_nav_usage_stats_title">Статистика</string>
+    <string name="home_nav_usage_stats_subtitle">Как ты проводишь время</string>
+    <string name="home_nav_settings_title">Настройки</string>
+    <string name="home_nav_settings_subtitle">Разрешения и параметры</string>
+    <string name="home_week_open_stats_description">Открыть статистику</string>
+    <string name="home_week_empty">Экранное время и вмешательства появятся здесь, когда наберутся данные хотя бы за день.</string>
+    <string name="home_week_nudges">Вмешательства</string>
+    <string name="home_week_nudges_counts">Заблокировано: %1$d · Отказы: %2$d</string>
+    <string name="home_nuke_title_setup">Ядерный режим</string>
+    <string name="home_nuke_subtitle_setup">Список, который не обойти</string>
+    <string name="home_nuke_title_on">Ядерный режим вкл. · %1$s</string>
+    <string name="home_nuke_subtitle_on">Отсканируй код, чтобы выключить</string>
+    <string name="home_nuke_title_off">Ядерный режим выкл.</string>
+    <string name="home_nuke_subtitle_off_setup">Добавь приложения и привяжи код</string>
+    <string name="home_nuke_subtitle_off_ready">Готово: %1$s</string>
+    <plurals name="home_nuke_apps">
+        <item quantity="one">%1$d приложение</item>
+        <item quantity="few">%1$d приложения</item>
+        <item quantity="many">%1$d приложений</item>
+        <item quantity="other">%1$d приложения</item>
+    </plurals>
+    <string name="home_nuke_description">%1$s. %2$s.</string>
+    <string name="home_lock_headline">Заблокировано: %1$s</string>
+    <string name="home_turn_off_blocking_prompt">Выключить всю блокировку</string>
+
+    <!-- ============================ Usage stats ============================ -->
+    <string name="stats_less_than_a_minute">&lt; 1 мин</string>
+    <string name="stats_last_7_days">Последние 7 дней</string>
+    <string name="stats_title">Статистика</string>
+    <string name="stats_screen_time_with_day">Экранное время · %1$s</string>
+    <string name="stats_week_total_with_range">%1$s · %2$s</string>
+    <string name="stats_enable_usage_access">Нажми, чтобы открыть доступ к истории использования</string>
+    <string name="stats_previous_day">Предыдущий день</string>
+    <string name="stats_next_day">Следующий день</string>
+    <string name="stats_back_to_today">Вернуться к сегодня</string>
+    <string name="stats_entry_willpower_title">Сила воли</string>
+    <string name="stats_entry_willpower_supporting">Как часто ты удерживаешься и когда ты сильнее всего</string>
+    <string name="stats_entry_temptation_title">Соблазны</string>
+    <string name="stats_entry_temptation_supporting">Какие приложения тянут сильнее всего и в какие часы</string>
+    <string name="stats_entry_open">Открыть «%1$s»</string>
+    <string name="stats_section_screen_time">Экранное время</string>
+    <string name="stats_section_tap_a_bar">%1$s · нажми на столбец, чтобы увидеть день</string>
+    <string name="stats_section_nudge_effectiveness">Эффективность Nudge</string>
+    <string name="stats_section_hourly_pattern">По часам</string>
+    <string name="stats_app_usage_heading">Приложения · %1$s</string>
+    <string name="stats_no_app_usage">Нет данных об использовании · %1$s</string>
+    <string name="stats_day_blocked">Заблокировано · %1$s</string>
+    <string name="stats_day_walked_away">Отказы · %1$s</string>
+
+    <!-- ============================ App detail ============================ -->
+    <string name="app_detail_title">Подробности</string>
+    <string name="app_detail_nudge_activity">Активность Nudge</string>
+    <string name="app_detail_blocked_all_time">Заблокировано · за всё время</string>
+    <string name="app_detail_walked_away_all_time">Отказы · за всё время</string>
+    <string name="app_detail_block_mode_breakdown">По режимам блокировки</string>
+    <string name="app_detail_all_time">За всё время</string>
+    <string name="stats_date_full">%1$s, %3$d %2$s</string>
+    <string name="stats_date_short">%2$d %1$s</string>
+    <string name="stats_date_range">%1$s – %2$s</string>
+
+    <!-- ============================ Insights (shared by Willpower and Interventions) ============================ -->
+    <string name="insights_range_7_days">7 дней</string>
+    <string name="insights_range_30_days">30 дней</string>
+    <string name="insights_websites">Сайты</string>
+    <string name="insights_percent">%1$d%%</string>
+    <string name="insights_hour_am">%2$d:00</string>
+    <string name="insights_hour_pm">%2$d:00</string>
+    <string name="insights_mode_hard_block">Жёсткая блокировка</string>
+    <string name="insights_mode_delay">Задержка</string>
+    <string name="insights_mode_hold">Удержание</string>
+    <string name="insights_mode_breathing">Дыхание</string>
+    <string name="insights_mode_mirror">Зеркало</string>
+    <string name="insights_mode_other">Другое</string>
+    <string name="insights_week_this">Эта нед.</string>
+    <string name="insights_week_ago">%1$d нед. назад</string>
+
+    <!-- ============================ Willpower ============================ -->
+    <string name="willpower_title">Сила воли</string>
+    <plurals name="willpower_hero_walked_away">
+        <item quantity="one">Удалось удержаться: %1$d из %2$d</item>
+        <item quantity="few">Удалось удержаться: %1$d из %2$d</item>
+        <item quantity="many">Удалось удержаться: %1$d из %2$d</item>
+        <item quantity="other">Удалось удержаться: %1$d из %2$d</item>
+    </plurals>
+    <string name="willpower_hero_empty">За этот период блокировок пока нет. Это чистый лист, а не провал.</string>
+    <string name="willpower_reclaimed_title">Сэкономленное время</string>
+    <string name="willpower_reclaimed_subtitle">Оценка по средней длительности сеанса в каждом приложении.</string>
+    <string name="willpower_reclaimed_empty">Сэкономленного времени пока нет. Здесь будет видно, что дают твои отказы.</string>
+    <string name="willpower_reclaimed_caption">Сэкономлено времени (оценка)</string>
+    <string name="willpower_reclaimed_default_note">Для некоторых приложений по умолчанию берётся 5 минут.</string>
+    <string name="willpower_clock_title">Часы силы воли</string>
+    <string name="willpower_clock_empty">За этот период отказов пока нет</string>
+    <string name="willpower_readout">%1$s: отказов %2$d из %3$d (%4$s)</string>
+    <string name="willpower_callout_both">Сильнее всего в %1$s · Слабее всего в %2$s</string>
+    <string name="willpower_callout_strongest">Сильнее всего в %1$s</string>
+    <string name="willpower_callout_weakest">Слабее всего в %1$s</string>
+    <string name="willpower_callout_none">Пока мало данных, чтобы увидеть закономерность по часам.</string>
+    <string name="willpower_leaderboard_title">Рейтинг стойкости</string>
+    <string name="willpower_row_summary">Отказы: %1$d · Открыто: %2$d</string>
+    <string name="willpower_weekly_title">Тренд по неделям</string>
+    <plurals name="willpower_trend_up">
+        <item quantity="one">На %1$d пункт больше, чем на прошлой неделе</item>
+        <item quantity="few">На %1$d пункта больше, чем на прошлой неделе</item>
+        <item quantity="many">На %1$d пунктов больше, чем на прошлой неделе</item>
+        <item quantity="other">На %1$d пункта больше, чем на прошлой неделе</item>
+    </plurals>
+    <plurals name="willpower_trend_down">
+        <item quantity="one">На %1$d пункт меньше, чем на прошлой неделе</item>
+        <item quantity="few">На %1$d пункта меньше, чем на прошлой неделе</item>
+        <item quantity="many">На %1$d пунктов меньше, чем на прошлой неделе</item>
+        <item quantity="other">На %1$d пункта меньше, чем на прошлой неделе</item>
+    </plurals>
+    <string name="willpower_trend_level">Как на прошлой неделе</string>
+    <string name="willpower_trend_switch">Переключись на 30 дней, чтобы увидеть тренд по неделям.</string>
+
+    <!-- ============================ Interventions ============================ -->
+    <string name="interventions_title">Вмешательства</string>
+    <string name="interventions_hero_today">Сегодня</string>
+    <string name="interventions_hero_all_time">За всё время</string>
+    <string name="interventions_clock_title">Часы соблазнов</string>
+    <string name="interventions_clock_subtitle">Когда ты чаще всего натыкаешься на блокировку</string>
+    <string name="interventions_danger_hour">Твой опасный час: %1$s</string>
+    <string name="interventions_weekday_title">Дни недели</string>
+    <string name="interventions_weekday_subtitle">Какие дни сильнее всего испытывают силу воли</string>
+    <string name="interventions_toughest_day">Самый тяжёлый день: %1$s</string>
+    <string name="interventions_top_apps_title">Чаще всего блокируются</string>
+    <string name="interventions_top_apps_subtitle">Какие приложения чаще всего вызывают вмешательства и каким способом</string>
+    <string name="interventions_fingerprint_title">Отпечаток соблазнов</string>
+    <string name="interventions_fingerprint_subtitle">Чем темнее, тем больше блокировок в этот час.</string>
+    <plurals name="interventions_blocks_readout">
+        <item quantity="one">%1$s: %2$d блокировка</item>
+        <item quantity="few">%1$s: %2$d блокировки</item>
+        <item quantity="many">%1$s: %2$d блокировок</item>
+        <item quantity="other">%1$s: %2$d блокировки</item>
+    </plurals>
+    <string name="interventions_mode_count">%1$s %2$d</string>
+
+    <!-- ============================ Charts ============================ -->
+    <string name="chart_no_nudges_yet">Вмешательств пока нет</string>
+    <string name="chart_no_usage_today">Сегодня нет данных об использовании</string>
+    <string name="chart_no_data_this_week">Нет данных за эту неделю</string>
+    <string name="chart_no_data_period">Нет данных за этот период</string>
+    <string name="chart_no_blocks_period">За этот период блокировок пока нет</string>
+    <string name="chart_legend_blocked">Заблокировано</string>
+    <string name="chart_legend_walked_away">Отказы</string>
+    <string name="chart_day_summary">%1$s: заблокировано %2$d, отказов %3$d</string>
+    <string name="chart_day_duration">%1$s %2$s</string>
+    <string name="chart_hour_duration">%1$s: %2$s</string>
+    <string name="chart_walked_away">отказов</string>
+    <string name="chart_streak_description">Серия</string>
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="chart_streak_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">" день подряд"</item>
+        <item quantity="few">" дня подряд"</item>
+        <item quantity="many">" дней подряд"</item>
+        <item quantity="other">" дня подряд"</item>
+    </plurals>
+</resources>

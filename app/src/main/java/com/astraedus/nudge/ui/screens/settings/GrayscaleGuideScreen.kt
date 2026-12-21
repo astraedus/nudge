@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import com.astraedus.nudge.BuildConfig
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.hasGrayscalePermission
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,10 +68,10 @@ fun GrayscaleGuideScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Grayscale Mode Setup") },
+                title = { Text(stringResource(R.string.settings_grayscale_title)) },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 }
             )
@@ -95,34 +97,32 @@ fun GrayscaleGuideScreen(
             } else {
                 // Explanation
                 Text(
-                    "Grayscale mode makes your phone screen black-and-white when blocked apps " +
-                        "are open, making them less appealing.",
+                    stringResource(R.string.settings_grayscale_intro),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "This requires a one-time setup because Android restricts apps from " +
-                        "changing display settings directly.",
+                    stringResource(R.string.settings_grayscale_why),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 // Option 1: Wireless
-                SectionHeader("Option 1: Wireless (Android 11+, no computer needed)")
+                SectionHeader(stringResource(R.string.settings_grayscale_option_wireless))
 
-                NumberedStep(1, "Go to Settings > About Phone > tap \"Build number\" 7 times to enable Developer Options")
-                NumberedStep(2, "Go to Settings > Developer Options > enable \"Wireless debugging\"")
-                NumberedStep(3, "Tap \"Pair device with pairing code\" and note the pairing code and port")
-                NumberedStep(4, "Open a terminal app (like Termux) and run the pairing command:")
+                NumberedStep(1, stringResource(R.string.settings_grayscale_wireless_step_1))
+                NumberedStep(2, stringResource(R.string.settings_grayscale_wireless_step_2))
+                NumberedStep(3, stringResource(R.string.settings_grayscale_wireless_step_3))
+                NumberedStep(4, stringResource(R.string.settings_grayscale_wireless_step_4))
 
                 AdbCommandCard(
                     command = "adb pair <ip>:<port>",
-                    label = "Then enter the pairing code when prompted",
+                    label = stringResource(R.string.settings_grayscale_pair_hint),
                     snackbarHostState = snackbarHostState,
                     scope = scope,
                     context = context
                 )
 
-                NumberedStep(5, "Then run this command to grant the permission:")
+                NumberedStep(5, stringResource(R.string.settings_grayscale_wireless_step_5))
 
                 AdbCommandCard(
                     command = grantCommand,
@@ -134,12 +134,12 @@ fun GrayscaleGuideScreen(
                 Spacer(Modifier.height(8.dp))
 
                 // Option 2: With a Computer
-                SectionHeader("Option 2: With a Computer")
+                SectionHeader(stringResource(R.string.settings_grayscale_option_computer))
 
-                NumberedStep(1, "Install ADB on your computer (search \"install adb\" for your OS)")
-                NumberedStep(2, "Enable USB Debugging on your phone (Settings > Developer Options > USB Debugging)")
-                NumberedStep(3, "Connect your phone via USB")
-                NumberedStep(4, "Run this command on your computer:")
+                NumberedStep(1, stringResource(R.string.settings_grayscale_computer_step_1))
+                NumberedStep(2, stringResource(R.string.settings_grayscale_computer_step_2))
+                NumberedStep(3, stringResource(R.string.settings_grayscale_computer_step_3))
+                NumberedStep(4, stringResource(R.string.settings_grayscale_computer_step_4))
 
                 AdbCommandCard(
                     command = grantCommand,
@@ -151,7 +151,7 @@ fun GrayscaleGuideScreen(
                 Spacer(Modifier.height(8.dp))
 
                 Text(
-                    "That's it! One-time setup. Grayscale will work automatically after this.",
+                    stringResource(R.string.settings_grayscale_done),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.primary
@@ -190,26 +190,26 @@ private fun PermissionStatusCard(granted: Boolean) {
                 )
                 Column {
                     Text(
-                        "Permission Granted",
+                        stringResource(R.string.settings_grayscale_granted_title),
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Medium,
                         color = Color(0xFF4CAF50)
                     )
                     Text(
-                        "Grayscale mode is ready to use. Enable it per-app in rule settings.",
+                        stringResource(R.string.settings_grayscale_granted_body),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
                 Text(
-                    "Not Granted",
+                    stringResource(R.string.settings_grayscale_not_granted_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.error
                 )
                 Text(
-                    "Follow the guide below to enable grayscale.",
+                    stringResource(R.string.settings_grayscale_not_granted_body),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
@@ -237,7 +237,7 @@ private fun NumberedStep(number: Int, text: String) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            "$number.",
+            stringResource(R.string.settings_grayscale_step_number, number),
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
@@ -258,6 +258,9 @@ private fun AdbCommandCard(
     scope: kotlinx.coroutines.CoroutineScope,
     context: Context
 ) {
+    // Resolved here: the copy button's onClick is not a composable scope.
+    val clipLabel = stringResource(R.string.settings_grayscale_clip_label)
+    val copiedMessage = stringResource(R.string.settings_grayscale_copied)
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -278,14 +281,14 @@ private fun AdbCommandCard(
             )
             IconButton(onClick = {
                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("ADB command", command))
+                clipboard.setPrimaryClip(ClipData.newPlainText(clipLabel, command))
                 scope.launch {
-                    snackbarHostState.showSnackbar("Copied to clipboard")
+                    snackbarHostState.showSnackbar(copiedMessage)
                 }
             }) {
                 Icon(
                     Icons.Outlined.ContentCopy,
-                    contentDescription = "Copy command",
+                    contentDescription = stringResource(R.string.settings_grayscale_copy_command),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }

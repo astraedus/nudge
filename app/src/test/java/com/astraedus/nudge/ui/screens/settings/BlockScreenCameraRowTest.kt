@@ -1,5 +1,7 @@
 package com.astraedus.nudge.ui.screens.settings
 
+import com.astraedus.nudge.R
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,11 +35,14 @@ class BlockScreenCameraRowTest {
 
     @Test
     fun `copy is the plain wording`() {
-        assertEquals("Show the camera on block screens", BLOCK_SCREEN_CAMERA_TITLE)
+        assertEquals("Show the camera on block screens", EnglishStrings.string(R.string.settings_camera_title))
         assertEquals(
             "You see yourself instead of a plain screen. Nothing is recorded.",
-            BLOCK_SCREEN_CAMERA_SUBTITLE
+            EnglishStrings.string(R.string.settings_camera_subtitle)
         )
-        assertEquals("Camera is off, so block screens stay plain.", BLOCK_SCREEN_CAMERA_OFF_NOTE)
+        assertEquals(
+            "Camera is off, so block screens stay plain.",
+            EnglishStrings.string(R.string.settings_camera_off_note)
+        )
     }
 }

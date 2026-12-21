@@ -23,6 +23,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -30,6 +31,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.ui.text.asString
+import com.astraedus.nudge.domain.text.listText
+import com.astraedus.nudge.domain.text.text
 
 data class DayData(
     val label: String,
@@ -54,8 +59,7 @@ fun WeeklyBarChart(
     modifier: Modifier = Modifier,
     selectedIndex: Int? = null,
     onSelectDay: ((Int) -> Unit)? = null,
-    chartHeight: Dp = 100.dp,
-    formatDuration: (Long) -> String = ::formatShortDuration
+    chartHeight: Dp = 100.dp
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
@@ -70,7 +74,7 @@ fun WeeklyBarChart(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "No data this week",
+                stringResource(R.string.chart_no_data_this_week),
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurfaceVariant
             )
@@ -87,15 +91,17 @@ fun WeeklyBarChart(
     val barCount = days.size
     val currentOnSelect by rememberUpdatedState(onSelectDay)
 
+    val summary = listText(
+        days.map { text(R.string.chart_day_duration, it.label, chartDuration(it.totalMs, zeroAsLessThanMinute = true)) }
+    ).asString()
+
     Column(modifier = modifier.fillMaxWidth()) {
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(chartHeight)
                 .semantics {
-                    contentDescription = days.joinToString(", ") {
-                        "${it.label} ${formatDuration(it.totalMs)}"
-                    }
+                    contentDescription = summary
                 }
                 .then(
                     if (onSelectDay == null) Modifier else Modifier.pointerInput(barCount) {
@@ -204,16 +210,6 @@ internal fun DayAxisLabels(
                 }
             }
         }
-    }
-}
-
-internal fun formatShortDuration(ms: Long): String {
-    val h = ms / 3_600_000
-    val m = (ms % 3_600_000) / 60_000
-    return when {
-        h > 0L -> "${h}h ${m}m"
-        m > 0L -> "${m}m"
-        else -> "< 1m"
     }
 }
 

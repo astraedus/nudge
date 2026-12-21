@@ -18,8 +18,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 
 /**
  * The block Nuke Mode shows. Deliberately NOT [HardBlockContent] with a flag:
@@ -40,7 +42,7 @@ fun NukeBlockContent(
     onGoHome: () -> Unit,
     redirect: @Composable () -> Unit = {}
 ) {
-    val name = appLabel ?: "This app"
+    val name = appLabel ?: stringResource(R.string.overlay_nuke_app_fallback)
     // Centred while it fits, scrollable only when it does not: see overlayContentScroll.
     val scroll = rememberScrollState()
     Surface(
@@ -68,7 +70,7 @@ fun NukeBlockContent(
             Spacer(Modifier.height(24.dp))
 
             Text(
-                text = "Nuked.",
+                text = stringResource(R.string.overlay_nuke_title),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -76,7 +78,7 @@ fun NukeBlockContent(
             Spacer(Modifier.height(12.dp))
 
             Text(
-                text = "$name is off until you end Nuke. Scan your Nuke code to end it.",
+                text = stringResource(R.string.overlay_nuke_body, name),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -93,7 +95,7 @@ fun NukeBlockContent(
 
             Spacer(Modifier.height(24.dp))
 
-            LeaveButton(text = "Go home", onClick = onGoHome)
+            LeaveButton(text = stringResource(R.string.overlay_go_home), onClick = onGoHome)
 
             Spacer(Modifier.height(24.dp))
 

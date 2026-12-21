@@ -1,0 +1,1429 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="accessibility_service_description">O Nudge monitora qual app está em primeiro plano para aplicar suas regras de bloqueio. Nenhum dado sai do seu aparelho.</string>
+    <string name="notification_channel_name">Monitor do Nudge</string>
+    <string name="notification_channel_description">Mostra quando o Nudge está monitorando apps</string>
+    <string name="bounce_checkin_channel_name">Check-ins ao pular entre apps</string>
+    <string name="bounce_checkin_channel_description">Um toque quando você fica pulando entre apps ou sites bloqueados depois de dar de cara com um bloqueio</string>
+    <string name="use_reminder_channel_name">Lembretes de uso</string>
+    <string name="use_reminder_channel_description">Um aviso depois de um tempo definido em um app, quando uma regra pede</string>
+    <string name="protection_alert_channel_name">Alertas de proteção</string>
+    <string name="protection_alert_channel_description">Avisa se o bloqueio parar de funcionar</string>
+    <string name="protection_alert_accessibility_title">O Nudge parou de bloquear</string>
+    <string name="protection_alert_accessibility_body">A permissão de acessibilidade do Nudge está desativada, então os apps não estão sendo bloqueados. Toque para ativar de novo.</string>
+    <string name="protection_alert_crashed_title">O Nudge parou de bloquear</string>
+    <string name="protection_alert_crashed_body">Seu celular encerrou o Nudge. Ele ainda aparece como ativado, então o bloqueio não vai voltar sozinho — desative e ative o Nudge de novo nas configurações de Acessibilidade, ou reinicie o celular. Toque para ver os passos.</string>
+    <string name="protection_alert_service_title">Seu celular está parando o Nudge</string>
+    <string name="protection_alert_service_body">O Nudge está sendo encerrado em segundo plano, então o bloqueio pode não funcionar direito. Toque para conferir o status.</string>
+    <string name="protection_alert_blocked_title">O Nudge não consegue reiniciar</string>
+    <string name="protection_alert_blocked_body">Seu celular está impedindo o Nudge de reiniciar sozinho, então o bloqueio pode não funcionar direito. Abrir o Nudge faz ele funcionar de novo. Ativar “Sobrepor a outros apps” ajuda ele a reiniciar sozinho. Toque para ver os passos.</string>
+    <string name="widget_today_label">Nudge: Hoje</string>
+    <string name="widget_today_description">Tempo de tela, bloqueios e desistências de hoje num relance.</string>
+    <string name="widget_top_blocked_label">Nudge: Mais bloqueados</string>
+    <string name="widget_top_blocked_description">Os apps em que você foi mais bloqueado nos últimos 7 dias.</string>
+    <string name="widget_protection_label">Nudge: Proteção</string>
+    <string name="widget_protection_description">Mostra se o bloqueio está ativado e liga ou desliga.</string>
+    <string name="widget_today_title">Hoje</string>
+    <string name="widget_today_screen_time">Tempo de tela</string>
+    <string name="widget_today_blocked">Bloqueios</string>
+    <string name="widget_today_walked_away">Desistências</string>
+    <string name="widget_today_no_usage_access">Sem acesso ao uso</string>
+    <string name="widget_today_compact_counts">%1$d bloqueios, %2$d desistências</string>
+    <string name="widget_top_blocked_rank">%1$d</string>
+    <string name="widget_top_blocked_open">Abrir padrões de tentação</string>
+    <string name="widget_top_blocked_title">Mais bloqueados</string>
+    <string name="widget_top_blocked_range">Últimos 7 dias</string>
+    <string name="widget_top_blocked_empty">Nada bloqueado nos últimos 7 dias.</string>
+    <string name="widget_protection_on">Bloqueio ativado</string>
+    <string name="widget_protection_off">Bloqueio desativado</string>
+    <string name="widget_protection_degraded">Sem bloquear</string>
+    <string name="widget_protection_locked">Desative no app</string>
+    <string name="widget_open_app">Abrir o Nudge</string>
+    <string name="widget_pin_row_title">Adicionar widget: %1$s</string>
+    <string name="widget_pin_row_subtitle">Só em builds de depuração. Pede à tela inicial para fixar este widget.</string>
+    <string name="home_top_blocked_empty">Nada bloqueado nos últimos 7 dias. As regras que você criar vão aparecer aqui.</string>
+    <string name="home_top_blocked_row_open">Abrir detalhes de %1$s</string>
+    <!-- ===================== Shared words =====================
+         Used on many screens. Buttons must stay short: they sit in dialogs and narrow rows. -->
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_back">Voltar</string>
+    <string name="common_save">Salvar</string>
+    <string name="common_done">Concluir</string>
+    <string name="common_delete">Excluir</string>
+    <string name="common_remove">Remover</string>
+    <string name="common_ok">OK</string>
+    <string name="common_got_it">Entendi</string>
+    <string name="common_not_now">Agora não</string>
+    <string name="common_open_settings">Abrir configurações</string>
+    <string name="common_next">Próximo</string>
+    <string name="common_close">Fechar</string>
+    <string name="common_add">Adicionar</string>
+    <string name="common_skip">Pular</string>
+    <string name="common_undo">Desfazer</string>
+    <string name="common_custom">Personalizar</string>
+    <string name="common_today">Hoje</string>
+    <string name="common_yesterday">Ontem</string>
+    <string name="common_list_pair">%1$s, %2$s</string>
+    <string name="feature_reels_name">Reels do Instagram</string>
+    <string name="feature_reels_short">Reels</string>
+    <string name="feature_shorts_name">YouTube Shorts</string>
+    <string name="feature_shorts_short">Shorts</string>
+    <string name="feature_explore_name">Explorar do Instagram</string>
+    <string name="feature_explore_short">Explorar</string>
+    <string name="feature_tiktok_feed_name">Feed do TikTok</string>
+    <string name="feature_tiktok_feed_short">Feed</string>
+    <string name="block_mode_off">Desligado</string>
+    <string name="block_mode_hard_block">Bloqueio total</string>
+    <string name="block_mode_hard_block_short">Total</string>
+    <string name="block_mode_delay">Espera</string>
+    <string name="block_mode_hold">Segurar</string>
+    <string name="block_mode_breathing">Respiração</string>
+    <string name="block_mode_mirror">Espelho</string>
+    <string name="block_mode_desc_off">Sem bloqueio.</string>
+    <string name="block_mode_desc_hard_block_one">Bloqueia o app por completo. Você só pode voltar para a tela inicial.</string>
+    <string name="block_mode_desc_hard_block_many">Bloqueia esses apps por completo. Você só pode voltar para a tela inicial.</string>
+    <string name="block_mode_desc_delay">Mostra uma contagem regressiva antes de deixar você entrar. Dá tempo de repensar.</string>
+    <string name="block_mode_desc_hold">Você segura um botão durante toda a espera. Se soltar, ela recomeça.</string>
+    <string name="block_mode_desc_breathing">Guia você por um exercício de respiração antes de abrir. Acalma o impulso.</string>
+    <string name="block_mode_desc_mirror_one">Mostra sua câmera frontal durante a espera, antes de o app abrir.</string>
+    <string name="block_mode_desc_mirror_many">Mostra sua câmera frontal durante a espera, antes de eles abrirem.</string>
+    <string name="duration_compact_hours_minutes">%1$dh %2$dmin</string>
+    <string name="duration_compact_hours">%1$dh</string>
+    <string name="duration_compact_minutes_seconds">%1$dmin %2$ds</string>
+    <string name="duration_compact_minutes">%1$dmin</string>
+    <string name="duration_compact_seconds">%1$ds</string>
+    <string name="duration_min">%1$d min</string>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="many">%1$d dias</item>
+        <item quantity="other">%1$d dias</item>
+    </plurals>
+    <!-- ===================== Background service, notifications, backup, feedback, lock ===================== -->
+    <!-- ===================== Status notification (ongoing) =====================
+         The permanent notification of Nudge's monitor service. It must only ever say Nudge is
+         active when it really is; a degraded state tells the user what to tap. -->
+    <string name="health_notif_off_title">O Nudge está desligado</string>
+    <string name="health_notif_off_body">O bloqueio está desativado</string>
+    <string name="health_notif_not_blocking_title">O Nudge não está bloqueando</string>
+    <string name="health_notif_permission_missing_body">O acesso de acessibilidade está desativado. Toque para ativar.</string>
+    <string name="health_notif_stopped_body">Seu celular parou o Nudge. Toque para desativar e ativar a acessibilidade de novo.</string>
+    <string name="health_notif_active_title">O Nudge está ativo</string>
+    <string name="health_notif_active_body">O bloqueio está ativado</string>
+    <!-- ===================== Usage reminder notification =====================
+         Sent after the user has been in an app for the number of minutes they chose. Friendly,
+         never scolding. -->
+    <string name="reminder_title">Você está usando %1$s há %2$s</string>
+    <string name="reminder_body">Só um aviso. Ainda é o que você veio fazer aqui?</string>
+    <string name="reminder_duration_hours">%1$d h</string>
+    <string name="reminder_duration_hours_minutes">%1$d h %2$d min</string>
+    <!-- ===================== Bounce check-in notification =====================
+         Sent when the user hops quickly between several blocked apps or sites. The casual,
+         friend-like tone is deliberate. -->
+    <string name="bounce_title">Mano. Que isso?</string>
+    <string name="bounce_body">Você pulou por %1$s em %2$s. Bora dar uma pausa?</string>
+    <plurals name="bounce_count_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <plurals name="bounce_count_sites">
+        <item quantity="one">%1$d site</item>
+        <item quantity="many">%1$d sites</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+    <!-- ===================== Block screen: rule name =====================
+         The block screen's footer reads "Rule: <name>". These build that name from the rule's
+         target, mode and options. Mode names reuse the block_mode_* labels. -->
+    <string name="engine_rule_name_daily_limit">Limite diário</string>
+    <string name="engine_rule_name_no_block">Sem bloqueio</string>
+    <string name="engine_rule_name_group_fallback">Grupo</string>
+    <string name="engine_rule_name_all_apps">Todos os apps</string>
+    <string name="engine_rule_name_with_feature">%1$s - %2$s</string>
+    <string name="engine_rule_name_scheduled">%1$s (com horário)</string>
+    <string name="engine_rule_name_with_limit">%1$s (%2$d min/dia)</string>
+    <string name="engine_rule_name_scheduled_with_limit">%1$s (com horário, %2$d min/dia)</string>
+    <string name="engine_rule_name_limit_reached">%1$s (limite atingido)</string>
+    <string name="engine_rule_name_web">Web - %1$s</string>
+    <string name="engine_rule_name_restricted_content">Conteúdo restrito</string>
+    <string name="engine_rule_name_nuke">Nuclear</string>
+    <string name="service_autokick_cooldown_rule">Pausa após fechar automaticamente</string>
+    <string name="service_autokick_cooldown_rule_site">Pausa após fechar automaticamente — %1$s</string>
+    <!-- ===================== Interaction counter overlay =====================
+         A small floating bubble over an app: a big number (how many taps or scrolls this session),
+         a one-word caption under it, and today's total under that. Lowercase on purpose. -->
+    <string name="service_counter_label_taps">toques</string>
+    <string name="service_counter_label_scrolls">rolagens</string>
+    <string name="service_counter_label_reels">reels</string>
+    <string name="service_counter_label_shorts">shorts</string>
+    <string name="service_counter_label_videos">vídeos</string>
+    <string name="service_counter_today">hoje: %1$d</string>
+    <!-- ===================== Time-remaining overlay =====================
+         A small pill in the top corner of an app with a daily limit. -->
+    <string name="service_time_remaining_left">%1$s restantes</string>
+    <!-- ===================== Covers drawn over other apps ===================== -->
+    <string name="cover_blocked_by_nudge">Bloqueado pelo Nudge</string>
+    <string name="cover_floating_window_body">Este app está bloqueado agora, inclusive a janela flutuante.</string>
+    <string name="cover_floating_window_close">Fechar janela</string>
+    <string name="cover_tab_blocked_by_nudge">%1$s bloqueado pelo Nudge</string>
+    <string name="qr_scan_hint">Mantenha o código dentro do quadro. A leitura é automática.</string>
+    <string name="qr_flashlight_turn_off">Desligar lanterna</string>
+    <string name="qr_flashlight_turn_on">Ligar lanterna</string>
+    <string name="qr_permission_blocked_title">O acesso à câmera está desativado</string>
+    <string name="qr_permission_rationale_title">O Nudge precisa da câmera para ler o código</string>
+    <string name="qr_permission_blocked_body">O Android não vai perguntar de novo. Permita a Câmera para o Nudge nas Configurações e depois volte aqui.</string>
+    <string name="qr_permission_rationale_body">Ela é usada só para ler o código. Nada é fotografado, salvo ou enviado para lugar nenhum.</string>
+    <string name="qr_allow_camera">Permitir câmera</string>
+    <string name="qr_share_save_failed">Não foi possível salvar a imagem do QR para compartilhar</string>
+    <string name="qr_share_no_app">Nenhum app disponível para compartilhar</string>
+    <string name="qr_camera_unavailable">Não foi possível abrir a câmera</string>
+    <string name="qr_open_settings_fallback">Abra Configurações &gt; Apps &gt; Nudge &gt; Permissões</string>
+    <string name="lock_nuke_title">Modo nuclear ativado</string>
+    <string name="lock_strict_title">Modo rígido bloqueado</string>
+    <string name="lock_nuke_prompt">O Modo nuclear está ativado, e esta tela é um jeito de contorná-lo. Digite o código para mudar as configurações de sistema do Nudge, ou volte.</string>
+    <string name="lock_strict_prompt">O Modo rígido está protegendo esta tela. Desbloqueie para mudar as configurações de sistema do Nudge, ou volte.</string>
+    <string name="feedback_title">Enviar feedback</string>
+    <string name="feedback_message_label">O que está funcionando e o que não está?</string>
+    <string name="feedback_send_email">Enviar por e-mail</string>
+    <string name="feedback_post_github">Publicar no GitHub</string>
+    <string name="feedback_no_email_app">Nenhum app de e-mail encontrado</string>
+    <string name="feedback_no_browser">Nenhum navegador encontrado</string>
+    <!-- ===== Backup: save and share (Settings > Save backup / Share backup) ===== -->
+    <string name="backup_save_title">Salvar backup</string>
+    <string name="backup_save_success">Backup salvo. Ele inclui suas regras, seu histórico e as configurações do app.</string>
+    <string name="backup_save_failure">Não foi possível gravar o backup aí. Tente de novo ou escolha outra pasta.</string>
+    <string name="backup_share_chooser_title">Compartilhar backup</string>
+    <!-- ===== Import backup: dialogs (title and buttons) ===== -->
+    <string name="import_dialog_title">Importar backup</string>
+    <string name="import_button_import">Importar</string>
+    <string name="import_complete_title">Importação concluída</string>
+    <string name="import_failed_title">Falha na importação</string>
+    <string name="import_strict_mode_prompt">Importar um backup que reduz a proteção</string>
+    <!-- ===== Import backup: confirmation dialog body, shown before anything is written ===== -->
+    <plurals name="import_count_rules">
+        <item quantity="one">%1$d regra</item>
+        <item quantity="many">%1$d regras</item>
+        <item quantity="other">%1$d regras</item>
+    </plurals>
+    <plurals name="import_count_groups">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="many">%1$d grupos</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
+    <plurals name="import_count_history_events">
+        <item quantity="one">%1$d evento do histórico</item>
+        <item quantity="many">%1$d eventos do histórico</item>
+        <item quantity="other">%1$d eventos do histórico</item>
+    </plurals>
+    <plurals name="import_count_new">
+        <item quantity="one">%1$d novo</item>
+        <item quantity="many">%1$d novos</item>
+        <item quantity="other">%1$d novos</item>
+    </plurals>
+    <string name="import_preview_question_rules">Importar %1$s?</string>
+    <string name="import_preview_question_rules_groups">Importar %1$s e %2$s?</string>
+    <string name="import_preview_duplicates_skipped">Regras duplicadas serão ignoradas.</string>
+    <string name="import_preview_history">Inclui %1$s (%2$s).</string>
+    <string name="import_preview_settings_restored">Também restaura as configurações do app, substituindo as deste aparelho.</string>
+    <plurals name="import_preview_entries_unreadable">
+        <item quantity="one">%1$d item não pôde ser lido e vai ficar de fora:</item>
+        <item quantity="many">%1$d itens não puderam ser lidos e vão ficar de fora:</item>
+        <item quantity="other">%1$d itens não puderam ser lidos e vão ficar de fora:</item>
+    </plurals>
+    <plurals name="import_preview_history_unreadable">
+        <item quantity="one">%1$d evento do histórico não pôde ser lido e vai ficar de fora:</item>
+        <item quantity="many">%1$d eventos do histórico não puderam ser lidos e vão ficar de fora:</item>
+        <item quantity="other">%1$d eventos do histórico não puderam ser lidos e vão ficar de fora:</item>
+    </plurals>
+    <plurals name="import_preview_settings_unreadable">
+        <item quantity="one">%1$d configuração não pôde ser lida e vai ficar de fora:</item>
+        <item quantity="many">%1$d configurações não puderam ser lidas e vão ficar de fora:</item>
+        <item quantity="other">%1$d configurações não puderam ser lidas e vão ficar de fora:</item>
+    </plurals>
+    <!-- ===== Import backup: result dialog body (one line each) ===== -->
+    <plurals name="import_outcome_imported_rules">
+        <item quantity="one">Importada: %1$d regra</item>
+        <item quantity="many">Importadas: %1$d regras</item>
+        <item quantity="other">Importadas: %1$d regras</item>
+    </plurals>
+    <string name="import_outcome_groups_created">Grupos criados: %1$d</string>
+    <string name="import_outcome_duplicates_skipped">Ignoradas (duplicadas): %1$d</string>
+    <string name="import_outcome_history_restored">Eventos do histórico restaurados: %1$d</string>
+    <string name="import_outcome_history_present">Histórico já existente: %1$d</string>
+    <string name="import_outcome_history_unreadable">Histórico que não pôde ser lido: %1$d</string>
+    <string name="import_outcome_settings_restored">Configurações do app restauradas</string>
+    <string name="import_outcome_settings_unreadable">Configurações que não puderam ser lidas: %1$d</string>
+    <string name="import_outcome_unreadable_skipped">Ignorados (não puderam ser lidos): %1$d</string>
+    <!-- ===== Import backup: why a file could not be imported (the Import Failed dialog) ===== -->
+    <string name="import_error_unreadable_file">Não foi possível ler esse arquivo.</string>
+    <string name="import_error_missing_version">Campo de versão inválido ou ausente</string>
+    <string name="import_error_newer_version">A versão de exportação %1$d é mais nova que a suportada (%2$d). Atualize o app.</string>
+    <string name="import_error_invalid_json">Formato JSON inválido: %1$s</string>
+    <string name="import_error_invalid_data">Dados inválidos: %1$s</string>
+    <plurals name="import_error_all_invalid">
+        <item quantity="one">Nenhuma regra ou grupo válido encontrado. %1$d item era inválido:</item>
+        <item quantity="many">Nenhuma regra ou grupo válido encontrado. Todos os %1$d itens eram inválidos:</item>
+        <item quantity="other">Nenhuma regra ou grupo válido encontrado. Todos os %1$d itens eram inválidos:</item>
+    </plurals>
+    <!-- ===== Import backup: per-entry reasons (why one entry of the file was left out) ===== -->
+    <string name="import_reason_list_item">• %1$s</string>
+    <plurals name="import_reasons_more">
+        <item quantity="one">...e mais %1$d</item>
+        <item quantity="many">...e mais %1$d</item>
+        <item quantity="other">...e mais %1$d</item>
+    </plurals>
+    <string name="import_reason_rule">Regra %1$d: %2$s</string>
+    <string name="import_reason_extended_rule">Regra estendida %1$d: %2$s</string>
+    <string name="import_reason_group">Grupo %1$d: %2$s</string>
+    <string name="import_reason_history_event">Evento do histórico %1$d: %2$s</string>
+    <string name="import_reason_setting">Configuração “%1$s”: %2$s</string>
+    <string name="import_reason_rule_group_missing">Regra do grupo “%1$s”: não há grupo com esse nome</string>
+    <string name="import_reason_unreadable">não pôde ser lido</string>
+    <string name="import_reason_unknown_mode">Modo de bloqueio desconhecido: %1$s</string>
+    <string name="import_reason_setting_unknown_mode">modo de bloqueio desconhecido: %1$s</string>
+    <string name="import_reason_no_target">Não indica nenhum app nem grupo</string>
+    <string name="import_reason_two_targets">Indica um app e um grupo ao mesmo tempo</string>
+    <string name="import_reason_all_apps_with_target">Indica um app ou grupo além de todos os apps</string>
+    <string name="import_reason_needs_newer_nudge">Precisa de uma versão mais nova do Nudge</string>
+    <string name="import_reason_blank_package">O nome do pacote está vazio</string>
+    <string name="import_reason_bad_timestamp">O timestamp não é um valor positivo em milissegundos desde a época Unix</string>
+    <string name="import_reason_blank_group_name">O nome do grupo está vazio</string>
+    <string name="import_reason_key_missing_or_not_text">“%1$s” está ausente ou não é texto</string>
+    <string name="import_reason_key_missing_or_not_number">“%1$s” está ausente ou não é um número</string>
+    <string name="import_reason_key_not_true_or_false">“%1$s” não é verdadeiro nem falso</string>
+    <string name="import_reason_key_not_text">“%1$s” não é texto</string>
+    <string name="import_reason_key_not_number">“%1$s” não é um número</string>
+    <string name="import_reason_key_not_whole_minutes">“%1$s” não é um número inteiro de minutos</string>
+    <string name="import_reason_key_not_positive_minutes">“%1$s” precisa ser um número positivo de minutos</string>
+    <string name="import_reason_key_not_array">“%1$s” precisa ser um array</string>
+    <string name="import_reason_key_not_object">“%1$s” precisa ser um objeto</string>
+    <string name="import_reason_value_not_true_or_false">não é verdadeiro nem falso</string>
+    <string name="import_reason_value_not_text">não é texto</string>
+    <string name="import_reason_value_not_number">não é um número</string>
+    <string name="import_reason_value_not_list">não é uma lista</string>
+    <string name="import_reason_value_not_whole_minutes">não é um número inteiro de minutos</string>
+    <string name="import_reason_challenge_length_out_of_range">o tamanho do desafio %1$d está fora de 1..%2$d</string>
+    <string name="import_reason_phone_nudge_threshold_out_of_range">o limite da pausa no celular %1$d está fora de %2$d..%3$d</string>
+    <string name="import_reason_phone_nudge_pause_out_of_range">a duração da pausa no celular %1$d está fora de %2$d..%3$d</string>
+    <string name="import_reason_day_start_out_of_range">o início do dia %1$d está fora de 0..%2$d</string>
+    <string name="import_reason_list_entry_not_text">o item %1$d não é texto</string>
+    <string name="import_reason_list_entry_not_word_or_site">o item %1$d não é uma palavra nem um site</string>
+    <plurals name="import_reason_list_truncated">
+        <item quantity="one">só o primeiro %1$d item foi mantido</item>
+        <item quantity="many">só os primeiros %1$d itens foram mantidos</item>
+        <item quantity="other">só os primeiros %1$d itens foram mantidos</item>
+    </plurals>
+    <!-- ===================== Rule editor, groups, all apps, app list ===================== -->
+    <!-- ===== Rule summary lines (RuleSummary: one line describing a rule, shown on lists) ===== -->
+    <string name="rule_day_short_mon">Seg</string>
+    <string name="rule_day_short_tue">Ter</string>
+    <string name="rule_day_short_wed">Qua</string>
+    <string name="rule_day_short_thu">Qui</string>
+    <string name="rule_day_short_fri">Sex</string>
+    <string name="rule_day_short_sat">Sáb</string>
+    <string name="rule_day_short_sun">Dom</string>
+    <string name="rule_summary_day_range">%1$s–%2$s</string>
+    <string name="rule_summary_time_range">%1$s–%2$s</string>
+    <string name="rule_summary_days_times">%1$s %2$s</string>
+    <string name="rule_summary_every_day">Todos os dias %1$s</string>
+    <string name="rule_summary_with_schedule">%1$s %2$s</string>
+    <string name="rule_summary_feature_mode">%1$s: %2$s</string>
+    <string name="rule_summary_features_pair">%1$s/%2$s</string>
+    <string name="rule_summary_window_groups_pair">%1$s; %2$s</string>
+    <string name="rule_summary_daily_limit">Limite de %1$dmin</string>
+    <string name="rule_summary_configured">Configurado</string>
+    <string name="rule_summary_not_blocked">Sem bloqueio</string>
+    <string name="rule_summary_delay">Espera %1$ds</string>
+    <string name="rule_summary_hold">Segurar %1$ds</string>
+    <string name="rule_summary_breathing">Respiração %1$ds</string>
+    <string name="rule_summary_mirror">Espelho %1$ds</string>
+    <string name="rule_summary_until">Até %1$s</string>
+    <string name="rule_summary_duration_hours">%1$d h</string>
+    <string name="rule_summary_duration_minutes">%1$dmin</string>
+    <string name="rule_summary_first_unlock">%1$s após o primeiro desbloqueio</string>
+    <string name="rule_summary_first_unlock_on">%1$s após o primeiro desbloqueio em %2$s</string>
+    <string name="rule_summary_in_groups">Em %1$s</string>
+    <plurals name="rule_summary_in_many_groups">
+        <item quantity="one">Em %1$d grupo</item>
+        <item quantity="many">Em %1$d grupos</item>
+        <item quantity="other">Em %1$d grupos</item>
+    </plurals>
+    <plurals name="rule_summary_group_title">
+        <item quantity="one">%1$s · %2$d app</item>
+        <item quantity="many">%1$s · %2$d apps</item>
+        <item quantity="other">%1$s · %2$d apps</item>
+    </plurals>
+    <string name="rule_all_apps">Todos os apps</string>
+    <string name="rule_all_apps_except">Todos os apps, exceto %1$s</string>
+    <string name="rule_all_apps_except_more">Todos os apps, exceto %1$s +%2$d</string>
+    <!-- ===== Manage Apps ===== -->
+    <string name="apps_screen_title">Gerenciar apps</string>
+    <string name="apps_search_hint">Pesquisar apps e grupos</string>
+    <string name="apps_no_matches">Nenhum app ou grupo corresponde a “%1$s”</string>
+    <string name="apps_heading_all_apps">Todos os apps</string>
+    <string name="apps_heading_groups">Grupos</string>
+    <string name="apps_heading_apps">Apps</string>
+    <string name="apps_heading_other_apps">Outros apps</string>
+    <string name="apps_heading_apps_with_rules">Apps com regras</string>
+    <string name="apps_block_several">Bloquear vários apps</string>
+    <string name="apps_option_group_title">Um grupo de apps</string>
+    <string name="apps_option_group_subtitle">Escolha os apps para bloquear juntos</string>
+    <string name="apps_option_all_apps_title">Todos os apps, exceto alguns</string>
+    <string name="apps_option_all_apps_subtitle">Só os apps que você escolher continuam abrindo</string>
+    <string name="apps_challenge_turn_off_app">Desativar o bloqueio deste app</string>
+    <string name="apps_challenge_turn_off_group">Desativar o bloqueio deste grupo</string>
+    <string name="apps_challenge_turn_off_apps">Desativar o bloqueio destes apps</string>
+    <!-- ===== "All apps except a few" rule editor ===== -->
+    <string name="allapps_screen_title">Todos os apps, exceto alguns</string>
+    <string name="allapps_discard_title">Descartar alterações?</string>
+    <string name="allapps_discard">Descartar</string>
+    <string name="allapps_keep_editing">Continuar editando</string>
+    <string name="allapps_delete_title">Excluir esta regra?</string>
+    <string name="allapps_delete_body">Os apps não vão mais ser bloqueados por esta regra.</string>
+    <string name="allapps_delete_rule">Excluir regra</string>
+    <string name="allapps_enabled">Ativada</string>
+    <string name="allapps_except_these">Exceto estes</string>
+    <string name="allapps_add_apps_or_groups">Adicionar apps ou grupos</string>
+    <string name="allapps_remove_item">Remover %1$s</string>
+    <string name="allapps_always_allowed_title">Sempre permitidos</string>
+    <string name="allapps_always_allowed_body">Estes apps nunca são bloqueados por um grupo nem por uma regra de Todos os apps.</string>
+    <string name="allapps_confirm_block_them">Bloquear</string>
+    <string name="allapps_confirm_body">Só os apps da sua lista e os essenciais vão abrir.</string>
+    <plurals name="allapps_confirm_title">
+        <item quantity="one">Bloquear %1$d app o tempo todo?</item>
+        <item quantity="many">Bloquear %1$d apps o tempo todo?</item>
+        <item quantity="other">Bloquear %1$d apps o tempo todo?</item>
+    </plurals>
+    <plurals name="allapps_blocks_apps">
+        <item quantity="one">Bloqueia %1$d app</item>
+        <item quantity="many">Bloqueia %1$d apps</item>
+        <item quantity="other">Bloqueia %1$d apps</item>
+    </plurals>
+    <plurals name="allapps_would_block_apps">
+        <item quantity="one">Bloquearia %1$d app</item>
+        <item quantity="many">Bloquearia %1$d apps</item>
+        <item quantity="other">Bloquearia %1$d apps</item>
+    </plurals>
+    <plurals name="allapps_still_blocked">
+        <item quantity="one">%1$d ainda bloqueado por outra regra</item>
+        <item quantity="many">%1$d ainda bloqueados por outras regras</item>
+        <item quantity="other">%1$d ainda bloqueados por outras regras</item>
+    </plurals>
+    <string name="allapps_own_rule">a regra própria dele</string>
+    <string name="allapps_also_blocked_by_one">Também bloqueado por %1$s</string>
+    <string name="allapps_also_blocked_by_two">Também bloqueado por %1$s e %2$s</string>
+    <plurals name="allapps_also_blocked_by_rules">
+        <item quantity="one">Também bloqueado por %1$d regra</item>
+        <item quantity="many">Também bloqueado por %1$d regras</item>
+        <item quantity="other">Também bloqueado por %1$d regras</item>
+    </plurals>
+    <string name="allapps_always_allowed_essentials">Sempre permitidos: seus apps essenciais</string>
+    <string name="allapps_always_allowed_one">Sempre permitido: %1$s</string>
+    <string name="allapps_always_allowed_list">Sempre permitidos: %1$s e %2$s</string>
+    <plurals name="allapps_always_allowed_more">
+        <item quantity="one">Sempre permitidos: %1$s e mais %2$d</item>
+        <item quantity="many">Sempre permitidos: %1$s e mais %2$d</item>
+        <item quantity="other">Sempre permitidos: %1$s e mais %2$d</item>
+    </plurals>
+    <string name="allapps_challenge_day_start">Mudar quando seu dia começa</string>
+    <string name="allapps_challenge_save_weaker">Salvar alterações que reduzem o bloqueio</string>
+    <string name="allapps_challenge_delete_rule">Excluir esta regra</string>
+    <!-- ===== App rule screen: "Also covered by" rows ===== -->
+    <string name="config_covering_row">%1$s · %2$s</string>
+    <!-- ===== App rule screen (per-app config) ===== -->
+    <string name="config_section_always_active">Sempre ativo</string>
+    <string name="config_section_default_behavior">Comportamento padrão</string>
+    <string name="config_section_feature_rules">Regras de recursos</string>
+    <string name="config_section_scheduled_override">Horário especial</string>
+    <string name="config_daily_limit_title">Limite diário de tempo</string>
+    <string name="config_daily_limit_custom_title">Limite diário personalizado</string>
+    <string name="config_daily_limit_info_intro">Defina quanto tempo você pode passar aqui por dia.</string>
+    <string name="config_daily_limit_info_browser_sites">Ele conta só o tempo nos sites abaixo. Quando acaba, esses sites ficam bloqueados pelo resto do dia. O resto do navegador continua aberto.</string>
+    <string name="config_daily_limit_info_browser_none">Em um navegador, ele conta só o tempo nos sites que você adicionar abaixo. Sem nenhum site, não tem o que contar.</string>
+    <string name="config_daily_limit_info_features">Com “Bloquear o app inteiro” desativado, ele conta só o tempo nos recursos ativados abaixo. Quando acaba, esses recursos ficam bloqueados pelo resto do dia. O resto do app continua aberto.</string>
+    <string name="config_daily_limit_info_whole_app">Ele conta todo o seu tempo no app. Quando acaba, o app fica bloqueado pelo resto do dia.</string>
+    <string name="config_daily_limit_info_right_away">Isso acontece na hora, mesmo no meio do uso.</string>
+    <string name="config_daily_limit_info_websites_too">O tempo nos sites abaixo também conta, e eles são bloqueados quando o tempo acaba.</string>
+    <string name="config_show_time_remaining">Mostrar tempo restante</string>
+    <string name="config_show_time_remaining_info">Mostra o tempo diário restante em uma sobreposição flutuante.\n\nMuda de cor conforme o tempo acaba: verde (&gt;50%), laranja (25-50%), vermelho (&lt;25%).</string>
+    <string name="config_interaction_counter">Contador de interações</string>
+    <string name="config_interaction_counter_info">Mostra um contador flutuante enquanto você usa este app.\n\nNo YouTube/Instagram/TikTok: conta os Reels ou Shorts rolados.\nEm outros apps: conta os toques na tela.\n\nFica laranja em 10, laranja escuro em 20 e vermelho em 30.</string>
+    <string name="config_grayscale">Escala de cinza</string>
+    <string name="config_grayscale_info">Deixa sua tela em preto e branco enquanto este app está aberto.\n\nTira a recompensa das cores que deixa a rolagem tão atraente.\n\nPrecisa de uma configuração única via ADB -- veja o guia nas Configurações.</string>
+    <string name="config_grayscale_hint">Precisa da permissão via ADB</string>
+    <string name="config_grayscale_hint_features_only">Precisa da permissão via ADB. Com o app inteiro desbloqueado, isso só vale enquanto um recurso bloqueado abaixo está na tela.</string>
+    <string name="config_grayscale_needs_setup">A escala de cinza precisa ser configurada -- veja as Configurações</string>
+    <string name="config_block_on_web_too">Bloquear na web também</string>
+    <string name="config_block_on_web_too_info">Também bloqueia o site deste app no navegador.\n\nFunciona mesmo com “Bloquear o app inteiro” desativado — o app abre normalmente enquanto o site continua bloqueado, com o modo que você escolher aqui.\n\nPor enquanto, só funciona no Chrome.</string>
+    <string name="config_web_domains_label">Domínios (separados por vírgula)</string>
+    <string name="config_web_subdomains_note">Subdomínios como www. e m. são incluídos automaticamente</string>
+    <string name="config_web_same_mode">Os sites usam o mesmo modo de bloqueio do app.</string>
+    <string name="config_web_block_mode_title">Modo de bloqueio dos sites</string>
+    <string name="config_web_opens_normally">O %1$s abre normalmente; estes sites continuam bloqueados.</string>
+    <string name="config_default_behavior_info">Estas configurações valem sempre que nenhum horário especial estiver ativo.</string>
+    <string name="config_block_whole_app">Bloquear o app inteiro</string>
+    <string name="config_block_whole_app_on">Abrir o %1$s aciona o bloqueio abaixo.</string>
+    <string name="config_block_whole_app_off_features">O %1$s abre normalmente. Só os recursos que você ativar abaixo são bloqueados.</string>
+    <string name="config_block_whole_app_off_limit">O %1$s abre normalmente. Qualquer limite diário abaixo continua valendo.</string>
+    <string name="config_delay_duration">Duração da espera</string>
+    <string name="config_hold_duration">Tempo para segurar</string>
+    <string name="config_custom_delay_duration">Duração da espera personalizada</string>
+    <string name="config_custom_hold_duration">Tempo para segurar personalizado</string>
+    <string name="config_keep_pass_title">Manter a liberação em saídas rápidas</string>
+    <string name="config_keep_pass_info">Depois que você esperou, ir para a tela inicial ou trocar de app por um momento mantém a liberação. Volte em até 2 minutos e o app abre direto.\n\nDesativado: ir para a tela inicial encerra a liberação, e a próxima abertura espera de novo.</string>
+    <string name="config_auto_kick_title">Fechar automaticamente</string>
+    <string name="config_auto_kick_info">Manda você para a tela inicial depois de um número definido de rolagens/toques ou depois de um tempo definido no app -- o que acontecer primeiro.\n\nO contador e o timer zeram quando você abre o app de novo. É a opção nuclear contra a rolagem infinita.</string>
+    <string name="config_auto_kick_info_websites">O gatilho de tempo também vale para os sites abaixo -- cada site tem seu próprio timer e sua própria pausa para reabrir. O gatilho de interações vale só para o app.</string>
+    <string name="config_auto_kick_hint">O gatilho que disparar primeiro manda você para a tela inicial.</string>
+    <string name="config_auto_kick_after_n">Depois de N interações</string>
+    <plurals name="config_auto_kick_after_interactions">
+        <item quantity="one">Depois de %1$d interação</item>
+        <item quantity="many">Depois de %1$d interações</item>
+        <item quantity="other">Depois de %1$d interações</item>
+    </plurals>
+    <plurals name="config_auto_kick_after_scrolls">
+        <item quantity="one">Depois de %1$d rolagem</item>
+        <item quantity="many">Depois de %1$d rolagens</item>
+        <item quantity="other">Depois de %1$d rolagens</item>
+    </plurals>
+    <string name="config_auto_kick_time_label">Ou depois deste tempo no app</string>
+    <string name="config_auto_kick_time_support">Conta o tempo em primeiro plano numa sessão. Deixe em branco para desativar.</string>
+    <string name="config_cooldown">Pausa para reabrir</string>
+    <string name="config_cooldown_support">Espere esse tempo antes de poder abrir o app de novo depois de um fechamento automático.</string>
+    <string name="config_feature_rules_info">Mude o comportamento de recursos específicos do app. “Padrão” usa o comportamento padrão acima.</string>
+    <string name="config_feature_mode_inherit">Padrão</string>
+    <string name="config_feature_mode_block">Bloquear</string>
+    <string name="config_hide_tab_default_name">Reels</string>
+    <string name="config_hide_tab_title">Esconder a aba %1$s</string>
+    <string name="config_hide_tab_body">Enquanto %1$s estiver bloqueado, o Nudge cobre a aba %1$s na barra inferior do Instagram, então o ícone some e tocar nele não faz nada. O resto do Instagram funciona normalmente.</string>
+    <string name="config_following_title">Abrir em Seguindo em vez da Página inicial</string>
+    <string name="config_following_body">Experimental. Quando você abre o feed da página inicial do Instagram, o Nudge troca para Seguindo, para você ver posts de quem você segue em vez de sugestões. Você pode voltar quando quiser. Se o Instagram mudar o layout, isso para de funcionar sem aviso.</string>
+    <string name="config_scheduled_override_info">Aplique configurações diferentes em horários específicos. Fora desses horários, vale o comportamento padrão acima.</string>
+    <string name="config_enable_schedule">Ativar horário</string>
+    <string name="config_schedule_kind_days_times">Dias e horários</string>
+    <string name="config_schedule_kind_first_unlock">Após o primeiro desbloqueio</string>
+    <string name="config_feature_overrides_during_schedule">Regras de recursos durante o horário</string>
+    <string name="config_remove_all_rules">Remover todas as regras</string>
+    <string name="config_remove_all_title">Remover todas as regras?</string>
+    <string name="config_remove_all_text">Isso vai excluir todas as regras de %1$s. O app não vai mais ser bloqueado.</string>
+    <string name="config_also_covered_by">Também coberto por</string>
+    <string name="config_challenge_weaken">Enfraquecer o bloqueio deste app</string>
+    <string name="config_challenge_delete">Excluir o bloqueio deste app</string>
+    <string name="group_new_title">Novo grupo</string>
+    <string name="group_name_label">Nome</string>
+    <string name="group_discard_title">Descartar alterações?</string>
+    <string name="group_discard_confirm">Descartar</string>
+    <string name="group_discard_keep_editing">Continuar editando</string>
+    <string name="group_delete_title">Excluir este grupo?</string>
+    <string name="group_delete_message">Os apps dele não vão mais ser bloqueados por este grupo.</string>
+    <string name="group_delete_button">Excluir grupo</string>
+    <string name="group_apps_section_title">Apps</string>
+    <string name="group_apps_section_title_count">Apps · %1$d</string>
+    <string name="group_add_apps">Adicionar apps</string>
+    <plurals name="group_category_chip_description">
+        <item quantity="one">%1$s, %2$d app</item>
+        <item quantity="many">%1$s, %2$d apps</item>
+        <item quantity="other">%1$s, %2$d apps</item>
+    </plurals>
+    <string name="group_categories_auto_join">Apps novos dessas categorias entram automaticamente.</string>
+    <string name="group_remove_member">Remover %1$s</string>
+    <string name="group_removed_by_you_count">Removidos por você · %1$d</string>
+    <string name="group_removed_hide">Ocultar</string>
+    <string name="group_removed_show">Mostrar</string>
+    <string name="group_add_back">Adicionar de volta</string>
+    <string name="group_daily_limit_label">Limite diário para cada app</string>
+    <string name="group_daily_limit_custom_title">Limite diário personalizado</string>
+    <string name="group_allowed_during_title">Permitido durante</string>
+    <string name="group_block_switch_title">Bloquear estes apps</string>
+    <string name="group_challenge_change_day_start">Mudar quando seu dia começa</string>
+    <string name="group_challenge_save_reduces_blocking">Salvar alterações que reduzem o bloqueio</string>
+    <string name="group_challenge_delete_group">Excluir este grupo</string>
+    <string name="component_a11y_disclosure_title">Como o Nudge funciona</string>
+    <string name="component_a11y_disclosure_detect">O Nudge usa o Serviço de acessibilidade do Android para detectar qual app está aberto na sua tela no momento.</string>
+    <string name="component_a11y_disclosure_purpose">Isso permite que o Nudge mostre exercícios de respiração, esperas ou bloqueios quando você abre apps que escolheu limitar.</string>
+    <string name="component_a11y_disclosure_reads">O Nudge lê apenas o nome do app em primeiro plano. Ele não lê suas mensagens, o que você digita, suas senhas nem o conteúdo da tela.</string>
+    <string name="component_a11y_disclosure_local">Todos os dados ficam no seu aparelho. O Nudge não tem permissão de internet e não consegue enviar dados para lugar nenhum.</string>
+    <string name="component_a11y_disclosure_confirm">Entendi</string>
+    <string name="component_a11y_disclosure_dismiss">Agora não</string>
+    <string name="picker_search_apps_and_groups">Pesquisar apps e grupos</string>
+    <string name="picker_search_apps">Pesquisar apps</string>
+    <string name="picker_clear_search">Limpar pesquisa</string>
+    <string name="picker_groups_header">Grupos</string>
+    <string name="picker_apps_header">Apps</string>
+    <string name="picker_title_add_apps_or_groups">Adicionar apps ou grupos</string>
+    <string name="picker_title_add_apps">Adicionar apps</string>
+    <plurals name="picker_title_selected">
+        <item quantity="one">%1$d selecionado</item>
+        <item quantity="many">%1$d selecionados</item>
+        <item quantity="other">%1$d selecionados</item>
+    </plurals>
+    <string name="picker_no_match_apps_and_groups">Nenhum app ou grupo corresponde a “%1$s”</string>
+    <string name="picker_no_match_apps">Nenhum app corresponde a “%1$s”</string>
+    <string name="component_category_social">Social e comunicação</string>
+    <string name="component_category_video">Filmes e vídeos</string>
+    <string name="component_category_game">Jogos</string>
+    <string name="component_category_news">Notícias e revistas</string>
+    <string name="component_category_audio">Música e áudio</string>
+    <string name="component_category_image">Fotos e imagens</string>
+    <string name="component_category_maps">Mapas e navegação</string>
+    <string name="component_category_productivity">Produtividade</string>
+    <string name="component_category_other">Outros</string>
+    <string name="component_category_social_short">Social</string>
+    <string name="component_category_video_short">Filmes</string>
+    <string name="component_category_news_short">Notícias</string>
+    <string name="component_category_audio_short">Música</string>
+    <string name="component_category_image_short">Fotos</string>
+    <string name="component_category_maps_short">Mapas</string>
+    <string name="component_challenge_title">Modo rígido bloqueado</string>
+    <string name="component_challenge_unlock">Desbloquear</string>
+    <string name="component_challenge_type_code">Digite o código para continuar:</string>
+    <string name="component_challenge_code_label">Código de desbloqueio</string>
+    <string name="component_challenge_mismatch">Não confere</string>
+    <string name="component_challenge_cancel">Mudei de ideia</string>
+    <string name="component_custom_time_value_label">Valor (%1$s)</string>
+    <string name="component_custom_time_unit_minutes">minutos</string>
+    <string name="component_custom_time_unit_seconds">segundos</string>
+    <string name="component_custom_time_range_error">Digite um número entre %1$d e %2$d</string>
+    <string name="component_set">Definir</string>
+    <string name="component_minutes_suffix">min</string>
+    <string name="component_minutes_placeholder_off">Desativado</string>
+    <string name="component_minutes_invalid">Digite de 1 a %1$d minutos, ou deixe em branco para desativar</string>
+    <string name="component_usage_reminder_title">Lembrete de uso</string>
+    <string name="component_usage_reminder_field_label">Me lembrar depois de</string>
+    <string name="component_usage_reminder_field_supporting">Conta o tempo no app numa mesma sessão. Um aviso só, nada é fechado.</string>
+    <string name="component_usage_reminder_blocked_warning">As notificações do Nudge estão desativadas, então este lembrete não chega até você. Toque para ativar.</string>
+    <string name="component_usage_reminder_superseded_hint">O fechamento automático em %1$d min vem antes, então este lembrete não vai aparecer. Defina menos de %1$d min para ter os dois.</string>
+    <string name="component_usage_reminder_info">Receba uma notificação tranquila quando passar esse tempo no app numa mesma sessão. Ela não fecha nada, só avisa você.\n\nEle zera do mesmo jeito que o fechamento automático: uma ida rápida a outro app mantém a sessão, uma pausa de verdade (5 minutos ou mais) começa uma nova. Se o fechamento automático por tempo estiver definido para o mesmo tempo ou menos, ele vence e o lembrete é pulado.</string>
+    <string name="component_usage_reminder_info_websites">Só apps: não vale para os sites abaixo.</string>
+    <string name="component_when_all_time">O tempo todo</string>
+    <string name="component_when_days_and_times">Dias e horários</string>
+    <string name="component_when_add_another_time">Adicionar outro horário</string>
+    <string name="component_when_after_first_unlock">Após o primeiro desbloqueio</string>
+    <string name="component_when_for">Por</string>
+    <string name="component_when_days">Dias</string>
+    <string name="component_when_starts_next_unlock">Começa no seu próximo primeiro desbloqueio.</string>
+    <string name="component_when_custom_duration">Duração personalizada</string>
+    <string name="component_when_hours_chip">%1$d h</string>
+    <string name="component_when_new_day_starts_at_time">O novo dia começa às %1$s</string>
+    <string name="component_when_new_day_starts_at">O novo dia começa às</string>
+    <string name="component_how_title">Como</string>
+    <string name="component_when_title">Quando</string>
+    <string name="component_custom_wait_title">Espera personalizada</string>
+    <string name="component_day_monday">Segunda-feira</string>
+    <string name="component_day_tuesday">Terça-feira</string>
+    <string name="component_day_wednesday">Quarta-feira</string>
+    <string name="component_day_thursday">Quinta-feira</string>
+    <string name="component_day_friday">Sexta-feira</string>
+    <string name="component_day_saturday">Sábado</string>
+    <string name="component_day_sunday">Domingo</string>
+    <string name="component_day_monday_chip">S</string>
+    <string name="component_day_tuesday_chip">T</string>
+    <string name="component_day_wednesday_chip">Q</string>
+    <string name="component_day_thursday_chip">Q</string>
+    <string name="component_day_friday_chip">S</string>
+    <string name="component_day_saturday_chip">S</string>
+    <string name="component_day_sunday_chip">D</string>
+    <string name="component_schedule_start_time">Início</string>
+    <string name="component_schedule_end_time">Fim</string>
+    <string name="component_schedule_remove_this_time">Remover este horário</string>
+    <string name="component_schedule_active_days">Dias ativos</string>
+    <string name="component_mirror_camera_off_note">A câmera está desativada, então o Espelho mostra uma contagem regressiva no lugar.</string>
+    <string name="component_mirror_camera_allow">Permitir câmera</string>
+    <string name="component_mirror_camera_settings_path">Abra Configurações &gt; Apps &gt; Nudge &gt; Permissões</string>
+    <string name="component_info_more">Mais informações</string>
+    <string name="redirect_settings_title">Apps alternativos</string>
+    <string name="redirect_apps_summary_none">Nenhum</string>
+    <string name="redirect_apps_summary_more">%1$s +%2$d</string>
+    <string name="redirect_picker_title">Escolha apps melhores</string>
+    <string name="redirect_picker_subtitle">Até %1$d, em toda tela de app bloqueado. Um toque leva você para lá no lugar.</string>
+    <string name="redirect_picker_search_placeholder">Pesquisar apps…</string>
+    <string name="redirect_picker_empty">Nenhum app para oferecer.</string>
+    <string name="redirect_picker_no_match">Nenhum app corresponde a “%1$s”.</string>
+    <string name="redirect_picker_footer">Apps que você bloqueia e apps da sua lista nuclear não aparecem: ir para lá só daria em outro bloqueio.</string>
+    <string name="redirect_bubble_description_empty">Escolha um app melhor para ir no lugar</string>
+    <string name="redirect_bubble_description_target">Ir para %1$s no lugar</string>
+    <string name="redirect_bubble_click_label_empty">Escolher um app</string>
+    <string name="redirect_bubble_click_label_target">Abrir %1$s</string>
+    <string name="redirect_bubble_long_click_label">Trocar app</string>
+    <string name="redirect_bubble_empty_title">Escolha um app melhor</string>
+    <string name="redirect_bubble_empty_caption">Um lugar que vale mais a pena</string>
+    <string name="redirect_bubble_target_caption">Ir para cá</string>
+    <!-- ===================== Onboarding, tour, guide, what is new, settings ===================== -->
+    <string name="tour_pick_apps_title">Escolha os apps que prendem você</string>
+    <string name="tour_pick_apps_body">Na tela inicial, toque em Apps ativos e ative os que você quer desacelerar.</string>
+    <string name="tour_modes_title">Escolha o que acontece quando você abre um</string>
+    <string name="tour_modes_body">Toque em um app para mudar isso. Cada app pode ter o seu.</string>
+    <string name="tour_wait_title">Espere ou desista</string>
+    <string name="tour_wait_body">Quando a espera termina, o app abre. Saia dele, e na próxima vez que abrir você espera de novo.</string>
+    <string name="tour_limits_title">Adicione um limite ou horário</string>
+    <string name="tour_limits_body">Libere alguns minutos por dia, ou bloqueie só em certos horários.</string>
+    <string name="tour_feeds_title">Bloqueie o feed, mantenha o app</string>
+    <string name="tour_feeds_body">Shorts, Reels e o Para você do TikTok podem ser bloqueados sem bloquear o app inteiro.</string>
+    <string name="tour_pick_my_apps">Escolher meus apps</string>
+    <string name="tour_picture_app_maps">Maps</string>
+    <string name="tour_picture_mode_delay">Contagem</string>
+    <string name="tour_picture_mode_hold">Dedo na tela</string>
+    <string name="tour_picture_mode_breathing">Respire antes</string>
+    <string name="tour_picture_mode_mirror">Olhe para você</string>
+    <string name="tour_picture_mode_hard_block">Não abre</string>
+    <string name="tour_picture_changed_my_mind">Mudei de ideia</string>
+    <plurals name="tour_picture_minutes_a_day">
+        <item quantity="one">%1$d minuto por dia</item>
+        <item quantity="many">%1$d minutos por dia</item>
+        <item quantity="other">%1$d minutos por dia</item>
+    </plurals>
+    <string name="tour_picture_left_today">Restam %1$s hoje</string>
+    <string name="tour_picture_time_range">%1$s às %2$s</string>
+    <string name="tour_picture_day_mon">S</string>
+    <string name="tour_picture_day_tue">T</string>
+    <string name="tour_picture_day_wed">Q</string>
+    <string name="tour_picture_day_thu">Q</string>
+    <string name="tour_picture_day_fri">S</string>
+    <string name="tour_picture_day_sat">S</string>
+    <string name="tour_picture_day_sun">D</string>
+    <string name="tour_picture_rest_of_app">O resto do app</string>
+    <string name="tour_picture_status_open">Aberto</string>
+    <string name="tour_picture_status_blocked">Bloqueado</string>
+    <string name="guide_title">Como o Nudge funciona</string>
+    <string name="guide_take_tour">Fazer o tour</string>
+    <plurals name="guide_tour_pages">
+        <item quantity="one">O básico em %1$d página curta</item>
+        <item quantity="many">O básico em %1$d páginas curtas</item>
+        <item quantity="other">O básico em %1$d páginas curtas</item>
+    </plurals>
+    <string name="guide_topics_heading">Tópicos</string>
+    <string name="guide_topic_block_modes">Modos de bloqueio</string>
+    <string name="guide_block_modes_delay">Uma contagem regressiva, e depois o app abre.</string>
+    <string name="guide_block_modes_hold">Mantenha o dedo na tela durante toda a espera. Se soltar, ela recomeça.</string>
+    <string name="guide_block_modes_breathing">Um exercício de respiração durante a espera.</string>
+    <string name="guide_block_modes_mirror">A contagem regressiva sobre a sua câmera frontal. Nada é gravado.</string>
+    <string name="guide_block_modes_hard_block">O app não abre.</string>
+    <string name="guide_topic_after_wait">Depois da espera</string>
+    <string name="guide_after_wait_stays_open">O app fica aberto até você sair dele.</string>
+    <string name="guide_after_wait_home_ends">Ir para a tela inicial encerra isso. A próxima abertura espera de novo.</string>
+    <string name="guide_after_wait_short_trips">Trocar de app ou bloquear o celular não encerra, se você voltar em até 2 minutos.</string>
+    <string name="guide_after_wait_keep_pass_lead">Manter a liberação em saídas rápidas</string>
+    <string name="guide_after_wait_keep_pass">Um botão na regra de um app. Ele dá os mesmos 2 minutos às idas à tela inicial.</string>
+    <string name="guide_topic_daily_limits">Limites diários</string>
+    <string name="guide_daily_limits_minutes">Dê a um app alguns minutos por dia. Quando acabarem, ele fica bloqueado até a meia-noite.</string>
+    <string name="guide_daily_limits_mode_applies">Até lá, o modo de bloqueio dele continua valendo toda vez que você abre.</string>
+    <string name="guide_daily_limits_surfaces">Um limite em Reels, Shorts ou num site conta só o tempo que você passa ali.</string>
+    <string name="guide_topic_schedules">Horários</string>
+    <string name="guide_schedules_days_times_lead">Dias e horários</string>
+    <string name="guide_schedules_days_times">Bloqueie só nos dias e horários que você escolher. Funciona de madrugada também.</string>
+    <string name="guide_schedules_add_time_lead">Adicionar outro horário</string>
+    <string name="guide_schedules_add_time">Numa regra de grupo ou de Todos os apps, adicione até mais três dias e horários. A regra bloqueia em qualquer um deles.</string>
+    <string name="guide_schedules_first_unlock_lead">Após o primeiro desbloqueio</string>
+    <string name="guide_schedules_first_unlock">Bloqueie por um tempo definido depois do primeiro desbloqueio do celular a cada dia.</string>
+    <string name="guide_schedules_single_app">Em um único app, o horário substitui a configuração normal dele durante esse período.</string>
+    <string name="guide_topic_feeds">Shorts, Reels e feeds</string>
+    <string name="guide_feeds_open_app">Abra o YouTube, o Instagram ou o TikTok em Gerenciar apps.</string>
+    <string name="guide_feeds_feature_rules_lead">Regras de recursos</string>
+    <string name="guide_feeds_feature_rules">Escolha o que acontece quando você abre Shorts, Reels ou Para você.</string>
+    <string name="guide_feeds_whole_app_lead">Bloquear o app inteiro</string>
+    <string name="guide_feeds_whole_app">Desative isso para deixar o resto do app aberto.</string>
+    <string name="guide_topic_websites">Sites</string>
+    <string name="guide_websites_web_too_lead">Bloquear na web também</string>
+    <string name="guide_websites_web_too">Um botão na regra de um app. Ele também bloqueia o site do app.</string>
+    <string name="guide_websites_other_sites">Para bloquear qualquer outro site, abra seu navegador em Gerenciar apps e coloque o endereço lá.</string>
+    <string name="guide_websites_restricted_lead">Bloquear sites restritos</string>
+    <string name="guide_websites_restricted">Um botão nas Configurações que bloqueia sites e pesquisas impróprios.</string>
+    <string name="guide_topic_several_apps">Vários apps de uma vez</string>
+    <string name="guide_several_apps_how">Em Gerenciar apps, toque em Bloquear vários apps.</string>
+    <string name="guide_several_apps_group_lead">Um grupo de apps</string>
+    <string name="guide_several_apps_group">Uma regra para os apps que você escolher.</string>
+    <string name="guide_several_apps_all_lead">Todos os apps, exceto alguns</string>
+    <string name="guide_several_apps_all">Tudo fica bloqueado, menos os apps que você permitir. Os apps essenciais sempre continuam abrindo.</string>
+    <string name="guide_topic_daily_pass">Passe diário de 2 minutos</string>
+    <string name="guide_daily_pass_button">Um botão na tela de app bloqueado que libera o app por 2 minutos.</string>
+    <string name="guide_daily_pass_one_a_day">Você ganha um a cada 24 horas, dividido entre todos os seus apps.</string>
+    <string name="guide_daily_pass_turn_off">Desative nas Configurações se preferir não ter.</string>
+    <string name="guide_topic_strict_mode">Modo rígido</string>
+    <string name="guide_strict_mode_code">Enquanto ele está ativado, tudo que enfraquece seu bloqueio pede antes que você digite um código aleatório: desligar o Nudge, remover uma regra, encurtar uma espera.</string>
+    <string name="guide_strict_mode_stricter">Deixar tudo mais rígido nunca pede código.</string>
+    <string name="guide_strict_mode_where">Ative nas Configurações, em Travar minhas configurações.</string>
+    <string name="guide_topic_nuke_mode">Modo nuclear</string>
+    <string name="guide_nuke_mode_list">Uma lista separada de apps. Enquanto o Modo nuclear está ativado, eles não abrem: sem espera, sem passe.</string>
+    <string name="guide_nuke_mode_key">Você desativa escaneando um QR code ou código de barras. Guarde num lugar pouco prático.</string>
+    <string name="guide_nuke_mode_emergency">Um código de emergência longo, digitado, sempre funciona.</string>
+    <string name="guide_nuke_mode_setup">Configure pelo card Modo nuclear na tela inicial.</string>
+    <string name="guide_topic_more_tools">Mais ferramentas</string>
+    <string name="guide_more_tools_redirect_lead">Apps alternativos</string>
+    <string name="guide_more_tools_redirect">Até quatro apps melhores, a um toque em toda tela de app bloqueado. Nas Configurações.</string>
+    <string name="guide_more_tools_auto_kick_lead">Fechar automaticamente</string>
+    <string name="guide_more_tools_auto_kick">Manda você para a tela inicial depois de um número de rolagens ou minutos. Na regra de um app.</string>
+    <string name="guide_more_tools_counter_lead">Contador de interações</string>
+    <string name="guide_more_tools_counter">Mostra quantos Shorts ou Reels você já rolou. Na regra de um app.</string>
+    <string name="guide_more_tools_grayscale_lead">Escala de cinza</string>
+    <string name="guide_more_tools_grayscale">Preto e branco enquanto o app está aberto. Precisa de uma configuração única nas Configurações.</string>
+    <string name="guide_more_tools_widgets_lead">Widgets</string>
+    <string name="guide_more_tools_widgets">Os números de hoje, seus apps mais bloqueados e um botão de proteção.</string>
+    <string name="guide_more_tools_backup_lead">Backup</string>
+    <string name="guide_more_tools_backup">Salve suas regras e seu histórico em um arquivo pelas Configurações.</string>
+    <string name="whats_new_title">Novidades</string>
+    <string name="whats_new_1_37_recap_title">Sua retrospectiva do ano</string>
+    <string name="whats_new_1_37_recap_detail">Seu ano com o Nudge, card por card. Na tela inicial até meados de janeiro, e em Estatísticas de uso.</string>
+    <string name="whats_new_1_37_feedback_title">Enviar feedback</string>
+    <string name="whats_new_1_37_feedback_detail">Configurações → Sobre → Enviar feedback. Por e-mail ou no GitHub.</string>
+    <string name="whats_new_1_36_times_title">Mais de um horário por regra</string>
+    <string name="whats_new_1_36_times_detail">Grupos e Todos os apps: Dias e horários → Adicionar outro horário. Cada horário tem seus próprios dias.</string>
+    <string name="whats_new_1_35_guide_title">Um guia do Nudge</string>
+    <string name="whats_new_1_35_guide_detail">Configurações → Como o Nudge funciona. Um tour curto e como cada regra se comporta.</string>
+    <string name="whats_new_1_35_whats_new_title">Novidades</string>
+    <string name="whats_new_1_35_whats_new_detail">Este aviso, depois de uma atualização que traz algo novo. Também em Configurações → Sobre.</string>
+    <string name="whats_new_1_34_limits_title">Limites contam só o que bloqueiam</string>
+    <string name="whats_new_1_34_limits_detail">Um limite diário em Reels conta o tempo nos Reels e, quando acaba, bloqueia só os Reels.</string>
+    <string name="whats_new_1_34_reels_title">Regras de Reels não mexem na página inicial do Instagram</string>
+    <string name="whats_new_1_34_reels_detail">Elas cobrem a aba Reels e o player de Reels em tela cheia.</string>
+    <string name="whats_new_1_33_usage_title">O uso de hoje na tela de espera</string>
+    <string name="whats_new_1_33_usage_detail">A contagem regressiva mostra quanto tempo você já usou o app hoje.</string>
+    <string name="whats_new_1_33_redirect_title">Até quatro apps alternativos</string>
+    <string name="whats_new_1_33_redirect_detail">Lugares melhores para ir, a um toque em toda tela de app bloqueado.</string>
+    <string name="whats_new_1_33_nuke_title">Travas mais longas no Modo nuclear</string>
+    <string name="whats_new_1_33_nuke_detail">Tranque seu código nuclear por um tempo personalizado, de até 7 dias.</string>
+    <string name="onboarding_get_started">Começar</string>
+    <string name="onboarding_welcome_tagline">Uso consciente dos apps com um atrito leve</string>
+    <string name="onboarding_welcome_body">Retome o controle do seu tempo de tela com exercícios de respiração, esperas e limites diários.</string>
+    <string name="onboarding_permissions_title">Permissões</string>
+    <string name="onboarding_permissions_intro">O Nudge precisa destas permissões para funcionar. Nenhum dado é enviado para lugar nenhum — o app não tem permissão de internet.</string>
+    <string name="onboarding_permission_accessibility_title">Serviço de acessibilidade</string>
+    <string name="onboarding_permission_accessibility_body">Detecta qual app está em primeiro plano para que o Nudge possa acionar suas regras de bloqueio. Também identifica telas dentro dos apps (como YouTube Shorts ou Instagram Reels) verificando os elementos de navegação. Não lê suas mensagens, o que você digita nem o conteúdo da tela.</string>
+    <string name="onboarding_permission_overlay_title">Sobrepor a outros apps</string>
+    <string name="onboarding_permission_overlay_body">Mostra a contagem regressiva da espera ou o exercício de respiração por cima dos apps bloqueados — é assim que o Nudge apresenta a pausa antes de abrir. Dar essa permissão também ajuda o Nudge a reiniciar a própria proteção se o Android parar ele em segundo plano. De qualquer forma, abrir o Nudge você mesmo sempre traz o bloqueio de volta se ele tiver parado.</string>
+    <string name="onboarding_permission_usage_title">Acesso aos dados de uso</string>
+    <string name="onboarding_permission_usage_body">Registra quanto tempo você usa cada app por dia para aplicar os limites diários de tempo. Os dados de uso ficam armazenados apenas localmente no seu aparelho.</string>
+    <string name="onboarding_grant_permission">Dar permissão</string>
+    <string name="onboarding_ready_title">Tudo pronto</string>
+    <string name="onboarding_ready_body">Adicione apps para começar a criar hábitos mais saudáveis</string>
+    <!-- ===================== Settings screen (SettingsScreen.kt) ===================== -->
+    <string name="settings_title">Configurações</string>
+    <!-- ===== Settings: Permissions section =====
+         Play policy surface (accessibility prominent disclosure, docs/play-store.md): keep the
+         meaning of every permission row exact. -->
+    <string name="settings_section_permissions">Permissões</string>
+    <string name="settings_permission_accessibility_title">Serviço de acessibilidade</string>
+    <string name="settings_permission_accessibility_crashed">Ativado, mas seu celular parou o serviço — desative e ative de novo para o bloqueio voltar.</string>
+    <string name="settings_permission_accessibility_desc">Necessário para detectar o app em primeiro plano</string>
+    <string name="settings_permission_overlay_title">Permissão de sobreposição</string>
+    <string name="settings_permission_overlay_granted">Mostra as telas de app bloqueado e ajuda o Nudge a reiniciar a proteção se o Android parar ele em segundo plano</string>
+    <string name="settings_permission_overlay_off">Desativada — o Nudge não consegue mostrar as telas de app bloqueado, e o Android tem mais chance de parar a proteção até você abrir o app de novo</string>
+    <string name="settings_permission_usage_title">Acesso aos dados de uso</string>
+    <string name="settings_permission_usage_desc">Necessário para registrar o uso dos apps</string>
+    <string name="settings_permission_grayscale_title">Permissão de escala de cinza</string>
+    <string name="settings_permission_grayscale_granted">Concedida</string>
+    <string name="settings_permission_grayscale_setup">Toque para ver o guia de configuração</string>
+    <!-- ===== Settings: Content Filter section ===== -->
+    <string name="settings_section_content_filter">Filtro de conteúdo</string>
+    <string name="settings_content_filter_title">Bloquear sites restritos</string>
+    <string name="settings_content_filter_desc">Bloqueia sites e pesquisas impróprios ou explícitos. Funciona nos navegadores compatíveis.</string>
+    <string name="settings_strict_keywords_title">Filtro rígido de palavras-chave</string>
+    <string name="settings_strict_keywords_desc">Também bloqueia pesquisas com palavras ambíguas. Pode pegar pesquisas inocentes; você pode adicionar exceções.</string>
+    <!-- ===== Settings: Commitment Lock section ===== -->
+    <string name="settings_section_commitment_lock">Trava de compromisso</string>
+    <string name="settings_strict_mode_title">Travar minhas configurações (Modo rígido)</string>
+    <string name="settings_strict_mode_desc">Enquanto ativado, desfazer qualquer proteção — ou desativar isto — exige digitar o desafio de desbloqueio.</string>
+    <string name="settings_strict_mode_difficulty_easy">Fácil</string>
+    <string name="settings_strict_mode_difficulty_medium">Médio</string>
+    <string name="settings_strict_mode_difficulty_hard">Difícil</string>
+    <string name="settings_strict_mode_difficulty_chip">%1$s (%2$d)</string>
+    <!-- ===== Settings: Escape Hatch section ===== -->
+    <string name="settings_section_escape_hatch">Saída de emergência</string>
+    <string name="settings_emergency_pass_title">Passe diário de 2 minutos</string>
+    <string name="settings_emergency_pass_desc">Permite uma saída de 2 minutos por dia, dividida entre todos os apps bloqueados.</string>
+    <string name="settings_emergency_pass_desc_strict">Permite uma saída de 2 minutos por dia, dividida entre todos os apps bloqueados. Ativar exige o desafio de desbloqueio.</string>
+    <!-- ===== Settings: Strict Mode unlock prompts =====
+         Shown in the unlock-challenge dialog: what the user is about to do once they type the
+         challenge. -->
+    <string name="settings_unlock_prompt_strict_mode">Desativar o Modo rígido</string>
+    <string name="settings_unlock_prompt_emergency_pass">Ativar o passe diário de 2 minutos</string>
+    <string name="settings_unlock_prompt_content_filter">Desativar o bloqueio de sites</string>
+    <string name="settings_unlock_prompt_strict_keywords">Desativar o filtro rígido de palavras-chave</string>
+    <!-- ===== Settings: Check-ins section ===== -->
+    <string name="settings_section_check_ins">Check-ins</string>
+    <!-- ===== Settings: Personalize section ===== -->
+    <string name="settings_section_personalize">Personalizar</string>
+    <string name="settings_edit_messages_title">Editar mensagens de bloqueio</string>
+    <string name="settings_edit_messages_desc">Personalize o texto motivacional mostrado nas telas de app bloqueado e de espera.</string>
+    <!-- ===== Settings: Backup section ===== -->
+    <string name="settings_section_backup">Backup</string>
+    <string name="settings_backup_save_title">Salvar backup</string>
+    <string name="settings_backup_save_desc">Grava suas regras, seu histórico e suas configurações em um arquivo neste aparelho.</string>
+    <string name="settings_backup_share_title">Compartilhar backup</string>
+    <string name="settings_backup_share_desc">Envia o mesmo arquivo para outro app ou aparelho.</string>
+    <string name="settings_backup_import_title">Importar backup</string>
+    <string name="settings_backup_import_desc">Restaura a partir de um arquivo de backup. As regras que você já tem não são alteradas.</string>
+    <!-- ===== Settings: About section ===== -->
+    <string name="settings_section_about">Sobre</string>
+    <string name="settings_about_version_title">Versão</string>
+    <string name="settings_about_version_value">Nudge v%1$s (build %2$d)</string>
+    <string name="settings_about_developer_options_enabled">Opções do desenvolvedor ativadas</string>
+    <string name="settings_about_send_feedback">Enviar feedback</string>
+    <string name="settings_about_source_code_title">Código-fonte</string>
+    <string name="settings_about_source_code_desc">Código aberto no GitHub.</string>
+    <string name="settings_about_tip_title">Apoie o desenvolvedor</string>
+    <string name="settings_about_tip_desc">O Nudge é gratuito. Me pague um café no Ko-fi se ele ajudar você.</string>
+    <string name="settings_about_license_title">Licença</string>
+    <!-- ===== Settings: Developer Options section (hidden until the version row is tapped 7 times) ===== -->
+    <string name="settings_section_developer_options">Opções do desenvolvedor</string>
+    <string name="settings_debug_logging_title">Logs de depuração</string>
+    <string name="settings_debug_logging_desc">Grava logs de diagnóstico no Logcat</string>
+    <string name="settings_widget_pin_unsupported">A tela inicial não permite fixar widgets</string>
+    <!-- ===================== Grayscale setup guide (GrayscaleGuideScreen.kt) =====================
+         Opened from Settings when the grayscale permission is missing. The adb commands shown on
+         this screen are NOT resources: they are typed into a terminal and must stay exact. Words in
+         straight double quotes ("Build number", "Wireless debugging", ...) name Android's own
+         Settings entries: use the label Android shows in your language. -->
+    <string name="settings_grayscale_title">Configurar escala de cinza</string>
+    <string name="settings_grayscale_intro">A escala de cinza deixa a tela do celular em preto e branco quando apps bloqueados estão abertos, para eles ficarem menos atraentes.</string>
+    <string name="settings_grayscale_why">Isso precisa de uma configuração única porque o Android não deixa os apps mudarem as configurações de tela diretamente.</string>
+    <string name="settings_grayscale_option_wireless">Opção 1: Sem fio (Android 11+, sem computador)</string>
+    <string name="settings_grayscale_wireless_step_1">Vá em Configurações &gt; Sobre o telefone &gt; toque em “Número da versão” 7 vezes para ativar as Opções do desenvolvedor</string>
+    <string name="settings_grayscale_wireless_step_2">Vá em Configurações &gt; Opções do desenvolvedor &gt; ative “Depuração por Wi-Fi”</string>
+    <string name="settings_grayscale_wireless_step_3">Toque em “Parear o dispositivo com um código de pareamento” e anote o código e a porta</string>
+    <string name="settings_grayscale_wireless_step_4">Abra um app de terminal (como o Termux) e rode o comando de pareamento:</string>
+    <string name="settings_grayscale_pair_hint">Depois digite o código de pareamento quando pedir</string>
+    <string name="settings_grayscale_wireless_step_5">Depois rode este comando para dar a permissão:</string>
+    <string name="settings_grayscale_option_computer">Opção 2: Com um computador</string>
+    <string name="settings_grayscale_computer_step_1">Instale o ADB no seu computador (pesquise “install adb” para o seu sistema)</string>
+    <string name="settings_grayscale_computer_step_2">Ative a Depuração USB no celular (Configurações &gt; Opções do desenvolvedor &gt; Depuração USB)</string>
+    <string name="settings_grayscale_computer_step_3">Conecte o celular via USB</string>
+    <string name="settings_grayscale_computer_step_4">Rode este comando no computador:</string>
+    <string name="settings_grayscale_done">Pronto! É só uma vez. A escala de cinza vai funcionar automaticamente depois disso.</string>
+    <string name="settings_grayscale_granted_title">Permissão concedida</string>
+    <string name="settings_grayscale_granted_body">A escala de cinza está pronta para usar. Ative por app nas configurações da regra.</string>
+    <string name="settings_grayscale_not_granted_title">Não concedida</string>
+    <string name="settings_grayscale_not_granted_body">Siga o guia abaixo para ativar a escala de cinza.</string>
+    <string name="settings_grayscale_step_number">%1$d.</string>
+    <string name="settings_grayscale_copy_command">Copiar comando</string>
+    <string name="settings_grayscale_copied">Copiado para a área de transferência</string>
+    <string name="settings_grayscale_clip_label">Comando ADB</string>
+    <!-- ===================== Block messages editor (MessagesEditorScreen.kt) =====================
+         Edits the user's own messages for block screens. What the user types is never translated;
+         only the labels around the fields are. -->
+    <string name="settings_messages_title">Mensagens de bloqueio</string>
+    <string name="settings_messages_intro">Personalize as mensagens mostradas quando um app é bloqueado ou tem espera. Uma mensagem por linha — uma delas é escolhida ao acaso a cada vez.</string>
+    <string name="settings_messages_delay_title_label">Título da espera</string>
+    <string name="settings_messages_delay_subtitle_label">Subtítulo da espera</string>
+    <string name="settings_messages_hard_block_label">Mensagem do bloqueio total</string>
+    <string name="settings_messages_reset">Restaurar padrão</string>
+    <string name="settings_messages_field_hint">Uma mensagem por linha. Deixe vazio para usar as mensagens padrão.</string>
+    <string name="settings_messages_saved">Mensagens salvas</string>
+    <!-- ===================== Content filter word/site lists (ContentFilterAllowlistEditor.kt, ContentFilterBlocklistEditor.kt) =====================
+         Two editors under Settings > Content Filter: the user's own blocked words and sites, and
+         their exceptions (allowed words and sites). -->
+    <string name="settings_filter_allowlist_title">Palavras e sites permitidos</string>
+    <string name="settings_filter_allowlist_subtitle">As palavras daqui liberam correspondências do filtro rígido e das suas palavras bloqueadas. Um site permitido ignora os dois nesse site.</string>
+    <string name="settings_filter_allowlist_strict_note">Adicionar um item exige o desafio de desbloqueio.</string>
+    <string name="settings_filter_allowlist_unlock_prompt">Adicionar uma palavra ou site permitido</string>
+    <string name="settings_filter_allowlist_empty">Nenhuma exceção ainda.</string>
+    <string name="settings_filter_blocklist_title">Palavras e sites bloqueados</string>
+    <string name="settings_filter_blocklist_subtitle">Palavras e frases bloqueiam páginas e pesquisas que as contêm. Um site bloqueia as páginas dele e dos seus subdomínios.</string>
+    <string name="settings_filter_blocklist_strict_note">Remover um item exige o desafio de desbloqueio.</string>
+    <string name="settings_filter_blocklist_unlock_prompt">Remover uma palavra ou site bloqueado</string>
+    <string name="settings_filter_blocklist_empty">Nada bloqueado ainda.</string>
+    <plurals name="settings_filter_entry_invalid">
+        <item quantity="one">Digite uma palavra ou um site, com até %1$d caractere.</item>
+        <item quantity="many">Digite uma palavra ou um site, com até %1$d caracteres.</item>
+        <item quantity="other">Digite uma palavra ou um site, com até %1$d caracteres.</item>
+    </plurals>
+    <string name="settings_filter_entry_duplicate">Já está na lista.</string>
+    <string name="settings_filter_list_full">A lista está cheia (%1$d). Remova um item antes.</string>
+    <string name="settings_filter_field_label">Palavra ou site</string>
+    <string name="settings_filter_field_placeholder">Uma palavra, frase ou site</string>
+    <string name="settings_filter_remove_entry">Remover %1$s</string>
+    <!-- ===================== Phone nudge row (PhoneNudgeRow.kt) =====================
+         The whole-phone pause: after N minutes on the phone in one go, a short pause screen. -->
+    <string name="settings_phone_nudge_title">Pausa no celular</string>
+    <plurals name="settings_phone_nudge_subtitle">
+        <item quantity="one">Depois de %1$d minuto seguido no celular, mostra uma tela de pausa. Conta todos os apps.</item>
+        <item quantity="many">Depois de %1$d minutos seguidos no celular, mostra uma tela de pausa. Conta todos os apps.</item>
+        <item quantity="other">Depois de %1$d minutos seguidos no celular, mostra uma tela de pausa. Conta todos os apps.</item>
+    </plurals>
+    <string name="settings_phone_nudge_threshold_label">Pausar depois de</string>
+    <string name="settings_phone_nudge_pause_label">Duração da primeira pausa</string>
+    <string name="settings_phone_nudge_seconds">%1$d s</string>
+    <string name="settings_phone_nudge_later_pauses_single">Pausas seguintes: %1$d s</string>
+    <string name="settings_phone_nudge_later_pauses">Pausas seguintes: %1$d s, %2$d s e depois %3$d s</string>
+    <string name="settings_phone_nudge_expand">Expandir</string>
+    <string name="settings_phone_nudge_collapse">Recolher</string>
+    <!-- ===================== Bounce check-in row (BounceCheckInRow.kt) =====================
+         docs/architecture/bounce-check-in.md -->
+    <string name="settings_bounce_title">Mano. Que isso?</string>
+    <string name="settings_bounce_subtitle">Receba um toque quando ficar pulando entre apps ou sites bloqueados depois de dar de cara com um bloqueio.</string>
+    <string name="settings_bounce_blocked_subtitle">As notificações do Nudge estão desativadas, então esses avisos não chegam até você. Toque para ativar.</string>
+    <!-- ===================== External links (SupportLink.kt) ===================== -->
+    <string name="settings_support_no_browser">Nenhum navegador encontrado para abrir %1$s</string>
+    <!-- ===================== Camera on block screens row (BlockScreenCameraRow.kt) ===================== -->
+    <string name="settings_camera_title">Mostrar a câmera nas telas de app bloqueado</string>
+    <string name="settings_camera_subtitle">Você vê a si mesmo em vez de uma tela lisa. Nada é gravado.</string>
+    <string name="settings_camera_off_note">A câmera está desativada, então as telas de app bloqueado continuam simples.</string>
+    <!-- ===================== Block screens and Nuke mode ===================== -->
+    <!-- ===== Block screens: the message pools ===== -->
+    <string name="overlay_delay_title_1">Pare um momento para pensar...</string>
+    <string name="overlay_delay_title_2">Pause e reflita</string>
+    <string name="overlay_delay_title_3">Isso é intencional?</string>
+    <string name="overlay_delay_title_4">Antes de rolar...</string>
+    <string name="overlay_delay_title_5">Um momento de atenção</string>
+    <string name="overlay_delay_subtitle_1">Você precisa mesmo abrir este app agora?</string>
+    <string name="overlay_delay_subtitle_2">O que você ia fazer em vez disso?</string>
+    <string name="overlay_delay_subtitle_3">Isso vai deixar você mais perto dos seus objetivos?</string>
+    <string name="overlay_delay_subtitle_4">Você escolheu colocar um atrito aqui por um motivo.</string>
+    <string name="overlay_delay_subtitle_5">É o seu eu do futuro agradecendo.</string>
+    <string name="overlay_hard_block_message_1">Você bloqueou o acesso a este app</string>
+    <string name="overlay_hard_block_message_2">Este app está fora de alcance agora</string>
+    <string name="overlay_hard_block_message_3">Seu eu do futuro vai agradecer</string>
+    <string name="overlay_hard_block_message_4">Hora de fazer outra coisa</string>
+    <string name="overlay_hard_block_message_5">Você colocou esse limite por um motivo</string>
+    <!-- ===== Block screens: shared parts ===== -->
+    <string name="overlay_blocked_icon_description">Bloqueado</string>
+    <string name="overlay_app_blocked_title">App bloqueado</string>
+    <string name="overlay_go_back">Voltar</string>
+    <string name="overlay_go_home">Ir para o início</string>
+    <string name="overlay_leave_button">Mudei de ideia</string>
+    <string name="overlay_rule_footer">Regra: %1$s</string>
+    <string name="overlay_today_usage">Você usou %1$s por %2$s hoje</string>
+    <string name="overlay_left_today">Restam %1$s hoje</string>
+    <string name="overlay_left_today_on_surface">Restam %1$s hoje em %2$s</string>
+    <string name="overlay_limit_reached">Limite diário atingido</string>
+    <string name="overlay_limit_reached_on_surface">Limite diário atingido em %1$s</string>
+    <!-- ===== Block screens: daily emergency pass ===== -->
+    <string name="overlay_pass_use">Usar por 2 minutos · uma vez por dia</string>
+    <string name="overlay_pass_used">Passe diário usado · próximo em %1$s</string>
+    <!-- ===== Block screens: all-apps block, allowed apps ===== -->
+    <string name="overlay_allowed_apps_heading">Abrir um app permitido</string>
+    <string name="overlay_allowed_app_open">Abrir %1$s</string>
+    <!-- ===== Block screens: breathing ===== -->
+    <string name="overlay_breathe_in">Inspire...</string>
+    <string name="overlay_breathe_out">Expire...</string>
+    <string name="overlay_breathing_remaining">%1$ds restantes</string>
+    <!-- ===== Block screens: mirror ===== -->
+    <string name="overlay_mirror_still_want_it">Ainda quer?</string>
+    <!-- ===== Block screens: hold ===== -->
+    <plurals name="overlay_hold_description">
+        <item quantity="one">Segure para abrir. Pressione e segure por %1$d segundo. Se soltar, recomeça.</item>
+        <item quantity="many">Segure para abrir. Pressione e segure por %1$d segundos. Se soltar, recomeça.</item>
+        <item quantity="other">Segure para abrir. Pressione e segure por %1$d segundos. Se soltar, recomeça.</item>
+    </plurals>
+    <plurals name="overlay_hold_open_action">
+        <item quantity="one">Abrir depois de %1$d segundo</item>
+        <item quantity="many">Abrir depois de %1$d segundos</item>
+        <item quantity="other">Abrir depois de %1$d segundos</item>
+    </plurals>
+    <string name="overlay_hold_keep_holding">CONTINUE SEGURANDO</string>
+    <string name="overlay_hold_label">SEGURE</string>
+    <string name="overlay_hold_hint">Segure para abrir. Se soltar, recomeça.</string>
+    <!-- ===== Block screens: Nuke ===== -->
+    <string name="overlay_nuke_app_fallback">Este app</string>
+    <string name="overlay_nuke_title">Bloqueado de vez.</string>
+    <string name="overlay_nuke_body">%1$s fica desligado até você encerrar o Modo nuclear. Escaneie seu código nuclear para encerrar.</string>
+    <!-- ===== Picture-in-picture explanation screen ===== -->
+    <string name="overlay_pip_heading_fallback">Picture-in-picture</string>
+    <string name="overlay_pip_subject_fallback">Este app</string>
+    <string name="overlay_pip_icon_description">Picture-in-picture</string>
+    <string name="overlay_pip_explanation">%1$s continuou tocando numa janela flutuante de picture-in-picture, então o bloqueio do Nudge não conseguiu cobrir. O Android não deixa um app desativar isso por você.</string>
+    <string name="overlay_pip_instruction">Desative o picture-in-picture para %1$s e o Nudge vai conseguir bloquear direito.</string>
+    <string name="overlay_pip_open_settings">Abrir configurações de picture-in-picture</string>
+    <string name="overlay_pip_settings_path">Configurações &gt; Apps &gt; Acesso especial a apps &gt; Picture-in-picture</string>
+    <string name="overlay_pip_shown_once">O Nudge só mostra isto uma vez para cada app.</string>
+    <!-- ===== Phone nudge screen ===== -->
+    <plurals name="overlay_phone_nudge_minutes">
+        <item quantity="one">%1$d minuto.</item>
+        <item quantity="many">%1$d minutos.</item>
+        <item quantity="other">%1$d minutos.</item>
+    </plurals>
+    <string name="overlay_phone_nudge_question">O que você ia fazer?</string>
+    <string name="overlay_phone_nudge_done">Terminei, ir para o início</string>
+    <string name="overlay_phone_nudge_keep_going">Continuar</string>
+    <string name="overlay_phone_nudge_keep_going_in">Continuar em %1$d</string>
+    <!-- ===== Nuke screen ===== -->
+    <string name="nuke_screen_title">Modo nuclear</string>
+    <string name="nuke_intro_1">O Modo nuclear é uma segunda lista, separada das suas regras. Quando ele está ativado, esses apps não abrem. De jeito nenhum.</string>
+    <string name="nuke_intro_2">Você liga e desliga escaneando um código que guarda num lugar pouco prático.</string>
+    <string name="nuke_intro_3">Perdeu o código? Existe uma saída de emergência: digitar 64 caracteres à mão. É para ser chato mesmo.</string>
+    <plurals name="nuke_status_on">
+        <item quantity="one">Modo nuclear ativado · %1$d app</item>
+        <item quantity="many">Modo nuclear ativado · %1$d apps</item>
+        <item quantity="other">Modo nuclear ativado · %1$d apps</item>
+    </plurals>
+    <string name="nuke_status_off">Modo nuclear desativado</string>
+    <string name="nuke_scan_to_end">Escanear para encerrar</string>
+    <string name="nuke_emergency_end">Emergência: encerrar sem o código</string>
+    <string name="nuke_active_footnote">Remover apps ou trocar o código também exige o código.</string>
+    <string name="nuke_scan_to_start">Escanear para iniciar</string>
+    <string name="nuke_now">Ativar agora</string>
+    <string name="nuke_no_key_message">Pareie um código nuclear primeiro.</string>
+    <string name="nuke_arm_hint_empty_list">Adicione pelo menos um app abaixo primeiro.</string>
+    <string name="nuke_empty_list_message">Adicione pelo menos um app à sua lista nuclear primeiro.</string>
+    <string name="nuke_list_heading">Apps no Modo nuclear</string>
+    <string name="nuke_list_caption">Telefone, mensagens, relógio, tela inicial, teclado e Configurações nunca entram nesta lista.</string>
+    <string name="nuke_search_placeholder">Pesquisar apps…</string>
+    <string name="nuke_armed_message">Modo nuclear ativado.</string>
+    <string name="nuke_disarmed_message">Modo nuclear desativado.</string>
+    <!-- ===== Nuke code (the scannable key) ===== -->
+    <string name="nuke_code_title">Seu código nuclear</string>
+    <string name="nuke_key_no_camera">Parear um código nuclear exige uma câmera, e este celular não tem.</string>
+    <string name="nuke_key_unpaired_body">Pareie um código primeiro. Deixe ele num lugar pouco prático: do outro lado da casa, no carro, com um amigo.</string>
+    <string name="nuke_create_qr">Criar um QR nuclear</string>
+    <string name="nuke_use_existing_barcode">Usar um código de barras que já tenho</string>
+    <string name="nuke_key_barcode_hint">Qualquer QR ou código de barras de produto serve. O de uma caixa de cereal funciona.</string>
+    <string name="nuke_paired_generated">Pareado: QR nuclear</string>
+    <string name="nuke_paired_existing">Pareado: seu próprio código de barras</string>
+    <string name="nuke_paired">Pareado</string>
+    <string name="nuke_replace_heading">Trocar</string>
+    <string name="nuke_replace_new_qr">Novo QR</string>
+    <string name="nuke_replace_own_barcode">Meu código de barras</string>
+    <string name="nuke_qr_content_description">Seu QR code nuclear</string>
+    <string name="nuke_pairing_body">Salve, imprima ou mande para um lugar difícil de alcançar. Você vai escanear para iniciar e encerrar o Modo nuclear.</string>
+    <string name="nuke_pairing_save_share">Salvar ou compartilhar</string>
+    <string name="nuke_pairing_confirm">Já salvei. Escanear para confirmar</string>
+    <string name="nuke_pairing_share_title">Salve seu código nuclear</string>
+    <string name="nuke_paired_message">Pareado. Guarde esse código num lugar pouco prático.</string>
+    <string name="nuke_code_removed_message">Código nuclear removido.</string>
+    <string name="nuke_wrong_code_on_screen_message">Esse não é o código da tela. Escaneie o que você acabou de salvar.</string>
+    <string name="nuke_wrong_key">Esse não é o seu código nuclear.</string>
+    <!-- ===== Nuke scanner ===== -->
+    <string name="nuke_scan_title_end">Escaneie seu código nuclear para encerrar o Modo nuclear</string>
+    <string name="nuke_scan_title_start">Escaneie seu código nuclear para iniciar o Modo nuclear</string>
+    <string name="nuke_scan_title_confirm">Escaneie o código que você acabou de salvar</string>
+    <string name="nuke_scan_title_pair_existing">Escaneie qualquer QR code ou código de barras</string>
+    <string name="nuke_scan_subtitle_end">Encerrar o Modo nuclear</string>
+    <string name="nuke_scan_subtitle_start">Iniciar o Modo nuclear</string>
+    <string name="nuke_scan_subtitle_confirm">Comprova que você guardou num lugar que consegue alcançar</string>
+    <string name="nuke_scan_subtitle_pair_existing">Qualquer código de barras que você já tem serve</string>
+    <!-- ===== Nuke profiles ===== -->
+    <string name="nuke_switched_to_profile">Mudou para “%1$s”.</string>
+    <string name="nuke_save_as_profile">Salvar como perfil</string>
+    <string name="nuke_rename_profile">Renomear perfil</string>
+    <string name="nuke_profile_rename">Renomear</string>
+    <string name="nuke_profile_update">Atualizar</string>
+    <string name="nuke_profile_name_label">Nome</string>
+    <string name="nuke_profile_chip">Perfil %1$s</string>
+    <string name="nuke_profile_chip_in_use">Perfil %1$s, em uso</string>
+    <string name="nuke_profile_delete_title">Excluir “%1$s”?</string>
+    <string name="nuke_profile_while_on_message">Encerre o Modo nuclear para trocar de perfil.</string>
+    <string name="nuke_profile_refusal_blank_name">Dê um nome.</string>
+    <plurals name="nuke_profile_refusal_name_too_long">
+        <item quantity="one">Use no máximo %1$d caractere.</item>
+        <item quantity="many">Use no máximo %1$d caracteres.</item>
+        <item quantity="other">Use no máximo %1$d caracteres.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_name_taken">Você já tem um perfil com esse nome.</string>
+    <plurals name="nuke_profile_refusal_too_many">
+        <item quantity="one">Você pode ter até %1$d perfil.</item>
+        <item quantity="many">Você pode ter até %1$d perfis.</item>
+        <item quantity="other">Você pode ter até %1$d perfis.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_not_found">Esse perfil não existe mais.</string>
+    <!-- ===== Nuke lock-code timer ===== -->
+    <string name="nuke_timer_picker_label">Travar o código por</string>
+    <string name="nuke_timer_picker_description">%1$s: %2$s</string>
+    <string name="nuke_timer_none">Nenhum</string>
+    <string name="nuke_custom_set">Definir</string>
+    <string name="nuke_custom_hours">Horas</string>
+    <string name="nuke_custom_minutes">Minutos</string>
+    <string name="nuke_custom_bound">Até 7 dias</string>
+    <string name="nuke_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="nuke_duration_hours_short">%1$d h</string>
+    <plurals name="nuke_duration_days_hours">
+        <item quantity="one">%1$d dia %2$d h</item>
+        <item quantity="many">%1$d dias %2$d h</item>
+        <item quantity="other">%1$d dias %2$d h</item>
+    </plurals>
+    <plurals name="nuke_choice_days_hours_minutes">
+        <item quantity="one">%1$d dia %2$d h %3$d min</item>
+        <item quantity="many">%1$d dias %2$d h %3$d min</item>
+        <item quantity="other">%1$d dias %2$d h %3$d min</item>
+    </plurals>
+    <plurals name="nuke_choice_days_minutes">
+        <item quantity="one">%1$d dia %2$d min</item>
+        <item quantity="many">%1$d dias %2$d min</item>
+        <item quantity="other">%1$d dias %2$d min</item>
+    </plurals>
+    <string name="nuke_more_minutes">mais %1$d min</string>
+    <string name="nuke_more_hours_minutes">mais %1$d h %2$d min</string>
+    <plurals name="nuke_more_hours">
+        <item quantity="one">mais %1$d hora</item>
+        <item quantity="many">mais %1$d horas</item>
+        <item quantity="other">mais %1$d horas</item>
+    </plurals>
+    <plurals name="nuke_more_days">
+        <item quantity="one">mais %1$d dia</item>
+        <item quantity="many">mais %1$d dias</item>
+        <item quantity="other">mais %1$d dias</item>
+    </plurals>
+    <plurals name="nuke_more_days_hours">
+        <item quantity="one">mais %1$d dia %2$d h</item>
+        <item quantity="many">mais %1$d dias %2$d h</item>
+        <item quantity="other">mais %1$d dias %2$d h</item>
+    </plurals>
+    <string name="nuke_code_locked_refusal">Seu código está travado por %1$s. Escaneie de novo depois disso.</string>
+    <string name="nuke_code_locked_status">Código travado · faltam %1$s</string>
+    <!-- ===== Nuke unlock dialog (shown when something would weaken Nuke) ===== -->
+    <string name="nuke_unlock_title">Modo nuclear ativado</string>
+    <string name="nuke_unlock_body">%1$s? Isso exige seu código nuclear. Vá buscar e escaneie aqui.</string>
+    <string name="nuke_unlock_body_no_camera">%1$s? Isso exige seu código nuclear, e este celular não tem câmera para escanear. O código de emergência é a saída.</string>
+    <string name="nuke_unlock_use_emergency">Está sem o código? Digite o código de emergência</string>
+    <string name="nuke_unlock_scan">Escanear código</string>
+    <string name="nuke_unlock_scan_title">Escaneie seu código nuclear</string>
+    <string name="nuke_unlock_never_mind">Deixa pra lá</string>
+    <string name="nuke_unlock_emergency_title">Emergência: encerrar o Modo nuclear</string>
+    <string name="nuke_unlock_emergency_prompt">%1$s. Está sem o código? Digite os %2$d caracteres abaixo, exatamente. Cada tentativa gera um código novo.</string>
+    <string name="nuke_unlock_emergency_confirm">Encerrar</string>
+    <string name="nuke_prompt_remove_app">Tirar este app da sua lista nuclear</string>
+    <string name="nuke_prompt_end">Encerrar o Modo nuclear</string>
+    <string name="nuke_prompt_end_without_code">Encerrar o Modo nuclear sem o código</string>
+    <string name="nuke_prompt_replace_code">Trocar seu código nuclear</string>
+    <string name="nuke_prompt_remove_code">Remover seu código nuclear</string>
+    <string name="nuke_prompt_turn_off_all_blocking">Desativar todo o bloqueio</string>
+    <!-- ===================== Home, stats, year recap, widgets ===================== -->
+    <!-- ============================ Year recap ============================ -->
+    <string name="recap_banner_title">Sua retrospectiva de %1$d</string>
+    <string name="recap_next_card_action">Próximo card</string>
+    <string name="recap_close_description">Fechar retrospectiva</string>
+    <string name="recap_tap_to_continue">Toque para continuar</string>
+    <string name="recap_intro_eyebrow">Retrospectiva Nudge</string>
+    <string name="recap_intro_headline">Seu ano com o Nudge</string>
+    <string name="recap_since">Desde %1$s</string>
+    <string name="recap_date_day_month">%1$d de %2$s</string>
+    <string name="recap_date_weekday_day_month">%1$s, %2$d de %3$s</string>
+    <string name="recap_total_eyebrow">Este ano</string>
+    <string name="recap_times_nudge_stepped_in">vezes que o Nudge entrou em ação</string>
+    <plurals name="recap_total_days">
+        <item quantity="one">Em %1$s dia.</item>
+        <item quantity="many">Em %1$s dias.</item>
+        <item quantity="other">Em %1$s dias.</item>
+    </plurals>
+    <string name="recap_walk_aways_eyebrow">O lado bom</string>
+    <string name="recap_walk_aways_headline">vezes que você desistiu</string>
+    <string name="recap_walk_aways_rate">Isso é %1$d%% das vezes.</string>
+    <string name="recap_top_app_eyebrow">O lado não tão bom</string>
+    <string name="recap_top_app_lead_in">Você foi atrás de</string>
+    <string name="recap_top_app_times">%1$s vezes</string>
+    <string name="recap_weak_hour_eyebrow">Seu horário fraco</string>
+    <string name="recap_weak_hour_headline">é quando você mais cede</string>
+    <string name="recap_strong_hour_eyebrow">Seu horário forte</string>
+    <string name="recap_strong_hour_headline">Você desiste %1$d%% das vezes</string>
+    <string name="recap_rough_day_eyebrow">Seu dia mais difícil</string>
+    <string name="recap_rough_day_note">Acontece.</string>
+    <string name="recap_months_eyebrow">Mês a mês</string>
+    <string name="recap_months_headline">Vezes que o Nudge entrou em ação</string>
+    <string name="recap_trend_line">Você desistiu %1$d%% das vezes em %2$s e %3$d%% em %4$s. %5$s</string>
+    <string name="recap_trend_stronger">Ficando mais forte.</string>
+    <string name="recap_trend_slip">Um tropeço. Janeiro é um recomeço.</string>
+    <string name="recap_trend_steady">Firme.</string>
+    <string name="recap_months_chart_description">Gráfico de barras por mês.</string>
+    <string name="recap_type_eyebrow">Seu tipo em %1$d</string>
+    <string name="recap_persona_iron_will_title">Vontade de ferro</string>
+    <string name="recap_persona_iron_will_line">Você desistiu mais vezes do que cedeu.</string>
+    <string name="recap_persona_night_scroller_title">Coruja da rolagem</string>
+    <string name="recap_persona_night_scroller_line">Você pega o celular mais depois das 22h.</string>
+    <string name="recap_persona_early_reacher_title">Celular antes do café</string>
+    <string name="recap_persona_early_reacher_line">O celular pega você antes do café da manhã.</string>
+    <string name="recap_persona_lunch_breaker_title">Pausa do almoço</string>
+    <string name="recap_persona_lunch_breaker_line">É no meio do dia que você pega o celular.</string>
+    <string name="recap_persona_one_track_mind_title">Um app só</string>
+    <string name="recap_persona_one_track_mind_line">Um app ficou com a maior parte da sua atenção.</string>
+    <string name="recap_persona_all_day_regular_title">O dia todo</string>
+    <string name="recap_persona_all_day_regular_line">Nenhum ponto fraco único. Você pega o celular o dia todo.</string>
+    <string name="recap_persona_newcomer_title">Começando agora</string>
+    <string name="recap_persona_newcomer_line">Ainda não dá para dizer. O ano que vem vai mostrar.</string>
+    <string name="recap_not_enough_eyebrow">Ainda é pouco</string>
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="recap_not_enough_times" tools:ignore="ImpliedQuantity">
+        <item quantity="one">vez que o Nudge entrou em ação</item>
+        <item quantity="many">vezes que o Nudge entrou em ação</item>
+        <item quantity="other">vezes que o Nudge entrou em ação</item>
+    </plurals>
+    <string name="recap_not_enough_body">É pouco para uma retrospectiva que valha a pena. Deixe o Nudge ligado e vai ter uma no ano que vem.</string>
+    <string name="recap_end_headline">Esse foi o seu %1$d.</string>
+    <string name="recap_end_body">Até o ano que vem.</string>
+    <string name="recap_end_share">Compartilhar minha retrospectiva</string>
+    <string name="recap_end_send_feedback">Enviar feedback</string>
+    <string name="recap_hour_am">%1$d AM</string>
+    <string name="recap_hour_pm">%1$d PM</string>
+    <string name="recap_hour_24">%1$02dh</string>
+    <string name="recap_hours_chart_description">Gráfico de barras por hora do dia. Pico: %1$s.</string>
+    <string name="recap_share_heading">Meu %1$d com o Nudge</string>
+    <string name="recap_share_caption_times">vezes que o Nudge entrou em ação</string>
+    <string name="recap_share_caption_walked_away">das vezes eu desisti</string>
+    <string name="recap_share_caption_top_app">foi o que eu mais busquei</string>
+    <string name="recap_share_caption_weak_hour">é meu horário fraco</string>
+    <string name="recap_share_tagline">Bloqueador de apps gratuito e de código aberto para Android</string>
+    <string name="recap_share_chooser_title">Compartilhar minha retrospectiva</string>
+    <string name="recap_share_error_save">Não foi possível salvar a imagem da retrospectiva para compartilhar</string>
+    <string name="recap_share_error_no_app">Nenhum app disponível para compartilhar</string>
+    <!-- ============================ Home dashboard ============================ -->
+    <string name="home_section_hint">Toque num card para ver gráficos</string>
+    <string name="home_section_all_time">Desde o início</string>
+    <string name="home_quick_actions">Atalhos</string>
+    <string name="home_stat_screen_time">Tempo de tela</string>
+    <string name="home_stat_active_apps">Apps ativos</string>
+    <string name="home_stat_blocked">Bloqueios</string>
+    <string name="home_stat_walked_away">Desistências</string>
+    <string name="home_tile_see_breakdown">Ver detalhes</string>
+    <string name="home_tile_tap_to_enable">Toque para ativar</string>
+    <string name="home_tile_manage">Gerenciar</string>
+    <string name="home_tile_temptation_patterns">Padrões de tentação</string>
+    <string name="home_tile_your_willpower">Sua força de vontade</string>
+    <string name="home_nav_manage_apps_title">Gerenciar apps</string>
+    <string name="home_nav_manage_apps_subtitle">Configure regras de bloqueio por app</string>
+    <string name="home_nav_usage_stats_title">Estatísticas de uso</string>
+    <string name="home_nav_usage_stats_subtitle">Veja como você gasta seu tempo</string>
+    <string name="home_nav_settings_title">Configurações</string>
+    <string name="home_nav_settings_subtitle">Permissões e preferências</string>
+    <string name="home_week_open_stats_description">Abrir estatísticas de uso</string>
+    <string name="home_week_empty">Seu tempo de tela e seus bloqueios vão aparecer aqui quando houver um dia de dados.</string>
+    <string name="home_week_nudges">Bloqueios</string>
+    <string name="home_week_nudges_counts">%1$d bloqueios · %2$d desistências</string>
+    <string name="home_nuke_title_setup">Modo nuclear</string>
+    <string name="home_nuke_subtitle_setup">Crie uma lista sem escapatória</string>
+    <string name="home_nuke_title_on">Modo nuclear ativado · %1$s</string>
+    <string name="home_nuke_subtitle_on">Escaneie seu código para encerrar</string>
+    <string name="home_nuke_title_off">Modo nuclear desativado</string>
+    <string name="home_nuke_subtitle_off_setup">Adicione apps e pareie um código</string>
+    <string name="home_nuke_subtitle_off_ready">%1$s prontos</string>
+    <plurals name="home_nuke_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <string name="home_nuke_description">%1$s. %2$s.</string>
+    <string name="home_lock_headline">%1$s estão bloqueados</string>
+    <string name="home_turn_off_blocking_prompt">Desativar todo o bloqueio</string>
+    <!-- ============================ Usage stats ============================ -->
+    <string name="stats_less_than_a_minute">&lt; 1min</string>
+    <string name="stats_last_7_days">Últimos 7 dias</string>
+    <string name="stats_title">Estatísticas de uso</string>
+    <string name="stats_screen_time_with_day">Tempo de tela · %1$s</string>
+    <string name="stats_week_total_with_range">%1$s · %2$s</string>
+    <string name="stats_enable_usage_access">Toque para ativar o acesso ao uso</string>
+    <string name="stats_previous_day">Dia anterior</string>
+    <string name="stats_next_day">Próximo dia</string>
+    <string name="stats_back_to_today">Voltar para hoje</string>
+    <string name="stats_entry_willpower_title">Força de vontade</string>
+    <string name="stats_entry_willpower_supporting">Com que frequência você desiste, e quando você está mais forte</string>
+    <string name="stats_entry_temptation_title">Padrões de tentação</string>
+    <string name="stats_entry_temptation_supporting">Quais apps puxam mais, e em que horários</string>
+    <string name="stats_entry_open">Abrir %1$s</string>
+    <string name="stats_section_screen_time">Tempo de tela</string>
+    <string name="stats_section_tap_a_bar">%1$s · toque numa barra para ver o dia</string>
+    <string name="stats_section_nudge_effectiveness">Eficácia do Nudge</string>
+    <string name="stats_section_hourly_pattern">Padrão por hora</string>
+    <string name="stats_app_usage_heading">Uso dos apps · %1$s</string>
+    <string name="stats_no_app_usage">Nenhum uso de app registrado · %1$s</string>
+    <string name="stats_day_blocked">Bloqueios · %1$s</string>
+    <string name="stats_day_walked_away">Desistências · %1$s</string>
+    <!-- ============================ App detail ============================ -->
+    <string name="app_detail_title">Detalhes do app</string>
+    <string name="app_detail_nudge_activity">Atividade do Nudge</string>
+    <string name="app_detail_blocked_all_time">Bloqueios · desde o início</string>
+    <string name="app_detail_walked_away_all_time">Desistências · desde o início</string>
+    <string name="app_detail_block_mode_breakdown">Por modo de bloqueio</string>
+    <string name="app_detail_all_time">Desde o início</string>
+    <string name="stats_date_full">%1$s, %3$d de %2$s</string>
+    <string name="stats_date_short">%2$d de %1$s</string>
+    <string name="stats_date_range">%1$s – %2$s</string>
+    <!-- ============================ Insights (shared by Willpower and Interventions) ============================ -->
+    <string name="insights_range_7_days">7 dias</string>
+    <string name="insights_range_30_days">30 dias</string>
+    <string name="insights_websites">Sites</string>
+    <string name="insights_percent">%1$d%%</string>
+    <string name="insights_hour_am">%2$dh</string>
+    <string name="insights_hour_pm">%2$dh</string>
+    <string name="insights_mode_hard_block">Bloqueio total</string>
+    <string name="insights_mode_delay">Espera</string>
+    <string name="insights_mode_hold">Segurar</string>
+    <string name="insights_mode_breathing">Respiração</string>
+    <string name="insights_mode_mirror">Espelho</string>
+    <string name="insights_mode_other">Outros</string>
+    <string name="insights_week_this">Esta sem.</string>
+    <string name="insights_week_ago">Há %1$d sem.</string>
+    <!-- ============================ Willpower ============================ -->
+    <string name="willpower_title">Força de vontade</string>
+    <plurals name="willpower_hero_walked_away">
+        <item quantity="one">Você desistiu %1$d de %2$d vez</item>
+        <item quantity="many">Você desistiu %1$d de %2$d vezes</item>
+        <item quantity="other">Você desistiu %1$d de %2$d vezes</item>
+    </plurals>
+    <string name="willpower_hero_empty">Nenhum bloqueio ainda neste período — isso é uma página em branco, não um fracasso.</string>
+    <string name="willpower_reclaimed_title">Tempo recuperado</string>
+    <string name="willpower_reclaimed_subtitle">Estimado pela duração média das suas sessões em cada app.</string>
+    <string name="willpower_reclaimed_empty">Nenhum tempo recuperado ainda — suas desistências vão aparecer aqui.</string>
+    <string name="willpower_reclaimed_caption">Tempo recuperado (estim.)</string>
+    <string name="willpower_reclaimed_default_note">Alguns apps usam um padrão de 5 minutos.</string>
+    <string name="willpower_clock_title">Relógio da força de vontade</string>
+    <string name="willpower_clock_empty">Nenhuma desistência ainda neste período</string>
+    <string name="willpower_readout">%1$s: desistiu %2$d de %3$d (%4$s)</string>
+    <string name="willpower_callout_both">Mais forte: %1$s · Mais fraco: %2$s</string>
+    <string name="willpower_callout_strongest">Mais forte: %1$s</string>
+    <string name="willpower_callout_weakest">Mais fraco: %1$s</string>
+    <string name="willpower_callout_none">Ainda não há dados suficientes para ver um padrão por hora.</string>
+    <string name="willpower_leaderboard_title">Ranking de resistência</string>
+    <string name="willpower_row_summary">Desistiu %1$d · Cedeu %2$d</string>
+    <string name="willpower_weekly_title">Tendência semanal</string>
+    <plurals name="willpower_trend_up">
+        <item quantity="one">Subiu %1$d ponto em relação à semana passada</item>
+        <item quantity="many">Subiu %1$d pontos em relação à semana passada</item>
+        <item quantity="other">Subiu %1$d pontos em relação à semana passada</item>
+    </plurals>
+    <plurals name="willpower_trend_down">
+        <item quantity="one">Caiu %1$d ponto em relação à semana passada</item>
+        <item quantity="many">Caiu %1$d pontos em relação à semana passada</item>
+        <item quantity="other">Caiu %1$d pontos em relação à semana passada</item>
+    </plurals>
+    <string name="willpower_trend_level">Igual à semana passada</string>
+    <string name="willpower_trend_switch">Mude para 30 dias para ver sua tendência semanal.</string>
+    <!-- ============================ Interventions ============================ -->
+    <string name="interventions_title">Intervenções</string>
+    <string name="interventions_hero_today">Hoje</string>
+    <string name="interventions_hero_all_time">Desde o início</string>
+    <string name="interventions_clock_title">Relógio da tentação</string>
+    <string name="interventions_clock_subtitle">Quando você tem mais chance de dar de cara com um bloqueio</string>
+    <string name="interventions_danger_hour">Seu horário de perigo é %1$s</string>
+    <string name="interventions_weekday_title">Dia da semana</string>
+    <string name="interventions_weekday_subtitle">Quais dias mais testam sua força de vontade</string>
+    <string name="interventions_toughest_day">Dia mais difícil: %1$s</string>
+    <string name="interventions_top_apps_title">Apps mais bloqueados</string>
+    <string name="interventions_top_apps_subtitle">Quais apps disparam mais intervenções, e como</string>
+    <string name="interventions_fingerprint_title">Impressão digital da tentação</string>
+    <string name="interventions_fingerprint_subtitle">Mais escuro significa mais bloqueios naquela hora.</string>
+    <plurals name="interventions_blocks_readout">
+        <item quantity="one">%1$s: %2$d bloqueio</item>
+        <item quantity="many">%1$s: %2$d bloqueios</item>
+        <item quantity="other">%1$s: %2$d bloqueios</item>
+    </plurals>
+    <string name="interventions_mode_count">%1$s %2$d</string>
+    <!-- ============================ Charts ============================ -->
+    <string name="chart_no_nudges_yet">Nenhum bloqueio ainda</string>
+    <string name="chart_no_usage_today">Nenhum uso registrado hoje</string>
+    <string name="chart_no_data_this_week">Sem dados nesta semana</string>
+    <string name="chart_no_data_period">Sem dados neste período</string>
+    <string name="chart_no_blocks_period">Nenhum bloqueio ainda neste período</string>
+    <string name="chart_legend_blocked">Bloqueios</string>
+    <string name="chart_legend_walked_away">Desistências</string>
+    <string name="chart_day_summary">%1$s %2$d bloqueios %3$d desistências</string>
+    <string name="chart_day_duration">%1$s %2$s</string>
+    <string name="chart_hour_duration">%1$s: %2$s</string>
+    <string name="chart_walked_away">de desistências</string>
+    <string name="chart_streak_description">Sequência</string>
+    <!-- tools:ignore="ImpliedQuantity": the number is drawn separately, in its own larger text, and this is only the words after it. The "one" form agrees with every number in that category, which lint cannot know. -->
+    <plurals name="chart_streak_days" tools:ignore="ImpliedQuantity">
+        <item quantity="one">" dia seguido"</item>
+        <item quantity="many">" dias seguidos"</item>
+        <item quantity="other">" dias seguidos"</item>
+    </plurals>
+</resources>

@@ -154,7 +154,12 @@ the compiler should be guaranteeing, and it was the tell that the design was wro
   without that every unrelated setting would refresh the widgets;
 - `UsageRepository.observeLatestEventId()`, a `SELECT MAX(id) FROM usage_events` flow. Room invalidates on
   any write to that table, and `MAX(id)` over the primary key is the cheapest question that re-emits. It is a
-  change *signal*: the widgets re-read their real data themselves.
+  change *signal*: the widgets re-read their real data themselves;
+- the language. Widget text is resolved when a snapshot is published, and a language change writes nothing
+  the two flows above see, so `service/LocaleChangedReceiver` (a manifest receiver for `ACTION_LOCALE_CHANGED`,
+  which Android sends for a phone language change and, on 13+, for a change of Nudge's own language) calls
+  `NudgeWidgetUpdater.refreshForLocaleChange()` and holds the broadcast with `goAsync()` until the redraw ends.
+  `WidgetManifestContractTest` pins the wiring.
 
 Any write, through any instance, from any layer, by any future caller, propagates - because it is the same
 DataStore and the same Room table. Freshness is a property of the wiring rather than of everyone's

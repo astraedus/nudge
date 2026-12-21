@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.screens.allapps
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.BlockRuleRepository
@@ -15,6 +16,7 @@ import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
 import com.astraedus.nudge.domain.packages.PackageFacts
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.usecase.SetDayStartMinuteUseCase
 import com.astraedus.nudge.service.EssentialApps
 import com.astraedus.nudge.ui.components.PickerSelection
@@ -22,6 +24,7 @@ import com.astraedus.nudge.ui.lock.StrictModeGate
 import com.astraedus.nudge.ui.screens.groups.membersAfterPick
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +33,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
 /**
  * The All apps editor (spec 3.4): one "everything except these" rule, with its allowed apps and
@@ -184,7 +186,7 @@ class AllAppsEditorViewModel @Inject constructor(
                 refreshFirstUnlockHints()
             }
             if (setDayStartMinuteUseCase.requiresUnlock(minute)) {
-                strictModeGate.run(prompt = "Change when your day starts", action = write)
+                strictModeGate.run(prompt = text(R.string.allapps_challenge_day_start), action = write)
             } else {
                 write()
             }
@@ -248,7 +250,7 @@ class AllAppsEditorViewModel @Inject constructor(
                 _state.update { it.copy(isFinished = true) }
             }
             if (allAppsSaveWeakens(savedRule, newRule)) {
-                strictModeGate.run(prompt = "Save changes that reduce blocking", action = write)
+                strictModeGate.run(prompt = text(R.string.allapps_challenge_save_weaker), action = write)
             } else {
                 write()
             }
@@ -279,7 +281,7 @@ class AllAppsEditorViewModel @Inject constructor(
                 repository.deleteRule(rule.id)
                 _state.update { it.copy(isFinished = true) }
             }
-            if (allAppsDeleteWeakens(rule)) strictModeGate.run(prompt = "Delete this rule", action = delete)
+            if (allAppsDeleteWeakens(rule)) strictModeGate.run(prompt = text(R.string.allapps_challenge_delete_rule), action = delete)
             else delete()
         }
     }

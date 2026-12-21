@@ -15,6 +15,7 @@ import com.astraedus.nudge.domain.nuke.NukeProfile
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.nuke.NukeTimer
 import com.astraedus.nudge.service.EssentialApps
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeNukeClock
@@ -412,7 +413,7 @@ class NukeViewModelTimerProfilesTest {
     @Test
     fun `a refused save says why and writes nothing`() = runTest {
         paired()
-        assertEquals("Give it a name.", vm.saveProfile("   "))
+        assertEquals("Give it a name.", vm.saveProfile("   ")?.let(EnglishStrings::resolve))
         assertEquals(emptyList<NukeProfile>(), preferences.nukeProfiles.first())
     }
 
@@ -494,6 +495,9 @@ class NukeViewModelTimerProfilesTest {
         assertNull(vm.saveProfile("One"))
         vm.toggleApp(chrome)
         assertNull(vm.saveProfile("Two"))
-        assertEquals("You already have a profile with that name.", vm.renameProfile("Two", "one"))
+        assertEquals(
+            "You already have a profile with that name.",
+            vm.renameProfile("Two", "one")?.let(EnglishStrings::resolve)
+        )
     }
 }

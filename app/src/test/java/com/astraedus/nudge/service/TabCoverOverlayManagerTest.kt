@@ -6,6 +6,7 @@ import com.astraedus.nudge.domain.events.ForegroundSignal
 import com.astraedus.nudge.domain.surfaces.InstagramSurfaces
 import com.astraedus.nudge.domain.surfaces.TabCoverEffect
 import com.astraedus.nudge.domain.surfaces.TabCoverPlacement
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.util.NudgeLogger
 import io.mockk.every
 import io.mockk.mockk
@@ -54,6 +55,7 @@ class TabCoverOverlayManagerTest {
         every { serviceContext.getSystemService(Context.WINDOW_SERVICE) } returns windowManager
         manager = TabCoverOverlayManager(mockk(relaxed = true), mockk<NudgeLogger>(relaxed = true))
         manager.coverViewFactory = { coverView }
+        manager.resolveText = EnglishStrings::resolve
         manager.setServiceContext(serviceContext)
     }
 
@@ -200,6 +202,21 @@ class TabCoverOverlayManagerTest {
         verify { coverView.contentDescription = capture(description) }
 
         assertTrue(description.captured.toString().isNotBlank())
+        assertEquals("Blocked by Nudge", description.captured.toString())
+    }
+
+    /**
+     * The spoken words, in English. The caller hands over only the feature's name; the cover adds
+     * who covered it. Before, the caller ALSO appended "blocked by Nudge", so TalkBack read
+     * "Instagram Reels blocked by Nudge blocked by Nudge".
+     */
+    @Test
+    fun `the spoken description names the covered feature once`() {
+        assertEquals(
+            "Instagram Reels blocked by Nudge",
+            EnglishStrings.resolve(TabCoverOverlayManager.describeCover("Instagram Reels"))
+        )
+        assertEquals("Blocked by Nudge", EnglishStrings.resolve(TabCoverOverlayManager.describeCover("")))
     }
 
     // ------------------------------------------------------------------------------------------

@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.screens.settings
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsActive
@@ -20,10 +21,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.service.BounceCheckInNotifier
 import com.astraedus.nudge.ui.components.NotificationAccess
@@ -35,24 +38,19 @@ import kotlinx.coroutines.launch
  * Pure so the one state that matters is testable: the switch ON while notifications are blocked.
  * A switch that reads on and never delivers anything is the "it doesn't work sometimes" review this
  * repo has already had about the accessibility tick, so the row says so and the tap goes to the fix.
+ * [subtitle] is a string resource id, resolved by the row.
  */
-internal data class BounceCheckInRowCopy(val subtitle: String, val tapFixesNotifications: Boolean)
+internal data class BounceCheckInRowCopy(@StringRes val subtitle: Int, val tapFixesNotifications: Boolean)
 
 internal fun bounceCheckInRowCopy(enabled: Boolean, canPostNotifications: Boolean): BounceCheckInRowCopy =
     if (enabled && !canPostNotifications) {
         BounceCheckInRowCopy(
-            subtitle = BOUNCE_ROW_BLOCKED_SUBTITLE,
+            subtitle = R.string.settings_bounce_blocked_subtitle,
             tapFixesNotifications = true
         )
     } else {
-        BounceCheckInRowCopy(subtitle = BOUNCE_ROW_SUBTITLE, tapFixesNotifications = false)
+        BounceCheckInRowCopy(subtitle = R.string.settings_bounce_subtitle, tapFixesNotifications = false)
     }
-
-internal const val BOUNCE_ROW_TITLE = "Bro. wtf."
-internal const val BOUNCE_ROW_SUBTITLE =
-    "Get a nudge when you bounce between apps or blocked sites after hitting a wall."
-internal const val BOUNCE_ROW_BLOCKED_SUBTITLE =
-    "Notifications are off for Nudge, so these can't reach you. Tap to turn them on."
 
 /**
  * The Settings row for the bounce check-in (docs/architecture/bounce-check-in.md).
@@ -91,10 +89,10 @@ internal fun BounceCheckInRow(preferences: NudgePreferences) {
 
     val copy = bounceCheckInRowCopy(enabled, canPost)
     ListItem(
-        headlineContent = { Text(BOUNCE_ROW_TITLE) },
+        headlineContent = { Text(stringResource(R.string.settings_bounce_title)) },
         supportingContent = {
             Text(
-                copy.subtitle,
+                stringResource(copy.subtitle),
                 color = if (copy.tapFixesNotifications) {
                     MaterialTheme.colorScheme.error
                 } else {

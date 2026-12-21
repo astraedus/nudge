@@ -8,7 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.qaTag
 import com.astraedus.nudge.ui.testtags.UiTags
 
@@ -24,7 +26,7 @@ import com.astraedus.nudge.ui.testtags.UiTags
  */
 @Composable
 fun LeaveButton(
-    text: String = "I changed my mind",
+    text: String = stringResource(R.string.overlay_leave_button),
     onClick: () -> Unit
 ) {
     Button(

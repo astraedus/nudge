@@ -14,6 +14,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.domain.lock.StrictModeChallenge
 import com.astraedus.nudge.service.NudgeAccessibilityService
@@ -91,16 +93,12 @@ class StrictModeGuardActivity : ComponentActivity() {
                         val challengeTarget = remember { target }
                         ChallengeDialog(
                             target = challengeTarget,
-                            prompt = if (nuke) {
-                                "Nuke is on, and this screen is a way around it. Type the code to " +
-                                    "change Nudge's system settings, or go back."
-                            } else {
-                                "Strict Mode is protecting this screen. " +
-                                    "Unlock to change Nudge's system settings, or go back."
-                            },
+                            prompt = stringResource(
+                                if (nuke) R.string.lock_nuke_prompt else R.string.lock_strict_prompt
+                            ),
                             onUnlock = { onUnlocked() },
                             onCancel = { onChangedMind() },
-                            title = if (nuke) "Nuke is on" else "Strict Mode locked"
+                            title = stringResource(if (nuke) R.string.lock_nuke_title else R.string.lock_strict_title)
                         )
                     }
                 }

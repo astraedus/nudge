@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.backup
 
 import com.astraedus.nudge.MainDispatcherRule
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.domain.usecase.ExportRulesUseCase
 import com.astraedus.nudge.domain.usecase.ImportRulesUseCase
@@ -59,6 +60,10 @@ class BackupViewModelTest {
 
         assertEquals(listOf(BACKUP_JSON), written)
         assertEquals(BackupViewModel.SAVE_SUCCESS_MESSAGE, viewModel.uiState.value.saveMessage)
+        assertEquals(
+            "Backup saved. It holds your rules, your history and your app settings.",
+            EnglishStrings.resolve(viewModel.uiState.value.saveMessage!!)
+        )
     }
 
     /**
@@ -70,6 +75,10 @@ class BackupViewModelTest {
         viewModel.saveBackup { false }
 
         assertEquals(BackupViewModel.SAVE_FAILURE_MESSAGE, viewModel.uiState.value.saveMessage)
+        assertEquals(
+            "Could not write the backup there. Try again, or pick a different folder.",
+            EnglishStrings.resolve(viewModel.uiState.value.saveMessage!!)
+        )
     }
 
     @Test

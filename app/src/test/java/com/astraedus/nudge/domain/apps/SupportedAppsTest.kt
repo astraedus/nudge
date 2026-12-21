@@ -1,10 +1,13 @@
 package com.astraedus.nudge.domain.apps
 
 import com.astraedus.nudge.service.InAppDetector
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.ui.screens.config.FeatureInfo
 import com.astraedus.nudge.ui.screens.config.UnifiedAppConfigState
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import com.astraedus.nudge.domain.text.UiText
 import org.junit.Test
 
 /**
@@ -40,6 +43,16 @@ class SupportedAppsTest {
     }
 
     @Test
+    fun `every feature's names on screen come from resources whose English matches the log names`() {
+        // The class, not one feature: a new feature without resources, or whose English drifted
+        // from the name the logs use, fails here.
+        InAppFeature.entries.forEach { feature ->
+            assertEquals(feature.displayName, EnglishStrings.string(feature.nameRes))
+            assertEquals(feature.shortLabel, EnglishStrings.string(feature.shortLabelRes))
+        }
+    }
+
+    @Test
     fun `the counter nouns are unchanged and Explore has none`() {
         assertEquals("reels", InAppFeature.REELS.countNoun)
         assertEquals("shorts", InAppFeature.SHORTS.countNoun)
@@ -58,6 +71,17 @@ class SupportedAppsTest {
             ),
             UnifiedAppConfigState.FEATURES_BY_PACKAGE
         )
+    }
+
+    @Test
+    fun `the rule editor shows each feature's name from resources`() {
+        // FeatureInfo.displayName is the English the logs use; the screen reads label, which must
+        // be a resource (so it is translated) and read as the same English.
+        UnifiedAppConfigState.FEATURES_BY_PACKAGE.values.flatten().forEach { feature ->
+            assertTrue("${feature.key} label must be a resource", feature.label is UiText.Res)
+            assertEquals(feature.displayName, EnglishStrings.resolve(feature.label))
+        }
+        assertEquals("FUTURE", EnglishStrings.resolve(FeatureInfo("FUTURE", "FUTURE").label))
     }
 
     @Test

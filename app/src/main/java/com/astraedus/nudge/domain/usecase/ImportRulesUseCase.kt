@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
@@ -26,6 +27,8 @@ import com.astraedus.nudge.domain.model.RuleTarget
 import com.astraedus.nudge.domain.model.ScheduleWindows
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.domain.packages.EssentialPackages
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.withContext
@@ -46,8 +49,8 @@ data class ImportOutcome(
      * group rules whose group is neither in the file nor on this phone.
      */
     val invalidCount: Int = 0,
-    /** One human-readable reason per skipped entry, in file order. */
-    val invalidReasons: List<String> = emptyList(),
+    /** One reason per skipped entry, in file order, as the words the user is shown. */
+    val invalidReasons: List<UiText> = emptyList(),
     /** History events written to `usage_events`. */
     val historyImportedCount: Int = 0,
     /** History events already present (same package + timestamp + flags), so not re-added. */
@@ -58,7 +61,7 @@ data class ImportOutcome(
     val settingsApplied: Boolean = false,
     /** Individual settings in the file that could not be read and were left out. */
     val settingsInvalidCount: Int = 0,
-    val error: String? = null
+    val error: UiText? = null
 )
 
 /**
@@ -245,12 +248,12 @@ class ImportRulesUseCase @Inject constructor(
         // Step 3: Insert rules, skipping duplicates
         var imported = 0
         var duplicates = 0
-        val unplaced = mutableListOf<String>()
+        val unplaced = mutableListOf<UiText>()
 
         for (exportedRule in result.rules) {
             val blockRule = toBlockRule(exportedRule, groupNameToId)
             if (blockRule == null) {
-                unplaced += "Rule for group \"${exportedRule.groupName}\": no group by that name"
+                unplaced += text(R.string.import_reason_rule_group_missing, exportedRule.groupName.toString())
                 continue
             }
 

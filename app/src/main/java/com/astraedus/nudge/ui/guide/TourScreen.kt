@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.guide
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,20 +36,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import kotlinx.coroutines.launch
 
-/** The words on the tour's buttons, shared with the scripts' contract test. */
+/**
+ * The tour's buttons, as string resources, shared with the scripts' contract test: the setup walks
+ * tap the English of [SKIP] ("Skip"), so it must not change without them.
+ */
 object TourLabels {
-    const val SKIP = "Skip"
-    const val NEXT = "Next"
-    const val DONE = "Done"
-    const val PICK_APPS = "Pick my apps"
+    @StringRes val SKIP = R.string.common_skip
+    @StringRes val NEXT = R.string.common_next
+    @StringRes val DONE = R.string.common_done
+    @StringRes val PICK_APPS = R.string.tour_pick_my_apps
 }
 
 /**
@@ -95,7 +101,7 @@ fun TourScreen(
                 // On every page, the last one included: at the end of setup the main button
                 // there goes to the app list, and this is the way to say "not now".
                 TextButton(onClick = onDone) {
-                    Text(TourLabels.SKIP)
+                    Text(stringResource(TourLabels.SKIP))
                 }
             }
 
@@ -128,11 +134,13 @@ fun TourScreen(
                     )
             ) {
                 Text(
-                    when {
-                        !isLast -> TourLabels.NEXT
-                        firstRun -> TourLabels.PICK_APPS
-                        else -> TourLabels.DONE
-                    }
+                    stringResource(
+                        when {
+                            !isLast -> TourLabels.NEXT
+                            firstRun -> TourLabels.PICK_APPS
+                            else -> TourLabels.DONE
+                        }
+                    )
                 )
             }
         }
@@ -192,7 +200,7 @@ fun TourPageBody(page: TourPage) {
 @Composable
 private fun TourPageWords(page: TourPage, align: TextAlign) {
     Text(
-        page.title,
+        stringResource(page.title),
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.SemiBold,
         textAlign = align,
@@ -200,7 +208,7 @@ private fun TourPageWords(page: TourPage, align: TextAlign) {
     )
     Spacer(Modifier.height(12.dp))
     Text(
-        page.body,
+        stringResource(page.body),
         style = MaterialTheme.typography.bodyLarge,
         textAlign = align,
         color = MaterialTheme.colorScheme.onSurfaceVariant,

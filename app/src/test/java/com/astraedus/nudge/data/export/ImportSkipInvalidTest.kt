@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * Regression suite for [issue #20](https://github.com/astraedus/nudge/issues/20):
@@ -72,7 +73,7 @@ class ImportSkipInvalidTest {
         val result = exporter.importRules(json)
 
         assertEquals(1, result.invalidReasons.size)
-        val reason = result.invalidReasons.single()
+        val reason = EnglishStrings.resolve(result.invalidReasons.single())
         assertTrue("reason should point at rule 2, was: $reason", reason.startsWith("Rule 2:"))
         assertTrue("reason should name the bad mode, was: $reason", reason.contains("TELEPORT"))
     }
@@ -189,8 +190,8 @@ class ImportSkipInvalidTest {
         assertEquals(1, result.rules.size)
         assertEquals(listOf("Social"), result.groups.map { it.name })
         assertEquals(2, result.invalidCount)
-        assertTrue(result.invalidReasons.any { it.startsWith("Group 1:") })
-        assertTrue(result.invalidReasons.any { it.startsWith("Group 3:") })
+        assertTrue(result.invalidReasons.map(EnglishStrings::resolve).any { it.startsWith("Group 1:") })
+        assertTrue(result.invalidReasons.map(EnglishStrings::resolve).any { it.startsWith("Group 3:") })
     }
 
     @Test
@@ -253,8 +254,8 @@ class ImportSkipInvalidTest {
 
         assertNotNull("skipping everything must not read as a successful import", result.error)
         assertEquals(2, result.invalidCount)
-        assertTrue(result.error!!.contains("TELEPORT"))
-        assertTrue(result.error!!.contains("WARP"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("TELEPORT"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("WARP"))
         assertTrue(result.rules.isEmpty())
     }
 
@@ -266,7 +267,7 @@ class ImportSkipInvalidTest {
         assertNotNull(result.error)
         assertEquals(10, result.invalidCount)
         assertEquals(10, result.invalidReasons.size)
-        assertTrue("should collapse the tail, was: ${result.error}", result.error!!.contains("7 more"))
+        assertTrue("should collapse the tail, was: ${result.error}", EnglishStrings.resolve(result.error!!).contains("7 more"))
     }
 
     /**
@@ -307,7 +308,7 @@ class ImportSkipInvalidTest {
         val result = exporter.importRules("not json at all {{{")
 
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("Invalid JSON"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("Invalid JSON"))
         assertEquals(0, result.invalidCount)
     }
 
@@ -316,7 +317,7 @@ class ImportSkipInvalidTest {
         val result = exporter.importRules("""{"version": 1, "rules": {"packageName": "com.app1"}}""")
 
         assertNotNull("wrong envelope shape must not silently import nothing", result.error)
-        assertTrue(result.error!!.contains("rules"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("rules"))
     }
 
     @Test
@@ -326,7 +327,7 @@ class ImportSkipInvalidTest {
         val result = exporter.importRules(json)
 
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("groups"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("groups"))
     }
 
     @Test

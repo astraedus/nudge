@@ -12,6 +12,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * The FILE FORMAT contract for usage history.
@@ -257,7 +258,7 @@ class HistoryExportTest {
         )
 
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("history"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("history"))
     }
 
     // --- Per-entry tolerance ----------------------------------------------------------------
@@ -328,8 +329,8 @@ class HistoryExportTest {
             "reasons must be capped, was ${result.invalidHistoryReasons.size}",
             result.invalidHistoryReasons.size in 1..20
         )
-        assertTrue(result.invalidHistoryReasons.first().startsWith("History event 1:"))
-        assertTrue(result.invalidHistoryReasons.first().contains("packageName"))
+        assertTrue(EnglishStrings.resolve(result.invalidHistoryReasons.first()).startsWith("History event 1:"))
+        assertTrue(EnglishStrings.resolve(result.invalidHistoryReasons.first()).contains("packageName"))
     }
 
     @Test

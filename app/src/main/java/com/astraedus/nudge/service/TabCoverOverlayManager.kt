@@ -9,11 +9,15 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import androidx.annotation.VisibleForTesting
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.events.ForegroundSignal
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.surfaces.TabCoverEffect
 import com.astraedus.nudge.domain.surfaces.TabCoverPlacement
 import com.astraedus.nudge.domain.surfaces.TabCoverPresence
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.util.NudgeLogger
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -131,6 +135,13 @@ class TabCoverOverlayManager @Inject constructor(
     @VisibleForTesting
     internal var coverViewFactory: (Context) -> AwarenessOverlayWindow.Container =
         { ctx -> AwarenessOverlayWindow.Container(ctx) }
+
+    /**
+     * Turns the cover's spoken description into words, in the service's locale. A seam for the same
+     * reason as [coverViewFactory]: in JVM tests the context is a mock with no resources.
+     */
+    @VisibleForTesting
+    internal var resolveText: (UiText) -> String = { uiText -> serviceContext?.let { uiText.resolve(it) } ?: "" }
 
     fun setServiceContext(ctx: Context) {
         serviceContext = ctx
@@ -315,13 +326,19 @@ class TabCoverOverlayManager @Inject constructor(
         // Nudge IS an accessibility-service app, so an unlabelled opaque region over someone's nav
         // bar is the wrong end of that. A TalkBack user sweeping the bottom nav gets told what the
         // gap is and who put it there. The feature word comes from the caller, never from here.
-        view.contentDescription = describeCover(label)
+        view.contentDescription = resolveText(describeCover(label))
         view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
-    /** Never empty: an unlabelled region is the thing this exists to avoid. */
-    private fun describeCover(label: String): String =
-        if (label.isBlank()) "Blocked by Nudge" else "$label blocked by Nudge"
+    internal companion object {
+        /**
+         * Never empty: an unlabelled region is the thing this exists to avoid. [label] is the name of
+         * what is covered ("Instagram Reels"), and this adds who covered it.
+         */
+        fun describeCover(label: String): UiText =
+            if (label.isBlank()) text(R.string.cover_blocked_by_nudge)
+            else text(R.string.cover_tab_blocked_by_nudge, label)
+    }
 
     /**
      * Run [block] on the main thread, or inline when it is already there (or when there is no Looper

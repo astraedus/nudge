@@ -1,10 +1,13 @@
 package com.astraedus.nudge.ui.nuke
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeClock
 import com.astraedus.nudge.domain.nuke.NukeEmergencyCode
 import com.astraedus.nudge.domain.nuke.NukeKey
 import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.domain.nuke.NukeState
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,19 +15,20 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * What the Nuke unlock dialog is showing.
  *
- * @property prompt what is being unlocked ("End Nuke", "Turn off all blocking").
+ * @property prompt what is being unlocked ("End Nuke", "Turn off all blocking"), a whole phrase
+ *   the dialog puts a question mark or full stop after.
  * @property emergencyTarget the 64-character code the user is typing, or null while they are still
  *   choosing between scanning and typing. A FRESH code per attempt: every entry into typing mode
  *   generates a new one, so a code seen once is worth nothing the next time.
- * @property error the last thing that went wrong ("That's not your Nuke code"), or null.
+ * @property error the last thing that went wrong ("That's not your Nuke code", as [WRONG_KEY_MESSAGE]), or null.
  * @property errorIsCodeLock [error] is the timer's refusal (the RIGHT code, still locked), not a
  *   mistake: the dialog shows it as plain body text, never in the error colour, which on a dynamic
  *   theme reads like the pink link under it (round 1).
  */
 data class NukeUnlockState(
-    val prompt: String,
+    val prompt: UiText,
     val emergencyTarget: String? = null,
-    val error: String? = null,
+    val error: UiText? = null,
     val errorIsCodeLock: Boolean = false
 )
 
@@ -60,7 +64,7 @@ class NukeGate(
     /**
      * Run [action] now if it does not [weaken] Nuke, or stash it behind the unlock dialog if it does.
      */
-    suspend fun run(prompt: String, weaken: Boolean, action: suspend () -> Unit) {
+    suspend fun run(prompt: UiText, weaken: Boolean, action: suspend () -> Unit) {
         if (!weaken) {
             action()
             return
@@ -73,7 +77,7 @@ class NukeGate(
      * Stash [action] behind the emergency code directly, skipping the scan-or-type choice. For the
      * "End without your code" button, whose whole meaning is "I do not have the key".
      */
-    fun requireEmergencyCode(prompt: String, action: suspend () -> Unit) {
+    fun requireEmergencyCode(prompt: UiText, action: suspend () -> Unit) {
         pendingAction = action
         _unlock.value = NukeUnlockState(prompt = prompt, emergencyTarget = newEmergencyCode())
     }
@@ -139,6 +143,7 @@ class NukeGate(
     }
 
     companion object {
-        const val WRONG_KEY_MESSAGE = "That's not your Nuke code."
+        /** "That's not your Nuke code." */
+        val WRONG_KEY_MESSAGE: UiText = text(R.string.nuke_wrong_key)
     }
 }

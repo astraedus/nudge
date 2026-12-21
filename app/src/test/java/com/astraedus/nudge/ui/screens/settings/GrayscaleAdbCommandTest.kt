@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.screens.settings
 
 import com.astraedus.nudge.NudgeIdentity
+import com.astraedus.nudge.R
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -26,5 +28,23 @@ class GrayscaleAdbCommandTest {
         val words = grayscaleAdbCommand(NudgeIdentity.APPLICATION_ID).split(' ')
         assertTrue(NudgeIdentity.APPLICATION_ID in words)
         assertFalse(NudgeIdentity.CLASS_NAMESPACE in words)
+    }
+
+    /** The guide's steps quote Android's own Settings labels; the escaping must keep the quotes. */
+    @Test
+    fun `the setup steps keep their quotes, arrows and apostrophes`() {
+        assertEquals(
+            "Go to Settings > About Phone > tap \"Build number\" 7 times to enable Developer Options",
+            EnglishStrings.string(R.string.settings_grayscale_wireless_step_1)
+        )
+        assertEquals(
+            "Install ADB on your computer (search \"install adb\" for your OS)",
+            EnglishStrings.string(R.string.settings_grayscale_computer_step_1)
+        )
+        assertEquals(
+            "That's it! One-time setup. Grayscale will work automatically after this.",
+            EnglishStrings.string(R.string.settings_grayscale_done)
+        )
+        assertEquals("3.", EnglishStrings.string(R.string.settings_grayscale_step_number, 3))
     }
 }

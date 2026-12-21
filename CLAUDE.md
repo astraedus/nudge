@@ -83,7 +83,7 @@ AccessibilityService: TYPE_WINDOW_STATE_CHANGED
 
 Explanation only: none of it reads or writes a rule or a setting other than its own seen-stamp.
 
-- `ui/guide/GuideContent.kt` holds every word of the tour (5 pages) and the guide (Settings → How Nudge works, topics that open in a sheet). **Change how a rule behaves or rename a control, and the matching topic changes in the same PR**; `GuideContentTest` scans the screens for each label the guide quotes.
+- `ui/guide/GuideContent.kt` says which words make up the tour (5 pages) and the guide (Settings → How Nudge works, topics that open in a sheet); the words themselves are the `tour_*` and `guide_*` strings in `res/values/strings.xml`. **Change how a rule behaves or rename a control, and the matching topic changes in the same PR**; `GuideContentTest` scans the screens for each label the guide quotes.
 - The first-run tour is a second stage INSIDE the Onboarding destination (`OnboardingScreen` → `TourScreen`), and setup is marked complete only when the tour ends or is skipped. Do not push a screen at the moment setup completes: `startDestination` flips and NavHost rebuilds the back stack. `NudgeNavGraph`'s `afterOnboardingRoute` waits for the flip (same pattern as the widget deep link).
 - The setup walks (`scripts/emulator-smoke.sh`, `.maestro/nudge-setup.yaml`) wait for the tour's first title and tap "Skip".
 - `ui/whatsnew/WhatsNew.kt`: one `ReleaseNote` per release that adds something (see `docs/releasing.md`). Shown once on Home via `NudgePreferences.whatsNewSeenAfterSetup` (null until setup is done, so a new install never sees it; setup stamps the running build). Tour pictures clear their semantics so no script or screen reader finds their mock text.
@@ -92,11 +92,23 @@ Explanation only: none of it reads or writes a rule or a setting other than its 
 
 Both are read-only extras: neither writes a rule, a setting or a row.
 
-- `ui/screens/recap/`: `RecapCalculator` (pure; rows classified by `InsightsCalculator.classify`, so a number cannot disagree with Willpower), `RecapPages` (which cards a person gets and **every sentence on them**; change copy there), `RecapScreen` (Compose animation + `Canvas` only: **no animation library and no image assets, keep it that way**, the APK must not grow), `RecapShare` (1080 x 1350 bitmap drawn with `android.graphics`, shared through the existing FileProvider), `RecapBanner` + `RecapSeason` (Home shows the banner 1 Dec to 15 Jan, by date, with no preference key; Usage Stats shows it all year).
+- `ui/screens/recap/`: `RecapCalculator` (pure; rows classified by `InsightsCalculator.classify`, so a number cannot disagree with Willpower), `RecapPages` (which cards a person gets and which sentence goes on each; the sentences are the `recap_*` strings in `res/values/strings.xml`), `RecapScreen` (Compose animation + `Canvas` only: **no animation library and no image assets, keep it that way**, the APK must not grow), `RecapShare` (1080 x 1350 bitmap drawn with `android.graphics`, shared through the existing FileProvider), `RecapBanner` + `RecapSeason` (Home shows the banner 1 Dec to 15 Jan, by date, with no preference key; Usage Stats shows it all year).
 - The window is the calendar year in the phone's zone; opened in January it is the year that just ended. Under 20 block screens the recap is the short "not enough yet" version with no share.
 - No screen-time or "time saved" figure: `surface_usage` keeps 35 days, and an estimate would be an invented number.
 - `ui/feedback/`: `Feedback` builds a `mailto:` and a GitHub new-issue link; `FeedbackSheet` hands one to the mail app or browser. Nudge still has no internet permission. Entry points: Settings → About → Send feedback, and the recap's last card.
 - Look at the cards without a device: `./gradlew :app:recordPaparazziDebug --tests '*ReadmeShots*' --max-workers=2` writes `app/build/readme-shots/recap*.png`.
+
+## Adding or changing a string
+
+The app ships in English (`res/values/`), German, French, Spanish, Brazilian Portuguese, Russian and Ukrainian (`res/values-{de,fr,es,pt-rBR,ru,uk}/`). Community translation is planned on Weblate.
+
+- **Every word a person reads comes from `res/values/strings.xml`**: screens, dialogs, overlays, notifications and channel names, widgets, toasts, content descriptions. One `strings.xml` per language, no `<string-array>` (Weblate cannot edit it: name each string and build the list in Kotlin), a descriptive key, and an XML comment wherever the English alone is ambiguous (a one-word button, any `%1$s`).
+- **Pure code never resolves text.** Domain, view models and copy builders return a `domain/text/UiText` (`text(R.string.x, arg)`, `plural(R.plurals.x, n)`, `raw(userText)`); a composable calls `asString()`, a service or notifier `resolve(context)` (`ui/text/UiTextResolver.kt`). Tests assert the structure, or the real English through `testing/EnglishStrings` (no Robolectric).
+- **Whole sentences with positional args** (`%1$s`, `%2$d`), never concatenated fragments: word order differs per language. A count that changes the words is a `<plurals>` (Russian and Ukrainian need one/few/many/other, French/Spanish/Portuguese one/many/other).
+- **Add or change a string = add or change all six translations in the same PR.** Lint's `MissingTranslation` is only a warning (a gap shows English), but `i18n/StringResourcesTest` fails on a translation with different placeholders, missing plural forms, or a key the English no longer has. Fast local check without Gradle: `python3 tools/i18n/check_strings.py` (and `tools/i18n/find_hardcoded_copy.py` lists literals that look like copy).
+- **Never translated:** log messages, DataStore/Room keys, package names, intent actions, URLs, test tags; anything the accessibility pipeline matches in other apps' UI (Instagram's "Following", tab ids, Settings' "Force stop", everything under `domain/surfaces` and the a11y capture fixtures); `app_name` (the service finds its own row in Settings by that label); the feedback email subject `Nudge feedback` and the diagnostic footer (an inbox filter matches them). "Nudge" stays "Nudge" in every language.
+- Store listing translations: `fastlane/metadata/android/{de-DE,fr-FR,es-ES,pt-BR,ru-RU,uk}/` (title ≤ 30, short ≤ 80, full ≤ 4000; `StringResourcesTest` checks the limits). Release notes stay en-US only.
+- Per-app language (Android 13+ Settings → Apps → Nudge → Language) comes from `generateLocaleConfig` + `res/resources.properties`; there is no in-app language picker.
 
 ## Block modes
 

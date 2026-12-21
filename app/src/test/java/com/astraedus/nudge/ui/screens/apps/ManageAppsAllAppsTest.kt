@@ -1,8 +1,10 @@
 package com.astraedus.nudge.ui.screens.apps
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.anApp
 import com.astraedus.nudge.testing.anAppGroup
@@ -35,7 +37,7 @@ class ManageAppsAllAppsTest {
         groups: List<AppGroup> = emptyList(),
         members: List<AppGroupMember> = emptyList(),
         query: String = ""
-    ) = buildManageAppsSections(installed, groups, members, rules, emptySet(), emptySet(), query, emptyMap(), emptySet())
+    ) = buildManageAppsSections(installed, groups, members, rules, emptySet(), emptySet(), query, emptyMap(), emptySet(), EnglishStrings::resolve)
 
     // -- Visibility ---------------------------------------------------------------------------
 
@@ -51,8 +53,11 @@ class ManageAppsAllAppsTest {
         val s = sections(rules = listOf(allApps, allAppsOff), groups = listOf(work))
 
         assertEquals(listOf(10L, 11L), s.allApps.map { it.ruleId })
-        assertEquals(listOf("All apps except Spotify", "All apps except Work"), s.allApps.map { it.title })
-        assertEquals(listOf("Hard Block", "Delay 15s"), s.allApps.map { it.summary })
+        assertEquals(
+            listOf("All apps except Spotify", "All apps except Work"),
+            s.allApps.map { EnglishStrings.resolve(it.title) }
+        )
+        assertEquals(listOf("Hard Block", "Delay 15s"), s.allApps.map { EnglishStrings.resolve(it.summary) })
         assertEquals(listOf(true, false), s.allApps.map { it.enabled })
     }
 
@@ -61,7 +66,7 @@ class ManageAppsAllAppsTest {
         val s = sections(rules = listOf(allApps), groups = listOf(work))
 
         assertTrue(s.appsWithRules.isEmpty())
-        assertTrue(s.groups.all { it.summary != "Hard Block" })
+        assertTrue(s.groups.all { EnglishStrings.resolve(it.summary) != "Hard Block" })
         assertEquals(installed.map { it.appName }, s.otherApps.map { it.appInfo.appName })
     }
 
@@ -80,8 +85,10 @@ class ManageAppsAllAppsTest {
 
     @Test
     fun `an All apps rule leaves the first-run layout - the app list is headed Other apps`() {
-        assertEquals("Apps", sections().otherAppsTitle)
-        assertEquals("Other apps", sections(rules = listOf(allApps)).otherAppsTitle)
+        assertEquals(R.string.apps_heading_apps, sections().otherAppsTitle)
+        assertEquals(R.string.apps_heading_other_apps, sections(rules = listOf(allApps)).otherAppsTitle)
+        assertEquals("Apps", EnglishStrings.string(sections().otherAppsTitle))
+        assertEquals("Other apps", EnglishStrings.string(sections(rules = listOf(allApps)).otherAppsTitle))
     }
 
     // -- Search -----------------------------------------------------------------------------------
@@ -109,15 +116,47 @@ class ManageAppsAllAppsTest {
         assertFalse(s.nothingMatches)
     }
 
+    @Test
+    fun `search matches an All apps row by the words of its title and by the names in it`() {
+        // The whole title as the user reads it: "all" finds every All apps row, the allowed app's
+        // name finds its row.
+        assertEquals(listOf(10L, 11L), sections(rules = listOf(allApps, allAppsOff), groups = listOf(work), query = "all").allApps.map { it.ruleId })
+        assertEquals(listOf(10L), sections(rules = listOf(allApps), query = "spotify").allApps.map { it.ruleId })
+    }
+
+    @Test
+    fun `search matches the All apps title in the user's language, not in English`() {
+        // A resolver standing in for another language: the row is found by the words on screen.
+        val german: (com.astraedus.nudge.domain.text.UiText) -> String = { "Alle Apps außer Spotify" }
+        val installedApps = listOf(anApp("com.spotify", "Spotify"))
+        fun search(query: String) = buildManageAppsSections(
+            installedApps, emptyList(), emptyList(), listOf(allApps), emptySet(), emptySet(), query,
+            titleText = german
+        ).allApps.map { it.ruleId }
+
+        assertEquals(listOf(10L), search("außer"))
+        assertEquals(emptyList<Long>(), search("except"))
+    }
+
+    @Test
+    fun `an All apps row is found by an allowed group's name too`() {
+        val s = sections(rules = listOf(allAppsOff), groups = listOf(work), query = "work")
+
+        assertEquals(listOf(11L), s.allApps.map { it.ruleId })
+    }
+
     // -- "Block several apps" sheet ------------------------------------------------------------------
 
     @Test
     fun `the sheet offers a group, then All apps except a few, in plain words`() {
         assertEquals(listOf(BlockSeveralOption.GROUP, BlockSeveralOption.ALL_APPS), BlockSeveralOption.entries)
-        assertEquals("A group of apps", BlockSeveralOption.GROUP.title)
-        assertEquals("Pick the apps to block together", BlockSeveralOption.GROUP.subtitle)
-        assertEquals("All apps except a few", BlockSeveralOption.ALL_APPS.title)
-        assertEquals("Only the apps you choose stay open", BlockSeveralOption.ALL_APPS.subtitle)
+        assertEquals("A group of apps", EnglishStrings.string(BlockSeveralOption.GROUP.title))
+        assertEquals("Pick the apps to block together", EnglishStrings.string(BlockSeveralOption.GROUP.subtitle))
+        assertEquals("All apps except a few", EnglishStrings.string(BlockSeveralOption.ALL_APPS.title))
+        assertEquals(
+            "Only the apps you choose stay open",
+            EnglishStrings.string(BlockSeveralOption.ALL_APPS.subtitle)
+        )
     }
 
     @Test

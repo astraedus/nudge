@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.nuke
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeTimer
 
 /**
@@ -12,8 +13,8 @@ object NukeCustomDuration {
     /** The most hours the field can say: 7 days. */
     const val MAX_HOURS: Int = NukeTimer.MAX_CHOICE_MINUTES / 60
 
-    /** The hours field's supporting text, the one place the bound is stated. */
-    const val BOUND_TEXT = "Up to 7 days"
+    /** The hours field's supporting text (a string resource), the one place the bound is stated. */
+    val BOUND_TEXT: Int = R.string.nuke_custom_bound
 
     private const val HOURS_DIGITS = 3
     private const val MINUTES_DIGITS = 2

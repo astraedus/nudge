@@ -29,9 +29,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.ui.text.asString
 import com.astraedus.nudge.ui.theme.NudgeTheme
 
 /**
@@ -60,9 +64,9 @@ fun MirrorContent(
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
     dailyLimitSurface: String? = null,
-    todayUsage: String? = null,
-    titlePool: List<String> = NudgeMessages.delayTitles,
-    subtitlePool: List<String> = NudgeMessages.delaySubtitles,
+    todayUsage: UiText? = null,
+    titlePool: List<String> = NudgeMessages.delayTitleIds.resolved(),
+    subtitlePool: List<String> = NudgeMessages.delaySubtitleIds.resolved(),
     canUseEmergencyPass: Boolean = false,
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
@@ -151,7 +155,7 @@ private fun MirrorCameraBody(
     dailyTimeRemainingMs: Long?,
     dailyLimitMinutes: Int?,
     dailyLimitSurface: String?,
-    todayUsage: String?,
+    todayUsage: UiText?,
     canUseEmergencyPass: Boolean,
     emergencyLocked: Boolean,
     nextPassMs: Long,
@@ -212,7 +216,7 @@ private fun MirrorCameraBody(
                                         dailyLimitMinutes != null && dailyLimitMinutes > 0
                                     ) {
                                         Text(
-                                            text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface),
+                                            text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface).asString(),
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
                                         )
@@ -230,7 +234,7 @@ private fun MirrorCameraBody(
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
-                                    text = "Still want it?",
+                                    text = stringResource(R.string.overlay_mirror_still_want_it),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = Color.White,
                                     textAlign = TextAlign.Center

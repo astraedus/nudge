@@ -4,6 +4,7 @@ import com.astraedus.nudge.MainDispatcherRule
 import com.astraedus.nudge.data.repository.InstalledAppsRepository.AppInfo
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
+import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeRuleDatabase
@@ -22,6 +23,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
+import com.astraedus.nudge.ui.text.TextResolver
 
 /**
  * Every switch on Manage Apps obeys one Strict Mode contract (the one Active Rules had, before it
@@ -49,7 +52,7 @@ class AppListViewModelStrictModeTest {
     /** An app row as the sections build it: no rule, or a rule that is on / off. */
     private fun appRow(hasRule: Boolean, on: Boolean = false) = AppRow(
         appInfo = anApp(APP, "Example"),
-        summary = if (hasRule) "Delay 15s" else null,
+        summary = if (hasRule) raw("Delay 15s") else null,
         isOn = on
     )
 
@@ -62,7 +65,8 @@ class AppListViewModelStrictModeTest {
             FakeInstalledAppsRepository(*installedApps.toTypedArray()),
             db.repository,
             FakeNudgePreferences { setStrictModeEnabled(strictOn) },
-            FakeEssentialPackages(essentials)
+            FakeEssentialPackages(essentials),
+            TextResolver(EnglishStrings::resolve)
         )
     }
 
@@ -155,8 +159,8 @@ class AppListViewModelStrictModeTest {
 
     private fun groupRow(rule: BlockRule?) = GroupRow(
         groupId = 3L,
-        title = "Social · 2 apps",
-        summary = "Delay 15s",
+        title = raw("Social · 2 apps"),
+        summary = raw("Delay 15s"),
         blocking = rule?.enabled == true,
         rule = rule
     )
@@ -216,7 +220,7 @@ class AppListViewModelStrictModeTest {
     private val allAppsRule = aBlockRule(id = 8, allApps = true, mode = "HARD_BLOCK", enabled = true)
 
     private fun allAppsRow(rule: BlockRule) =
-        AllAppsRuleItem(rule.id, "All apps", "Hard Block", rule.enabled, rule)
+        AllAppsRuleItem(rule.id, raw("All apps"), raw("Hard Block"), rule.enabled, rule)
 
     @Test
     fun `strict on - switching an All apps rule off waits for the challenge`() = runTest {

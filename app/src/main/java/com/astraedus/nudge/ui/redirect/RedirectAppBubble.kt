@@ -38,6 +38,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 
 /**
@@ -129,10 +131,16 @@ fun RedirectAppBubble(
         }
     }
     val description = if (target == null) {
-        "Pick a better app to go to instead"
+        stringResource(R.string.redirect_bubble_description_empty)
     } else {
-        "Go to ${target.appName} instead"
+        stringResource(R.string.redirect_bubble_description_target, target.appName)
     }
+    val clickLabel = if (target == null) {
+        stringResource(R.string.redirect_bubble_click_label_empty)
+    } else {
+        stringResource(R.string.redirect_bubble_click_label_target, target.appName)
+    }
+    val longClickLabel = stringResource(R.string.redirect_bubble_long_click_label)
 
     CompositionLocalProvider(LocalViewConfiguration provides viewConfiguration) {
         Column(
@@ -143,8 +151,8 @@ fun RedirectAppBubble(
                 .clip(RoundedCornerShape(20.dp))
                 .combinedClickable(
                     role = Role.Button,
-                    onClickLabel = if (target == null) "Pick an app" else "Open ${target.appName}",
-                    onLongClickLabel = "Change app",
+                    onClickLabel = clickLabel,
+                    onLongClickLabel = longClickLabel,
                     onLongClick = {
                         haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         onEdit()
@@ -161,7 +169,7 @@ fun RedirectAppBubble(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = target?.appName ?: "Pick a better app",
+                text = target?.appName ?: stringResource(R.string.redirect_bubble_empty_title),
                 style = if (inRow) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLarge,
                 color = if (target == null) {
                     MaterialTheme.colorScheme.primary
@@ -174,7 +182,13 @@ fun RedirectAppBubble(
             )
             if (!inRow) {
                 Text(
-                    text = if (target == null) "Somewhere worth going instead" else "Go here instead",
+                    text = stringResource(
+                        if (target == null) {
+                            R.string.redirect_bubble_empty_caption
+                        } else {
+                            R.string.redirect_bubble_target_caption
+                        }
+                    ),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center

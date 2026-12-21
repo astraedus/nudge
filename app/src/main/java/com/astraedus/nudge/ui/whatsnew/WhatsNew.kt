@@ -1,10 +1,17 @@
 package com.astraedus.nudge.ui.whatsnew
 
+import androidx.annotation.StringRes
+import com.astraedus.nudge.R
+
 /**
  * One thing a release added: what it is, and where to find it or what it does. [opensGuide] puts a
  * button to Settings > How Nudge works under the note, for an item that is about the guide.
  */
-data class WhatsNewItem(val title: String, val detail: String, val opensGuide: Boolean = false)
+data class WhatsNewItem(
+    @StringRes val title: Int,
+    @StringRes val detail: Int,
+    val opensGuide: Boolean = false
+)
 
 /** The note for one release. [versionCode] is the build that first carried [items]. */
 data class ReleaseNote(val versionCode: Int, val versionName: String, val items: List<WhatsNewItem>)
@@ -16,7 +23,8 @@ data class ReleaseNote(val versionCode: Int, val versionName: String, val items:
  * **Adding a release:** put a [ReleaseNote] at the TOP of [releases] with the new `versionCode`.
  * Only for a release that adds or changes something a user would look for. A bug-fix release gets
  * no entry, and then no sheet appears for it: nobody opens an app blocker to read that a crash is
- * gone. Keep each item to a short title and one plain sentence (`WhatsNewTest` holds the lengths).
+ * gone. Keep each item to a short title and one plain sentence (`WhatsNewTest` holds the lengths),
+ * both string resources in `res/values/strings.xml` (`whats_new_<version>_*`).
  * This is separate from `CHANGELOG.md` (the full record) and the store notes under `fastlane/`.
  */
 object WhatsNew {
@@ -31,12 +39,12 @@ object WhatsNew {
             versionName = "1.37.0",
             items = listOf(
                 WhatsNewItem(
-                    "Your year recap",
-                    "Your year with Nudge, card by card. On Home until mid-January, and in Usage Stats."
+                    R.string.whats_new_1_37_recap_title,
+                    R.string.whats_new_1_37_recap_detail
                 ),
                 WhatsNewItem(
-                    "Send feedback",
-                    "Settings → About → Send feedback. By email or on GitHub."
+                    R.string.whats_new_1_37_feedback_title,
+                    R.string.whats_new_1_37_feedback_detail
                 )
             )
         ),
@@ -45,8 +53,8 @@ object WhatsNew {
             versionName = "1.36.0",
             items = listOf(
                 WhatsNewItem(
-                    "More than one time per rule",
-                    "Groups and All apps: Days and times → Add another time. Each time has its own days."
+                    R.string.whats_new_1_36_times_title,
+                    R.string.whats_new_1_36_times_detail
                 )
             )
         ),
@@ -55,13 +63,13 @@ object WhatsNew {
             versionName = "1.35.0",
             items = listOf(
                 WhatsNewItem(
-                    "A guide to Nudge",
-                    "Settings → How Nudge works. A short tour, and how each rule behaves.",
+                    R.string.whats_new_1_35_guide_title,
+                    R.string.whats_new_1_35_guide_detail,
                     opensGuide = true
                 ),
                 WhatsNewItem(
-                    "What's new",
-                    "This note, after an update that adds something. Also under Settings → About."
+                    R.string.whats_new_1_35_whats_new_title,
+                    R.string.whats_new_1_35_whats_new_detail
                 )
             )
         ),
@@ -70,12 +78,12 @@ object WhatsNew {
             versionName = "1.34.0",
             items = listOf(
                 WhatsNewItem(
-                    "Limits count only what they block",
-                    "A daily limit on Reels counts Reels time, and blocks only Reels when it runs out."
+                    R.string.whats_new_1_34_limits_title,
+                    R.string.whats_new_1_34_limits_detail
                 ),
                 WhatsNewItem(
-                    "Reels rules leave Instagram's Home alone",
-                    "They cover the Reels tab and the full-screen Reels player."
+                    R.string.whats_new_1_34_reels_title,
+                    R.string.whats_new_1_34_reels_detail
                 )
             )
         ),
@@ -84,16 +92,16 @@ object WhatsNew {
             versionName = "1.33.0",
             items = listOf(
                 WhatsNewItem(
-                    "Today's usage on the wait screen",
-                    "The countdown shows how long you have used the app today."
+                    R.string.whats_new_1_33_usage_title,
+                    R.string.whats_new_1_33_usage_detail
                 ),
                 WhatsNewItem(
-                    "Up to four redirect apps",
-                    "Better places to go, one tap away on every block screen."
+                    R.string.whats_new_1_33_redirect_title,
+                    R.string.whats_new_1_33_redirect_detail
                 ),
                 WhatsNewItem(
-                    "Longer Nuke locks",
-                    "Lock your Nuke code for a custom length, up to 7 days."
+                    R.string.whats_new_1_33_nuke_title,
+                    R.string.whats_new_1_33_nuke_detail
                 )
             )
         )

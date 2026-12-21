@@ -3,9 +3,12 @@ package com.astraedus.nudge.ui.backup
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.di.IoDispatcher
 import com.astraedus.nudge.domain.lock.ChallengeState
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.usecase.ExportRulesUseCase
 import com.astraedus.nudge.domain.usecase.ImportOutcome
 import com.astraedus.nudge.domain.usecase.ImportPreview
@@ -24,9 +27,9 @@ import kotlinx.coroutines.withContext
 data class BackupUiState(
     val importPreview: ImportPreview? = null,
     val importOutcome: ImportOutcome? = null,
-    val importError: String? = null,
+    val importError: UiText? = null,
     /** Result of a "Save backup", shown as its own dialog. Null = nothing to report. */
-    val saveMessage: String? = null
+    val saveMessage: UiText? = null
 )
 
 /**
@@ -108,7 +111,7 @@ class BackupViewModel @Inject constructor(
             val json = withContext(ioDispatcher) { readJson() }
             if (json == null) {
                 _uiState.value = _uiState.value.copy(
-                    importError = "Could not read that file.",
+                    importError = text(R.string.import_error_unreadable_file),
                     importPreview = null
                 )
                 return@launch
@@ -148,7 +151,7 @@ class BackupViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(importOutcome = outcome)
             }
             if (importRulesUseCase.weakensProtection(preview.result)) {
-                strictModeGate.run(prompt = "Import a backup that reduces protection", action = write)
+                strictModeGate.run(prompt = text(R.string.import_strict_mode_prompt), action = write)
             } else {
                 write()
             }
@@ -176,15 +179,13 @@ class BackupViewModel @Inject constructor(
     }
 
     companion object {
-        const val SAVE_SUCCESS_MESSAGE =
-            "Backup saved. It holds your rules, your history and your app settings."
+        val SAVE_SUCCESS_MESSAGE: UiText = text(R.string.backup_save_success)
 
         /**
          * Named as a failure rather than reported as nothing: a save that quietly did not happen
          * leaves the user believing they have a backup, which is the one thing worse than not
          * having one.
          */
-        const val SAVE_FAILURE_MESSAGE =
-            "Could not write the backup there. Try again, or pick a different folder."
+        val SAVE_FAILURE_MESSAGE: UiText = text(R.string.backup_save_failure)
     }
 }

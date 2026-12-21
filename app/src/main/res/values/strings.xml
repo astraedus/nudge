@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nudge - App Blocker</string>
+    <!-- Not translated: the accessibility service finds its own row in system Settings by this
+         label (SettingsEscapeGuard), and scripts/device-qa.sh greps "label=Nudge" in dumpsys. A
+         per-app language could make Settings and the service read two different labels. -->
+    <string name="app_name" translatable="false">Nudge - App Blocker</string>
     <string name="accessibility_service_description">Nudge monitors which app is in the foreground to apply your blocking rules. No data leaves your device.</string>
     <string name="notification_channel_name">Nudge Monitor</string>
     <string name="notification_channel_description">Shows when Nudge is actively monitoring apps</string>
@@ -44,7 +47,7 @@
 
     <!-- Home-screen widgets (Jetpack Glance): picker labels/descriptions, the Today widget,
          the Blocked-most widget, and the Protection widget. -->
-    <string name="app_name_short">Nudge</string>
+    <string name="app_name_short" translatable="false">Nudge</string>
     <string name="widget_today_label">Nudge: Today</string>
     <string name="widget_today_description">Today\'s screen time, blocks and walk-aways at a glance.</string>
     <string name="widget_top_blocked_label">Nudge: Blocked most</string>
@@ -81,4 +84,2128 @@
     <string name="home_top_blocked_empty">Nothing blocked in the last 7 days. Rules you add will show up here.</string>
     <!-- TalkBack action label for a row that opens one app's detail screen. -->
     <string name="home_top_blocked_row_open">Open %1$s details</string>
+
+    <!-- ===================== Shared words =====================
+         Used on many screens. Buttons must stay short: they sit in dialogs and narrow rows. -->
+    <!-- Button: closes a dialog or sheet without changing anything. -->
+    <string name="common_cancel">Cancel</string>
+    <!-- Button / navigation: goes to the previous screen or step. -->
+    <string name="common_back">Back</string>
+    <!-- Button: stores the changes on this screen. -->
+    <string name="common_save">Save</string>
+    <!-- Button: finishes the current step or closes a finished screen. -->
+    <string name="common_done">Done</string>
+    <!-- Button: removes the item for good. -->
+    <string name="common_delete">Delete</string>
+    <!-- Button: removes the item from a list. -->
+    <string name="common_remove">Remove</string>
+    <!-- Button: acknowledges a message. -->
+    <string name="common_ok">OK</string>
+    <!-- Button: acknowledges an explanation. -->
+    <string name="common_got_it">Got it</string>
+    <!-- Button: declines an offer for now (it may be offered again later). -->
+    <string name="common_not_now">Not now</string>
+    <!-- Button: opens the phone's system Settings. -->
+    <string name="common_open_settings">Open settings</string>
+    <!-- Button: goes to the next step. -->
+    <string name="common_next">Next</string>
+    <!-- Button: closes a dialog, sheet or window. -->
+    <string name="common_close">Close</string>
+    <!-- Button: adds a new item. -->
+    <string name="common_add">Add</string>
+    <!-- Button: skips the current step or tour. -->
+    <string name="common_skip">Skip</string>
+    <!-- Button: reverts the last action. -->
+    <string name="common_undo">Undo</string>
+    <!-- Chip / option: lets the person type their own value instead of a preset. -->
+    <string name="common_custom">Custom</string>
+    <!-- The current day, as a label or day-picker option. -->
+    <string name="common_today">Today</string>
+    <!-- The previous day, as a label or day-picker option. -->
+    <string name="common_yesterday">Yesterday</string>
+    <!-- Joins two items of a short list: app names, group names, days ("Sat, Sun"). A longer list
+         applies it again from the left ("Mon, Wed, Fri"), so translate only the separator; there
+         is no "and" before the last item. -->
+    <string name="common_list_pair">%1$s, %2$s</string>
+
+    <!-- In-app features Nudge can block inside another app. The full name is shown where the app
+         is not named (block screen, Tab Vanish cover, settings); the short name inside that app's
+         own rule editor and rule summaries. Reels, Shorts and Explore are Instagram's and
+         YouTube's own names: use the name those apps show in your language. -->
+    <string name="feature_reels_name">Instagram Reels</string>
+    <string name="feature_reels_short">Reels</string>
+    <string name="feature_shorts_name">YouTube Shorts</string>
+    <string name="feature_shorts_short">Shorts</string>
+    <string name="feature_explore_name">Instagram Explore</string>
+    <string name="feature_explore_short">Explore</string>
+    <!-- TikTok's main video feed (the For You page). -->
+    <string name="feature_tiktok_feed_name">TikTok Feed</string>
+    <string name="feature_tiktok_feed_short">Feed</string>
+
+    <!-- Block modes: what happens when a blocked app opens. Shown on segmented buttons a quarter
+         of the screen wide, so keep each to one short word if at all possible. -->
+    <!-- Block mode: nothing happens (the rule is off). -->
+    <string name="block_mode_off">Off</string>
+    <!-- Block mode: the app does not open at all. -->
+    <string name="block_mode_hard_block">Hard Block</string>
+    <!-- Short form of block_mode_hard_block for a segment too narrow for two words. -->
+    <string name="block_mode_hard_block_short">Hard</string>
+    <!-- Block mode: a countdown before the app opens. -->
+    <string name="block_mode_delay">Delay</string>
+    <!-- Block mode: press and hold a button to open the app. -->
+    <string name="block_mode_hold">Hold</string>
+    <!-- Block mode: a breathing exercise before the app opens. -->
+    <string name="block_mode_breathing">Breathing</string>
+    <!-- Block mode: the front camera shows your own face before the app opens. -->
+    <string name="block_mode_mirror">Mirror</string>
+    <!-- One line under the mode picker saying what the selected mode does. "_one" variants are for
+         a rule on a single app, "_many" for a group or All apps rule. -->
+    <string name="block_mode_desc_off">Not blocked.</string>
+    <string name="block_mode_desc_hard_block_one">Completely blocks the app. You can only go back to the home screen.</string>
+    <string name="block_mode_desc_hard_block_many">Completely blocks these apps. You can only go back to the home screen.</string>
+    <string name="block_mode_desc_delay">Shows a countdown timer before letting you in. Gives you time to reconsider.</string>
+    <string name="block_mode_desc_hold">You hold a button for the whole wait. Let go and it starts over.</string>
+    <string name="block_mode_desc_breathing">Guides you through a breathing exercise before opening. Calms the impulse.</string>
+    <string name="block_mode_desc_mirror_one">Shows your front camera for the wait, before the app opens.</string>
+    <string name="block_mode_desc_mirror_many">Shows your front camera for the wait, before they open.</string>
+
+    <!-- Durations. Compact forms are for tight spaces (counters, chips): "1h 5m". Translate the unit
+         letters to the usual abbreviation in your language (de: 1 Std. 5 Min.; ru: 1 ч 5 мин). -->
+    <string name="duration_compact_hours_minutes">%1$dh %2$dm</string>
+    <string name="duration_compact_hours">%1$dh</string>
+    <string name="duration_compact_minutes_seconds">%1$dm %2$ds</string>
+    <string name="duration_compact_minutes">%1$dm</string>
+    <string name="duration_compact_seconds">%1$ds</string>
+    <!-- A number of minutes, abbreviated: "20 min". -->
+    <string name="duration_min">%1$d min</string>
+    <plurals name="duration_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="duration_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="duration_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="duration_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+
+    <!-- ===================== Background service, notifications, backup, feedback, lock ===================== -->
+    <!-- ===================== Status notification (ongoing) =====================
+         The permanent notification of Nudge's monitor service. It must only ever say Nudge is
+         active when it really is; a degraded state tells the user what to tap. -->
+    <!-- Notification title: the user switched Nudge off. -->
+    <string name="health_notif_off_title">Nudge is off</string>
+    <!-- Notification body when the user switched Nudge off. -->
+    <string name="health_notif_off_body">Blocking is turned off</string>
+    <!-- Notification title: Nudge is switched on but cannot block right now. -->
+    <string name="health_notif_not_blocking_title">Nudge is not blocking</string>
+    <!-- Notification body: the accessibility permission is off. -->
+    <string name="health_notif_permission_missing_body">Accessibility access is off. Tap to turn it on.</string>
+    <!-- Notification body: the phone killed Nudge's accessibility service; toggling it is the fix. -->
+    <string name="health_notif_stopped_body">Your phone stopped Nudge. Tap to turn accessibility off and on again.</string>
+    <!-- Notification title: everything is working. -->
+    <string name="health_notif_active_title">Nudge is active</string>
+    <!-- Notification body: everything is working. -->
+    <string name="health_notif_active_body">Blocking is on</string>
+
+    <!-- ===================== Usage reminder notification =====================
+         Sent after the user has been in an app for the number of minutes they chose. Friendly,
+         never scolding. -->
+    <!-- Notification title. %1$s = the app's name (e.g. Instagram); %2$s = how long, already
+         formatted (e.g. "20 min" or "1 hr 30 min"). -->
+    <string name="reminder_title">You\'ve been on %1$s for %2$s</string>
+    <!-- Notification body: a gentle question, not a warning. -->
+    <string name="reminder_body">Just a heads-up. Still what you came here for?</string>
+    <!-- Short duration in whole hours, abbreviated (e.g. "2 hr"). %1$d = number of hours. -->
+    <string name="reminder_duration_hours">%1$d hr</string>
+    <!-- Short duration, abbreviated (e.g. "1 hr 30 min"). %1$d = hours, %2$d = minutes. -->
+    <string name="reminder_duration_hours_minutes">%1$d hr %2$d min</string>
+
+    <!-- ===================== Bounce check-in notification =====================
+         Sent when the user hops quickly between several blocked apps or sites. The casual,
+         friend-like tone is deliberate. -->
+    <!-- Notification title: a blunt, friendly reaction, like a friend texting. -->
+    <string name="bounce_title">Bro. wtf.</string>
+    <!-- Notification body. %1$s = how many apps or sites, already counted (e.g. "6 apps");
+         %2$s = how long it took (e.g. "4 minutes"). -->
+    <string name="bounce_body">You\'ve bounced through %1$s in %2$s. Wanna take a break?</string>
+    <!-- A count of apps, used inside the bounce check-in sentence. -->
+    <plurals name="bounce_count_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <!-- A count of websites, used inside the bounce check-in sentence. -->
+    <plurals name="bounce_count_sites">
+        <item quantity="one">%1$d site</item>
+        <item quantity="other">%1$d sites</item>
+    </plurals>
+
+    <!-- ===================== Block screen: rule name =====================
+         The block screen's footer reads "Rule: <name>". These build that name from the rule's
+         target, mode and options. Mode names reuse the block_mode_* labels. -->
+    <!-- Rule name for a rule that sets only a daily time limit and blocks nothing otherwise. -->
+    <string name="engine_rule_name_daily_limit">Daily limit</string>
+    <!-- Rule name for a rule that does not block. -->
+    <string name="engine_rule_name_no_block">No block</string>
+    <!-- Rule name for a rule on an app group whose name is unknown. "Group" = a group of apps. -->
+    <string name="engine_rule_name_group_fallback">Group</string>
+    <!-- Rule name for a rule that covers every app on the phone. -->
+    <string name="engine_rule_name_all_apps">All apps</string>
+    <!-- Rule name for a rule on part of an app. %1$s = the part's name (e.g. "Reels" or
+         "Reels, Shorts"); %2$s = the rule's target or mode (e.g. "Delay" or a group name). -->
+    <string name="engine_rule_name_with_feature">%1$s - %2$s</string>
+    <!-- Rule name of a rule that is on only at chosen times. %1$s = the rule's name. -->
+    <string name="engine_rule_name_scheduled">%1$s (scheduled)</string>
+    <!-- Rule name of a rule with a daily limit. %1$s = the rule's name; %2$d = the limit in
+         minutes per day ("min/day" is an abbreviation). -->
+    <string name="engine_rule_name_with_limit">%1$s (%2$d min/day)</string>
+    <!-- Rule name of a scheduled rule with a daily limit. %1$s = the rule's name; %2$d = the limit
+         in minutes per day. -->
+    <string name="engine_rule_name_scheduled_with_limit">%1$s (scheduled, %2$d min/day)</string>
+    <!-- Rule name when the rule's daily time limit is used up. %1$s = the rule's name. -->
+    <string name="engine_rule_name_limit_reached">%1$s (limit reached)</string>
+    <!-- Rule name of a website rule. %1$s = the block mode (e.g. "Delay", "Hard Block"). -->
+    <string name="engine_rule_name_web">Web - %1$s</string>
+    <!-- Rule name for the content filter (adult sites and blocked keywords). -->
+    <string name="engine_rule_name_restricted_content">Restricted content</string>
+    <!-- Rule name for Nuke mode, Nudge's "block everything now" switch. Keep it short. -->
+    <string name="engine_rule_name_nuke">Nuke</string>
+    <!-- Rule name after the app kicked the user out of an app for using it too long; they must
+         wait before reopening it. -->
+    <string name="service_autokick_cooldown_rule">Auto-kick cooldown</string>
+    <!-- Same as the auto-kick cooldown rule name, for a website. %1$s = the website's domain
+         (e.g. youtube.com). -->
+    <string name="service_autokick_cooldown_rule_site">Auto-kick cooldown — %1$s</string>
+
+    <!-- ===================== Interaction counter overlay =====================
+         A small floating bubble over an app: a big number (how many taps or scrolls this session),
+         a one-word caption under it, and today's total under that. Lowercase on purpose. -->
+    <!-- Caption under the counter's number. It names what is counted, like a column heading, and
+         does not change with the number. -->
+    <string name="service_counter_label_taps">taps</string>
+    <!-- Caption under the counter's number: scrolls through a feed. -->
+    <string name="service_counter_label_scrolls">scrolls</string>
+    <!-- Caption under the counter's number: Instagram Reels videos scrolled past. -->
+    <string name="service_counter_label_reels">reels</string>
+    <!-- Caption under the counter's number: YouTube Shorts videos scrolled past. -->
+    <string name="service_counter_label_shorts">shorts</string>
+    <!-- Caption under the counter's number: TikTok videos scrolled past. -->
+    <string name="service_counter_label_videos">videos</string>
+    <!-- Bottom line of the counter bubble. %1$d = taps or scrolls counted today in this app. -->
+    <string name="service_counter_today">today: %1$d</string>
+
+    <!-- ===================== Time-remaining overlay =====================
+         A small pill in the top corner of an app with a daily limit. -->
+    <!-- %1$s = time left today, already formatted short (e.g. "1h 12m", "42m", "45s"). -->
+    <string name="service_time_remaining_left">%1$s left</string>
+
+    <!-- ===================== Covers drawn over other apps ===================== -->
+    <!-- Title of the cover over a blocked app's floating (pop-up) window, and its screen-reader
+         label. Also what a screen reader says for a covered tab when the tab's name is unknown. -->
+    <string name="cover_blocked_by_nudge">Blocked by Nudge</string>
+    <!-- Body text of the cover over a blocked app's floating (pop-up) window. -->
+    <string name="cover_floating_window_body">This app is blocked right now, floating window included.</string>
+    <!-- Button on the floating-window cover; it closes the floating window. -->
+    <string name="cover_floating_window_close">Close window</string>
+    <!-- Screen-reader label of the cover hiding a tab in another app's bottom bar. %1$s = the
+         covered feature (e.g. "Instagram Reels"). -->
+    <string name="cover_tab_blocked_by_nudge">%1$s blocked by Nudge</string>
+
+    <!-- QR scanner screen -->
+    <string name="qr_scan_hint">Hold the code inside the frame. It scans by itself.</string>
+    <!-- Accessibility label of the torch button while the flashlight is on; tapping turns it off -->
+    <string name="qr_flashlight_turn_off">Turn flashlight off</string>
+    <!-- Accessibility label of the torch button while the flashlight is off; tapping turns it on -->
+    <string name="qr_flashlight_turn_on">Turn flashlight on</string>
+    <string name="qr_permission_blocked_title">Camera access is off</string>
+    <string name="qr_permission_rationale_title">Nudge needs the camera to scan</string>
+    <string name="qr_permission_blocked_body">Android won\'t ask again. Allow Camera for Nudge in Settings, then come back here.</string>
+    <string name="qr_permission_rationale_body">It\'s used only to read the code. Nothing is photographed, saved or sent anywhere.</string>
+    <!-- Button that asks Android for the camera permission -->
+    <string name="qr_allow_camera">Allow camera</string>
+    <!-- Toast shown when sharing the generated QR image fails to write the file -->
+    <string name="qr_share_save_failed">Couldn\'t save the QR image to share</string>
+    <!-- Toast shown when no app on the phone can receive a shared image -->
+    <string name="qr_share_no_app">No app available to share with</string>
+    <string name="qr_camera_unavailable">Couldn\'t open the camera</string>
+    <!-- Toast shown when the system settings screen cannot be opened; the ">" separates menu levels. "Nudge" is the app name -->
+    <string name="qr_open_settings_fallback">Open Settings > Apps > Nudge > Permissions</string>
+
+    <!-- Strict Mode guard screen (shown over Nudge's system settings pages). "Nuke" and "Strict Mode" are feature names -->
+    <string name="lock_nuke_title">Nuke is on</string>
+    <string name="lock_strict_title">Strict Mode locked</string>
+    <string name="lock_nuke_prompt">Nuke is on, and this screen is a way around it. Type the code to change Nudge\'s system settings, or go back.</string>
+    <string name="lock_strict_prompt">Strict Mode is protecting this screen. Unlock to change Nudge\'s system settings, or go back.</string>
+
+    <!-- Feedback sheet -->
+    <string name="feedback_title">Send feedback</string>
+    <!-- Label of the feedback text box -->
+    <string name="feedback_message_label">What\'s working, what isn\'t?</string>
+    <string name="feedback_send_email">Send by email</string>
+    <string name="feedback_post_github">Post on GitHub</string>
+    <!-- Toast shown when the phone has no email app -->
+    <string name="feedback_no_email_app">No email app found</string>
+    <!-- Toast shown when the phone has no web browser -->
+    <string name="feedback_no_browser">No browser found</string>
+
+    <!-- ===== Backup: save and share (Settings > Save backup / Share backup) ===== -->
+    <!-- Title of the dialog that reports the result of saving a backup file -->
+    <string name="backup_save_title">Save backup</string>
+    <string name="backup_save_success">Backup saved. It holds your rules, your history and your app settings.</string>
+    <string name="backup_save_failure">Could not write the backup there. Try again, or pick a different folder.</string>
+    <!-- Title of the system share sheet that sends the backup file to another app -->
+    <string name="backup_share_chooser_title">Share backup</string>
+
+    <!-- ===== Import backup: dialogs (title and buttons) ===== -->
+    <!-- Title of the confirmation dialog shown before a backup file is imported -->
+    <string name="import_dialog_title">Import backup</string>
+    <!-- Button that confirms importing the backup file -->
+    <string name="import_button_import">Import</string>
+    <!-- Title of the dialog shown after an import finished -->
+    <string name="import_complete_title">Import Complete</string>
+    <!-- Title of the dialog shown when a backup file could not be imported -->
+    <string name="import_failed_title">Import Failed</string>
+    <!-- Strict Mode unlock challenge: what the user is unlocking by typing the challenge -->
+    <string name="import_strict_mode_prompt">Import a backup that reduces protection</string>
+
+    <!-- ===== Import backup: confirmation dialog body, shown before anything is written ===== -->
+    <!-- A number of rules, used inside import_preview_question_*: %1$d number of rules -->
+    <plurals name="import_count_rules">
+        <item quantity="one">%1$d rule</item>
+        <item quantity="other">%1$d rules</item>
+    </plurals>
+    <!-- A number of app groups, used inside import_preview_question_rules_groups: %1$d number of groups -->
+    <plurals name="import_count_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <!-- A number of usage history events, used inside import_preview_history: %1$d number of events -->
+    <plurals name="import_count_history_events">
+        <item quantity="one">%1$d history event</item>
+        <item quantity="other">%1$d history events</item>
+    </plurals>
+    <!-- How many of the history events are not on this phone yet, used inside import_preview_history: %1$d number of new events -->
+    <plurals name="import_count_new">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
+    <!-- %1$s the number of rules, from import_count_rules (e.g. "3 rules") -->
+    <string name="import_preview_question_rules">Import %1$s?</string>
+    <!-- %1$s the number of rules, from import_count_rules (e.g. "3 rules"); %2$s the number of groups, from import_count_groups (e.g. "1 group") -->
+    <string name="import_preview_question_rules_groups">Import %1$s and %2$s?</string>
+    <string name="import_preview_duplicates_skipped">Duplicate rules will be skipped.</string>
+    <!-- %1$s the number of history events in the file, from import_count_history_events (e.g. "40 history events"); %2$s how many are new, from import_count_new (e.g. "12 new") -->
+    <string name="import_preview_history">Includes %1$s (%2$s).</string>
+    <string name="import_preview_settings_restored">Also restores app settings, replacing this device\'s.</string>
+    <!-- Followed by a bulleted list of reasons. %1$d number of rules or groups in the file that could not be read -->
+    <plurals name="import_preview_entries_unreadable">
+        <item quantity="one">%1$d entry could not be read and will be left out:</item>
+        <item quantity="other">%1$d entries could not be read and will be left out:</item>
+    </plurals>
+    <!-- Followed by a bulleted list of reasons. %1$d number of history events in the file that could not be read -->
+    <plurals name="import_preview_history_unreadable">
+        <item quantity="one">%1$d history event could not be read and will be left out:</item>
+        <item quantity="other">%1$d history events could not be read and will be left out:</item>
+    </plurals>
+    <!-- Followed by a bulleted list of reasons. %1$d number of app settings in the file that could not be read -->
+    <plurals name="import_preview_settings_unreadable">
+        <item quantity="one">%1$d setting could not be read and will be left out:</item>
+        <item quantity="other">%1$d settings could not be read and will be left out:</item>
+    </plurals>
+
+    <!-- ===== Import backup: result dialog body (one line each) ===== -->
+    <!-- %1$d number of rules that were added -->
+    <plurals name="import_outcome_imported_rules">
+        <item quantity="one">Imported: %1$d rule</item>
+        <item quantity="other">Imported: %1$d rules</item>
+    </plurals>
+    <!-- Label and count: %1$d number of app groups that were created -->
+    <string name="import_outcome_groups_created">Groups created: %1$d</string>
+    <!-- Label and count: %1$d number of rules not added because the phone already has them -->
+    <string name="import_outcome_duplicates_skipped">Skipped (duplicates): %1$d</string>
+    <!-- Label and count: %1$d number of usage history events that were added -->
+    <string name="import_outcome_history_restored">History events restored: %1$d</string>
+    <!-- Label and count: %1$d number of history events the phone already had -->
+    <string name="import_outcome_history_present">History already present: %1$d</string>
+    <!-- Label and count: %1$d number of history events that could not be read -->
+    <string name="import_outcome_history_unreadable">History could not be read: %1$d</string>
+    <string name="import_outcome_settings_restored">App settings restored</string>
+    <!-- Label and count: %1$d number of app settings that could not be read -->
+    <string name="import_outcome_settings_unreadable">Settings that could not be read: %1$d</string>
+    <!-- Label and count, followed by a bulleted list of reasons: %1$d number of entries that could not be read -->
+    <string name="import_outcome_unreadable_skipped">Skipped (could not be read): %1$d</string>
+
+    <!-- ===== Import backup: why a file could not be imported (the Import Failed dialog) ===== -->
+    <string name="import_error_unreadable_file">Could not read that file.</string>
+    <string name="import_error_missing_version">Invalid or missing version field</string>
+    <!-- %1$d the backup format version of the file; %2$d the newest version this app can read -->
+    <string name="import_error_newer_version">Export version %1$d is newer than supported (%2$d). Please update the app.</string>
+    <!-- %1$s why the file is not valid JSON (may be a technical message in English) -->
+    <string name="import_error_invalid_json">Invalid JSON format: %1$s</string>
+    <!-- %1$s why the data is invalid (may be a technical message in English) -->
+    <string name="import_error_invalid_data">Invalid data: %1$s</string>
+    <!-- Followed by a list of reasons, one per line. %1$d number of entries in the file, all unreadable -->
+    <plurals name="import_error_all_invalid">
+        <item quantity="one">No valid rules or groups found. %1$d entry was invalid:</item>
+        <item quantity="other">No valid rules or groups found. All %1$d entries were invalid:</item>
+    </plurals>
+
+    <!-- ===== Import backup: per-entry reasons (why one entry of the file was left out) ===== -->
+    <!-- One line of a bulleted list: %1$s the line's text -->
+    <string name="import_reason_list_item">• %1$s</string>
+    <!-- Last line of a shortened list: %1$d how many more reasons were not listed -->
+    <plurals name="import_reasons_more">
+        <item quantity="one">...and %1$d more</item>
+        <item quantity="other">...and %1$d more</item>
+    </plurals>
+    <!-- %1$d position of the rule in the file (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_rule">Rule %1$d: %2$s</string>
+    <!-- An "all apps" or "first unlock" rule. %1$d position of the rule in its list (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_extended_rule">Extended rule %1$d: %2$s</string>
+    <!-- %1$d position of the app group in the file (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_group">Group %1$d: %2$s</string>
+    <!-- %1$d position of the usage history event in the file (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_history_event">History event %1$d: %2$s</string>
+    <!-- %1$s the setting's key in the file, never translated (e.g. "contentFilterMode"); %2$s why it was left out -->
+    <string name="import_reason_setting">Setting \"%1$s\": %2$s</string>
+    <!-- %1$s the group name the rule points at (user data) -->
+    <string name="import_reason_rule_group_missing">Rule for group \"%1$s\": no group by that name</string>
+    <string name="import_reason_unreadable">could not be read</string>
+    <!-- %1$s the block mode written in the file (a code such as "TELEPORT", not translated) -->
+    <string name="import_reason_unknown_mode">Unknown block mode: %1$s</string>
+    <!-- After "Setting \"key\": ". %1$s the block mode written in the file (a code, not translated) -->
+    <string name="import_reason_setting_unknown_mode">unknown block mode: %1$s</string>
+    <string name="import_reason_no_target">Names no app and no group</string>
+    <string name="import_reason_two_targets">Names both an app and a group</string>
+    <string name="import_reason_all_apps_with_target">Names an app or a group as well as all apps</string>
+    <string name="import_reason_needs_newer_nudge">Needs a newer version of Nudge</string>
+    <string name="import_reason_blank_package">Package name is blank</string>
+    <string name="import_reason_bad_timestamp">Timestamp is not a positive epoch-millisecond value</string>
+    <string name="import_reason_blank_group_name">Group name is blank</string>
+    <!-- %1$s a key in the file, never translated (e.g. "timestamp") -->
+    <string name="import_reason_key_missing_or_not_text">\"%1$s\" is missing or is not text</string>
+    <!-- %1$s a key in the file, never translated (e.g. "timestamp") -->
+    <string name="import_reason_key_missing_or_not_number">\"%1$s\" is missing or is not a number</string>
+    <!-- %1$s a key in the file, never translated (e.g. "wasBlocked") -->
+    <string name="import_reason_key_not_true_or_false">\"%1$s\" is not true or false</string>
+    <!-- %1$s a key in the file, never translated (e.g. "blockMode") -->
+    <string name="import_reason_key_not_text">\"%1$s\" is not text</string>
+    <!-- %1$s a key in the file, never translated (e.g. "firstUnlockMinutes") -->
+    <string name="import_reason_key_not_number">\"%1$s\" is not a number</string>
+    <!-- %1$s a key in the file, never translated (e.g. "firstUnlockMinutes") -->
+    <string name="import_reason_key_not_whole_minutes">\"%1$s\" is not a whole number of minutes</string>
+    <!-- %1$s a key in the file, never translated (e.g. "firstUnlockMinutes") -->
+    <string name="import_reason_key_not_positive_minutes">\"%1$s\" must be a positive number of minutes</string>
+    <!-- The file's top level is the wrong shape. %1$s a key in the file, never translated (e.g. "rules") -->
+    <string name="import_reason_key_not_array">\"%1$s\" must be an array</string>
+    <!-- The file's top level is the wrong shape. %1$s a key in the file, never translated (e.g. "settings") -->
+    <string name="import_reason_key_not_object">\"%1$s\" must be an object</string>
+
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_true_or_false">is not true or false</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_text">is not text</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_number">is not a number</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_list">is not a list</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_whole_minutes">is not a whole number of minutes</string>
+    <!-- After "Setting \"key\": ". %1$d the length in the file; %2$d the longest allowed length -->
+    <string name="import_reason_challenge_length_out_of_range">challenge length %1$d is outside 1..%2$d</string>
+    <!-- After "Setting \"key\": ". %1$d minutes in the file; %2$d smallest allowed; %3$d largest allowed -->
+    <string name="import_reason_phone_nudge_threshold_out_of_range">phone nudge threshold %1$d is outside %2$d..%3$d</string>
+    <!-- After "Setting \"key\": ". %1$d seconds in the file; %2$d smallest allowed; %3$d largest allowed -->
+    <string name="import_reason_phone_nudge_pause_out_of_range">phone nudge pause %1$d is outside %2$d..%3$d</string>
+    <!-- After "Setting \"key\": ". %1$d minutes after midnight in the file; %2$d the largest allowed -->
+    <string name="import_reason_day_start_out_of_range">day start %1$d is outside 0..%2$d</string>
+    <!-- After "Setting \"key\": ", about one entry of a word/site list. %1$d position of the entry in the list (1, 2, 3...) -->
+    <string name="import_reason_list_entry_not_text">entry %1$d is not text</string>
+    <!-- After "Setting \"key\": ", about one entry of a word/site list. %1$d position of the entry in the list (1, 2, 3...) -->
+    <string name="import_reason_list_entry_not_word_or_site">entry %1$d is not a word or site</string>
+    <!-- After "Setting \"key\": ". %1$d the most entries a word/site list keeps -->
+    <plurals name="import_reason_list_truncated">
+        <item quantity="one">only the first %1$d entry was kept</item>
+        <item quantity="other">only the first %1$d entries were kept</item>
+    </plurals>
+
+    <!-- ===================== Rule editor, groups, all apps, app list ===================== -->
+    <!-- ===== Rule summary lines (RuleSummary: one line describing a rule, shown on lists) ===== -->
+    <!-- Short weekday names used in a schedule summary, e.g. "Mon–Fri 9:00–17:00" -->
+    <string name="rule_day_short_mon">Mon</string>
+    <string name="rule_day_short_tue">Tue</string>
+    <string name="rule_day_short_wed">Wed</string>
+    <string name="rule_day_short_thu">Thu</string>
+    <string name="rule_day_short_fri">Fri</string>
+    <string name="rule_day_short_sat">Sat</string>
+    <string name="rule_day_short_sun">Sun</string>
+    <!-- A run of three or more days: %1$s first day, %2$s last day, e.g. "Mon–Fri" -->
+    <string name="rule_summary_day_range">%1$s–%2$s</string>
+    <!-- A start and end clock time: %1$s start, %2$s end, e.g. "9:00–17:00" -->
+    <string name="rule_summary_time_range">%1$s–%2$s</string>
+    <!-- Days then times: %1$s days (e.g. "Mon–Fri"), %2$s times (e.g. "9:00–17:00") -->
+    <string name="rule_summary_days_times">%1$s %2$s</string>
+    <!-- Times with no days, so every day: %1$s times, e.g. "22:00–6:00" -->
+    <string name="rule_summary_every_day">Every day %1$s</string>
+    <!-- A rule's mode followed by its schedule: %1$s the mode or limit (e.g. "Hard Block"), %2$s the schedule (e.g. "Sat, Sun") -->
+    <string name="rule_summary_with_schedule">%1$s %2$s</string>
+    <!-- An in-app feature rule: %1$s feature name (e.g. "Reels"), %2$s mode (e.g. "Hard Block") -->
+    <string name="rule_summary_feature_mode">%1$s: %2$s</string>
+    <!-- Joins two in-app features named in one rule, e.g. "Reels/Explore: Hard Block". -->
+    <string name="rule_summary_features_pair">%1$s/%2$s</string>
+    <!-- Joins two schedule windows on different days inside one rule, e.g. "Mon–Fri 9:00–16:00; Sat, Sun 10:00–12:00". -->
+    <string name="rule_summary_window_groups_pair">%1$s; %2$s</string>
+    <!-- Daily limit in minutes, shown compactly: %1$d minutes -->
+    <string name="rule_summary_daily_limit">%1$dmin limit</string>
+    <string name="rule_summary_configured">Configured</string>
+    <string name="rule_summary_not_blocked">Not blocked</string>
+    <!-- Block modes with a wait: %1$d seconds -->
+    <string name="rule_summary_delay">Delay %1$ds</string>
+    <string name="rule_summary_hold">Hold %1$ds</string>
+    <string name="rule_summary_breathing">Breathing %1$ds</string>
+    <string name="rule_summary_mirror">Mirror %1$ds</string>
+    <!-- %1$s the clock time the current block ends, e.g. "8:42 AM" -->
+    <string name="rule_summary_until">Until %1$s</string>
+    <!-- Length of a first-unlock window: whole hours (e.g. "4 h") and minutes (e.g. "30min") -->
+    <string name="rule_summary_duration_hours">%1$d h</string>
+    <string name="rule_summary_duration_minutes">%1$dmin</string>
+    <!-- First-unlock rule: %1$s length (e.g. "30min"), %2$s days (e.g. "Mon–Fri") -->
+    <string name="rule_summary_first_unlock">%1$s after first unlock</string>
+    <string name="rule_summary_first_unlock_on">%1$s after first unlock on %2$s</string>
+    <!-- Second line of an app covered by groups: %1$s the group names, e.g. "Social, Work" -->
+    <string name="rule_summary_in_groups">In %1$s</string>
+    <!-- Used for three or more groups: %1$d how many -->
+    <plurals name="rule_summary_in_many_groups">
+        <item quantity="one">In %1$d group</item>
+        <item quantity="other">In %1$d groups</item>
+    </plurals>
+    <!-- Group row title: %1$s the group name, %2$d how many apps it holds -->
+    <plurals name="rule_summary_group_title">
+        <item quantity="one">%1$s · %2$d app</item>
+        <item quantity="other">%1$s · %2$d apps</item>
+    </plurals>
+    <string name="rule_all_apps">All apps</string>
+    <!-- %1$s the allowed groups and apps, e.g. "Work, Spotify" -->
+    <string name="rule_all_apps_except">All apps except %1$s</string>
+    <!-- %1$s the first two allowed names, %2$d how many more are allowed -->
+    <string name="rule_all_apps_except_more">All apps except %1$s +%2$d</string>
+
+    <!-- ===== Manage Apps ===== -->
+    <string name="apps_screen_title">Manage Apps</string>
+    <string name="apps_search_hint">Search apps and groups</string>
+    <!-- %1$s what the user typed in search -->
+    <string name="apps_no_matches">No apps or groups match \"%1$s\"</string>
+    <string name="apps_heading_all_apps">All apps</string>
+    <string name="apps_heading_groups">Groups</string>
+    <string name="apps_heading_apps">Apps</string>
+    <string name="apps_heading_other_apps">Other apps</string>
+    <string name="apps_heading_apps_with_rules">Apps with rules</string>
+    <string name="apps_block_several">Block several apps</string>
+    <string name="apps_option_group_title">A group of apps</string>
+    <string name="apps_option_group_subtitle">Pick the apps to block together</string>
+    <string name="apps_option_all_apps_title">All apps except a few</string>
+    <string name="apps_option_all_apps_subtitle">Only the apps you choose stay open</string>
+    <!-- Shown in the Strict Mode unlock dialog: what is being unlocked -->
+    <string name="apps_challenge_turn_off_app">Turn off blocking for this app</string>
+    <string name="apps_challenge_turn_off_group">Turn off blocking for this group</string>
+    <string name="apps_challenge_turn_off_apps">Turn off blocking for these apps</string>
+
+    <!-- ===== "All apps except a few" rule editor ===== -->
+    <string name="allapps_screen_title">All apps except a few</string>
+    <string name="allapps_discard_title">Discard changes?</string>
+    <!-- Dialog button: throw away unsaved edits -->
+    <string name="allapps_discard">Discard</string>
+    <!-- Dialog button: go back to editing -->
+    <string name="allapps_keep_editing">Keep editing</string>
+    <string name="allapps_delete_title">Delete this rule?</string>
+    <string name="allapps_delete_body">Apps will no longer be blocked by this rule.</string>
+    <!-- Button that deletes the whole rule -->
+    <string name="allapps_delete_rule">Delete rule</string>
+    <!-- Switch label: whether the rule is on -->
+    <string name="allapps_enabled">Enabled</string>
+    <string name="allapps_except_these">Except these</string>
+    <string name="allapps_add_apps_or_groups">Add apps or groups</string>
+    <!-- Content description of the remove button: %1$s the app or group name -->
+    <string name="allapps_remove_item">Remove %1$s</string>
+    <string name="allapps_always_allowed_title">Always allowed</string>
+    <string name="allapps_always_allowed_body">These apps are never blocked by a group or an All apps rule.</string>
+    <!-- Confirm dialog button: turn the rule on anyway -->
+    <string name="allapps_confirm_block_them">Block them</string>
+    <string name="allapps_confirm_body">Only the apps you listed and your essentials will open.</string>
+    <!-- Title of the confirm dialog: %1$d how many apps would be blocked -->
+    <plurals name="allapps_confirm_title">
+        <item quantity="one">Block %1$d app all the time?</item>
+        <item quantity="other">Block %1$d apps all the time?</item>
+    </plurals>
+    <!-- Line under the Enabled switch: %1$d how many apps the rule blocks -->
+    <plurals name="allapps_blocks_apps">
+        <item quantity="one">Blocks %1$d app</item>
+        <item quantity="other">Blocks %1$d apps</item>
+    </plurals>
+    <!-- Same line while the rule is off: %1$d how many apps it would block -->
+    <plurals name="allapps_would_block_apps">
+        <item quantity="one">Would block %1$d app</item>
+        <item quantity="other">Would block %1$d apps</item>
+    </plurals>
+    <!-- Under an allowed group: %1$d how many of its apps another rule still blocks -->
+    <plurals name="allapps_still_blocked">
+        <item quantity="one">%1$d still blocked by another rule</item>
+        <item quantity="other">%1$d still blocked by other rules</item>
+    </plurals>
+    <!-- Names another rule that blocks an app, as the thing that blocks it -->
+    <string name="allapps_own_rule">its own rule</string>
+    <!-- %1$s the single rule or group that still blocks it -->
+    <string name="allapps_also_blocked_by_one">Also blocked by %1$s</string>
+    <!-- %1$s and %2$s the two rules or groups that still block it -->
+    <string name="allapps_also_blocked_by_two">Also blocked by %1$s and %2$s</string>
+    <!-- %1$d how many rules (three or more) still block it -->
+    <plurals name="allapps_also_blocked_by_rules">
+        <item quantity="one">Also blocked by %1$d rule</item>
+        <item quantity="other">Also blocked by %1$d rules</item>
+    </plurals>
+    <string name="allapps_always_allowed_essentials">Always allowed: your essential apps</string>
+    <!-- %1$s the name of the one always-allowed app -->
+    <string name="allapps_always_allowed_one">Always allowed: %1$s</string>
+    <!-- %1$s the first one or two app names (comma separated), %2$s the last app name -->
+    <string name="allapps_always_allowed_list">Always allowed: %1$s and %2$s</string>
+    <!-- %1$s three app names (comma separated), %2$d how many more -->
+    <plurals name="allapps_always_allowed_more">
+        <item quantity="one">Always allowed: %1$s and %2$d more</item>
+        <item quantity="other">Always allowed: %1$s and %2$d more</item>
+    </plurals>
+    <!-- Strict Mode unlock dialog: what is being unlocked -->
+    <string name="allapps_challenge_day_start">Change when your day starts</string>
+    <string name="allapps_challenge_save_weaker">Save changes that reduce blocking</string>
+    <string name="allapps_challenge_delete_rule">Delete this rule</string>
+
+    <!-- ===== App rule screen: "Also covered by" rows ===== -->
+    <!-- One row naming a group or All apps rule that covers this app: %1$s its name, %2$s what it does (e.g. "Hard Block") -->
+    <string name="config_covering_row">%1$s · %2$s</string>
+
+    <!-- ===== App rule screen (per-app config) ===== -->
+    <!-- Section headers -->
+    <string name="config_section_always_active">Always Active</string>
+    <string name="config_section_default_behavior">Default Behavior</string>
+    <string name="config_section_feature_rules">Feature Rules</string>
+    <string name="config_section_scheduled_override">Scheduled Override</string>
+
+    <!-- Daily limit -->
+    <string name="config_daily_limit_title">Daily Time Limit</string>
+    <string name="config_daily_limit_custom_title">Custom Daily Limit</string>
+    <!-- The first part of the Daily Time Limit help dialog; the explanation of what the limit counts follows it -->
+    <string name="config_daily_limit_info_intro">Set how much time you can spend here each day.</string>
+    <!-- Help dialog, for a browser with websites added -->
+    <string name="config_daily_limit_info_browser_sites">It counts only time on the websites below. When it runs out, those websites are blocked for the rest of the day. The rest of the browser stays open.</string>
+    <!-- Help dialog, for a browser with no websites added yet -->
+    <string name="config_daily_limit_info_browser_none">In a browser it counts only time on websites you add below. With none added, it has nothing to count.</string>
+    <!-- Help dialog, when "Block the whole app" is switched off but features are turned on. The quoted words are that switch's label -->
+    <string name="config_daily_limit_info_features">With \"Block the whole app\" off, it counts only time on the features turned on below. When it runs out, those features are blocked for the rest of the day. The rest of the app stays open.</string>
+    <!-- Help dialog, the normal case: the whole app is counted -->
+    <string name="config_daily_limit_info_whole_app">It counts all your time in the app. When it runs out, the app is blocked for the rest of the day.</string>
+    <!-- Help dialog, a sentence added after the explanation of what the limit counts -->
+    <string name="config_daily_limit_info_right_away">This happens right away, even mid-use.</string>
+    <!-- Help dialog, a sentence added when websites are configured for an app that is not a browser -->
+    <string name="config_daily_limit_info_websites_too">Time on the websites below counts too, and they are blocked when it runs out.</string>
+    <string name="config_show_time_remaining">Show time remaining</string>
+    <!-- Help dialog: the percent signs are literal; the colours are the overlay colours -->
+    <string name="config_show_time_remaining_info" formatted="false">Displays remaining daily time as a floating overlay.\n\nChanges color as time runs out: green (>50%), orange (25-50%), red (&lt;25%).</string>
+
+    <!-- Interaction counter and grayscale -->
+    <string name="config_interaction_counter">Interaction counter</string>
+    <string name="config_interaction_counter_info">Shows a floating counter while you use this app.\n\nFor YouTube/Instagram/TikTok: counts Reels or Shorts scrolled.\nFor other apps: counts screen taps.\n\nTurns orange at 10, deep orange at 20, red at 30.</string>
+    <string name="config_grayscale">Grayscale</string>
+    <string name="config_grayscale_info">Makes your screen black-and-white while this app is open.\n\nRemoves the color reward that makes scrolling engaging.\n\nRequires one-time ADB setup -- check Settings for the guide.</string>
+    <string name="config_grayscale_hint">Requires ADB permission setup</string>
+    <!-- Shown when the whole app is not blocked, so grayscale can only follow a blocked feature -->
+    <string name="config_grayscale_hint_features_only">Requires ADB permission setup. With the whole app unblocked, this only applies while a blocked feature below is on screen.</string>
+    <!-- Snackbar after switching grayscale on without the ADB permission -->
+    <string name="config_grayscale_needs_setup">Grayscale requires setup -- check Settings</string>
+
+    <!-- Websites -->
+    <string name="config_block_on_web_too">Block on web too</string>
+    <string name="config_block_on_web_too_info">Also blocks this app\'s website in the browser.\n\nWorks even with \"Block the whole app\" off — the app opens normally while the website is still blocked, with the mode you pick here.\n\nCurrently supports Chrome only.</string>
+    <string name="config_web_domains_label">Domains (comma-separated)</string>
+    <!-- Example website addresses shown as a hint in the empty field; not translated -->
+    <string name="config_web_domains_placeholder" translatable="false">instagram.com, www.instagram.com</string>
+    <string name="config_web_subdomains_note">Subdomains like www. and m. are matched automatically</string>
+    <string name="config_web_same_mode">Websites use the same block mode as the app.</string>
+    <string name="config_web_block_mode_title">Website block mode</string>
+    <!-- %1$s the app name. A sentence on the screen is shown before the description of the chosen block mode -->
+    <string name="config_web_opens_normally">%1$s opens normally; these websites are still blocked.</string>
+
+    <!-- Default behaviour -->
+    <string name="config_default_behavior_info">These settings apply whenever no scheduled override is active.</string>
+    <string name="config_block_whole_app">Block the whole app</string>
+    <!-- Under the "Block the whole app" switch when it is on. %1$s the app name -->
+    <string name="config_block_whole_app_on">Opening %1$s triggers the block below.</string>
+    <!-- Under the "Block the whole app" switch when it is off and the app has features that can be blocked. %1$s the app name -->
+    <string name="config_block_whole_app_off_features">%1$s opens normally. Only the features you turn on below are blocked.</string>
+    <!-- Under the "Block the whole app" switch when it is off and the app has no features. %1$s the app name -->
+    <string name="config_block_whole_app_off_limit">%1$s opens normally. Any daily limit below still applies.</string>
+    <!-- The duration of a Delay or Breathing wait -->
+    <string name="config_delay_duration">Delay Duration</string>
+    <!-- The duration of a Hold wait: how long a finger has to stay down -->
+    <string name="config_hold_duration">Hold Duration</string>
+    <string name="config_custom_delay_duration">Custom Delay Duration</string>
+    <string name="config_custom_hold_duration">Custom Hold Duration</string>
+    <string name="config_keep_pass_title">Keep the pass on short trips</string>
+    <string name="config_keep_pass_info">Once you have waited, going to the home screen or switching apps for a moment keeps your pass. Come back within 2 minutes and the app opens straight away.\n\nOff: going to the home screen ends the pass, and the next open waits again.</string>
+
+    <!-- Auto-kick -->
+    <string name="config_auto_kick_title">Auto-kick</string>
+    <string name="config_auto_kick_info">Sends you to the home screen after a set number of scrolls/taps, or after a set amount of time in the app -- whichever fires first.\n\nThe counter and timer reset when you re-open the app. This is the nuclear option for stopping infinite scroll.</string>
+    <!-- A paragraph added to the Auto-kick help when websites are configured -->
+    <string name="config_auto_kick_info_websites">The time trigger also covers the websites below -- each site gets its own timer and its own cooldown. The interaction trigger is app-only.</string>
+    <string name="config_auto_kick_hint">Whichever trigger fires first sends you to the home screen.</string>
+    <!-- Label of the switch for the interaction-count trigger (N stands for a number) -->
+    <string name="config_auto_kick_after_n">After N interactions</string>
+    <!-- Slider value: %1$d how many interactions -->
+    <plurals name="config_auto_kick_after_interactions">
+        <item quantity="one">After %1$d interaction</item>
+        <item quantity="other">After %1$d interactions</item>
+    </plurals>
+    <!-- Slider value on a feature override: %1$d how many scrolls -->
+    <plurals name="config_auto_kick_after_scrolls">
+        <item quantity="one">After %1$d scroll</item>
+        <item quantity="other">After %1$d scrolls</item>
+    </plurals>
+    <string name="config_auto_kick_time_label">Or after this long in the app</string>
+    <string name="config_auto_kick_time_support">Counts foreground time in one session. Leave blank for off.</string>
+    <!-- A waiting time before an app can be opened again after it was closed for you -->
+    <string name="config_cooldown">Cooldown</string>
+    <string name="config_cooldown_support">Wait this long before you can re-open the app after an auto-close.</string>
+
+    <!-- Feature rules -->
+    <string name="config_feature_rules_info">Override behavior for specific app features. \'Inherit\' uses the default behavior above.</string>
+    <!-- Mode chip on a feature: use the app\'s own behaviour -->
+    <string name="config_feature_mode_inherit">Inherit</string>
+    <!-- Mode chip on a feature: block it outright -->
+    <string name="config_feature_mode_block">Block</string>
+    <!-- Used when the app has no named tab to hide; the name of Instagram\'s short-video tab -->
+    <string name="config_hide_tab_default_name">Reels</string>
+    <!-- %1$s the name of the in-app tab, e.g. Reels -->
+    <string name="config_hide_tab_title">Hide the %1$s tab</string>
+    <!-- %1$s the name of the in-app tab, e.g. Reels -->
+    <string name="config_hide_tab_body">While %1$s is blocked, Nudge covers the %1$s tab in Instagram\'s bottom bar, so the icon is not there and tapping it does nothing. The rest of Instagram works as normal.</string>
+    <string name="config_following_title">Open to Following instead of Home</string>
+    <string name="config_following_body">Experimental. When you open Instagram\'s home feed, Nudge switches it to Following, so you see posts from people you follow rather than suggested ones. You can switch back at any time. If Instagram changes its layout this quietly stops working.</string>
+
+    <!-- Scheduled override -->
+    <string name="config_scheduled_override_info">Apply different settings during specific times. Outside this schedule, the default behavior above is used.</string>
+    <string name="config_enable_schedule">Enable schedule</string>
+    <string name="config_schedule_kind_days_times">Days and times</string>
+    <string name="config_schedule_kind_first_unlock">After first unlock</string>
+    <string name="config_feature_overrides_during_schedule">Feature overrides during schedule</string>
+
+    <!-- Remove all rules -->
+    <string name="config_remove_all_rules">Remove All Rules</string>
+    <string name="config_remove_all_title">Remove all rules?</string>
+    <!-- %1$s the app name (or its package name when the name is unknown) -->
+    <string name="config_remove_all_text">This will delete all rules for %1$s. The app will no longer be blocked.</string>
+
+    <!-- Also covered by -->
+    <!-- Heading above the groups and All apps rules that also block this app -->
+    <string name="config_also_covered_by">Also covered by</string>
+
+    <!-- Strict Mode unlock dialog: what is being unlocked -->
+    <string name="config_challenge_weaken">Weaken blocking for this app</string>
+    <string name="config_challenge_delete">Delete blocking for this app</string>
+
+    <!-- Group editor (ui/screens/groups) -->
+    <string name="group_new_title">New group</string>
+    <!-- Label of the text field holding the group's name -->
+    <string name="group_name_label">Name</string>
+    <string name="group_discard_title">Discard changes?</string>
+    <!-- Confirm button of the "Discard changes?" dialog -->
+    <string name="group_discard_confirm">Discard</string>
+    <string name="group_discard_keep_editing">Keep editing</string>
+    <string name="group_delete_title">Delete this group?</string>
+    <string name="group_delete_message">Its apps will no longer be blocked by this group.</string>
+    <!-- Button at the bottom of the editor that deletes the whole group -->
+    <string name="group_delete_button">Delete group</string>
+    <!-- Section heading above the group's member apps when there are none yet -->
+    <string name="group_apps_section_title">Apps</string>
+    <!-- Section heading above the member apps; %1$d is how many apps are in the group -->
+    <string name="group_apps_section_title_count">Apps · %1$d</string>
+    <string name="group_add_apps">Add apps</string>
+    <!-- Screen-reader description of a category chip; %1$s is the category name (e.g. Social), %2$d how many apps it brings in -->
+    <plurals name="group_category_chip_description">
+        <item quantity="one">%1$s, %2$d app</item>
+        <item quantity="other">%1$s, %2$d apps</item>
+    </plurals>
+    <string name="group_categories_auto_join">New apps in these categories join automatically.</string>
+    <!-- Screen-reader description of the X button on a member row; %1$s is the app name -->
+    <string name="group_remove_member">Remove %1$s</string>
+    <!-- Collapsible row listing apps the user took out of a category; %1$d is how many -->
+    <string name="group_removed_by_you_count">Removed by you · %1$d</string>
+    <!-- Click action of the collapsible "Removed by you" row, read by screen readers -->
+    <string name="group_removed_hide">Hide</string>
+    <!-- Click action of the collapsible "Removed by you" row, read by screen readers -->
+    <string name="group_removed_show">Show</string>
+    <!-- Button on a removed app that puts it back into the group -->
+    <string name="group_add_back">Add back</string>
+    <string name="group_daily_limit_label">Daily limit for each app</string>
+    <string name="group_daily_limit_custom_title">Custom daily limit</string>
+    <!-- Heading of the list of "All apps" rules that let this group through -->
+    <string name="group_allowed_during_title">Allowed during</string>
+    <!-- Switch that turns blocking on for the group's apps -->
+    <string name="group_block_switch_title">Block these apps</string>
+    <!-- Strict Mode challenge prompts: what is being unlocked -->
+    <string name="group_challenge_change_day_start">Change when your day starts</string>
+    <string name="group_challenge_save_reduces_blocking">Save changes that reduce blocking</string>
+    <string name="group_challenge_delete_group">Delete this group</string>
+
+    <!-- Shared components: Accessibility disclosure dialog.
+         GOOGLE PLAY POLICY TEXT (prominent disclosure before the Accessibility permission request).
+         Do not reword, shorten or "improve" these strings in English or in a translation without
+         re-checking the Play policy: the meaning of every sentence must be kept exactly. -->
+    <string name="component_a11y_disclosure_title">How Nudge Works</string>
+    <string name="component_a11y_disclosure_detect">Nudge uses Android\'s Accessibility Service to detect which app is currently open on your screen.</string>
+    <string name="component_a11y_disclosure_purpose">This lets Nudge show breathing exercises, delays, or blocks when you open apps you\'ve chosen to limit.</string>
+    <string name="component_a11y_disclosure_reads">Nudge only reads the name of the app in the foreground. It does not read your messages, keystrokes, passwords, or screen content.</string>
+    <string name="component_a11y_disclosure_local">All data stays on your device. Nudge has no internet permission and cannot send data anywhere.</string>
+    <!-- Button that grants consent to the Accessibility disclosure. -->
+    <string name="component_a11y_disclosure_confirm">I Understand</string>
+    <!-- Button that dismisses the Accessibility disclosure without consent. -->
+    <string name="component_a11y_disclosure_dismiss">Not Now</string>
+
+    <!-- Shared components: App picker (full-screen multi-select of apps and groups) -->
+    <string name="picker_search_apps_and_groups">Search apps and groups</string>
+    <string name="picker_search_apps">Search apps</string>
+    <string name="picker_clear_search">Clear search</string>
+    <!-- Section heading above the groups in the picker. -->
+    <string name="picker_groups_header">Groups</string>
+    <!-- Section heading above the individual apps in the picker, shown under the Groups heading. -->
+    <string name="picker_apps_header">Apps</string>
+    <string name="picker_title_add_apps_or_groups">Add apps or groups</string>
+    <string name="picker_title_add_apps">Add apps</string>
+    <!-- Top bar title once something is picked; %1$d is the number of apps and groups picked together. -->
+    <plurals name="picker_title_selected">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <!-- Empty search result; %1$s is the text the person typed in the search box. -->
+    <string name="picker_no_match_apps_and_groups">No apps or groups match \"%1$s\"</string>
+    <!-- Empty search result; %1$s is the text the person typed in the search box. -->
+    <string name="picker_no_match_apps">No apps match \"%1$s\"</string>
+
+    <!-- Shared components: App category names (chips in the group editor) -->
+    <string name="component_category_social">Social &amp; Communication</string>
+    <string name="component_category_video">Movies &amp; Video</string>
+    <string name="component_category_game">Games</string>
+    <string name="component_category_news">News &amp; Magazines</string>
+    <string name="component_category_audio">Music &amp; Audio</string>
+    <string name="component_category_image">Photos &amp; Images</string>
+    <string name="component_category_maps">Maps &amp; Navigation</string>
+    <string name="component_category_productivity">Productivity</string>
+    <!-- App category used when the app has no category. -->
+    <string name="component_category_other">Other</string>
+    <!-- Short tag shown on a member row: the first word of the category name (Social, Movies...). -->
+    <string name="component_category_social_short">Social</string>
+    <string name="component_category_video_short">Movies</string>
+    <string name="component_category_news_short">News</string>
+    <string name="component_category_audio_short">Music</string>
+    <string name="component_category_image_short">Photos</string>
+    <string name="component_category_maps_short">Maps</string>
+
+    <!-- Shared components: Strict Mode challenge dialog -->
+    <string name="component_challenge_title">Strict Mode locked</string>
+    <!-- Confirm button; enabled once the typed code matches. -->
+    <string name="component_challenge_unlock">Unlock</string>
+    <string name="component_challenge_type_code">Type the code to continue:</string>
+    <!-- Label of the text field where the person retypes the code. -->
+    <string name="component_challenge_code_label">Unlock code</string>
+    <!-- Error shown when the typed code is as long as the code but wrong. -->
+    <string name="component_challenge_mismatch">Doesn\'t match</string>
+    <!-- Button that backs out of the challenge. -->
+    <string name="component_challenge_cancel">I changed my mind</string>
+
+    <!-- Shared components: Custom time dialog -->
+    <!-- Field label; %1$s is the unit name, e.g. "minutes" or "seconds". -->
+    <string name="component_custom_time_value_label">Value (%1$s)</string>
+    <!-- Unit name filled into the "Value (...)" field label. -->
+    <string name="component_custom_time_unit_minutes">minutes</string>
+    <!-- Unit name filled into the "Value (...)" field label. -->
+    <string name="component_custom_time_unit_seconds">seconds</string>
+    <!-- Error under the field; %1$d is the smallest allowed number, %2$d the largest. -->
+    <string name="component_custom_time_range_error">Enter a number between %1$d and %2$d</string>
+    <!-- Confirm button of a small dialog that sets a value (custom time, start of the day). -->
+    <string name="component_set">Set</string>
+
+    <!-- Shared components: Minutes field -->
+    <!-- Unit shown inside the field after the number: minutes. -->
+    <string name="component_minutes_suffix">min</string>
+    <!-- Placeholder of an empty minutes field: leaving it blank turns the feature off. -->
+    <string name="component_minutes_placeholder_off">Off</string>
+    <!-- Error under the field; %1$d is the largest allowed number of minutes. -->
+    <string name="component_minutes_invalid">Enter 1-%1$d minutes, or leave blank for off</string>
+
+    <!-- Shared components: Usage reminder section -->
+    <string name="component_usage_reminder_title">Usage reminder</string>
+    <!-- Label of the minutes field of the usage reminder. -->
+    <string name="component_usage_reminder_field_label">Remind me after</string>
+    <string name="component_usage_reminder_field_supporting">Counts time in the app in one sitting. One heads-up, nothing closes.</string>
+    <string name="component_usage_reminder_blocked_warning">Notifications are off for Nudge, so this reminder can\'t reach you. Tap to turn them on.</string>
+    <!-- %1$d is the number of minutes of the auto-kick that comes first. -->
+    <string name="component_usage_reminder_superseded_hint">Auto-kick at %1$d min comes first, so this reminder won\'t show. Set it below %1$d min to get both.</string>
+    <!-- Help dialog of the usage reminder; \n\n is a paragraph break. -->
+    <string name="component_usage_reminder_info">Get one gentle notification once you\'ve spent this long in the app in one sitting. It doesn\'t close anything, it just lets you know.\n\nIt resets the same way auto-kick does: a short trip to another app keeps the sitting going, a real break (5 minutes or more) starts a new one. If auto-kick by time is set for the same or a shorter time, auto-kick wins and the reminder is skipped.</string>
+    <!-- Extra paragraph of the usage reminder help, only when the rule also blocks websites. -->
+    <string name="component_usage_reminder_info_websites">Apps only: it does not cover the websites below.</string>
+
+    <!-- Shared components: Rule editor, "When" section -->
+    <string name="component_when_all_time">All the time</string>
+    <string name="component_when_days_and_times">Days and times</string>
+    <!-- Button that adds one more day-and-time window to the rule. -->
+    <string name="component_when_add_another_time">Add another time</string>
+    <string name="component_when_after_first_unlock">After first unlock</string>
+    <!-- Label before the duration chips of "After first unlock" (For 15 min). -->
+    <string name="component_when_for">For</string>
+    <!-- Label before the day-of-week chips. -->
+    <string name="component_when_days">Days</string>
+    <string name="component_when_starts_next_unlock">Starts at your next first unlock.</string>
+    <string name="component_when_custom_duration">Custom duration</string>
+    <!-- Duration chip in hours; %1$d is the number of hours, e.g. "1 h". -->
+    <string name="component_when_hours_chip">%1$d h</string>
+    <!-- Row that opens the picker for the time the logical day starts; %1$s is a time like 4:00 AM. -->
+    <string name="component_when_new_day_starts_at_time">New day starts at %1$s</string>
+    <!-- Title of the dialog where the person picks the time the logical day starts. -->
+    <string name="component_when_new_day_starts_at">New day starts at</string>
+
+    <!-- Shared components: Rule editor, "How" and "When" headings and custom wait dialog -->
+    <string name="component_how_title">How</string>
+    <string name="component_when_title">When</string>
+    <string name="component_custom_wait_title">Custom wait</string>
+
+    <!-- Shared components: Rule editor, schedule (days and times) -->
+    <string name="component_day_monday">Monday</string>
+    <string name="component_day_tuesday">Tuesday</string>
+    <string name="component_day_wednesday">Wednesday</string>
+    <string name="component_day_thursday">Thursday</string>
+    <string name="component_day_friday">Friday</string>
+    <string name="component_day_saturday">Saturday</string>
+    <string name="component_day_sunday">Sunday</string>
+    <!-- Single-letter day chips: the first letter of the day name. Two days may share a letter. -->
+    <string name="component_day_monday_chip">M</string>
+    <string name="component_day_tuesday_chip">T</string>
+    <string name="component_day_wednesday_chip">W</string>
+    <string name="component_day_thursday_chip">T</string>
+    <string name="component_day_friday_chip">F</string>
+    <string name="component_day_saturday_chip">S</string>
+    <string name="component_day_sunday_chip">S</string>
+    <string name="component_schedule_start_time">Start time</string>
+    <string name="component_schedule_end_time">End time</string>
+    <!-- Content description of the button that removes one extra day-and-time window. -->
+    <string name="component_schedule_remove_this_time">Remove this time</string>
+    <!-- Label above the day-of-week chips. -->
+    <string name="component_schedule_active_days">Active days</string>
+
+    <!-- Shared components: Mirror camera access -->
+    <string name="component_mirror_camera_off_note">Camera is off, so Mirror shows a countdown instead.</string>
+    <!-- Button that asks for the camera permission. -->
+    <string name="component_mirror_camera_allow">Allow camera</string>
+    <!-- Toast shown when the app settings screen cannot be opened; the arrows are the menu path. -->
+    <string name="component_mirror_camera_settings_path">Open Settings &gt; Apps &gt; Nudge &gt; Permissions</string>
+
+    <!-- Shared components: Info button -->
+    <!-- Content description of the small question-mark button that opens a help dialog. -->
+    <string name="component_info_more">More info</string>
+
+    <!-- Redirect apps: Settings row -->
+    <string name="redirect_settings_title">Redirect apps</string>
+    <string name="redirect_apps_summary_none">None</string>
+    <!-- %1$s is the name of the first chosen redirect app, %2$d is how many more apps are chosen after it. Example: "Wikipedia +2" -->
+    <string name="redirect_apps_summary_more">%1$s +%2$d</string>
+
+    <!-- Redirect apps: picker sheet -->
+    <string name="redirect_picker_title">Pick better apps</string>
+    <!-- %1$d is the largest number of redirect apps a person can choose -->
+    <string name="redirect_picker_subtitle">Up to %1$d, on every block screen. One tap takes you there instead.</string>
+    <string name="redirect_picker_search_placeholder">Search apps…</string>
+    <string name="redirect_picker_empty">No apps to offer.</string>
+    <!-- %1$s is the text the person typed into the search box -->
+    <string name="redirect_picker_no_match">No apps match \"%1$s\".</string>
+    <string name="redirect_picker_footer">Apps you block, and apps on your Nuke list, are not offered: going there would only meet another block.</string>
+
+    <!-- Redirect apps: bubble on the block screen -->
+    <string name="redirect_bubble_description_empty">Pick a better app to go to instead</string>
+    <!-- %1$s is the name of the app the bubble opens -->
+    <string name="redirect_bubble_description_target">Go to %1$s instead</string>
+    <string name="redirect_bubble_click_label_empty">Pick an app</string>
+    <!-- %1$s is the name of the app the bubble opens -->
+    <string name="redirect_bubble_click_label_target">Open %1$s</string>
+    <string name="redirect_bubble_long_click_label">Change app</string>
+    <string name="redirect_bubble_empty_title">Pick a better app</string>
+    <string name="redirect_bubble_empty_caption">Somewhere worth going instead</string>
+    <string name="redirect_bubble_target_caption">Go here instead</string>
+
+    <!-- ===================== Onboarding, tour, guide, what is new, settings ===================== -->
+    <!-- ═══ First-run tour (Onboarding, end of setup) and its replay from Settings → How Nudge works ═══ -->
+    <!-- Each page is a title (max ~40 characters) and one or two short sentences (max ~100). -->
+
+    <!-- Tour page 1 title. The setup test scripts wait for this exact English text. -->
+    <string name="tour_pick_apps_title">Pick the apps that pull you in</string>
+    <!-- "Active Apps" is the name of a card on the Home screen; translate it the same way as that card. -->
+    <string name="tour_pick_apps_body">On the Home screen, tap Active Apps and switch on the ones you want to slow down.</string>
+    <string name="tour_modes_title">Choose what happens when you open one</string>
+    <!-- "its own" = its own block mode (what happens when you open the app). -->
+    <string name="tour_modes_body">Tap an app to change it. Each app can have its own.</string>
+    <string name="tour_wait_title">Wait, or walk away</string>
+    <string name="tour_wait_body">When the wait ends, the app opens. Leave it, and the next time you open it you wait again.</string>
+    <string name="tour_limits_title">Add a limit or a schedule</string>
+    <string name="tour_limits_body">Allow some minutes a day, or block only at certain hours.</string>
+    <!-- "feed" = an endless scrolling feed such as YouTube Shorts or Instagram Reels. -->
+    <string name="tour_feeds_title">Block the feed, keep the app</string>
+    <string name="tour_feeds_body">Shorts, Reels and TikTok\'s For You can be blocked without blocking the whole app.</string>
+    <!-- Button on the last tour page at the end of first-run setup: opens the list of apps to block. -->
+    <string name="tour_pick_my_apps">Pick my apps</string>
+
+    <!-- Tour pictures: small drawn mock-ups of the app's screens. The words are part of the picture. -->
+    <!-- A sample app name in the mock app list (the Google Maps app). -->
+    <string name="tour_picture_app_maps">Maps</string>
+    <!-- Short meaning next to the block mode "Delay" in the picture of the mode picker. -->
+    <string name="tour_picture_mode_delay">Count down</string>
+    <!-- Short meaning next to the block mode "Hold": keep a finger on the screen for the whole wait. -->
+    <string name="tour_picture_mode_hold">Keep a finger down</string>
+    <!-- Short meaning next to the block mode "Breathing". -->
+    <string name="tour_picture_mode_breathing">Breathe first</string>
+    <!-- Short meaning next to the block mode "Mirror": the countdown over your front camera. -->
+    <string name="tour_picture_mode_mirror">Face yourself</string>
+    <!-- Short meaning next to the block mode "Hard Block": the app does not open. -->
+    <string name="tour_picture_mode_hard_block">Stays shut</string>
+    <!-- The button on the real wait screen, drawn in the picture. Translate it the same way as that button. -->
+    <string name="tour_picture_changed_my_mind">I changed my mind</string>
+    <!-- Picture heading for a daily time limit. %1$d = the number of minutes. -->
+    <plurals name="tour_picture_minutes_a_day">
+        <item quantity="one">%1$d minute a day</item>
+        <item quantity="other">%1$d minutes a day</item>
+    </plurals>
+    <!-- Under a usage bar. %1$s = the time left, already formatted (for example "12m"). -->
+    <string name="tour_picture_left_today">%1$s left today</string>
+    <!-- Picture heading for a schedule. %1$s = start time, %2$s = end time (for example 9:00 and 17:00). -->
+    <string name="tour_picture_time_range">%1$s to %2$s</string>
+    <!-- One-letter day names on a row of day circles, Monday first. Use your language's usual one-letter (or shortest) abbreviation. -->
+    <string name="tour_picture_day_mon">M</string>
+    <string name="tour_picture_day_tue">T</string>
+    <string name="tour_picture_day_wed">W</string>
+    <string name="tour_picture_day_thu">T</string>
+    <string name="tour_picture_day_fri">F</string>
+    <string name="tour_picture_day_sat">S</string>
+    <string name="tour_picture_day_sun">S</string>
+    <!-- A row in the picture standing for every part of an app other than its Shorts or Reels feed. -->
+    <string name="tour_picture_rest_of_app">The rest of the app</string>
+    <!-- Status pill on a row in the picture: this part of the app opens normally. -->
+    <string name="tour_picture_status_open">Open</string>
+    <!-- Status pill on a row in the picture: this part of the app is blocked. -->
+    <string name="tour_picture_status_blocked">Blocked</string>
+
+    <!-- ═══ Settings → How Nudge works (the guide) ═══ -->
+
+    <!-- The guide's name: the Settings row, this screen's title, and the button on the What's new sheet. "Nudge" is the app name, never translated. -->
+    <string name="guide_title">How Nudge works</string>
+    <!-- Card at the top of the guide that replays the tour. -->
+    <string name="guide_take_tour">Take the tour</string>
+    <!-- Under "Take the tour". %1$d = the number of tour pages. -->
+    <plurals name="guide_tour_pages">
+        <item quantity="one">The basics in %1$d short page</item>
+        <item quantity="other">The basics in %1$d short pages</item>
+    </plurals>
+    <!-- Heading above the list of guide topics. -->
+    <string name="guide_topics_heading">Topics</string>
+
+    <!-- Guide topic: block modes. The line names are the block mode labels themselves. -->
+    <string name="guide_topic_block_modes">Block modes</string>
+    <string name="guide_block_modes_delay">A countdown, then the app opens.</string>
+    <string name="guide_block_modes_hold">Keep a finger on the screen for the whole wait. Let go and it starts over.</string>
+    <string name="guide_block_modes_breathing">A breathing exercise for the length of the wait.</string>
+    <string name="guide_block_modes_mirror">The countdown over your front camera. Nothing is recorded.</string>
+    <string name="guide_block_modes_hard_block">The app does not open.</string>
+
+    <!-- Guide topic: what happens after the wait screen lets you in. -->
+    <string name="guide_topic_after_wait">After the wait</string>
+    <string name="guide_after_wait_stays_open">The app stays open until you leave it.</string>
+    <string name="guide_after_wait_home_ends">Going to the home screen ends that. The next open waits again.</string>
+    <string name="guide_after_wait_short_trips">Switching to another app or locking the phone does not, if you are back within 2 minutes.</string>
+    <!-- The name of a switch in an app's rule. Translate it the same way as that switch. -->
+    <string name="guide_after_wait_keep_pass_lead">Keep the pass on short trips</string>
+    <string name="guide_after_wait_keep_pass">A switch in an app\'s rule. It gives trips to the home screen the same 2 minutes.</string>
+
+    <!-- Guide topic: daily time limits. -->
+    <string name="guide_topic_daily_limits">Daily limits</string>
+    <string name="guide_daily_limits_minutes">Give an app some minutes a day. When they run out, it is blocked until midnight.</string>
+    <string name="guide_daily_limits_mode_applies">Until then, its block mode still applies every time you open it.</string>
+    <string name="guide_daily_limits_surfaces">A limit on Reels, Shorts or a website counts only the time you spend there.</string>
+
+    <!-- Guide topic: schedules. -->
+    <string name="guide_topic_schedules">Schedules</string>
+    <!-- The name of a section in the rule editor. Translate it the same way as that section. -->
+    <string name="guide_schedules_days_times_lead">Days and times</string>
+    <string name="guide_schedules_days_times">Block only on the days and hours you pick. Overnight works too.</string>
+    <!-- The name of a button in the rule editor. Translate it the same way as that button. -->
+    <string name="guide_schedules_add_time_lead">Add another time</string>
+    <string name="guide_schedules_add_time">On a group or All apps rule, add up to three more days and times. The rule blocks in any of them.</string>
+    <!-- The name of a schedule option in the rule editor. Translate it the same way as that option. -->
+    <string name="guide_schedules_first_unlock_lead">After first unlock</string>
+    <string name="guide_schedules_first_unlock">Block for a set time after you first unlock your phone each day.</string>
+    <string name="guide_schedules_single_app">On a single app, a schedule replaces its usual setting during those hours.</string>
+
+    <!-- Guide topic: blocking only the feeds inside YouTube, Instagram and TikTok. -->
+    <string name="guide_topic_feeds">Shorts, Reels and feeds</string>
+    <!-- "Manage Apps" is a screen name; translate it the same way as that screen. -->
+    <string name="guide_feeds_open_app">Open YouTube, Instagram or TikTok in Manage Apps.</string>
+    <!-- The name of a section in an app's rule. Translate it the same way as that section. -->
+    <string name="guide_feeds_feature_rules_lead">Feature Rules</string>
+    <string name="guide_feeds_feature_rules">Pick what happens when you open Shorts, Reels or For You.</string>
+    <!-- The name of a switch in an app's rule. Translate it the same way as that switch. -->
+    <string name="guide_feeds_whole_app_lead">Block the whole app</string>
+    <string name="guide_feeds_whole_app">Turn this off to leave the rest of the app open.</string>
+
+    <!-- Guide topic: blocking websites. -->
+    <string name="guide_topic_websites">Websites</string>
+    <!-- The name of a switch in an app's rule. Translate it the same way as that switch. -->
+    <string name="guide_websites_web_too_lead">Block on web too</string>
+    <string name="guide_websites_web_too">A switch in an app\'s rule. It also blocks the app\'s website.</string>
+    <string name="guide_websites_other_sites">To block any other site, open your browser in Manage Apps and list its address there.</string>
+    <!-- The name of a switch in Settings. Translate it the same way as that switch. -->
+    <string name="guide_websites_restricted_lead">Block restricted websites</string>
+    <string name="guide_websites_restricted">A switch in Settings that blocks adult sites and searches.</string>
+
+    <!-- Guide topic: one rule for several apps. -->
+    <string name="guide_topic_several_apps">Several apps at once</string>
+    <!-- "Manage Apps" and "Block several apps" are a screen and a button; translate them the same way as those. -->
+    <string name="guide_several_apps_how">In Manage Apps, tap Block several apps.</string>
+    <!-- The name of a rule type. Translate it the same way as in the rule picker. -->
+    <string name="guide_several_apps_group_lead">A group of apps</string>
+    <string name="guide_several_apps_group">One rule for the apps you pick.</string>
+    <!-- The name of a rule type. Translate it the same way as in the rule picker. -->
+    <string name="guide_several_apps_all_lead">All apps except a few</string>
+    <string name="guide_several_apps_all">Everything is blocked except the apps you allow. Essential apps always stay open.</string>
+
+    <!-- Guide topic: the daily 2-minute pass. Translate it the same way as the Settings switch of that name. -->
+    <string name="guide_topic_daily_pass">Daily 2-minute pass</string>
+    <string name="guide_daily_pass_button">A button on the block screen that opens the app for 2 minutes.</string>
+    <string name="guide_daily_pass_one_a_day">You get one every 24 hours, shared by all your apps.</string>
+    <string name="guide_daily_pass_turn_off">Turn it off in Settings if you would rather not have it.</string>
+
+    <!-- Guide topic: Strict Mode (the name of a Settings feature). -->
+    <string name="guide_topic_strict_mode">Strict Mode</string>
+    <string name="guide_strict_mode_code">While it is on, anything that weakens your blocking asks you to type a random code first: turning Nudge off, removing a rule, shortening a wait.</string>
+    <string name="guide_strict_mode_stricter">Making things stricter never asks.</string>
+    <!-- "Lock my settings" is a Settings section; translate it the same way as that section. -->
+    <string name="guide_strict_mode_where">Turn it on in Settings, under Lock my settings.</string>
+
+    <!-- Guide topic: Nuke Mode (the name of a feature: a separate list of apps that do not open at all). -->
+    <string name="guide_topic_nuke_mode">Nuke Mode</string>
+    <string name="guide_nuke_mode_list">A separate list of apps. While Nuke is on they do not open: no wait, no pass.</string>
+    <string name="guide_nuke_mode_key">You turn it off by scanning a QR code or barcode. Keep it somewhere inconvenient.</string>
+    <string name="guide_nuke_mode_emergency">A long emergency code you type always works.</string>
+    <string name="guide_nuke_mode_setup">Set it up from the Nuke card on the Home screen.</string>
+
+    <!-- Guide topic: other tools. Each line name is a feature or setting; translate it the same way as that setting. -->
+    <string name="guide_topic_more_tools">More tools</string>
+    <string name="guide_more_tools_redirect_lead">Redirect apps</string>
+    <string name="guide_more_tools_redirect">Up to four better apps, one tap away on every block screen. In Settings.</string>
+    <!-- A feature that sends you out of an app to the home screen. -->
+    <string name="guide_more_tools_auto_kick_lead">Auto-kick</string>
+    <string name="guide_more_tools_auto_kick">Sends you to the home screen after a number of scrolls or minutes. In an app\'s rule.</string>
+    <string name="guide_more_tools_counter_lead">Interaction counter</string>
+    <string name="guide_more_tools_counter">Shows how many Shorts or Reels you have scrolled. In an app\'s rule.</string>
+    <string name="guide_more_tools_grayscale_lead">Grayscale</string>
+    <string name="guide_more_tools_grayscale">Black and white while the app is open. Needs a one-time setup from Settings.</string>
+    <!-- Home-screen widgets. -->
+    <string name="guide_more_tools_widgets_lead">Widgets</string>
+    <string name="guide_more_tools_widgets">Today\'s numbers, your most blocked apps, and a protection switch.</string>
+    <!-- Saving rules and history to a file. -->
+    <string name="guide_more_tools_backup_lead">Backup</string>
+    <string name="guide_more_tools_backup">Save your rules and history to a file from Settings.</string>
+
+    <!-- ═══ What's new (sheet on Home after an update, and Settings → About) ═══ -->
+
+    <!-- Title of the sheet and of the Settings row that opens it. -->
+    <string name="whats_new_title">What\'s new</string>
+
+    <!-- Release 1.37.0 -->
+    <string name="whats_new_1_37_recap_title">Your year recap</string>
+    <!-- "Usage Stats" is a screen name; translate it the same way as that screen. -->
+    <string name="whats_new_1_37_recap_detail">Your year with Nudge, card by card. On Home until mid-January, and in Usage Stats.</string>
+    <string name="whats_new_1_37_feedback_title">Send feedback</string>
+    <!-- A path through Settings: each step is a screen or row name; translate them the same way as those. -->
+    <string name="whats_new_1_37_feedback_detail">Settings → About → Send feedback. By email or on GitHub.</string>
+
+    <!-- Release 1.36.0 -->
+    <string name="whats_new_1_36_times_title">More than one time per rule</string>
+    <!-- "Days and times" and "Add another time" are a section and a button in the rule editor. -->
+    <string name="whats_new_1_36_times_detail">Groups and All apps: Days and times → Add another time. Each time has its own days.</string>
+
+    <!-- Release 1.35.0 -->
+    <string name="whats_new_1_35_guide_title">A guide to Nudge</string>
+    <string name="whats_new_1_35_guide_detail">Settings → How Nudge works. A short tour, and how each rule behaves.</string>
+    <!-- The name of this very sheet, listed as a new feature. -->
+    <string name="whats_new_1_35_whats_new_title">What\'s new</string>
+    <string name="whats_new_1_35_whats_new_detail">This note, after an update that adds something. Also under Settings → About.</string>
+
+    <!-- Release 1.34.0 -->
+    <string name="whats_new_1_34_limits_title">Limits count only what they block</string>
+    <string name="whats_new_1_34_limits_detail">A daily limit on Reels counts Reels time, and blocks only Reels when it runs out.</string>
+    <string name="whats_new_1_34_reels_title">Reels rules leave Instagram\'s Home alone</string>
+    <string name="whats_new_1_34_reels_detail">They cover the Reels tab and the full-screen Reels player.</string>
+
+    <!-- Release 1.33.0 -->
+    <string name="whats_new_1_33_usage_title">Today\'s usage on the wait screen</string>
+    <string name="whats_new_1_33_usage_detail">The countdown shows how long you have used the app today.</string>
+    <string name="whats_new_1_33_redirect_title">Up to four redirect apps</string>
+    <string name="whats_new_1_33_redirect_detail">Better places to go, one tap away on every block screen.</string>
+    <string name="whats_new_1_33_nuke_title">Longer Nuke locks</string>
+    <string name="whats_new_1_33_nuke_detail">Lock your Nuke code for a custom length, up to 7 days.</string>
+
+    <!-- ═══ First-run setup (Onboarding): welcome, permissions, ready. Before the tour. ═══ -->
+    <!-- Google Play policy surface (docs/play-store.md): keep each promise's meaning exact. -->
+    <!-- Onboarding, last setup page: the button that starts the tour. The setup test scripts tap this exact English text. -->
+    <string name="onboarding_get_started">Get Started</string>
+    <!-- Onboarding welcome page, under the app name. -->
+    <string name="onboarding_welcome_tagline">Mindful app usage through gentle friction</string>
+    <!-- Onboarding welcome page, the sentence under the tagline. -->
+    <string name="onboarding_welcome_body">Take back control of your screen time with breathing exercises, delays, and daily limits.</string>
+    <!-- Onboarding permissions page heading. The setup test scripts wait for this exact English text. -->
+    <string name="onboarding_permissions_title">Permissions</string>
+    <!-- Onboarding permissions page. Google Play policy surface: the meaning must stay exact (no internet permission, no data sent). -->
+    <string name="onboarding_permissions_intro">Nudge needs these permissions to work. No data is ever sent anywhere — the app has no internet permission.</string>
+    <!-- Onboarding permission card title. The Android system name of this permission type. -->
+    <string name="onboarding_permission_accessibility_title">Accessibility Service</string>
+    <!-- Google Play prominent-disclosure surface for the Accessibility API: translate the meaning exactly, including what is NOT read. "YouTube Shorts" and "Instagram Reels" are product names. -->
+    <string name="onboarding_permission_accessibility_body">Detects which app is in the foreground so Nudge can trigger your block rules. Also identifies in-app screens (like YouTube Shorts or Instagram Reels) by checking navigation elements. Does not read your messages, keystrokes, or screen content.</string>
+    <!-- Onboarding permission card title. Android's system name for the overlay permission (Settings → Apps → Display over other apps). -->
+    <string name="onboarding_permission_overlay_title">Display Over Other Apps</string>
+    <!-- Onboarding permission card. Keep both jobs: it draws the block screen, and it helps Nudge restart in the background. Keep "helps" (not "guarantees"). -->
+    <string name="onboarding_permission_overlay_body">Shows the delay countdown or breathing exercise overlay on top of blocked apps — this is how Nudge presents the pause before opening. Granting it also helps Nudge restart its own protection if Android stops it in the background. Either way, opening Nudge yourself always brings blocking back if it\'s stopped.</string>
+    <!-- Onboarding permission card title. Android's system name for usage access. -->
+    <string name="onboarding_permission_usage_title">Usage Stats Access</string>
+    <!-- Onboarding permission card. Privacy promise: keep "stored locally on your device only" exact. -->
+    <string name="onboarding_permission_usage_body">Tracks how long you use each app per day to enforce daily time budgets. Usage data is stored locally on your device only.</string>
+    <!-- Onboarding permission card button: opens the matching Android settings screen. -->
+    <string name="onboarding_grant_permission">Grant Permission</string>
+    <!-- Onboarding last setup page heading. The setup test scripts wait for this exact English text. -->
+    <string name="onboarding_ready_title">You\'re all set</string>
+    <!-- Onboarding last setup page, under the heading. -->
+    <string name="onboarding_ready_body">Add apps to start building healthier habits</string>
+
+    <!-- ===================== Settings screen (SettingsScreen.kt) ===================== -->
+    <!-- Top bar title of the Settings screen. -->
+    <string name="settings_title">Settings</string>
+
+    <!-- ===== Settings: Permissions section =====
+         Play policy surface (accessibility prominent disclosure, docs/play-store.md): keep the
+         meaning of every permission row exact. -->
+    <!-- Section header above the permission rows. -->
+    <string name="settings_section_permissions">Permissions</string>
+    <!-- Row title: Android's accessibility permission, which Nudge needs to block apps. -->
+    <string name="settings_permission_accessibility_title">Accessibility Service</string>
+    <!-- Row text when the accessibility switch is on in system settings but Android has killed the
+         service. Switching it off and on again is the only fix the user has. -->
+    <string name="settings_permission_accessibility_crashed">Enabled, but your phone stopped it — turn it off and back on to restart blocking.</string>
+    <!-- Row text: why the accessibility permission is needed. -->
+    <string name="settings_permission_accessibility_desc">Required to detect foreground apps</string>
+    <!-- Row title: Android's "Display over other apps" permission. -->
+    <string name="settings_permission_overlay_title">Overlay Permission</string>
+    <!-- Row text while the overlay permission is granted. "helps", never "guarantees": it is not
+         a guarantee on every Android version. -->
+    <string name="settings_permission_overlay_granted">Shows block screens and helps Nudge restart protection if Android stops it in the background</string>
+    <!-- Row text while the overlay permission is off: what the user loses. -->
+    <string name="settings_permission_overlay_off">Off — Nudge can\'t show block screens, and Android is more likely to stop protection until you reopen the app</string>
+    <!-- Row title: Android's usage access permission. -->
+    <string name="settings_permission_usage_title">Usage Stats Access</string>
+    <!-- Row text: why usage access is needed. -->
+    <string name="settings_permission_usage_desc">Required to track app usage</string>
+    <!-- Row title: the permission grayscale mode needs (granted over adb). -->
+    <string name="settings_permission_grayscale_title">Grayscale Permission</string>
+    <!-- Row text: the permission has been given. -->
+    <string name="settings_permission_grayscale_granted">Granted</string>
+    <!-- Row text: the permission is missing; tapping opens a setup guide. -->
+    <string name="settings_permission_grayscale_setup">Tap to see setup guide</string>
+
+    <!-- ===== Settings: Content Filter section ===== -->
+    <!-- Section header: the adult-content website filter. -->
+    <string name="settings_section_content_filter">Content Filter</string>
+    <!-- Switch title. The in-app guide quotes this label: keep it the same as in the guide. -->
+    <string name="settings_content_filter_title">Block restricted websites</string>
+    <string name="settings_content_filter_desc">Blocks adult and explicit sites and searches. Works in supported browsers.</string>
+    <!-- Switch title: also block searches that contain words with more than one meaning. -->
+    <string name="settings_strict_keywords_title">Strict keyword matching</string>
+    <string name="settings_strict_keywords_desc">Also blocks searches with ambiguous words. May catch innocent searches; you can add exceptions.</string>
+
+    <!-- ===== Settings: Commitment Lock section ===== -->
+    <!-- Section header: settings that lock Nudge's own settings. -->
+    <string name="settings_section_commitment_lock">Commitment Lock</string>
+    <!-- Switch title. "Strict Mode" is the feature's name. The in-app guide quotes "Lock my
+         settings": keep it the same as in the guide. -->
+    <string name="settings_strict_mode_title">Lock my settings (Strict Mode)</string>
+    <string name="settings_strict_mode_desc">While on, undoing any protection — or turning this off — requires typing the unlock challenge.</string>
+    <!-- Difficulty chip: the shortest unlock challenge. -->
+    <string name="settings_strict_mode_difficulty_easy">Easy</string>
+    <!-- Difficulty chip: the middle-length unlock challenge. -->
+    <string name="settings_strict_mode_difficulty_medium">Medium</string>
+    <!-- Difficulty chip: the longest unlock challenge. -->
+    <string name="settings_strict_mode_difficulty_hard">Hard</string>
+    <!-- Difficulty chip label. %1$s = the difficulty (Easy, Medium or Hard); %2$d = how many
+         characters the unlock challenge has at that difficulty. -->
+    <string name="settings_strict_mode_difficulty_chip">%1$s (%2$d)</string>
+
+    <!-- ===== Settings: Escape Hatch section ===== -->
+    <!-- Section header: the once-a-day way past a block. -->
+    <string name="settings_section_escape_hatch">Escape Hatch</string>
+    <!-- Switch title. The in-app guide quotes this label: keep it the same as in the guide. -->
+    <string name="settings_emergency_pass_title">Daily 2-minute pass</string>
+    <!-- Row text while Strict Mode is off. -->
+    <string name="settings_emergency_pass_desc">Allow one 2-minute escape a day, shared across all blocked apps.</string>
+    <!-- Row text while Strict Mode is on: the same first sentence, plus the challenge rule. -->
+    <string name="settings_emergency_pass_desc_strict">Allow one 2-minute escape a day, shared across all blocked apps. Turning it on requires the unlock challenge.</string>
+
+    <!-- ===== Settings: Strict Mode unlock prompts =====
+         Shown in the unlock-challenge dialog: what the user is about to do once they type the
+         challenge. -->
+    <string name="settings_unlock_prompt_strict_mode">Turn off Strict Mode</string>
+    <string name="settings_unlock_prompt_emergency_pass">Turn on the daily 2-minute pass</string>
+    <string name="settings_unlock_prompt_content_filter">Turn off website blocking</string>
+    <string name="settings_unlock_prompt_strict_keywords">Turn off strict keyword matching</string>
+
+    <!-- ===== Settings: Check-ins section ===== -->
+    <!-- Section header: optional notifications that check in on the user. -->
+    <string name="settings_section_check_ins">Check-ins</string>
+
+    <!-- ===== Settings: Personalize section ===== -->
+    <!-- Section header. -->
+    <string name="settings_section_personalize">Personalize</string>
+    <!-- Row title: opens the editor for the text shown on block screens. -->
+    <string name="settings_edit_messages_title">Edit block messages</string>
+    <string name="settings_edit_messages_desc">Customize the motivational text shown on block and delay screens.</string>
+
+    <!-- ===== Settings: Backup section ===== -->
+    <!-- Section header. -->
+    <string name="settings_section_backup">Backup</string>
+    <!-- Row title: saves a backup file on the phone. -->
+    <string name="settings_backup_save_title">Save backup</string>
+    <string name="settings_backup_save_desc">Write your rules, history and settings to a file on this device.</string>
+    <!-- Row title: sends the backup file to another app. -->
+    <string name="settings_backup_share_title">Share backup</string>
+    <string name="settings_backup_share_desc">Send the same file to another app or device.</string>
+    <!-- Row title: restores from a backup file. -->
+    <string name="settings_backup_import_title">Import backup</string>
+    <string name="settings_backup_import_desc">Restore from a backup file. Rules you already have are left alone.</string>
+
+    <!-- ===== Settings: About section ===== -->
+    <!-- Section header. -->
+    <string name="settings_section_about">About</string>
+    <!-- Row title: the app version. -->
+    <string name="settings_about_version_title">Version</string>
+    <!-- Row text. %1$s = the version name (e.g. 1.37.0); %2$d = the build number. -->
+    <string name="settings_about_version_value">Nudge v%1$s (build %2$d)</string>
+    <!-- Toast after tapping the version row seven times. -->
+    <string name="settings_about_developer_options_enabled">Developer options enabled</string>
+    <!-- Row title: opens the feedback sheet (email or GitHub issue). -->
+    <string name="settings_about_send_feedback">Send feedback</string>
+    <!-- Row title: opens the app's source code repository. -->
+    <string name="settings_about_source_code_title">Source code</string>
+    <string name="settings_about_source_code_desc">Open source on GitHub.</string>
+    <!-- Row title: a voluntary tip link. -->
+    <string name="settings_about_tip_title">Support the developer</string>
+    <!-- Row text. "Ko-fi" is the name of the tipping website. -->
+    <string name="settings_about_tip_desc">Nudge is free. Buy me a coffee on Ko-fi if it helps you.</string>
+    <!-- Row title: the software license (the row text is the license name, GPL-3.0). -->
+    <string name="settings_about_license_title">License</string>
+
+    <!-- ===== Settings: Developer Options section (hidden until the version row is tapped 7 times) ===== -->
+    <!-- Section header. -->
+    <string name="settings_section_developer_options">Developer Options</string>
+    <!-- Switch title. -->
+    <string name="settings_debug_logging_title">Debug Logging</string>
+    <!-- Row text. "Logcat" is Android's log viewer; do not translate it. -->
+    <string name="settings_debug_logging_desc">Write diagnostic logs to Logcat</string>
+    <!-- Toast in debug builds when the home-screen launcher cannot add widgets for apps. -->
+    <string name="settings_widget_pin_unsupported">Launcher does not support pinning</string>
+
+    <!-- ===================== Grayscale setup guide (GrayscaleGuideScreen.kt) =====================
+         Opened from Settings when the grayscale permission is missing. The adb commands shown on
+         this screen are NOT resources: they are typed into a terminal and must stay exact. Words in
+         straight double quotes ("Build number", "Wireless debugging", ...) name Android's own
+         Settings entries: use the label Android shows in your language. -->
+    <!-- Top bar title of the grayscale setup guide. -->
+    <string name="settings_grayscale_title">Grayscale Mode Setup</string>
+    <string name="settings_grayscale_intro">Grayscale mode makes your phone screen black-and-white when blocked apps are open, making them less appealing.</string>
+    <string name="settings_grayscale_why">This requires a one-time setup because Android restricts apps from changing display settings directly.</string>
+    <!-- Section header: the first way to grant the permission, from the phone alone. -->
+    <string name="settings_grayscale_option_wireless">Option 1: Wireless (Android 11+, no computer needed)</string>
+    <!-- Numbered step 1 of the wireless option. ">" separates the menus to tap through. -->
+    <string name="settings_grayscale_wireless_step_1">Go to Settings &gt; About Phone &gt; tap \"Build number\" 7 times to enable Developer Options</string>
+    <string name="settings_grayscale_wireless_step_2">Go to Settings &gt; Developer Options &gt; enable \"Wireless debugging\"</string>
+    <string name="settings_grayscale_wireless_step_3">Tap \"Pair device with pairing code\" and note the pairing code and port</string>
+    <!-- Followed by a box holding the adb pair command. Termux is an app name. -->
+    <string name="settings_grayscale_wireless_step_4">Open a terminal app (like Termux) and run the pairing command:</string>
+    <!-- Small line under the adb pair command box. -->
+    <string name="settings_grayscale_pair_hint">Then enter the pairing code when prompted</string>
+    <!-- Followed by a box holding the adb command that grants the permission. -->
+    <string name="settings_grayscale_wireless_step_5">Then run this command to grant the permission:</string>
+    <!-- Section header: the second way to grant the permission, with a computer and a USB cable. -->
+    <string name="settings_grayscale_option_computer">Option 2: With a Computer</string>
+    <!-- "install adb" is the search phrase to type into a web search, keep it as is. -->
+    <string name="settings_grayscale_computer_step_1">Install ADB on your computer (search \"install adb\" for your OS)</string>
+    <string name="settings_grayscale_computer_step_2">Enable USB Debugging on your phone (Settings &gt; Developer Options &gt; USB Debugging)</string>
+    <string name="settings_grayscale_computer_step_3">Connect your phone via USB</string>
+    <!-- Followed by a box holding the adb command that grants the permission. -->
+    <string name="settings_grayscale_computer_step_4">Run this command on your computer:</string>
+    <string name="settings_grayscale_done">That\'s it! One-time setup. Grayscale will work automatically after this.</string>
+    <!-- Status card title when the grayscale permission is already granted. -->
+    <string name="settings_grayscale_granted_title">Permission Granted</string>
+    <string name="settings_grayscale_granted_body">Grayscale mode is ready to use. Enable it per-app in rule settings.</string>
+    <!-- Status card title when the grayscale permission is missing. -->
+    <string name="settings_grayscale_not_granted_title">Not Granted</string>
+    <string name="settings_grayscale_not_granted_body">Follow the guide below to enable grayscale.</string>
+    <!-- The number in front of a setup step, e.g. "1.". %1$d is the step number. -->
+    <string name="settings_grayscale_step_number">%1$d.</string>
+    <!-- Screen-reader label of the copy button next to an adb command. -->
+    <string name="settings_grayscale_copy_command">Copy command</string>
+    <!-- Snackbar after the adb command was copied. -->
+    <string name="settings_grayscale_copied">Copied to clipboard</string>
+    <!-- Label Android attaches to the copied text (some phones show it in the clipboard preview). -->
+    <string name="settings_grayscale_clip_label">ADB command</string>
+
+    <!-- ===================== Block messages editor (MessagesEditorScreen.kt) =====================
+         Edits the user's own messages for block screens. What the user types is never translated;
+         only the labels around the fields are. -->
+    <!-- Top bar title of the block messages editor. -->
+    <string name="settings_messages_title">Block Messages</string>
+    <string name="settings_messages_intro">Customize the messages shown when an app is blocked or delayed. One message per line — a random one is picked each time.</string>
+    <!-- Field label: the big line at the top of the delay screen. -->
+    <string name="settings_messages_delay_title_label">Delay title</string>
+    <!-- Field label: the smaller line under the delay screen's title. -->
+    <string name="settings_messages_delay_subtitle_label">Delay subtitle</string>
+    <!-- Field label: the message on the screen shown when an app is fully blocked. -->
+    <string name="settings_messages_hard_block_label">Hard-block message</string>
+    <!-- Button next to a field: empties it so the built-in messages are used again. -->
+    <string name="settings_messages_reset">Reset to defaults</string>
+    <!-- Helper line under each message field. -->
+    <string name="settings_messages_field_hint">One message per line. Leave empty to use the defaults.</string>
+    <!-- Toast after the Save button stored the messages. -->
+    <string name="settings_messages_saved">Messages saved</string>
+
+    <!-- ===================== Content filter word/site lists (ContentFilterAllowlistEditor.kt, ContentFilterBlocklistEditor.kt) =====================
+         Two editors under Settings > Content Filter: the user's own blocked words and sites, and
+         their exceptions (allowed words and sites). -->
+    <!-- Title of the exceptions list. -->
+    <string name="settings_filter_allowlist_title">Allowed words &amp; sites</string>
+    <string name="settings_filter_allowlist_subtitle">Words here excuse strict keyword matches and your blocked words. An allowed site skips both on that site.</string>
+    <!-- Extra sentence after the allowed list's description while Strict Mode is on. -->
+    <string name="settings_filter_allowlist_strict_note">Adding one requires the unlock challenge.</string>
+    <!-- Strict Mode challenge dialog prompt: what the user is unlocking. -->
+    <string name="settings_filter_allowlist_unlock_prompt">Add an allowed word or site</string>
+    <!-- Shown when the allowed list has no entries. -->
+    <string name="settings_filter_allowlist_empty">No exceptions yet.</string>
+    <!-- Title of the user's own block list. -->
+    <string name="settings_filter_blocklist_title">Blocked words &amp; sites</string>
+    <string name="settings_filter_blocklist_subtitle">Words and phrases block pages and searches containing them. A site blocks pages on that site and its subdomains.</string>
+    <!-- Extra sentence after the blocked list's description while Strict Mode is on. -->
+    <string name="settings_filter_blocklist_strict_note">Removing one requires the unlock challenge.</string>
+    <!-- Strict Mode challenge dialog prompt: what the user is unlocking. -->
+    <string name="settings_filter_blocklist_unlock_prompt">Remove a blocked word or site</string>
+    <!-- Shown when the blocked list has no entries. -->
+    <string name="settings_filter_blocklist_empty">Nothing blocked yet.</string>
+    <!-- Error under the field (both lists) when the entry is not a usable word or site.
+         %1$d is the maximum length in characters. -->
+    <plurals name="settings_filter_entry_invalid">
+        <item quantity="one">Enter a word or a site, up to %1$d character.</item>
+        <item quantity="other">Enter a word or a site, up to %1$d characters.</item>
+    </plurals>
+    <!-- Error under the field (both lists) when the entry is already listed. -->
+    <string name="settings_filter_entry_duplicate">Already on the list.</string>
+    <!-- Error under the field (both lists) when the list is at its limit. %1$d is the limit. -->
+    <string name="settings_filter_list_full">The list is full (%1$d). Remove one first.</string>
+    <!-- Text field label (both lists). -->
+    <string name="settings_filter_field_label">Word or site</string>
+    <!-- Text field placeholder (both lists). -->
+    <string name="settings_filter_field_placeholder">A word, phrase or site</string>
+    <!-- Screen-reader label of the x on a list entry. %1$s is the word or site, as the user typed it. -->
+    <string name="settings_filter_remove_entry">Remove %1$s</string>
+
+    <!-- ===================== Phone nudge row (PhoneNudgeRow.kt) =====================
+         The whole-phone pause: after N minutes on the phone in one go, a short pause screen. -->
+    <!-- Settings row title (a switch). -->
+    <string name="settings_phone_nudge_title">Phone nudge</string>
+    <!-- Settings row description. %1$d is the number of minutes the user picked. -->
+    <plurals name="settings_phone_nudge_subtitle">
+        <item quantity="one">After %1$d minute on your phone in one go, show a pause screen. Counts every app.</item>
+        <item quantity="other">After %1$d minutes on your phone in one go, show a pause screen. Counts every app.</item>
+    </plurals>
+    <!-- Picker label: how long on the phone before the pause. Followed by a value like "20 min". -->
+    <string name="settings_phone_nudge_threshold_label">Pause after</string>
+    <!-- Picker label: how long the first pause lasts. Followed by a value like "5 s". -->
+    <string name="settings_phone_nudge_pause_label">First pause length</string>
+    <!-- A pause length in seconds, short form. %1$d is the number of seconds. -->
+    <string name="settings_phone_nudge_seconds">%1$d s</string>
+    <!-- Line under the first-pause picker when every later pause is the same length.
+         %1$d is that length in seconds. -->
+    <string name="settings_phone_nudge_later_pauses_single">Later pauses: %1$d s</string>
+    <!-- Line under the first-pause picker: the 2nd, 3rd and 4th pause lengths, in seconds.
+         %1$d, %2$d and %3$d are those lengths, in that order. -->
+    <string name="settings_phone_nudge_later_pauses">Later pauses: %1$d s, %2$d s, then %3$d s</string>
+    <!-- Screen-reader label of the arrow that opens a picker's choices. -->
+    <string name="settings_phone_nudge_expand">Expand</string>
+    <!-- Screen-reader label of the arrow that closes a picker's choices. -->
+    <string name="settings_phone_nudge_collapse">Collapse</string>
+
+    <!-- ===================== Bounce check-in row (BounceCheckInRow.kt) =====================
+         docs/architecture/bounce-check-in.md -->
+    <!-- Settings row title (a switch). The owner's name for the feature: a blunt, informal
+         "what are you doing?" from a friend. Keep it short and casual. -->
+    <string name="settings_bounce_title">Bro. wtf.</string>
+    <string name="settings_bounce_subtitle">Get a nudge when you bounce between apps or blocked sites after hitting a wall.</string>
+    <!-- Row description, in red, when the switch is on but notifications are blocked for Nudge.
+         Tapping the row opens the notification settings. -->
+    <string name="settings_bounce_blocked_subtitle">Notifications are off for Nudge, so these can\'t reach you. Tap to turn them on.</string>
+
+    <!-- ===================== External links (SupportLink.kt) ===================== -->
+    <!-- Toast when no browser is installed. %1$s is the web address that could not be opened. -->
+    <string name="settings_support_no_browser">No browser found to open %1$s</string>
+
+    <!-- ===================== Camera on block screens row (BlockScreenCameraRow.kt) ===================== -->
+    <!-- Settings row title (a switch). -->
+    <string name="settings_camera_title">Show the camera on block screens</string>
+    <string name="settings_camera_subtitle">You see yourself instead of a plain screen. Nothing is recorded.</string>
+    <!-- Shown under the row when the switch is on but the camera permission is not granted. -->
+    <string name="settings_camera_off_note">Camera is off, so block screens stay plain.</string>
+
+    <!-- ===================== Block screens and Nuke mode ===================== -->
+    <!-- ===== Block screens: the message pools ===== -->
+    <!-- Delay, breathing, hold and mirror screens pick one title at random. Shown big, centred. -->
+    <string name="overlay_delay_title_1">Take a moment to think...</string>
+    <string name="overlay_delay_title_2">Pause and reflect</string>
+    <string name="overlay_delay_title_3">Is this intentional?</string>
+    <string name="overlay_delay_title_4">Before you scroll...</string>
+    <string name="overlay_delay_title_5">A moment of awareness</string>
+    <!-- One of these is shown under the title on the delay, breathing and mirror screens. -->
+    <string name="overlay_delay_subtitle_1">Do you really need to open this app right now?</string>
+    <string name="overlay_delay_subtitle_2">What were you about to do instead?</string>
+    <string name="overlay_delay_subtitle_3">Will this bring you closer to your goals?</string>
+    <string name="overlay_delay_subtitle_4">You chose to add friction here for a reason.</string>
+    <string name="overlay_delay_subtitle_5">This is your future self thanking you.</string>
+    <!-- One of these is shown on a hard-block screen (the app cannot be opened at all). -->
+    <string name="overlay_hard_block_message_1">You\'ve blocked access to this app</string>
+    <string name="overlay_hard_block_message_2">This app is off-limits right now</string>
+    <string name="overlay_hard_block_message_3">Your future self will thank you</string>
+    <string name="overlay_hard_block_message_4">Time to do something else</string>
+    <string name="overlay_hard_block_message_5">You set this boundary for a reason</string>
+
+    <!-- ===== Block screens: shared parts ===== -->
+    <!-- Content description of the icon on a hard-block screen. -->
+    <string name="overlay_blocked_icon_description">Blocked</string>
+    <!-- Heading of a hard-block screen when the app\'s name could not be found. -->
+    <string name="overlay_app_blocked_title">App Blocked</string>
+    <!-- Button on a hard-block screen: leaves the blocked app and goes to the home screen. -->
+    <string name="overlay_go_back">Go Back</string>
+    <!-- Button on a Nuke block screen: leaves the blocked app and goes to the home screen. -->
+    <string name="overlay_go_home">Go home</string>
+    <!-- Button on the delay, breathing, hold and mirror screens: gives up opening the app. -->
+    <string name="overlay_leave_button">I changed my mind</string>
+    <!-- Footer of a block screen. %1$s is the name of the rule that blocked the app. -->
+    <string name="overlay_rule_footer">Rule: %1$s</string>
+    <!-- "Used today" line under the app name. %1$s is the app, website or in-app feature (e.g. Instagram Reels); %2$s is a short time such as "1h 12m". -->
+    <string name="overlay_today_usage">You\'ve used %1$s for %2$s today</string>
+    <!-- Under the app name. %1$s is a short time such as "12m" or "1h 5m". -->
+    <string name="overlay_left_today">%1$s left today</string>
+    <!-- Same line when the daily limit only counts one part of the app. %1$s is a short time such as "12m"; %2$s is the part (e.g. Instagram Reels). -->
+    <string name="overlay_left_today_on_surface">%1$s left today on %2$s</string>
+    <string name="overlay_limit_reached">Daily limit reached</string>
+    <!-- %1$s is the part of the app the limit counts (e.g. Instagram Reels). -->
+    <string name="overlay_limit_reached_on_surface">Daily limit reached on %1$s</string>
+
+    <!-- ===== Block screens: daily emergency pass ===== -->
+    <string name="overlay_pass_use">Use for 2 minutes · once a day</string>
+    <!-- Disabled button. %1$s is a short time such as "5h 20m". -->
+    <string name="overlay_pass_used">Daily pass used · next in %1$s</string>
+
+    <!-- ===== Block screens: all-apps block, allowed apps ===== -->
+    <string name="overlay_allowed_apps_heading">Open an allowed app</string>
+    <!-- Spoken action label for one allowed app icon. %1$s is the app\'s name. -->
+    <string name="overlay_allowed_app_open">Open %1$s</string>
+
+    <!-- ===== Block screens: breathing ===== -->
+    <string name="overlay_breathe_in">Breathe in...</string>
+    <string name="overlay_breathe_out">Breathe out...</string>
+    <!-- %1$d is the number of seconds left. The "s" is the unit. -->
+    <string name="overlay_breathing_remaining">%1$ds remaining</string>
+
+    <!-- ===== Block screens: mirror ===== -->
+    <string name="overlay_mirror_still_want_it">Still want it?</string>
+
+    <!-- ===== Block screens: hold ===== -->
+    <!-- Spoken description of the hold button. %1$d is how many seconds the user must keep a finger down. -->
+    <plurals name="overlay_hold_description">
+        <item quantity="one">Hold to open. Press and hold for %1$d second. Let go and it starts over.</item>
+        <item quantity="other">Hold to open. Press and hold for %1$d seconds. Let go and it starts over.</item>
+    </plurals>
+    <!-- Spoken action label of the hold button. %1$d is the hold length in seconds. -->
+    <plurals name="overlay_hold_open_action">
+        <item quantity="one">Open after %1$d second</item>
+        <item quantity="other">Open after %1$d seconds</item>
+    </plurals>
+    <!-- Small caps label inside the hold button while a finger is pressing it. -->
+    <string name="overlay_hold_keep_holding">KEEP HOLDING</string>
+    <!-- Small caps label inside the hold button. -->
+    <string name="overlay_hold_label">HOLD</string>
+    <string name="overlay_hold_hint">Hold to open. Let go and it starts over.</string>
+
+    <!-- ===== Block screens: Nuke ===== -->
+    <!-- Used where the blocked app\'s name is unknown. -->
+    <string name="overlay_nuke_app_fallback">This app</string>
+    <string name="overlay_nuke_title">Nuked.</string>
+    <!-- %1$s is the blocked app\'s name. "Nuke" is the feature name. -->
+    <string name="overlay_nuke_body">%1$s is off until you end Nuke. Scan your Nuke code to end it.</string>
+
+    <!-- ===== Picture-in-picture explanation screen ===== -->
+    <!-- Heading when the app\'s name is unknown. -->
+    <string name="overlay_pip_heading_fallback">Picture-in-picture</string>
+    <!-- Subject of the sentences below when the app\'s name is unknown. -->
+    <string name="overlay_pip_subject_fallback">This app</string>
+    <string name="overlay_pip_icon_description">Picture-in-picture</string>
+    <!-- %1$s is the app\'s name. -->
+    <string name="overlay_pip_explanation">%1$s kept playing in a floating picture-in-picture window, so Nudge\'s block could not cover it. Android does not let an app switch that off for you.</string>
+    <!-- %1$s is the app\'s name. -->
+    <string name="overlay_pip_instruction">Turn off picture-in-picture for %1$s and Nudge can block it properly.</string>
+    <string name="overlay_pip_open_settings">Open picture-in-picture settings</string>
+    <!-- A menu path in the system Settings app; match the system\'s own wording for these menus. -->
+    <string name="overlay_pip_settings_path">Settings &gt; Apps &gt; Special app access &gt; Picture-in-picture</string>
+    <string name="overlay_pip_shown_once">Nudge only shows this once for each app.</string>
+
+    <!-- ===== Phone nudge screen ===== -->
+    <!-- %1$d is how many minutes the phone has been in use. -->
+    <plurals name="overlay_phone_nudge_minutes">
+        <item quantity="one">%1$d minute.</item>
+        <item quantity="other">%1$d minutes.</item>
+    </plurals>
+    <string name="overlay_phone_nudge_question">What were you going to do?</string>
+    <string name="overlay_phone_nudge_done">I\'m done, go Home</string>
+    <string name="overlay_phone_nudge_keep_going">Keep going</string>
+    <!-- Disabled button during the pause. %1$d is the seconds left. -->
+    <string name="overlay_phone_nudge_keep_going_in">Keep going in %1$d</string>
+
+    <!-- ===== Nuke screen ===== -->
+    <!-- "Nuke" is a feature: a second list of apps that cannot be opened at all until a scanned code switches it off. -->
+    <string name="nuke_screen_title">Nuke</string>
+    <string name="nuke_intro_1">Nuke is a second list, separate from your rules. When it\'s on, those apps don\'t open. At all.</string>
+    <string name="nuke_intro_2">You turn it on and off by scanning a code you keep somewhere inconvenient.</string>
+    <string name="nuke_intro_3">Lost the code? There\'s an emergency way out: typing 64 characters by hand. It\'s meant to be annoying.</string>
+    <!-- %1$d is how many apps are on the Nuke list. -->
+    <plurals name="nuke_status_on">
+        <item quantity="one">Nuke is on · %1$d app</item>
+        <item quantity="other">Nuke is on · %1$d apps</item>
+    </plurals>
+    <string name="nuke_status_off">Nuke is off</string>
+    <string name="nuke_scan_to_end">Scan to end</string>
+    <string name="nuke_emergency_end">Emergency: end without your code</string>
+    <string name="nuke_active_footnote">Removing apps or changing the code needs the code too.</string>
+    <string name="nuke_scan_to_start">Scan to start</string>
+    <!-- Button that turns Nuke on right away. -->
+    <string name="nuke_now">Nuke now</string>
+    <string name="nuke_no_key_message">Pair a Nuke code first.</string>
+    <string name="nuke_arm_hint_empty_list">Add at least one app below first.</string>
+    <string name="nuke_empty_list_message">Add at least one app to your Nuke list first.</string>
+    <string name="nuke_list_heading">Apps to nuke</string>
+    <string name="nuke_list_caption">Your phone, messages, clock, launcher, keyboard and Settings are never on this list.</string>
+    <string name="nuke_search_placeholder">Search apps…</string>
+    <string name="nuke_armed_message">Nuke is on.</string>
+    <string name="nuke_disarmed_message">Nuke is off.</string>
+
+    <!-- ===== Nuke code (the scannable key) ===== -->
+    <!-- Section heading; "Nuke code" is the QR or barcode the user scans to switch Nuke on and off. -->
+    <string name="nuke_code_title">Your Nuke code</string>
+    <string name="nuke_key_no_camera">Pairing a Nuke code needs a camera, and this phone doesn\'t have one.</string>
+    <string name="nuke_key_unpaired_body">Pair a code first. Stick it somewhere inconvenient: the other side of the house, your car, a friend.</string>
+    <string name="nuke_create_qr">Create a Nuke QR</string>
+    <string name="nuke_use_existing_barcode">Use a barcode I already have</string>
+    <string name="nuke_key_barcode_hint">Any QR or product barcode works. The one on a cereal box is fine.</string>
+    <string name="nuke_paired_generated">Paired: Nuke QR</string>
+    <string name="nuke_paired_existing">Paired: your own barcode</string>
+    <string name="nuke_paired">Paired</string>
+    <!-- Heading above the buttons that replace the paired code. -->
+    <string name="nuke_replace_heading">Replace</string>
+    <string name="nuke_replace_new_qr">New QR</string>
+    <string name="nuke_replace_own_barcode">Own barcode</string>
+    <!-- Content description of the QR image. -->
+    <string name="nuke_qr_content_description">Your Nuke QR code</string>
+    <string name="nuke_pairing_body">Save it, print it, or send it somewhere hard to reach. You\'ll scan it to start and end Nuke.</string>
+    <string name="nuke_pairing_save_share">Save or share</string>
+    <string name="nuke_pairing_confirm">I\'ve saved it. Scan to confirm</string>
+    <!-- Title of the system share sheet for the QR image. -->
+    <string name="nuke_pairing_share_title">Save your Nuke code</string>
+    <string name="nuke_paired_message">Paired. Keep that code somewhere inconvenient.</string>
+    <string name="nuke_code_removed_message">Nuke code removed.</string>
+    <string name="nuke_wrong_code_on_screen_message">That\'s not the code on screen. Scan the one you just saved.</string>
+    <string name="nuke_wrong_key">That\'s not your Nuke code.</string>
+
+    <!-- ===== Nuke scanner ===== -->
+    <string name="nuke_scan_title_end">Scan your Nuke code to end Nuke</string>
+    <string name="nuke_scan_title_start">Scan your Nuke code to start Nuke</string>
+    <string name="nuke_scan_title_confirm">Scan the code you just saved</string>
+    <string name="nuke_scan_title_pair_existing">Scan any QR code or barcode</string>
+    <string name="nuke_scan_subtitle_end">End Nuke</string>
+    <string name="nuke_scan_subtitle_start">Start Nuke</string>
+    <string name="nuke_scan_subtitle_confirm">Proves you kept it somewhere you can reach</string>
+    <string name="nuke_scan_subtitle_pair_existing">Any barcode you already have works</string>
+
+    <!-- ===== Nuke profiles ===== -->
+    <!-- Snackbar after the user taps a saved profile. %1$s is the profile\'s name. -->
+    <string name="nuke_switched_to_profile">Switched to “%1$s”.</string>
+    <string name="nuke_save_as_profile">Save as profile</string>
+    <string name="nuke_rename_profile">Rename profile</string>
+    <!-- Button and menu item: rename a saved profile. -->
+    <string name="nuke_profile_rename">Rename</string>
+    <!-- Confirm button of the profile name dialog when the name already exists. -->
+    <string name="nuke_profile_update">Update</string>
+    <string name="nuke_profile_name_label">Name</string>
+    <!-- Spoken description of a profile chip. %1$s is the profile\'s name. -->
+    <string name="nuke_profile_chip">Profile %1$s</string>
+    <!-- Spoken description of the profile chip that is currently selected. %1$s is the profile\'s name. -->
+    <string name="nuke_profile_chip_in_use">Profile %1$s, in use</string>
+    <!-- %1$s is the profile\'s name. -->
+    <string name="nuke_profile_delete_title">Delete “%1$s”?</string>
+    <string name="nuke_profile_while_on_message">End Nuke to switch profiles.</string>
+    <string name="nuke_profile_refusal_blank_name">Give it a name.</string>
+    <!-- %1$d is the longest name allowed. -->
+    <plurals name="nuke_profile_refusal_name_too_long">
+        <item quantity="one">Keep it to %1$d character.</item>
+        <item quantity="other">Keep it to %1$d characters.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_name_taken">You already have a profile with that name.</string>
+    <!-- %1$d is the most profiles allowed. -->
+    <plurals name="nuke_profile_refusal_too_many">
+        <item quantity="one">You can keep up to %1$d profile.</item>
+        <item quantity="other">You can keep up to %1$d profiles.</item>
+    </plurals>
+    <string name="nuke_profile_refusal_not_found">That profile is gone.</string>
+
+    <!-- ===== Nuke lock-code timer ===== -->
+    <!-- Label of the picker that sets how long the Nuke code is locked after it is scanned. -->
+    <string name="nuke_timer_picker_label">Lock code for</string>
+    <!-- Spoken description of the picker. %1$s is the picker label, %2$s the chosen length (e.g. "2 hours"). -->
+    <string name="nuke_timer_picker_description">%1$s: %2$s</string>
+    <!-- Picker choice: no lock. -->
+    <string name="nuke_timer_none">None</string>
+    <string name="nuke_custom_set">Set</string>
+    <string name="nuke_custom_hours">Hours</string>
+    <string name="nuke_custom_minutes">Minutes</string>
+    <string name="nuke_custom_bound">Up to 7 days</string>
+    <!-- Short time with hours and minutes, e.g. "2 h 30 min". %1$d is hours, %2$d is minutes. -->
+    <string name="nuke_duration_hours_minutes">%1$d h %2$d min</string>
+    <!-- Short time with hours only, e.g. "2 h". -->
+    <string name="nuke_duration_hours_short">%1$d h</string>
+    <!-- Whole days and hours, e.g. "2 days 3 h". %1$d is days, %2$d is hours. -->
+    <plurals name="nuke_duration_days_hours">
+        <item quantity="one">%1$d day %2$d h</item>
+        <item quantity="other">%1$d days %2$d h</item>
+    </plurals>
+    <!-- A picker choice with days, hours and minutes, e.g. "1 day 2 h 30 min". -->
+    <plurals name="nuke_choice_days_hours_minutes">
+        <item quantity="one">%1$d day %2$d h %3$d min</item>
+        <item quantity="other">%1$d days %2$d h %3$d min</item>
+    </plurals>
+    <!-- A picker choice with days and minutes, e.g. "1 day 30 min". -->
+    <plurals name="nuke_choice_days_minutes">
+        <item quantity="one">%1$d day %2$d min</item>
+        <item quantity="other">%1$d days %2$d min</item>
+    </plurals>
+    <!-- How much longer the code stays locked, e.g. "45 more min". -->
+    <string name="nuke_more_minutes">%1$d more min</string>
+    <!-- e.g. "2 h 30 min more". %1$d is hours, %2$d is minutes. -->
+    <string name="nuke_more_hours_minutes">%1$d h %2$d min more</string>
+    <plurals name="nuke_more_hours">
+        <item quantity="one">%1$d more hour</item>
+        <item quantity="other">%1$d more hours</item>
+    </plurals>
+    <plurals name="nuke_more_days">
+        <item quantity="one">%1$d more day</item>
+        <item quantity="other">%1$d more days</item>
+    </plurals>
+    <!-- e.g. "2 days 3 h more". %1$d is days, %2$d is hours. -->
+    <plurals name="nuke_more_days_hours">
+        <item quantity="one">%1$d day %2$d h more</item>
+        <item quantity="other">%1$d days %2$d h more</item>
+    </plurals>
+    <!-- %1$s is how much longer the code is locked (e.g. "45 more min", "2 more days"). -->
+    <string name="nuke_code_locked_refusal">Your code is locked for %1$s. Scan again after that.</string>
+    <!-- %1$s is how long is left, e.g. "2 h 30 min". -->
+    <string name="nuke_code_locked_status">Code locked · %1$s left</string>
+
+    <!-- ===== Nuke unlock dialog (shown when something would weaken Nuke) ===== -->
+    <string name="nuke_unlock_title">Nuke is on</string>
+    <!-- %1$s is what the user tried to do, e.g. "End Nuke" or "Replace your Nuke code". -->
+    <string name="nuke_unlock_body">%1$s? That needs your Nuke code. Go and get it, and scan it here.</string>
+    <!-- Same, for a phone with no camera. %1$s is what the user tried to do. -->
+    <string name="nuke_unlock_body_no_camera">%1$s? That needs your Nuke code, and this phone has no camera to scan it with. The emergency code is the way out.</string>
+    <string name="nuke_unlock_use_emergency">No code on you? Type the emergency code</string>
+    <string name="nuke_unlock_scan">Scan code</string>
+    <string name="nuke_unlock_scan_title">Scan your Nuke code</string>
+    <string name="nuke_unlock_never_mind">Never mind</string>
+    <string name="nuke_unlock_emergency_title">Emergency: end Nuke</string>
+    <!-- %1$s is what the user tried to do; %2$d is how many characters the emergency code has. -->
+    <string name="nuke_unlock_emergency_prompt">%1$s. No code on you? Type all %2$d characters below, exactly. Every attempt gets a new one.</string>
+    <string name="nuke_unlock_emergency_confirm">End it</string>
+
+    <!-- What the user was trying to do when the Nuke dialog appears. Inserted at the start of the dialog sentences above. -->
+    <string name="nuke_prompt_remove_app">Take this app off your Nuke list</string>
+    <string name="nuke_prompt_end">End Nuke</string>
+    <string name="nuke_prompt_end_without_code">End Nuke without your code</string>
+    <string name="nuke_prompt_replace_code">Replace your Nuke code</string>
+    <string name="nuke_prompt_remove_code">Remove your Nuke code</string>
+    <string name="nuke_prompt_turn_off_all_blocking">Turn off all blocking</string>
+
+    <!-- ===================== Home, stats, year recap, widgets ===================== -->
+    <!-- ============================ Year recap ============================ -->
+
+    <!-- Recap entry banner on Home and Usage Stats. %1$d is the four-digit year. -->
+    <string name="recap_banner_title">Your %1$d recap</string>
+
+    <!-- Recap navigation and chrome -->
+    <string name="recap_next_card_action">Next card</string>
+    <string name="recap_close_description">Close recap</string>
+    <string name="recap_tap_to_continue">Tap to continue</string>
+
+    <!-- Intro card -->
+    <string name="recap_intro_eyebrow">Nudge recap</string>
+    <string name="recap_intro_headline">Your year with Nudge</string>
+    <!-- "Since 14 August". %1$s is a day and month, already formatted (recap_date_day_month). -->
+    <string name="recap_since">Since %1$s</string>
+    <!-- A day of the month and a month name, e.g. "14 August". %1$d is the day number, %2$s the month name. -->
+    <string name="recap_date_day_month">%1$d %2$s</string>
+    <!-- A weekday, day number and month, e.g. "Friday 14 August". %1$s weekday name, %2$d day number, %3$s month name. -->
+    <string name="recap_date_weekday_day_month">%1$s %2$d %3$s</string>
+
+    <!-- Total card -->
+    <string name="recap_total_eyebrow">This year</string>
+    <!-- Sits under a large number: "1,204" then "times Nudge stepped in". -->
+    <string name="recap_times_nudge_stepped_in">times Nudge stepped in</string>
+    <!-- Under the total. %1$s is a formatted number of days. -->
+    <plurals name="recap_total_days">
+        <item quantity="one">All on one day.</item>
+        <item quantity="other">Across %1$s days.</item>
+    </plurals>
+
+    <!-- Walk-aways card -->
+    <string name="recap_walk_aways_eyebrow">The good</string>
+    <!-- Sits under a large number: "312" then "times you walked away". -->
+    <string name="recap_walk_aways_headline">times you walked away</string>
+    <!-- %1$d is a whole-number percentage. -->
+    <string name="recap_walk_aways_rate">That is %1$d%% of the time.</string>
+
+    <!-- Top app card -->
+    <string name="recap_top_app_eyebrow">The not so good</string>
+    <!-- Followed on the next line by an app name. -->
+    <string name="recap_top_app_lead_in">You reached for</string>
+    <!-- Under the app name. %1$s is a formatted number. -->
+    <string name="recap_top_app_times">%1$s times</string>
+
+    <!-- Weak hour card -->
+    <string name="recap_weak_hour_eyebrow">Your weak hour</string>
+    <!-- Follows a large clock time such as "11 pm". -->
+    <string name="recap_weak_hour_headline">is when you give in most</string>
+
+    <!-- Strong hour card -->
+    <string name="recap_strong_hour_eyebrow">Your strong hour</string>
+    <!-- %1$d is a whole-number percentage. -->
+    <string name="recap_strong_hour_headline">You walk away %1$d%% of the time</string>
+
+    <!-- Rough day card -->
+    <string name="recap_rough_day_eyebrow">Your roughest day</string>
+    <string name="recap_rough_day_note">It happens.</string>
+
+    <!-- Months card -->
+    <string name="recap_months_eyebrow">Month by month</string>
+    <string name="recap_months_headline">Times Nudge stepped in</string>
+    <!-- %1$d and %3$d are whole-number percentages, %2$s and %4$s month names, %5$s one of the three verdict sentences. -->
+    <string name="recap_trend_line">You walked away %1$d%% of the time in %2$s and %3$d%% in %4$s. %5$s</string>
+    <string name="recap_trend_stronger">Getting stronger.</string>
+    <string name="recap_trend_slip">A slip. January is a fresh start.</string>
+    <string name="recap_trend_steady">Holding steady.</string>
+    <string name="recap_months_chart_description">Bar chart by month.</string>
+
+    <!-- Type (persona) card. %1$d is the year. -->
+    <string name="recap_type_eyebrow">Your %1$d type</string>
+    <string name="recap_persona_iron_will_title">Iron Will</string>
+    <string name="recap_persona_iron_will_line">You walked away more often than not.</string>
+    <string name="recap_persona_night_scroller_title">Night Scroller</string>
+    <string name="recap_persona_night_scroller_line">Most of your reaching happens after 10 pm.</string>
+    <string name="recap_persona_early_reacher_title">Early Reacher</string>
+    <string name="recap_persona_early_reacher_line">Your phone gets you before breakfast does.</string>
+    <string name="recap_persona_lunch_breaker_title">Lunch Breaker</string>
+    <string name="recap_persona_lunch_breaker_line">Midday is when you reach for it.</string>
+    <string name="recap_persona_one_track_mind_title">One-Track Mind</string>
+    <string name="recap_persona_one_track_mind_line">One app got most of your attention.</string>
+    <string name="recap_persona_all_day_regular_title">All-Day Regular</string>
+    <string name="recap_persona_all_day_regular_line">No single weak spot. You reach all day.</string>
+    <string name="recap_persona_newcomer_title">Just Getting Started</string>
+    <string name="recap_persona_newcomer_line">Not enough yet to say. Next year will tell.</string>
+
+    <!-- Not-enough-data card -->
+    <string name="recap_not_enough_eyebrow">Not enough yet</string>
+    <!-- Sits under a large number: "1" then "time Nudge stepped in". -->
+    <plurals name="recap_not_enough_times">
+        <item quantity="one">time Nudge stepped in</item>
+        <item quantity="other">times Nudge stepped in</item>
+    </plurals>
+    <string name="recap_not_enough_body">That is too few for a recap worth reading. Keep Nudge on and there will be one next year.</string>
+
+    <!-- End card. %1$d is the year. -->
+    <string name="recap_end_headline">That was your %1$d.</string>
+    <string name="recap_end_body">See you next year.</string>
+    <string name="recap_end_share">Share my recap</string>
+    <string name="recap_end_send_feedback">Send feedback</string>
+
+    <!-- Hour labels. %1$d is the hour on a 12-hour clock (1 to 12), or 0 to 23 on a 24-hour clock. -->
+    <string name="recap_hour_am">%1$d am</string>
+    <string name="recap_hour_pm">%1$d pm</string>
+    <string name="recap_hour_24">%1$02d:00</string>
+    <!-- Screen reader text for the hour bar chart. %1$s is a clock time such as "11 pm". -->
+    <string name="recap_hours_chart_description">Bar chart by hour of day. Highest at %1$s.</string>
+
+    <!-- Share picture and share sheet -->
+    <!-- Printed in capitals on the picture: "MY 2026 WITH NUDGE". %1$d is the year. -->
+    <string name="recap_share_heading">My %1$d with Nudge</string>
+    <!-- Captions under figures on the share picture. The figure is drawn above each caption. -->
+    <string name="recap_share_caption_times">times Nudge stepped in</string>
+    <string name="recap_share_caption_walked_away">of the time I walked away</string>
+    <!-- Follows an app name. -->
+    <string name="recap_share_caption_top_app">is what I reached for most</string>
+    <!-- Follows a clock time such as "11 pm". -->
+    <string name="recap_share_caption_weak_hour">is my weak hour</string>
+    <string name="recap_share_tagline">Free, open-source app blocker for Android</string>
+    <string name="recap_share_chooser_title">Share my recap</string>
+    <string name="recap_share_error_save">Couldn\'t save the recap picture to share</string>
+    <string name="recap_share_error_no_app">No app available to share with</string>
+
+    <!-- ============================ Home dashboard ============================ -->
+
+    <!-- Section headers. "Today" is common_today. -->
+    <string name="home_section_hint">Tap a tile for charts</string>
+    <string name="home_section_all_time">All Time</string>
+    <string name="home_quick_actions">Quick Actions</string>
+
+    <!-- Stat tile labels (short, sit under a big number). -->
+    <string name="home_stat_screen_time">Screen Time</string>
+    <string name="home_stat_active_apps">Active Apps</string>
+    <string name="home_stat_blocked">Blocked</string>
+    <string name="home_stat_walked_away">Walked Away</string>
+
+    <!-- What a tap on a tile does; read aloud by screen readers as the click action. -->
+    <string name="home_tile_see_breakdown">See breakdown</string>
+    <string name="home_tile_tap_to_enable">Tap to enable</string>
+    <string name="home_tile_manage">Manage</string>
+    <string name="home_tile_temptation_patterns">Temptation patterns</string>
+    <string name="home_tile_your_willpower">Your willpower</string>
+
+    <!-- Quick action cards: a title and a one-line hint under it. -->
+    <string name="home_nav_manage_apps_title">Manage Apps</string>
+    <string name="home_nav_manage_apps_subtitle">Configure block rules per app</string>
+    <string name="home_nav_usage_stats_title">Usage Stats</string>
+    <string name="home_nav_usage_stats_subtitle">See how you spend your time</string>
+    <string name="home_nav_settings_title">Settings</string>
+    <string name="home_nav_settings_subtitle">Permissions and preferences</string>
+
+    <!-- The "Last 7 days" card on Home. -->
+    <string name="home_week_open_stats_description">Open usage stats</string>
+    <string name="home_week_empty">Your screen time and nudges will chart here once there\'s a day of data.</string>
+    <string name="home_week_nudges">Nudges</string>
+    <!-- %1$d is how many times Nudge blocked an app, %2$d how many of those the person walked away from. -->
+    <string name="home_week_nudges_counts">%1$d blocked · %2$d walked away</string>
+
+    <!-- Nuke tile -->
+    <string name="home_nuke_title_setup">Nuke</string>
+    <string name="home_nuke_subtitle_setup">Set up a no-way-around-it list</string>
+    <!-- %1$s is a count of apps, e.g. "3 apps" (home_nuke_apps). -->
+    <string name="home_nuke_title_on">Nuke is on · %1$s</string>
+    <string name="home_nuke_subtitle_on">Scan your code to end it</string>
+    <string name="home_nuke_title_off">Nuke is off</string>
+    <string name="home_nuke_subtitle_off_setup">Add apps and pair a code</string>
+    <!-- %1$s is a count of apps, e.g. "3 apps" (home_nuke_apps). -->
+    <string name="home_nuke_subtitle_off_ready">%1$s ready</string>
+    <plurals name="home_nuke_apps">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+    <!-- Screen reader text for the whole tile. %1$s is the title, %2$s the subtitle. -->
+    <string name="home_nuke_description">%1$s. %2$s.</string>
+
+    <!-- Lock card. %1$s is the rule title, e.g. "All apps except Spotify, Maps". -->
+    <string name="home_lock_headline">%1$s are blocked</string>
+
+    <!-- Shown in the unlock challenge dialog when turning protection off from Home. -->
+    <string name="home_turn_off_blocking_prompt">Turn off all blocking</string>
+
+    <!-- ============================ Usage stats ============================ -->
+
+    <!-- A day's screen time under one minute. -->
+    <string name="stats_less_than_a_minute">&lt; 1m</string>
+    <string name="stats_last_7_days">Last 7 days</string>
+    <string name="stats_title">Usage Stats</string>
+    <!-- %1$s is a day label such as "Today" or "Thu, Aug 21". -->
+    <string name="stats_screen_time_with_day">Screen time · %1$s</string>
+    <!-- Week total and the range it covers. %1$s is a duration such as "12h 5m", %2$s the range ("Last 7 days"). -->
+    <string name="stats_week_total_with_range">%1$s · %2$s</string>
+    <string name="stats_enable_usage_access">Tap to enable usage access</string>
+    <string name="stats_previous_day">Previous day</string>
+    <string name="stats_next_day">Next day</string>
+    <string name="stats_back_to_today">Back to today</string>
+    <!-- Doorway cards to the two insight screens. -->
+    <string name="stats_entry_willpower_title">Willpower</string>
+    <string name="stats_entry_willpower_supporting">How often you walk away, and when you\'re strongest</string>
+    <string name="stats_entry_temptation_title">Temptation patterns</string>
+    <string name="stats_entry_temptation_supporting">Which apps pull hardest, and at what hours</string>
+    <!-- Click action read aloud for a doorway card. %1$s is the card title. -->
+    <string name="stats_entry_open">Open %1$s</string>
+    <string name="stats_section_screen_time">Screen time</string>
+    <!-- %1$s is the week range ("Last 7 days" or explicit dates). -->
+    <string name="stats_section_tap_a_bar">%1$s · tap a bar to see that day</string>
+    <string name="stats_section_nudge_effectiveness">Nudge effectiveness</string>
+    <string name="stats_section_hourly_pattern">Hourly pattern</string>
+    <!-- %1$s is a day label such as "Today". -->
+    <string name="stats_app_usage_heading">App usage · %1$s</string>
+    <string name="stats_no_app_usage">No app usage recorded · %1$s</string>
+    <!-- Caption under a number. %1$s is a day label such as "Today". -->
+    <string name="stats_day_blocked">Blocked · %1$s</string>
+    <string name="stats_day_walked_away">Walked away · %1$s</string>
+
+    <!-- ============================ App detail ============================ -->
+
+    <!-- Title shown while the app's own name has not loaded. -->
+    <string name="app_detail_title">App Details</string>
+    <string name="app_detail_nudge_activity">Nudge activity</string>
+    <string name="app_detail_blocked_all_time">Blocked · all time</string>
+    <string name="app_detail_walked_away_all_time">Walked away · all time</string>
+    <string name="app_detail_block_mode_breakdown">Block mode breakdown</string>
+    <string name="app_detail_all_time">All time</string>
+
+    <!-- A date with its weekday, e.g. "Thu, Aug 21". %1$s is the short weekday name, %2$s the short month name, %3$d the day number. -->
+    <string name="stats_date_full">%1$s, %2$s %3$d</string>
+    <!-- A date without a weekday, e.g. "Aug 21". %1$s is the short month name, %2$d the day number. -->
+    <string name="stats_date_short">%1$s %2$d</string>
+    <!-- A span of days, e.g. "Aug 15 – Aug 21". Both %1$s and %2$s are already formatted dates. -->
+    <string name="stats_date_range">%1$s – %2$s</string>
+
+    <!-- ============================ Insights (shared by Willpower and Interventions) ============================ -->
+
+    <!-- Range toggle on both insight screens. -->
+    <string name="insights_range_7_days">7 days</string>
+    <string name="insights_range_30_days">30 days</string>
+    <!-- Name used for the "all websites" pseudo-app in leaderboards. -->
+    <string name="insights_websites">Websites</string>
+    <!-- A rate as a whole-number percentage, e.g. "38%". %1$d is the number. -->
+    <string name="insights_percent">%1$d%%</string>
+    <!-- A clock hour on the insight charts and in their sentences, e.g. "12am", "9am", "1pm".
+         %1$d is the hour on a 12-hour clock (1 to 12); %2$d is the same hour on a 24-hour clock
+         (0 to 23). Use whichever your language reads naturally, e.g. "%2$d Uhr", "%2$d h",
+         "%2$d:00"; then am and pm read the same. English uses %1$d. -->
+    <string name="insights_hour_am">%1$dam</string>
+    <string name="insights_hour_pm">%1$dpm</string>
+    <!-- Block mode names on the insight charts. Hard block is lower-case "b" here, unlike the settings label. -->
+    <string name="insights_mode_hard_block">Hard block</string>
+    <string name="insights_mode_delay">Delay</string>
+    <string name="insights_mode_hold">Hold</string>
+    <string name="insights_mode_breathing">Breathing</string>
+    <string name="insights_mode_mirror">Mirror</string>
+    <!-- Blocks filed under no known mode. -->
+    <string name="insights_mode_other">Other</string>
+    <!-- Short week-bucket labels on the weekly trend chart. "wk" is "week". -->
+    <string name="insights_week_this">This wk</string>
+    <!-- %1$d is how many weeks back, e.g. "3w ago". -->
+    <string name="insights_week_ago">%1$dw ago</string>
+
+    <!-- ============================ Willpower ============================ -->
+
+    <string name="willpower_title">Willpower</string>
+    <!-- Hero line. %1$d walk-aways out of %2$d block screens. Quantity follows %2$d. -->
+    <plurals name="willpower_hero_walked_away">
+        <item quantity="one">You walked away %1$d of %2$d time</item>
+        <item quantity="other">You walked away %1$d of %2$d times</item>
+    </plurals>
+    <string name="willpower_hero_empty">No blocks yet in this period — that is a clean slate, not a failure.</string>
+    <string name="willpower_reclaimed_title">Time Reclaimed</string>
+    <string name="willpower_reclaimed_subtitle">Estimated from your average session length in each app.</string>
+    <string name="willpower_reclaimed_empty">No time reclaimed yet — your walk-aways will show up here.</string>
+    <string name="willpower_reclaimed_caption">Time reclaimed (est.)</string>
+    <string name="willpower_reclaimed_default_note">Some apps use a 5-minute default.</string>
+    <string name="willpower_clock_title">Willpower Clock</string>
+    <string name="willpower_clock_empty">No walk-aways yet in this period</string>
+    <!-- Shown when a bar is tapped. %1$s is an hour or week label, %2$d walk-aways out of %3$d, %4$s a percentage like "38%". -->
+    <string name="willpower_readout">%1$s: %2$d of %3$d walked away (%4$s)</string>
+    <!-- %1$s and %2$s are hours such as "9am". -->
+    <string name="willpower_callout_both">Strongest at %1$s · Weakest at %2$s</string>
+    <string name="willpower_callout_strongest">Strongest at %1$s</string>
+    <string name="willpower_callout_weakest">Weakest at %1$s</string>
+    <string name="willpower_callout_none">Not enough data yet to spot an hourly pattern.</string>
+    <string name="willpower_leaderboard_title">Resistance Leaderboard</string>
+    <!-- Under an app row. %1$d times walked away, %2$d times gave in. -->
+    <string name="willpower_row_summary">%1$d walked away · %2$d gave in</string>
+    <string name="willpower_weekly_title">Weekly Trend</string>
+    <!-- Percentage-point change in the walk-away rate against last week. %1$d is the size of the change. -->
+    <plurals name="willpower_trend_up">
+        <item quantity="one">Up %1$d point vs last week</item>
+        <item quantity="other">Up %1$d points vs last week</item>
+    </plurals>
+    <plurals name="willpower_trend_down">
+        <item quantity="one">Down %1$d point vs last week</item>
+        <item quantity="other">Down %1$d points vs last week</item>
+    </plurals>
+    <string name="willpower_trend_level">Level with last week</string>
+    <string name="willpower_trend_switch">Switch to 30 days to see your weekly trend.</string>
+
+    <!-- ============================ Interventions ============================ -->
+
+    <string name="interventions_title">Interventions</string>
+    <string name="interventions_hero_today">Today</string>
+    <string name="interventions_hero_all_time">All time</string>
+    <string name="interventions_clock_title">Temptation Clock</string>
+    <string name="interventions_clock_subtitle">When you\'re most likely to hit a block</string>
+    <!-- %1$s is an hour such as "9pm". -->
+    <string name="interventions_danger_hour">Your danger hour is %1$s</string>
+    <string name="interventions_weekday_title">Day of Week</string>
+    <string name="interventions_weekday_subtitle">Which days test your willpower most</string>
+    <!-- %1$s is a full weekday name. -->
+    <string name="interventions_toughest_day">Toughest day: %1$s</string>
+    <string name="interventions_top_apps_title">Top Blocked Apps</string>
+    <string name="interventions_top_apps_subtitle">Which apps trigger the most interventions, and how</string>
+    <string name="interventions_fingerprint_title">Temptation Fingerprint</string>
+    <string name="interventions_fingerprint_subtitle">Darker means more blocks at that hour.</string>
+    <!-- Shown when a bar is tapped. %1$s is an hour or weekday label, %2$d the block count (also the quantity). -->
+    <plurals name="interventions_blocks_readout">
+        <item quantity="one">%1$s: %2$d block</item>
+        <item quantity="other">%1$s: %2$d blocks</item>
+    </plurals>
+    <!-- One mode and its count, e.g. "Delay 4". Joined with " · " by the caller. -->
+    <string name="interventions_mode_count">%1$s %2$d</string>
+
+    <!-- ============================ Charts ============================ -->
+
+    <string name="chart_no_nudges_yet">No nudges yet</string>
+    <string name="chart_no_usage_today">No usage recorded today</string>
+    <string name="chart_no_data_this_week">No data this week</string>
+    <string name="chart_no_data_period">No data in this period</string>
+    <string name="chart_no_blocks_period">No blocks yet in this period</string>
+    <string name="chart_legend_blocked">Blocked</string>
+    <string name="chart_legend_walked_away">Walked Away</string>
+    <!-- Screen-reader summary of one day on the trend chart. %1$s day label, %2$d blocked, %3$d walked away. -->
+    <string name="chart_day_summary">%1$s %2$d blocked %3$d walked away</string>
+    <!-- Screen-reader summary of one day on the screen-time chart. %1$s day label, %2$s duration. -->
+    <string name="chart_day_duration">%1$s %2$s</string>
+    <!-- Tapped hour on the hourly heatmap. %1$s hour label, %2$s duration. -->
+    <string name="chart_hour_duration">%1$s: %2$s</string>
+    <!-- Caption inside the ring, under the percentage. -->
+    <string name="chart_walked_away">walked away</string>
+    <string name="chart_streak_description">Streak</string>
+    <!-- Follows the streak number in its own text; the leading space is kept by the quotes. -->
+    <plurals name="chart_streak_days">
+        <item quantity="one">" day streak"</item>
+        <item quantity="other">" days streak"</item>
+    </plurals>
 </resources>

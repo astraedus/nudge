@@ -23,6 +23,7 @@ import androidx.glance.layout.height
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.Text
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.R
 
 /**
@@ -56,7 +57,7 @@ class TodayWidget : GlanceAppWidget() {
             // `runCatching` because a widget must never crash its host: a thrown exception in a
             // launcher's process is the user's home screen misbehaving, not ours.
             store.publishToday(
-                runCatching { WidgetReads.today(deps) }.getOrElse { WidgetSnapshot.Today.EMPTY }
+                runCatching { WidgetReads.today(deps) { it.resolve(context) } }.getOrElse { WidgetSnapshot.Today.EMPTY }
             )
         }
 

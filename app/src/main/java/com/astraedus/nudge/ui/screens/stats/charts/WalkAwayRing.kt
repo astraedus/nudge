@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.astraedus.nudge.R
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -32,13 +34,14 @@ fun WalkAwayRing(
     walkedAway: Int,
     gaveIn: Int,
     modifier: Modifier = Modifier,
-    emptyMessage: String = "No blocks yet in this period"
+    emptyMessage: String? = null
 ) {
     val primaryColor = MaterialTheme.colorScheme.primary
     val trackColor = MaterialTheme.colorScheme.surfaceVariant
     val onSurfaceColor = MaterialTheme.colorScheme.onSurface
     val onSurfaceVariant = MaterialTheme.colorScheme.onSurfaceVariant
 
+    val message = emptyMessage ?: stringResource(R.string.chart_no_blocks_period)
     val total = walkedAway + gaveIn
     val hasData = total > 0
     val fraction = if (hasData) walkedAway.toFloat() / total.coerceAtLeast(1).toFloat() else 0f
@@ -96,7 +99,7 @@ fun WalkAwayRing(
                     color = onSurfaceColor
                 )
                 Text(
-                    text = "walked away",
+                    text = stringResource(R.string.chart_walked_away),
                     style = MaterialTheme.typography.labelMedium,
                     color = onSurfaceVariant
                 )
@@ -104,9 +107,9 @@ fun WalkAwayRing(
         }
 
         // A blank message means the caller renders its own empty-state copy below the ring.
-        if (!hasData && emptyMessage.isNotBlank()) {
+        if (!hasData && message.isNotBlank()) {
             Text(
-                text = emptyMessage,
+                text = message,
                 style = MaterialTheme.typography.bodySmall,
                 color = onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp)

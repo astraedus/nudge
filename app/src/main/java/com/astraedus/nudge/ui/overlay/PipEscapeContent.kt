@@ -19,8 +19,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 
 /**
  * Explains why a block was defeated by picture-in-picture and, when possible, deep-links the user
@@ -38,8 +40,8 @@ fun PipEscapeContent(
     // Two different fallbacks on purpose. The heading needs a title when the label is unresolvable;
     // the sentences need a SUBJECT, and reusing the heading's fallback there reads as nonsense
     // ("Picture-in-picture kept playing in a picture-in-picture window").
-    val heading = appLabel ?: "Picture-in-picture"
-    val subject = appLabel ?: "This app"
+    val heading = appLabel ?: stringResource(R.string.overlay_pip_heading_fallback)
+    val subject = appLabel ?: stringResource(R.string.overlay_pip_subject_fallback)
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -58,7 +60,7 @@ fun PipEscapeContent(
         ) {
             Icon(
                 imageVector = Icons.Filled.PictureInPicture,
-                contentDescription = "Picture-in-picture",
+                contentDescription = stringResource(R.string.overlay_pip_icon_description),
                 modifier = Modifier.size(80.dp),
                 tint = MaterialTheme.colorScheme.error
             )
@@ -75,9 +77,7 @@ fun PipEscapeContent(
             Spacer(modifier = Modifier.height(12.dp))
 
             Text(
-                text = "$subject kept playing in a floating picture-in-picture window, so " +
-                    "Nudge's block could not cover it. Android does not let an app switch that " +
-                    "off for you.",
+                text = stringResource(R.string.overlay_pip_explanation, subject),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -86,7 +86,7 @@ fun PipEscapeContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Turn off picture-in-picture for $subject and Nudge can block it properly.",
+                text = stringResource(R.string.overlay_pip_instruction, subject),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
@@ -96,11 +96,11 @@ fun PipEscapeContent(
 
             if (canOpenSettings) {
                 Button(onClick = onOpenSettings) {
-                    Text("Open picture-in-picture settings")
+                    Text(stringResource(R.string.overlay_pip_open_settings))
                 }
             } else {
                 Text(
-                    text = "Settings > Apps > Special app access > Picture-in-picture",
+                    text = stringResource(R.string.overlay_pip_settings_path),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -110,7 +110,7 @@ fun PipEscapeContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             TextButton(onClick = onDismiss) {
-                Text("Not now")
+                Text(stringResource(R.string.common_not_now))
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -125,7 +125,7 @@ fun PipEscapeContent(
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
-                text = "Nudge only shows this once for each app.",
+                text = stringResource(R.string.overlay_pip_shown_once),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.outline.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center

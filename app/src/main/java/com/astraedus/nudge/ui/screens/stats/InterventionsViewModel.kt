@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.UsageRepository
+import com.astraedus.nudge.domain.text.UiText
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +20,7 @@ import javax.inject.Inject
 @Immutable
 data class InterventionAppRow(
     val packageName: String,
-    val label: String,
+    val label: UiText,
     val icon: Drawable?,
     val total: Int,
     val byMode: Map<String, Int>

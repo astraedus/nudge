@@ -21,13 +21,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.autokick.UseReminderEvaluator
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.service.UseReminderNotifier
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The editor half of the usage reminder ([#77](https://github.com/astraedus/nudge/issues/77)), shared
@@ -40,12 +45,6 @@ internal object UsageReminderInput {
 
     /** What an empty field fills with when the switch goes on, so the switch is never a no-op. */
     const val DEFAULT_MINUTES_TEXT = "20"
-
-    const val TITLE = "Usage reminder"
-    const val FIELD_LABEL = "Remind me after"
-    const val FIELD_SUPPORTING = "Counts time in the app in one sitting. One heads-up, nothing closes."
-    const val BLOCKED_WARNING =
-        "Notifications are off for Nudge, so this reminder can't reach you. Tap to turn them on."
 
     /** The field text after the switch is flipped: an empty field gets a sensible starting value. */
     fun textAfterToggle(enabled: Boolean, currentText: String): String =
@@ -65,22 +64,19 @@ internal object UsageReminderInput {
      *
      * @param kickMinutes the time-based auto-kick this rule will save with, or null if none.
      */
-    fun supersededHint(remindMinutes: Int?, kickMinutes: Int?): String? {
+    fun supersededHint(remindMinutes: Int?, kickMinutes: Int?): UiText? {
         if (remindMinutes == null || remindMinutes <= 0) return null
         if (UseReminderEvaluator.effectiveMinutes(remindMinutes, kickMinutes) != null) return null
         val kick = kickMinutes ?: return null
-        return "Auto-kick at $kick min comes first, so this reminder won't show. " +
-            "Set it below $kick min to get both."
+        return text(R.string.component_usage_reminder_superseded_hint, kick)
     }
 
     /** The help text. The reminder is app-only, which matters when the rule also blocks websites. */
-    fun info(websitesConfigured: Boolean): String =
-        "Get one gentle notification once you've spent this long in the app in one sitting. " +
-            "It doesn't close anything, it just lets you know.\n\n" +
-            "It resets the same way auto-kick does: a short trip to another app keeps the sitting " +
-            "going, a real break (5 minutes or more) starts a new one. If auto-kick by time is set " +
-            "for the same or a shorter time, auto-kick wins and the reminder is skipped." +
-            if (websitesConfigured) "\n\nApps only: it does not cover the websites below." else ""
+    fun info(websitesConfigured: Boolean): UiText {
+        val body = text(R.string.component_usage_reminder_info)
+        if (!websitesConfigured) return body
+        return UiText.Joined(listOf(body, text(R.string.component_usage_reminder_info_websites)), "\n\n")
+    }
 }
 
 /**
@@ -139,11 +135,11 @@ internal fun UsageReminderSection(
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    UsageReminderInput.TITLE,
+                    stringResource(R.string.component_usage_reminder_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium
                 )
-                info(UsageReminderInput.info(websitesConfigured))
+                info(UsageReminderInput.info(websitesConfigured).asString())
             }
             Switch(checked = enabled, onCheckedChange = onToggle)
         }
@@ -156,22 +152,22 @@ internal fun UsageReminderSection(
                 MinutesField(
                     value = minutesText,
                     onValueChange = onMinutesTextChange,
-                    labelText = UsageReminderInput.FIELD_LABEL,
-                    supportingText = UsageReminderInput.FIELD_SUPPORTING
+                    labelText = stringResource(R.string.component_usage_reminder_field_label),
+                    supportingText = stringResource(R.string.component_usage_reminder_field_supporting)
                 )
                 UsageReminderInput.supersededHint(
                     remindMinutes = DurationInput.parseMinutes(minutesText),
                     kickMinutes = kickMinutes
                 )?.let { hint ->
                     Text(
-                        hint,
+                        hint.asString(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
                 if (!canPost) {
                     Text(
-                        UsageReminderInput.BLOCKED_WARNING,
+                        stringResource(R.string.component_usage_reminder_blocked_warning),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.clickable { NotificationAccess.openSettings(context) }

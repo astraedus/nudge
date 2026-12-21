@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.screens.apps
 
 import androidx.compose.runtime.Immutable
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
@@ -9,6 +10,7 @@ import com.astraedus.nudge.data.repository.groupResolverOf
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.groups.GroupMembershipResolver
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.components.rule.AllAppsRuleItem
 import com.astraedus.nudge.ui.components.rule.RuleSummary
 import com.astraedus.nudge.ui.components.rule.allAppsRuleItems
@@ -19,8 +21,8 @@ import com.astraedus.nudge.ui.screens.groups.ownGroupRule
 @Immutable
 data class GroupRow(
     val groupId: Long,
-    val title: String,
-    val summary: String,
+    val title: UiText,
+    val summary: UiText,
     /** The group's own rule is on. */
     val blocking: Boolean,
     /** The group's own rule, or null for a group that has none. */
@@ -39,12 +41,12 @@ data class GroupRow(
 @Immutable
 data class AppRow(
     val appInfo: AppInfo,
-    val summary: String?,
+    val summary: UiText?,
     val isOn: Boolean,
-    val coveredBy: String? = null
+    val coveredBy: UiText? = null
 ) {
     /** The row's second line: its own rules, else the groups that block it, else nothing. */
-    val supportingText: String? get() = summary ?: coveredBy
+    val supportingText: UiText? get() = summary ?: coveredBy
 
     val hasRule: Boolean get() = summary != null
     val packageName: String get() = appInfo.packageName
@@ -65,16 +67,17 @@ data class ManageAppsSections(
     val appsWithRules: List<AppRow> = emptyList(),
     val otherApps: List<AppRow> = emptyList(),
     /** "Apps" for someone with no group and no app rule yet (first run), else "Other apps". */
-    val otherAppsTitle: String = APPS_TITLE
+    val otherAppsTitle: Int = APPS_TITLE
 ) {
     /** Nothing at all to show: no group and no app (a search that matched nothing). */
     val nothingMatches: Boolean
         get() = allApps.isEmpty() && groups.isEmpty() && appsWithRules.isEmpty() && otherApps.isEmpty()
 
     companion object {
-        const val APPS_TITLE = "Apps"
-        const val OTHER_APPS_TITLE = "Other apps"
-        const val APPS_WITH_RULES_TITLE = "Apps with rules"
+        /** String resources for the section headings (the heading is one of these three). */
+        val APPS_TITLE = R.string.apps_heading_apps
+        val OTHER_APPS_TITLE = R.string.apps_heading_other_apps
+        val APPS_WITH_RULES_TITLE = R.string.apps_heading_apps_with_rules
     }
 }
 
@@ -100,6 +103,8 @@ data class ManageAppsSections(
  *   the next time Manage Apps opens.
  *
  * A search matches app names and package names in both app sections, and group names.
+ * [titleText] resolves an All apps title to the words on screen, in the user's language, so its
+ * search matches what the user reads.
  */
 fun buildManageAppsSections(
     installed: List<AppInfo>,
@@ -110,7 +115,8 @@ fun buildManageAppsSections(
     browsers: Set<String>,
     query: String,
     extraApps: Map<String, AppInfo> = emptyMap(),
-    keepInPlace: Set<String> = emptySet()
+    keepInPlace: Set<String> = emptySet(),
+    titleText: (UiText) -> String
 ): ManageAppsSections {
     val needle = query.trim()
     fun AppInfo.matches() = needle.isEmpty() ||
@@ -165,7 +171,7 @@ fun buildManageAppsSections(
     val allAppsAll = allAppsRuleItems(rules, groups, installed.associate { it.packageName to it.appName })
     val firstRun = allAppsAll.isEmpty() && groups.isEmpty() && rulesByPackage.keys.none(::belowWithRules)
     return ManageAppsSections(
-        allApps = allAppsAll.filter { needle.isEmpty() || it.title.contains(needle, ignoreCase = true) },
+        allApps = allAppsAll.filter { needle.isEmpty() || it.matchesSearch(needle, titleText) },
         groups = buildGroupRows(groups, membership, categories, essentials, browsers, rules, needle),
         showNewGroup = needle.isEmpty(),
         appsWithRules = appsWithRules,

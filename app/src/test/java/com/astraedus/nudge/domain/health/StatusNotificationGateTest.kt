@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.health
 
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -20,9 +21,9 @@ import org.junit.Test
  */
 class StatusNotificationGateTest {
 
-    private val active = ServiceHealth.ACTIVE.notificationCopy()
-    private val stopped = ServiceHealth.STOPPED_BY_SYSTEM.notificationCopy()
-    private val missing = ServiceHealth.PERMISSION_MISSING.notificationCopy()
+    private val active = ServiceHealth.ACTIVE.notificationCopy().onScreen(EnglishStrings::resolve)
+    private val stopped = ServiceHealth.STOPPED_BY_SYSTEM.notificationCopy().onScreen(EnglishStrings::resolve)
+    private val missing = ServiceHealth.PERMISSION_MISSING.notificationCopy().onScreen(EnglishStrings::resolve)
 
     /**
      * The per-evaluation decision `NudgeMonitorService.publishHealth` makes, behind one seam so the

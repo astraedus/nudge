@@ -4,6 +4,8 @@ import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.lock.LockedToggle
 import com.astraedus.nudge.domain.lock.SettingsWeakening
 import com.astraedus.nudge.domain.lock.StrictModeChallenge
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -38,7 +40,7 @@ class StrictModeGateTest {
         val gate = gate(strictOn = false)
         var ran = false
 
-        gate.run(prompt = "weaken") { ran = true }
+        gate.run(prompt = raw("weaken")) { ran = true }
 
         assertTrue("action should run immediately when strict mode is off", ran)
         assertNull("no challenge should be shown", gate.challenge.value)
@@ -49,12 +51,12 @@ class StrictModeGateTest {
         val gate = gate(strictOn = true)
         var ran = false
 
-        gate.run(prompt = "Turn off blocking") { ran = true }
+        gate.run(prompt = raw("Turn off blocking")) { ran = true }
 
         assertFalse("action must NOT run until the challenge passes", ran)
         val challenge = gate.challenge.value
         assertNotNull("a challenge should be pending", challenge)
-        assertEquals("Turn off blocking", challenge!!.prompt)
+        assertEquals("Turn off blocking", EnglishStrings.resolve(challenge!!.prompt))
         assertEquals(StrictModeChallenge.DEFAULT_LENGTH, challenge.target.length)
     }
 
@@ -63,7 +65,7 @@ class StrictModeGateTest {
         val gate = gate(strictOn = true)
         var ran = false
 
-        gate.run(prompt = "weaken") { ran = true }
+        gate.run(prompt = raw("weaken")) { ran = true }
         val target = gate.challenge.value!!.target
 
         val ok = gate.verifyAndRun(target)
@@ -78,7 +80,7 @@ class StrictModeGateTest {
         val gate = gate(strictOn = true)
         var ran = false
 
-        gate.run(prompt = "weaken") { ran = true }
+        gate.run(prompt = raw("weaken")) { ran = true }
 
         val ok = gate.verifyAndRun("definitely-wrong-input")
 
@@ -92,7 +94,7 @@ class StrictModeGateTest {
         val gate = gate(strictOn = true)
         var ran = false
 
-        gate.run(prompt = "weaken") { ran = true }
+        gate.run(prompt = raw("weaken")) { ran = true }
         gate.cancel()
 
         assertNull("challenge should clear on cancel", gate.challenge.value)
@@ -107,7 +109,7 @@ class StrictModeGateTest {
     fun `challenge length honors the configured difficulty`() = runTest {
         val gate = gate(strictOn = true, length = StrictModeChallenge.LENGTH_HARD)
 
-        gate.run(prompt = "weaken") {}
+        gate.run(prompt = raw("weaken")) {}
 
         assertEquals(StrictModeChallenge.LENGTH_HARD, gate.challenge.value!!.target.length)
     }
@@ -125,7 +127,7 @@ class StrictModeGateTest {
         val gate = gate(strictOn = strictOn)
         var applied = false
         if (SettingsWeakening.requiresUnlock(toggle, enable, strictOn)) {
-            gate.run(prompt = "unlock") { applied = true }
+            gate.run(prompt = raw("unlock")) { applied = true }
         } else {
             applied = true
         }

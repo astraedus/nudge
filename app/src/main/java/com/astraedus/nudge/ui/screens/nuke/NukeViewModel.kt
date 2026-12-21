@@ -4,6 +4,7 @@ import android.graphics.drawable.Drawable
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.di.IoDispatcher
@@ -15,6 +16,9 @@ import com.astraedus.nudge.domain.nuke.NukeProfiles
 import com.astraedus.nudge.domain.nuke.NukeScan
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.nuke.NukeTimer
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.service.EssentialApps
 import com.astraedus.nudge.ui.nuke.NukeGate
 import com.astraedus.nudge.ui.nuke.NukeTimerCopy
@@ -88,13 +92,14 @@ data class NukeProfileChip(val name: String, val selected: Boolean)
 data class AppliedProfile(val name: String, val previous: Set<String>)
 
 /** Why a profile edit was refused, as the dialog says it. */
-fun profileRefusalMessage(reason: NukeProfiles.Refusal): String = when (reason) {
-    NukeProfiles.Refusal.BLANK_NAME -> "Give it a name."
-    NukeProfiles.Refusal.NAME_TOO_LONG -> "Keep it to ${NukeProfiles.MAX_NAME_LENGTH} characters."
-    NukeProfiles.Refusal.NAME_TAKEN -> "You already have a profile with that name."
-    NukeProfiles.Refusal.TOO_MANY -> "You can keep up to ${NukeProfiles.MAX_COUNT} profiles."
-    NukeProfiles.Refusal.EMPTY_LIST -> "Add at least one app to your Nuke list first."
-    NukeProfiles.Refusal.NOT_FOUND -> "That profile is gone."
+fun profileRefusalMessage(reason: NukeProfiles.Refusal): UiText = when (reason) {
+    NukeProfiles.Refusal.BLANK_NAME -> text(R.string.nuke_profile_refusal_blank_name)
+    NukeProfiles.Refusal.NAME_TOO_LONG ->
+        plural(R.plurals.nuke_profile_refusal_name_too_long, NukeProfiles.MAX_NAME_LENGTH)
+    NukeProfiles.Refusal.NAME_TAKEN -> text(R.string.nuke_profile_refusal_name_taken)
+    NukeProfiles.Refusal.TOO_MANY -> plural(R.plurals.nuke_profile_refusal_too_many, NukeProfiles.MAX_COUNT)
+    NukeProfiles.Refusal.EMPTY_LIST -> text(R.string.nuke_empty_list_message)
+    NukeProfiles.Refusal.NOT_FOUND -> text(R.string.nuke_profile_refusal_not_found)
 }
 
 /** What a scan the screen launches is FOR. The same camera, four different meanings. */
@@ -158,8 +163,8 @@ class NukeViewModel @Inject constructor(
     val scanRequest: StateFlow<NukeScanPurpose?> = _scanRequest.asStateFlow()
 
     /** One short line for a snackbar. Consumed by the screen. */
-    private val _message = MutableStateFlow<String?>(null)
-    val message: StateFlow<String?> = _message.asStateFlow()
+    private val _message = MutableStateFlow<UiText?>(null)
+    val message: StateFlow<UiText?> = _message.asStateFlow()
 
     /** The last profile applied, for the snackbar's Undo. Consumed by the screen. */
     private val _applied = MutableStateFlow<AppliedProfile?>(null)
@@ -271,7 +276,7 @@ class NukeViewModel @Inject constructor(
             val current = state()
             if (packageName in current.packages) {
                 val proposed = current.copy(packages = current.packages - packageName)
-                gate.run("Take this app off your Nuke list", NukePolicy.isWeakening(current, proposed)) {
+                gate.run(text(R.string.nuke_prompt_remove_app), NukePolicy.isWeakening(current, proposed)) {
                     preferences.removeNukePackages(listOf(packageName))
                 }
             } else {
@@ -312,7 +317,7 @@ class NukeViewModel @Inject constructor(
     fun endNuke() {
         viewModelScope.launch {
             val current = state()
-            gate.run("End Nuke", NukePolicy.isWeakening(current, current.copy(active = false))) {
+            gate.run(text(R.string.nuke_prompt_end), NukePolicy.isWeakening(current, current.copy(active = false))) {
                 preferences.setNukeActive(false)
                 _message.value = DISARMED_MESSAGE
             }
@@ -321,7 +326,7 @@ class NukeViewModel @Inject constructor(
 
     /** "Emergency: end without your code" -- straight to the 64-character code. */
     fun endWithEmergencyCode() {
-        gate.requireEmergencyCode("End Nuke without your code") {
+        gate.requireEmergencyCode(text(R.string.nuke_prompt_end_without_code)) {
             preferences.setNukeActive(false)
             _message.value = DISARMED_MESSAGE
         }
@@ -335,14 +340,14 @@ class NukeViewModel @Inject constructor(
      * Save the working list as [name] (an existing name is updated). Returns why it was refused, or
      * null when it was saved, so the dialog can stay open and say why.
      */
-    suspend fun saveProfile(name: String): String? {
+    suspend fun saveProfile(name: String): UiText? {
         val packages = state().packages
         val result = preferences.editNukeProfiles { NukeProfiles.save(it, name, packages) }
         return (result as? NukeProfiles.Edit.Refused)?.let { profileRefusalMessage(it.reason) }
     }
 
     /** Rename a profile. Same contract as [saveProfile]. */
-    suspend fun renameProfile(oldName: String, newName: String): String? {
+    suspend fun renameProfile(oldName: String, newName: String): UiText? {
         val result = preferences.editNukeProfiles { NukeProfiles.rename(it, oldName, newName) }
         return (result as? NukeProfiles.Edit.Refused)?.let { profileRefusalMessage(it.reason) }
     }
@@ -386,7 +391,7 @@ class NukeViewModel @Inject constructor(
     fun startCreateQr() {
         viewModelScope.launch {
             val current = state()
-            gate.run("Replace your Nuke code", weaken = current.active && current.hasKey) {
+            gate.run(text(R.string.nuke_prompt_replace_code), weaken = current.active && current.hasKey) {
                 _pairing.value = NukePairing.ShowingNewQr(NukeKey.generateToken())
             }
         }
@@ -396,7 +401,7 @@ class NukeViewModel @Inject constructor(
     fun startPairExisting() {
         viewModelScope.launch {
             val current = state()
-            gate.run("Replace your Nuke code", weaken = current.active && current.hasKey) {
+            gate.run(text(R.string.nuke_prompt_replace_code), weaken = current.active && current.hasKey) {
                 _scanRequest.value = NukeScanPurpose.PAIR_EXISTING
             }
         }
@@ -410,10 +415,10 @@ class NukeViewModel @Inject constructor(
     fun unpair() {
         viewModelScope.launch {
             val current = state()
-            gate.run("Remove your Nuke code", NukePolicy.isWeakening(current, current.copy(keyHash = null, active = false))) {
+            gate.run(text(R.string.nuke_prompt_remove_code), NukePolicy.isWeakening(current, current.copy(keyHash = null, active = false))) {
                 preferences.clearNukeKey()
                 _pairing.value = NukePairing.Idle
-                _message.value = "Nuke code removed."
+                _message.value = CODE_REMOVED_MESSAGE
             }
         }
     }
@@ -472,7 +477,7 @@ class NukeViewModel @Inject constructor(
         val pairing = _pairing.value as? NukePairing.ShowingNewQr ?: return
         if (payload.isNullOrBlank()) return
         if (NukeKey.normalize(payload) != pairing.token) {
-            _message.value = "That's not the code on screen. Scan the one you just saved."
+            _message.value = WRONG_CODE_ON_SCREEN_MESSAGE
             return
         }
         preferences.setNukeKey(NukeKey.hashOrNull(pairing.token)!!, NukeKeyKind.GENERATED_QR)
@@ -488,11 +493,14 @@ class NukeViewModel @Inject constructor(
     }
 
     companion object {
-        const val ARMED_MESSAGE = "Nuke is on."
-        const val DISARMED_MESSAGE = "Nuke is off."
-        const val NO_KEY_MESSAGE = "Pair a Nuke code first."
-        const val EMPTY_LIST_MESSAGE = "Add at least one app to your Nuke list first."
-        const val PAIRED_MESSAGE = "Paired. Keep that code somewhere inconvenient."
-        const val PROFILE_WHILE_ON_MESSAGE = "End Nuke to switch profiles."
+        // The one-line snackbar messages. Each is a UiText naming a string resource.
+        val ARMED_MESSAGE: UiText = text(R.string.nuke_armed_message)
+        val DISARMED_MESSAGE: UiText = text(R.string.nuke_disarmed_message)
+        val NO_KEY_MESSAGE: UiText = text(R.string.nuke_no_key_message)
+        val EMPTY_LIST_MESSAGE: UiText = text(R.string.nuke_empty_list_message)
+        val PAIRED_MESSAGE: UiText = text(R.string.nuke_paired_message)
+        val PROFILE_WHILE_ON_MESSAGE: UiText = text(R.string.nuke_profile_while_on_message)
+        val CODE_REMOVED_MESSAGE: UiText = text(R.string.nuke_code_removed_message)
+        val WRONG_CODE_ON_SCREEN_MESSAGE: UiText = text(R.string.nuke_wrong_code_on_screen_message)
     }
 }

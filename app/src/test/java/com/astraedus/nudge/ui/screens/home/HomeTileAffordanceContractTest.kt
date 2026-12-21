@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.home
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.SourceScan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -102,9 +103,9 @@ class HomeTileAffordanceContractTest {
      */
     @Test
     fun `tiles sharing a destination share the same action label`() {
-        val labelsByDestination = Regex("""TileAction\(\s*"([^"]+)"\s*,\s*(\w+)\s*\)""")
+        val labelsByDestination = Regex("""TileAction\(\s*stringResource\(R\.string\.(\w+)\)\s*,\s*(\w+)\s*\)""")
             .findAll(homeScreen)
-            .map { it.groupValues[2] to it.groupValues[1] }
+            .map { it.groupValues[2] to EnglishStrings.strings.getValue(it.groupValues[1]) }
             .groupBy({ it.first }, { it.second })
 
         assertTrue(

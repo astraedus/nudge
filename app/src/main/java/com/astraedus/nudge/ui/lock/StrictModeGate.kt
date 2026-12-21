@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.lock
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.lock.StrictModeChallenge
+import com.astraedus.nudge.domain.text.UiText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,7 +37,7 @@ class StrictModeGate(
      *
      * @param prompt short description of what is being unlocked, shown in the dialog.
      */
-    suspend fun run(prompt: String, action: suspend () -> Unit) {
+    suspend fun run(prompt: UiText, action: suspend () -> Unit) {
         if (!preferences.isStrictModeEnabled.first()) {
             action()
             return

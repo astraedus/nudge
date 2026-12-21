@@ -50,8 +50,10 @@ import com.astraedus.nudge.domain.web.WebSessionKey
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.domain.nudge.PhoneNudge
 import com.astraedus.nudge.domain.nuke.NukePolicy
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.overlay.BlockOverlayActivity
 import com.astraedus.nudge.ui.overlay.PipEscapeActivity
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.domain.windows.FloatingVerdict
 import com.astraedus.nudge.util.CrashSafeScope
 import com.astraedus.nudge.domain.logging.NudgeLog
@@ -236,8 +238,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             evaluateBlock = entryPoint.evaluateBlockUseCase(),
             preferences = entryPoint.nudgePreferences(),
             followingSteer = followingSteer,
-            syntheticClicks = syntheticClicks,
-            ownAppLabel = { ownAppLabel }
+            syntheticClicks = syntheticClicks
         )
     }
 
@@ -2057,7 +2058,10 @@ class NudgeAccessibilityService : AccessibilityService() {
                 putExtra(BlockOverlayActivity.EXTRA_BLOCK_MODE, "DELAY")
                 putExtra(BlockOverlayActivity.EXTRA_DELAY_SECONDS, remainingSeconds)
                 putExtra(BlockOverlayActivity.EXTRA_PACKAGE_NAME, packageName)
-                putExtra(BlockOverlayActivity.EXTRA_RULE_NAME, "Auto-kick cooldown")
+                putExtra(
+                    BlockOverlayActivity.EXTRA_RULE_NAME,
+                    this@NudgeAccessibilityService.getString(R.string.service_autokick_cooldown_rule)
+                )
             }
             return true
         }
@@ -2355,7 +2359,10 @@ class NudgeAccessibilityService : AccessibilityService() {
             // Named with the site, not just "Auto-kick cooldown": the overlay's app label resolves
             // to the BROWSER here (it is the package we are blocking re-entry to), and "Chrome" on
             // its own would not tell the user which site they were just removed from.
-            putExtra(BlockOverlayActivity.EXTRA_RULE_NAME, "Auto-kick cooldown — $domain")
+            putExtra(
+                BlockOverlayActivity.EXTRA_RULE_NAME,
+                this@NudgeAccessibilityService.getString(R.string.service_autokick_cooldown_rule_site, domain)
+            )
         }
         // True regardless of whether the overlay was actually shown: the cooldown IS in force, so
         // evaluation must stop either way. Falling through to a rule lookup because the gate
@@ -3006,7 +3013,10 @@ class NudgeAccessibilityService : AccessibilityService() {
                     putExtra(BlockOverlayActivity.EXTRA_DELAY_SECONDS, decision.delaySeconds)
                     putExtra(BlockOverlayActivity.EXTRA_PACKAGE_NAME, packageName)
                     putExtra(BlockOverlayActivity.EXTRA_FEATURE_KEY, decision.feature)
-                    putExtra(BlockOverlayActivity.EXTRA_RULE_NAME, decision.ruleName)
+                    putExtra(
+                        BlockOverlayActivity.EXTRA_RULE_NAME,
+                        decision.ruleName?.resolve(this@NudgeAccessibilityService)
+                    )
                     putExtra(BlockOverlayActivity.EXTRA_NUKE, decision.nuke)
                     putExtra(
                         BlockOverlayActivity.EXTRA_KEEP_PASS_ON_SHORT_TRIPS,

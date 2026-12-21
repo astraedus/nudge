@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.usecase
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeSurfaceTime
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.data.repository.ContentFilter
@@ -71,7 +72,7 @@ class EvaluateBlockContentFilterTest {
         assertTrue(result.decision is BlockDecision.Block)
         val block = result.decision as BlockDecision.Block
         assertEquals(BlockMode.HARD_BLOCK, block.mode)
-        assertEquals("Restricted content", block.ruleName)
+        assertEquals("Restricted content", block.ruleName?.let(EnglishStrings::resolve))
         assertEquals("web", result.trackingPackage)
     }
 

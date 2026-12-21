@@ -1,0 +1,29 @@
+O Nudge é um bloqueador de apps gratuito e de código aberto para Android. Ele coloca uma pequena pausa entre você e os apps que você abre no piloto automático: Reels do Instagram, YouTube Shorts, TikTok, jogos, notícias, qualquer site. Feito por alguém com TDAH, para o momento antes de você começar a rolar o feed sem parar.
+
+Bloqueadores usam o serviço de acessibilidade, a permissão mais poderosa do Android: ele consegue ver o que está na sua tela. O Nudge usa essa permissão só para perceber qual app, tela ou site está aberto, e não tem nenhuma permissão de internet, então nada pode sair do seu celular. Sem anúncios, sem métricas de uso, sem conta.
+
+O QUE O NUDGE FAZ
+• Espera para abrir: aguarde uma contagem regressiva ou um exercício de respiração antes de um app bloqueado abrir, ou toque em "Mudei de ideia" e desista.
+• Segurar para abrir: mantenha o dedo na tela durante toda a espera. Se soltar, ela recomeça.
+• Bloqueio total: o app não abre.
+• Limites diários de tempo: libere 30 minutos de Instagram por dia e depois bloqueie. Um limite conta só o tempo naquilo que ele controla, então um limite de Reels conta os Reels, não as suas mensagens.
+• Bloqueie Reels, YouTube Shorts e o feed Para você do TikTok sem bloquear o app inteiro. A página inicial e as mensagens do Instagram continuam funcionando.
+• Bloqueie sites no navegador, com limites próprios, e use um filtro de palavras-chave que você ajusta com suas próprias palavras permitidas e bloqueadas.
+• Horários: bloqueie redes sociais das 9h às 17h nos dias úteis, durante a noite ou por um tempo definido depois do primeiro desbloqueio do dia.
+• Grupos de apps: crie um grupo "Redes sociais" uma vez e aplique uma regra a todos os apps dele.
+• Modo nuclear: uma lista separada de apps que não abrem de jeito nenhum até você escanear um código que você guarda num lugar pouco prático. Você pode trancar o código por um tempo definido, de até 7 dias.
+• Modo rígido: qualquer coisa que enfraqueça sua proteção (desligar o Nudge, apagar uma regra, encurtar uma espera) exige antes um código de desbloqueio aleatório.
+• Modo espelho: durante a espera, aparece o seu rosto na câmera frontal em vez da tela padrão de app bloqueado. Nunca é gravado nem salvo.
+• Apps alternativos: coloque até quatro apps que você prefere usar, como uma lista de tarefas ou a Wikipedia, em toda tela de app bloqueado, a um toque de distância.
+• Uma linha na tela da contagem regressiva: "Você usou Instagram por 1h 12min hoje".
+• Pausa no celular e lembretes de uso opcionais: uma pausa depois de muito tempo seguido no celular.
+• Modo escala de cinza, um passe diário de 2 minutos para quando você realmente precisa de um app, widgets na tela inicial e estatísticas de para onde vai o seu tempo.
+• Faça backup das suas regras e configurações em um arquivo no seu celular e restaure quando quiser.
+
+POR QUE UMA PAUSA
+Um bloqueio pesado é fácil de desligar. Uma espera curta e intencional muitas vezes basta para quebrar o piloto automático, e o Nudge mostra quantas vezes você desistiu.
+
+PRIVACIDADE QUE VOCÊ PODE CONFERIR
+O Nudge não declara nenhuma permissão de internet no manifesto, então não consegue se conectar a nada. Não há servidores, rastreamento nem coleta de dados. Suas regras e estatísticas ficam no seu aparelho. O código está no GitHub (github.com/astraedus/nudge) sob a licença GPL-3.0, e o mesmo app está no F-Droid.
+
+O Nudge é gratuito, sem anúncios e sem assinatura.

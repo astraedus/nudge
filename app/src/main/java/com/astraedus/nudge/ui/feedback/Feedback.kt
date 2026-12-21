@@ -15,6 +15,7 @@ object Feedback {
 
     const val EMAIL = "hello@raeduslabs.com"
     const val ISSUES_URL = "https://github.com/astraedus/nudge/issues/new"
+    // NOT translated: SUBJECT and the diagnostic footer in [body] are matched by an inbox filter.
     const val SUBJECT = "Nudge feedback"
 
     /** What the user wrote, then the two facts every bug report needs and nobody remembers to add. */

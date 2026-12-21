@@ -1,12 +1,15 @@
 package com.astraedus.nudge.domain.model
 
+import com.astraedus.nudge.domain.text.UiText
+
 sealed class BlockDecision {
     data object Allow : BlockDecision()
     data class Block(
         val mode: BlockMode,
         val delaySeconds: Int = 0,
         val grayscale: Boolean = false,
-        val ruleName: String? = null,
+        /** The block screen's "Rule: <name>"; the service resolves it before the launch. */
+        val ruleName: UiText? = null,
         val dailyTimeRemainingMs: Long? = null,
         val dailyLimitMinutes: Int? = null,
         /**

@@ -19,16 +19,14 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.astraedus.nudge.BuildConfig
-import com.astraedus.nudge.ui.guide.GUIDE_TITLE
+import com.astraedus.nudge.R
 import kotlinx.coroutines.launch
-
-const val WHATS_NEW_TITLE = "What's new"
-const val WHATS_NEW_DISMISS = "Got it"
 
 /**
  * Shows the "What's new" sheet on Home, once, the first time the app is opened after an update
@@ -103,7 +101,7 @@ fun WhatsNewBody(
             .padding(start = 24.dp, end = 24.dp, bottom = 24.dp)
     ) {
         Text(
-            WHATS_NEW_TITLE,
+            stringResource(R.string.whats_new_title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.semantics { heading() }
@@ -128,13 +126,13 @@ fun WhatsNewBody(
                 note.items.forEach { item ->
                     Column {
                         Text(
-                            item.title,
+                            stringResource(item.title),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            item.detail,
+                            stringResource(item.detail),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -145,12 +143,12 @@ fun WhatsNewBody(
 
         Spacer(Modifier.height(28.dp))
         Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-            Text(WHATS_NEW_DISMISS)
+            Text(stringResource(R.string.common_got_it))
         }
         if (onOpenGuide != null && notes.any { note -> note.items.any { it.opensGuide } }) {
             Spacer(Modifier.height(4.dp))
             OutlinedButton(onClick = onOpenGuide, modifier = Modifier.fillMaxWidth()) {
-                Text(GUIDE_TITLE)
+                Text(stringResource(R.string.guide_title))
             }
         }
     }

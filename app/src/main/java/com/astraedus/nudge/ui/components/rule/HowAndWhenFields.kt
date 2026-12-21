@@ -14,7 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.ui.components.blockModeDescription
 
@@ -58,7 +60,7 @@ internal fun HowAndWhenFields(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Spacer(Modifier.height(0.dp))
-        EditorSubsectionTitle("How")
+        EditorSubsectionTitle(stringResource(R.string.component_how_title))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BlockModePicker(
                 selected = mode,
@@ -75,13 +77,13 @@ internal fun HowAndWhenFields(
             WaitTimeChips(
                 seconds = waitSeconds,
                 onSelect = onWaitSecondsChange,
-                customDialogTitle = "Custom wait"
+                customDialogTitle = stringResource(R.string.component_custom_wait_title)
             )
         }
         afterWaitTime()
 
         Spacer(Modifier.height(0.dp))
-        EditorSubsectionTitle("When")
+        EditorSubsectionTitle(stringResource(R.string.component_when_title))
         WhenSection(
             kind = kind,
             onKindChange = onKindChange,

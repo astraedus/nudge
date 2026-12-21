@@ -29,6 +29,11 @@ jobs:
           scripts/test-store-notes.sh
           scripts/check-store-notes.sh
 
+      - name: Check translations (placeholders, plurals, escaping, R.string references)
+        run: |
+          python3 tools/i18n/test_check_strings.py
+          python3 tools/i18n/check_strings.py --strict
+
       - name: Test the device-QA harness (device-free, shimmed adb)
         run: |
           scripts/test-cert-guard.sh

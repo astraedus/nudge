@@ -1,6 +1,9 @@
 package com.astraedus.nudge.ui.screens.recap
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.testing.EnglishStrings
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -223,7 +226,7 @@ class RecapCalculatorTest {
 
     private fun state(events: List<UsageEvent>): RecapUiState {
         val s = summarize(events)
-        return RecapUiState(false, s, s.apps.take(3).map { RecapAppRow(it.packageName, it.attempts, it.walkAways) })
+        return RecapUiState(false, s, s.apps.take(3).map { RecapAppRow(raw(it.packageName), it.attempts, it.walkAways) })
     }
 
     @Test
@@ -249,10 +252,10 @@ class RecapCalculatorTest {
             ),
             pages.map { it::class }
         )
-        assertEquals("Since 1 August", (pages[0] as RecapPage.Intro).since)
+        assertEquals("Since 1 August", EnglishStrings.resolve((pages[0] as RecapPage.Intro).since!!))
         assertEquals(
             "You walked away 0% of the time in August and 100% in November. Getting stronger.",
-            (pages[7] as RecapPage.Months).trend
+            EnglishStrings.resolve((pages[7] as RecapPage.Months).trend!!)
         )
     }
 
@@ -272,11 +275,11 @@ class RecapCalculatorTest {
 
     @Test
     fun `hours follow the phones clock setting`() {
-        assertEquals("12 am", RecapPages.hourLabel(0, is24Hour = false))
-        assertEquals("12 pm", RecapPages.hourLabel(12, is24Hour = false))
-        assertEquals("11 pm", RecapPages.hourLabel(23, is24Hour = false))
-        assertEquals("23:00", RecapPages.hourLabel(23, is24Hour = true))
-        assertEquals("09:00", RecapPages.hourLabel(9, is24Hour = true))
+        assertEquals("12 am", EnglishStrings.resolve(RecapPages.hourLabel(0, is24Hour = false)))
+        assertEquals("12 pm", EnglishStrings.resolve(RecapPages.hourLabel(12, is24Hour = false)))
+        assertEquals("11 pm", EnglishStrings.resolve(RecapPages.hourLabel(23, is24Hour = false)))
+        assertEquals("23:00", EnglishStrings.resolve(RecapPages.hourLabel(23, is24Hour = true)))
+        assertEquals("09:00", EnglishStrings.resolve(RecapPages.hourLabel(9, is24Hour = true)))
     }
 
     @Test
@@ -291,7 +294,7 @@ class RecapCalculatorTest {
                 "Instagram" to "is what I reached for most",
                 "11 pm" to "is my weak hour"
             ),
-            lines
+            lines.map { (figure, caption) -> EnglishStrings.resolve(figure) to EnglishStrings.resolve(caption) }
         )
         assertEquals("nudge-recap-2026.png", RecapShare.fileName(2026))
     }
@@ -304,5 +307,42 @@ class RecapCalculatorTest {
         assertEquals(2026, RecapSeason.yearOnHome(at(2026, 12, 1, 0), zone))
         assertEquals(2026, RecapSeason.yearOnHome(at(2027, 1, 15, 23, 59), zone))
         assertNull(RecapSeason.yearOnHome(at(2027, 1, 16, 0), zone))
+    }
+
+    // ------------------------------------------------- copy through resources
+
+    @Test
+    fun `the rough day and the since line use the locale's names in english word order`() {
+        val events = (1..15).flatMap { shown("insta", at(2026, 8, it, 23)) } +
+            (1..15).flatMap { walked("tube", at(2026, 11, it, 9)) }
+        val pages = RecapPages.build(state(events), zone, Locale.ENGLISH)
+        val rough = pages.filterIsInstance<RecapPage.RoughDay>().single()
+        // Every day ties on one block screen, and a tie goes to the latest date: Sunday 15 November 2026.
+        assertEquals("Sunday 15 November", EnglishStrings.resolve(rough.date))
+    }
+
+    @Test
+    fun `the trend verdicts and the day plural read as before`() {
+        assertEquals("Getting stronger.", EnglishStrings.string(R.string.recap_trend_stronger))
+        assertEquals("A slip. January is a fresh start.", EnglishStrings.string(R.string.recap_trend_slip))
+        assertEquals("Holding steady.", EnglishStrings.string(R.string.recap_trend_steady))
+        assertEquals("All on one day.", EnglishStrings.plural(R.plurals.recap_total_days, 1, "1"))
+        assertEquals("Across 12 days.", EnglishStrings.plural(R.plurals.recap_total_days, 12, "12"))
+        assertEquals("time Nudge stepped in", EnglishStrings.plural(R.plurals.recap_not_enough_times, 1))
+        assertEquals("times Nudge stepped in", EnglishStrings.plural(R.plurals.recap_not_enough_times, 5))
+    }
+
+    @Test
+    fun `every persona keeps its title and line`() {
+        val english = RecapPersona.values().associate {
+            it to (EnglishStrings.string(it.titleRes) to EnglishStrings.string(it.lineRes))
+        }
+        assertEquals("Iron Will" to "You walked away more often than not.", english[RecapPersona.IRON_WILL])
+        assertEquals("Night Scroller" to "Most of your reaching happens after 10 pm.", english[RecapPersona.NIGHT_SCROLLER])
+        assertEquals("Early Reacher" to "Your phone gets you before breakfast does.", english[RecapPersona.EARLY_REACHER])
+        assertEquals("Lunch Breaker" to "Midday is when you reach for it.", english[RecapPersona.LUNCH_BREAKER])
+        assertEquals("One-Track Mind" to "One app got most of your attention.", english[RecapPersona.ONE_TRACK_MIND])
+        assertEquals("All-Day Regular" to "No single weak spot. You reach all day.", english[RecapPersona.ALL_DAY_REGULAR])
+        assertEquals("Just Getting Started" to "Not enough yet to say. Next year will tell.", english[RecapPersona.NEWCOMER])
     }
 }

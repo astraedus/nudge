@@ -114,6 +114,20 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = false
+        // A string added in English before its translations land shows English on a translated
+        // phone, which is a gap, not a crash, so it must not block a release. ExtraTranslation (a
+        // key only a translation has) stays an error: that is a typo'd or deleted key. Placeholder
+        // and plural parity are checked by i18n/StringResourcesTest.
+        warning += "MissingTranslation"
+    }
+
+    // Lists the app's languages in Android 13+ system settings (Settings > Apps > Nudge >
+    // Language), generated from the res/values-* folders and res/resources.properties (default
+    // locale). Per the AGP docs it reads the res of this module and of project library modules,
+    // not external AARs, so AndroidX's own translations do not widen the list. No in-app picker on
+    // purpose.
+    androidResources {
+        generateLocaleConfig = true
     }
 }
 

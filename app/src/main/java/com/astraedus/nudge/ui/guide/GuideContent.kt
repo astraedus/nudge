@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.guide
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Extension
@@ -13,21 +14,28 @@ import androidx.compose.material.icons.outlined.PowerSettingsNew
 import androidx.compose.material.icons.outlined.SmartDisplay
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.model.BlockMode
+import com.astraedus.nudge.ui.components.blockModeLabelRes
 
-/** One page of the tour: a picture ([TourPicture]), a title and one or two short sentences. */
-data class TourPage(val picture: TourPicture, val title: String, val body: String)
+/**
+ * One page of the tour: a picture ([TourPicture]), a title and one or two short sentences. The
+ * words are string resources, read in the phone's language where the page is drawn.
+ */
+data class TourPage(val picture: TourPicture, @StringRes val title: Int, @StringRes val body: Int)
 
 /** Which drawing a [TourPage] shows. The drawings themselves live in `TourPictures.kt`. */
 enum class TourPicture { PICK_APPS, MODES, WAIT_OR_LEAVE, LIMITS, FEEDS }
 
 /** One line of a topic. [lead] is the name of the thing the line explains, when it has one. */
-data class GuidePoint(val lead: String?, val text: String)
+data class GuidePoint(@StringRes val lead: Int?, @StringRes val text: Int)
 
 /** One topic in Settings > How Nudge works: a title in the list, its [points] on tap. */
-data class GuideTopic(val icon: ImageVector, val title: String, val points: List<GuidePoint>)
+data class GuideTopic(val icon: ImageVector, @StringRes val title: Int, val points: List<GuidePoint>)
 
 /**
- * Every word of the tour and the guide, in one place.
+ * Every line of the tour and the guide, in one place. The English (and, under `values-<lang>/`,
+ * its translations) lives in `res/values/strings.xml`; this file says which line goes where.
  *
  * This is the app explaining its own rules, so each line has to stay true. A line that names a
  * control quotes the label on screen ("Block the whole app", "Block several apps"), and
@@ -39,152 +47,120 @@ data class GuideTopic(val icon: ImageVector, val title: String, val points: List
 object GuideContent {
 
     val tour: List<TourPage> = listOf(
-        TourPage(
-            TourPicture.PICK_APPS,
-            "Pick the apps that pull you in",
-            "On the Home screen, tap Active Apps and switch on the ones you want to slow down."
-        ),
-        TourPage(
-            TourPicture.MODES,
-            "Choose what happens when you open one",
-            "Tap an app to change it. Each app can have its own."
-        ),
-        TourPage(
-            TourPicture.WAIT_OR_LEAVE,
-            "Wait, or walk away",
-            "When the wait ends, the app opens. Leave it, and the next time you open it you wait again."
-        ),
-        TourPage(
-            TourPicture.LIMITS,
-            "Add a limit or a schedule",
-            "Allow some minutes a day, or block only at certain hours."
-        ),
-        TourPage(
-            TourPicture.FEEDS,
-            "Block the feed, keep the app",
-            "Shorts, Reels and TikTok's For You can be blocked without blocking the whole app."
-        )
+        TourPage(TourPicture.PICK_APPS, R.string.tour_pick_apps_title, R.string.tour_pick_apps_body),
+        TourPage(TourPicture.MODES, R.string.tour_modes_title, R.string.tour_modes_body),
+        TourPage(TourPicture.WAIT_OR_LEAVE, R.string.tour_wait_title, R.string.tour_wait_body),
+        TourPage(TourPicture.LIMITS, R.string.tour_limits_title, R.string.tour_limits_body),
+        TourPage(TourPicture.FEEDS, R.string.tour_feeds_title, R.string.tour_feeds_body)
     )
 
     val topics: List<GuideTopic> = listOf(
         GuideTopic(
             Icons.Outlined.HourglassEmpty,
-            "Block modes",
+            R.string.guide_topic_block_modes,
+            // The leads are the picker's own labels, so the guide cannot call a mode something else.
             listOf(
-                GuidePoint("Delay", "A countdown, then the app opens."),
-                GuidePoint("Hold", "Keep a finger on the screen for the whole wait. Let go and it starts over."),
-                GuidePoint("Breathing", "A breathing exercise for the length of the wait."),
-                GuidePoint("Mirror", "The countdown over your front camera. Nothing is recorded."),
-                GuidePoint("Hard Block", "The app does not open.")
+                GuidePoint(blockModeLabelRes(BlockMode.DELAY), R.string.guide_block_modes_delay),
+                GuidePoint(blockModeLabelRes(BlockMode.HOLD), R.string.guide_block_modes_hold),
+                GuidePoint(blockModeLabelRes(BlockMode.BREATHING), R.string.guide_block_modes_breathing),
+                GuidePoint(blockModeLabelRes(BlockMode.MIRROR), R.string.guide_block_modes_mirror),
+                GuidePoint(blockModeLabelRes(BlockMode.HARD_BLOCK), R.string.guide_block_modes_hard_block)
             )
         ),
         GuideTopic(
             Icons.Outlined.MeetingRoom,
-            "After the wait",
+            R.string.guide_topic_after_wait,
             listOf(
-                GuidePoint(null, "The app stays open until you leave it."),
-                GuidePoint(null, "Going to the home screen ends that. The next open waits again."),
-                GuidePoint(
-                    null,
-                    "Switching to another app or locking the phone does not, if you are back within 2 minutes."
-                ),
-                GuidePoint(
-                    "Keep the pass on short trips",
-                    "A switch in an app's rule. It gives trips to the home screen the same 2 minutes."
-                )
+                GuidePoint(null, R.string.guide_after_wait_stays_open),
+                GuidePoint(null, R.string.guide_after_wait_home_ends),
+                GuidePoint(null, R.string.guide_after_wait_short_trips),
+                GuidePoint(R.string.guide_after_wait_keep_pass_lead, R.string.guide_after_wait_keep_pass)
             )
         ),
         GuideTopic(
             Icons.Outlined.Timer,
-            "Daily limits",
+            R.string.guide_topic_daily_limits,
             listOf(
-                GuidePoint(null, "Give an app some minutes a day. When they run out, it is blocked until midnight."),
-                GuidePoint(null, "Until then, its block mode still applies every time you open it."),
-                GuidePoint(null, "A limit on Reels, Shorts or a website counts only the time you spend there.")
+                GuidePoint(null, R.string.guide_daily_limits_minutes),
+                GuidePoint(null, R.string.guide_daily_limits_mode_applies),
+                GuidePoint(null, R.string.guide_daily_limits_surfaces)
             )
         ),
         GuideTopic(
             Icons.Outlined.CalendarMonth,
-            "Schedules",
+            R.string.guide_topic_schedules,
             listOf(
-                GuidePoint("Days and times", "Block only on the days and hours you pick. Overnight works too."),
-                GuidePoint("Add another time", "On a group or All apps rule, add up to three more days and times. The rule blocks in any of them."),
-                GuidePoint("After first unlock", "Block for a set time after you first unlock your phone each day."),
-                GuidePoint(null, "On a single app, a schedule replaces its usual setting during those hours.")
+                GuidePoint(R.string.guide_schedules_days_times_lead, R.string.guide_schedules_days_times),
+                GuidePoint(R.string.guide_schedules_add_time_lead, R.string.guide_schedules_add_time),
+                GuidePoint(R.string.guide_schedules_first_unlock_lead, R.string.guide_schedules_first_unlock),
+                GuidePoint(null, R.string.guide_schedules_single_app)
             )
         ),
         GuideTopic(
             Icons.Outlined.SmartDisplay,
-            "Shorts, Reels and feeds",
+            R.string.guide_topic_feeds,
             listOf(
-                GuidePoint(null, "Open YouTube, Instagram or TikTok in Manage Apps."),
-                GuidePoint("Feature Rules", "Pick what happens when you open Shorts, Reels or For You."),
-                GuidePoint("Block the whole app", "Turn this off to leave the rest of the app open.")
+                GuidePoint(null, R.string.guide_feeds_open_app),
+                GuidePoint(R.string.guide_feeds_feature_rules_lead, R.string.guide_feeds_feature_rules),
+                GuidePoint(R.string.guide_feeds_whole_app_lead, R.string.guide_feeds_whole_app)
             )
         ),
         GuideTopic(
             Icons.Outlined.Language,
-            "Websites",
+            R.string.guide_topic_websites,
             listOf(
-                GuidePoint("Block on web too", "A switch in an app's rule. It also blocks the app's website."),
-                GuidePoint(null, "To block any other site, open your browser in Manage Apps and list its address there."),
-                GuidePoint("Block restricted websites", "A switch in Settings that blocks adult sites and searches.")
+                GuidePoint(R.string.guide_websites_web_too_lead, R.string.guide_websites_web_too),
+                GuidePoint(null, R.string.guide_websites_other_sites),
+                GuidePoint(R.string.guide_websites_restricted_lead, R.string.guide_websites_restricted)
             )
         ),
         GuideTopic(
             Icons.Outlined.Folder,
-            "Several apps at once",
+            R.string.guide_topic_several_apps,
             listOf(
-                GuidePoint(null, "In Manage Apps, tap Block several apps."),
-                GuidePoint("A group of apps", "One rule for the apps you pick."),
-                GuidePoint(
-                    "All apps except a few",
-                    "Everything is blocked except the apps you allow. Essential apps always stay open."
-                )
+                GuidePoint(null, R.string.guide_several_apps_how),
+                GuidePoint(R.string.guide_several_apps_group_lead, R.string.guide_several_apps_group),
+                GuidePoint(R.string.guide_several_apps_all_lead, R.string.guide_several_apps_all)
             )
         ),
         GuideTopic(
             Icons.Outlined.MoreTime,
-            "Daily 2-minute pass",
+            R.string.guide_topic_daily_pass,
             listOf(
-                GuidePoint(null, "A button on the block screen that opens the app for 2 minutes."),
-                GuidePoint(null, "You get one every 24 hours, shared by all your apps."),
-                GuidePoint(null, "Turn it off in Settings if you would rather not have it.")
+                GuidePoint(null, R.string.guide_daily_pass_button),
+                GuidePoint(null, R.string.guide_daily_pass_one_a_day),
+                GuidePoint(null, R.string.guide_daily_pass_turn_off)
             )
         ),
         GuideTopic(
             Icons.Outlined.Lock,
-            "Strict Mode",
+            R.string.guide_topic_strict_mode,
             listOf(
-                GuidePoint(
-                    null,
-                    "While it is on, anything that weakens your blocking asks you to type a random code first: " +
-                        "turning Nudge off, removing a rule, shortening a wait."
-                ),
-                GuidePoint(null, "Making things stricter never asks."),
-                GuidePoint(null, "Turn it on in Settings, under Lock my settings.")
+                GuidePoint(null, R.string.guide_strict_mode_code),
+                GuidePoint(null, R.string.guide_strict_mode_stricter),
+                GuidePoint(null, R.string.guide_strict_mode_where)
             )
         ),
         GuideTopic(
             Icons.Outlined.PowerSettingsNew,
-            "Nuke Mode",
+            R.string.guide_topic_nuke_mode,
             listOf(
-                GuidePoint(null, "A separate list of apps. While Nuke is on they do not open: no wait, no pass."),
-                GuidePoint(null, "You turn it off by scanning a QR code or barcode. Keep it somewhere inconvenient."),
-                GuidePoint(null, "A long emergency code you type always works."),
-                GuidePoint(null, "Set it up from the Nuke card on the Home screen.")
+                GuidePoint(null, R.string.guide_nuke_mode_list),
+                GuidePoint(null, R.string.guide_nuke_mode_key),
+                GuidePoint(null, R.string.guide_nuke_mode_emergency),
+                GuidePoint(null, R.string.guide_nuke_mode_setup)
             )
         ),
         GuideTopic(
             Icons.Outlined.Extension,
-            "More tools",
+            R.string.guide_topic_more_tools,
             listOf(
-                GuidePoint("Redirect apps", "Up to four better apps, one tap away on every block screen. In Settings."),
-                GuidePoint("Auto-kick", "Sends you to the home screen after a number of scrolls or minutes. In an app's rule."),
-                GuidePoint("Interaction counter", "Shows how many Shorts or Reels you have scrolled. In an app's rule."),
-                GuidePoint("Grayscale", "Black and white while the app is open. Needs a one-time setup from Settings."),
-                GuidePoint("Widgets", "Today's numbers, your most blocked apps, and a protection switch."),
-                GuidePoint("Backup", "Save your rules and history to a file from Settings.")
+                GuidePoint(R.string.guide_more_tools_redirect_lead, R.string.guide_more_tools_redirect),
+                GuidePoint(R.string.guide_more_tools_auto_kick_lead, R.string.guide_more_tools_auto_kick),
+                GuidePoint(R.string.guide_more_tools_counter_lead, R.string.guide_more_tools_counter),
+                GuidePoint(R.string.guide_more_tools_grayscale_lead, R.string.guide_more_tools_grayscale),
+                GuidePoint(R.string.guide_more_tools_widgets_lead, R.string.guide_more_tools_widgets),
+                GuidePoint(R.string.guide_more_tools_backup_lead, R.string.guide_more_tools_backup)
             )
         )
     )

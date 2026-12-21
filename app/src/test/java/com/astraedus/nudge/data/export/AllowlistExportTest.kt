@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * The backup format for "Allowed words & sites" (issue #78). The field-for-field round trip lives in
@@ -78,7 +79,7 @@ class AllowlistExportTest {
         )
         assertEquals(listOf("bbc news", "cnc"), result.settings?.contentFilterAllowlist)
         assertEquals(2, result.invalidSettingsCount)
-        assertTrue(result.invalidSettingsReasons.all { "contentFilterAllowlist" in it })
+        assertTrue(result.invalidSettingsReasons.map(EnglishStrings::resolve).all { "contentFilterAllowlist" in it })
     }
 
     @Test

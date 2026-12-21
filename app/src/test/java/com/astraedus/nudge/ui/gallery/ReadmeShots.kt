@@ -43,6 +43,9 @@ import org.junit.Rule
 import org.junit.Test
 import java.io.File
 import java.lang.reflect.Proxy
+import androidx.compose.ui.platform.LocalContext
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.ui.text.resolve
 
 /**
  * The raw screens behind the README pictures (`store-listing/readme/`), rendered from the same
@@ -162,7 +165,8 @@ class ReadmeShots {
     @Test
     fun recapShareCard() = shot(dark = true) {
         val state = recapState()
-        val bitmap = RecapShare.render(state.summary, state.topApps.first().label, is24Hour = false)
+        val context = LocalContext.current
+        val bitmap = RecapShare.render(context, state.summary, state.topApps.first().label.resolve(context), is24Hour = false)
         Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
             Image(bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth())
         }
@@ -218,7 +222,7 @@ class ReadmeShots {
         }
         val calc = RecapCalculator()
         val summary = calc.summarize(events, calc.window(ts(12, 21, 10), zone), zone)
-        return RecapUiState(false, summary, summary.apps.take(3).map { RecapAppRow(it.packageName, it.attempts, it.walkAways) })
+        return RecapUiState(false, summary, summary.apps.take(3).map { RecapAppRow(raw(it.packageName), it.attempts, it.walkAways) })
     }
 
     private fun shot(dark: Boolean, content: @Composable () -> Unit) {

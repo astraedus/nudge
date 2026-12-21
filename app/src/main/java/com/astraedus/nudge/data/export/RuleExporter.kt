@@ -1,5 +1,6 @@
 package com.astraedus.nudge.data.export
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
@@ -17,6 +18,10 @@ import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
 import com.astraedus.nudge.domain.model.ScheduleWindow
 import com.astraedus.nudge.domain.model.ScheduleWindows
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -32,7 +37,8 @@ data class ImportResult(
     val rules: List<ExportedRule>,
     val groups: List<ExportedGroup>,
     val version: Int,
-    val error: String? = null,
+    /** Why the whole file was refused, as the words the "Import Failed" dialog shows. */
+    val error: UiText? = null,
     /**
      * Entries (rules or groups) in the file that could not be parsed and were skipped. Every other
      * entry still imports -- see [RuleExporter.importRules].
@@ -42,7 +48,7 @@ data class ImportResult(
      * Human-readable reason per skipped entry, in file order ("Rule 3: ..."). Capped -- these are
      * for display, so [invalidCount] is the authoritative total, not `invalidReasons.size`.
      */
-    val invalidReasons: List<String> = emptyList(),
+    val invalidReasons: List<UiText> = emptyList(),
     /**
      * Usage history carried by the file. Empty for a rules-only export (every file written before
      * this existed, and every file written by an older Nudge).
@@ -56,7 +62,7 @@ data class ImportResult(
      */
     val invalidHistoryCount: Int = 0,
     /** Reason per skipped history entry ("History event 3: ..."), capped like [invalidReasons]. */
-    val invalidHistoryReasons: List<String> = emptyList(),
+    val invalidHistoryReasons: List<UiText> = emptyList(),
     /**
      * App settings carried by the file, or null when it carries none (every backup written before
      * settings existed, and any file whose `settings` object was empty).
@@ -69,8 +75,15 @@ data class ImportResult(
      */
     val invalidSettingsCount: Int = 0,
     /** Reason per skipped setting (`Setting "contentFilterMode": ...`), capped like [invalidReasons]. */
-    val invalidSettingsReasons: List<String> = emptyList()
+    val invalidSettingsReasons: List<UiText> = emptyList()
 )
+
+/**
+ * A file entry that cannot be imported, with [reason] as the words the user is shown. An
+ * [IllegalArgumentException], so every catch that isolates a bad entry already catches it. Its
+ * message is only the reason's structure, for a log.
+ */
+private class ImportReasonException(val reason: UiText) : IllegalArgumentException(reason.toString())
 
 @Singleton
 class RuleExporter @Inject constructor() {
@@ -241,7 +254,7 @@ class RuleExporter @Inject constructor() {
                     rules = emptyList(),
                     groups = emptyList(),
                     version = 0,
-                    error = "Invalid or missing version field"
+                    error = text(R.string.import_error_missing_version)
                 )
             }
             if (version > CURRENT_VERSION) {
@@ -249,7 +262,7 @@ class RuleExporter @Inject constructor() {
                     rules = emptyList(),
                     groups = emptyList(),
                     version = version,
-                    error = "Export version $version is newer than supported ($CURRENT_VERSION). Please update the app."
+                    error = text(R.string.import_error_newer_version, version, CURRENT_VERSION)
                 )
             }
 
@@ -257,8 +270,8 @@ class RuleExporter @Inject constructor() {
             // file content, and a wrong-file pick (a big JSON of anything else) must not turn into
             // a million strings on a 3GB device.
             var invalidCount = 0
-            val reasons = mutableListOf<String>()
-            val onSkip: (String) -> Unit = { reason ->
+            val reasons = mutableListOf<UiText>()
+            val onSkip: (UiText) -> Unit = { reason ->
                 invalidCount++
                 if (reasons.size < MAX_COLLECTED_REASONS) reasons.add(reason)
             }
@@ -266,8 +279,8 @@ class RuleExporter @Inject constructor() {
             // History skips are tallied on their own counter: losing a rule and losing a statistic
             // are not the same event, and the UI reports them as separate lines.
             var invalidHistoryCount = 0
-            val historyReasons = mutableListOf<String>()
-            val onHistorySkip: (String) -> Unit = { reason ->
+            val historyReasons = mutableListOf<UiText>()
+            val onHistorySkip: (UiText) -> Unit = { reason ->
                 invalidHistoryCount++
                 if (historyReasons.size < MAX_COLLECTED_REASONS) historyReasons.add(reason)
             }
@@ -275,18 +288,23 @@ class RuleExporter @Inject constructor() {
             // Settings skips get their own counter for the same reason history does: losing one
             // toggle out of a backup is not losing a rule, and must not be reported as one.
             var invalidSettingsCount = 0
-            val settingsReasons = mutableListOf<String>()
-            val onSettingSkip: (String) -> Unit = { reason ->
+            val settingsReasons = mutableListOf<UiText>()
+            val onSettingSkip: (UiText) -> Unit = { reason ->
                 invalidSettingsCount++
                 if (settingsReasons.size < MAX_COLLECTED_REASONS) settingsReasons.add(reason)
             }
 
-            val rules = parseEach(root.arrayOrEmpty("rules"), "Rule", onSkip, ::parseRule) +
-                parseEach(root.arrayOrEmpty("extendedRules"), "Extended rule", onSkip, ::parseExtendedRule)
-            val groups = parseEach(root.arrayOrEmpty("groups"), "Group", onSkip, ::parseGroup)
+            val rules = parseEach(root.arrayOrEmpty("rules"), R.string.import_reason_rule, onSkip, ::parseRule) +
+                parseEach(
+                    root.arrayOrEmpty("extendedRules"),
+                    R.string.import_reason_extended_rule,
+                    onSkip,
+                    ::parseExtendedRule
+                )
+            val groups = parseEach(root.arrayOrEmpty("groups"), R.string.import_reason_group, onSkip, ::parseGroup)
             val history = parseEach(
                 root.arrayOrEmpty("history"),
-                "History event",
+                R.string.import_reason_history_event,
                 onHistorySkip,
                 ::parseHistoryEvent
             )
@@ -320,19 +338,30 @@ class RuleExporter @Inject constructor() {
                 invalidSettingsCount = invalidSettingsCount,
                 invalidSettingsReasons = settingsReasons
             )
-        } catch (e: JSONException) {
+        } catch (e: ImportReasonException) {
+            // Only the envelope shape checks ([arrayOrEmpty], [objectOrNull]) get this far: every
+            // entry-level reason is caught per entry. They were JSON errors before they had a
+            // resource, and still read as one.
             ImportResult(
                 rules = emptyList(),
                 groups = emptyList(),
                 version = 0,
-                error = "Invalid JSON format: ${e.message}"
+                error = text(R.string.import_error_invalid_json, e.reason)
+            )
+        } catch (e: JSONException) {
+            // org.json's own message: English from the library, with no resource behind it.
+            ImportResult(
+                rules = emptyList(),
+                groups = emptyList(),
+                version = 0,
+                error = text(R.string.import_error_invalid_json, raw(e.message.toString()))
             )
         } catch (e: IllegalArgumentException) {
             ImportResult(
                 rules = emptyList(),
                 groups = emptyList(),
                 version = 0,
-                error = "Invalid data: ${e.message}"
+                error = text(R.string.import_error_invalid_data, raw(e.message.toString()))
             )
         }
     }
@@ -533,8 +562,8 @@ class RuleExporter @Inject constructor() {
      */
     private fun <T> parseEach(
         array: JSONArray,
-        label: String,
-        onSkip: (String) -> Unit,
+        labelRes: Int,
+        onSkip: (UiText) -> Unit,
         parse: (JSONObject) -> T
     ): List<T> {
         val parsed = ArrayList<T>(array.length())
@@ -542,22 +571,37 @@ class RuleExporter @Inject constructor() {
             try {
                 parsed.add(parse(array.getJSONObject(i)))
             } catch (e: JSONException) {
-                onSkip("$label ${i + 1}: ${e.skipReason()}")
+                onSkip(text(labelRes, i + 1, e.skipReason()))
             } catch (e: IllegalArgumentException) {
-                onSkip("$label ${i + 1}: ${e.skipReason()}")
+                onSkip(text(labelRes, i + 1, e.skipReason()))
             }
         }
         return parsed
     }
 
-    private fun Exception.skipReason(): String =
-        message?.takeIf { it.isNotBlank() } ?: "could not be read"
+    /**
+     * Why an entry was skipped: our own reason when we refused it, otherwise org.json's message
+     * (English from the library, with no resource behind it), otherwise a plain "could not be read".
+     */
+    private fun Exception.skipReason(): UiText =
+        if (this is ImportReasonException) {
+            reason
+        } else {
+            message?.takeIf { it.isNotBlank() }?.let(::raw) ?: text(R.string.import_reason_unreadable)
+        }
 
-    private fun allInvalidMessage(invalidCount: Int, reasons: List<String>): String {
-        val shown = reasons.take(MAX_REPORTED_REASONS).joinToString("\n")
+    /** Refuses the entry being read, with [reason] as what the user is told. */
+    private fun ensure(condition: Boolean, reason: () -> UiText) {
+        if (!condition) throw ImportReasonException(reason())
+    }
+
+    /** The header, the first few reasons, then "...and N more": one line each. */
+    private fun allInvalidMessage(invalidCount: Int, reasons: List<UiText>): UiText {
+        val lines = mutableListOf<UiText>(plural(R.plurals.import_error_all_invalid, invalidCount))
+        lines += reasons.take(MAX_REPORTED_REASONS)
         val extra = invalidCount - MAX_REPORTED_REASONS
-        val more = if (extra > 0) "\n...and $extra more" else ""
-        return "No valid rules or groups found. All $invalidCount entries were invalid:\n$shown$more"
+        if (extra > 0) lines += plural(R.plurals.import_reasons_more, extra)
+        return UiText.Joined(lines, "\n")
     }
 
     /**
@@ -567,7 +611,7 @@ class RuleExporter @Inject constructor() {
      */
     private fun JSONObject.arrayOrEmpty(key: String): JSONArray {
         if (!has(key) || isNull(key)) return JSONArray()
-        return optJSONArray(key) ?: throw JSONException("\"$key\" must be an array")
+        return optJSONArray(key) ?: throw ImportReasonException(text(R.string.import_reason_key_not_array, key))
     }
 
     /**
@@ -580,7 +624,7 @@ class RuleExporter @Inject constructor() {
      */
     private fun JSONObject.objectOrNull(key: String): JSONObject? {
         if (!has(key) || isNull(key)) return null
-        return optJSONObject(key) ?: throw JSONException("\"$key\" must be an object")
+        return optJSONObject(key) ?: throw ImportReasonException(text(R.string.import_reason_key_not_object, key))
     }
 
     /**
@@ -595,13 +639,13 @@ class RuleExporter @Inject constructor() {
      * Returns null when the file carried no settings object at all, or when it carried one that
      * yielded nothing usable -- both mean "do not touch this device's settings".
      */
-    private fun parseSettings(obj: JSONObject?, onSkip: (String) -> Unit): ExportedSettings? {
+    private fun parseSettings(obj: JSONObject?, onSkip: (UiText) -> Unit): ExportedSettings? {
         if (obj == null) return null
         val settings = ExportedSettings(
             contentFilterEnabled = obj.setting("contentFilterEnabled", onSkip) { booleanValue(it) },
             contentFilterMode = obj.setting("contentFilterMode", onSkip) { key ->
                 stringValue(key).also { mode ->
-                    require(mode in VALID_MODES) { "unknown block mode: $mode" }
+                    ensure(mode in VALID_MODES) { text(R.string.import_reason_setting_unknown_mode, mode) }
                 }
             },
             contentFilterStrictKeywords =
@@ -617,8 +661,12 @@ class RuleExporter @Inject constructor() {
                     // That is a permanent lockout, not a commitment lock, and it would break the
                     // Strict Mode safety invariant that the challenge is ALWAYS solvable -- on a
                     // path where the value never passed through the app's own difficulty picker.
-                    require(length in 1..StrictModeChallenge.MAX_LENGTH) {
-                        "challenge length $length is outside 1..${StrictModeChallenge.MAX_LENGTH}"
+                    ensure(length in 1..StrictModeChallenge.MAX_LENGTH) {
+                        text(
+                            R.string.import_reason_challenge_length_out_of_range,
+                            length,
+                            StrictModeChallenge.MAX_LENGTH
+                        )
                     }
                 }
             },
@@ -629,17 +677,25 @@ class RuleExporter @Inject constructor() {
             phoneNudgeThresholdMinutes =
                 obj.setting("phoneNudgeThresholdMinutes", onSkip) { key ->
                     intValue(key).also { minutes ->
-                        require(minutes in PhoneNudge.MIN_THRESHOLD_MINUTES..PhoneNudge.MAX_THRESHOLD_MINUTES) {
-                            "phone nudge threshold $minutes is outside " +
-                                "${PhoneNudge.MIN_THRESHOLD_MINUTES}..${PhoneNudge.MAX_THRESHOLD_MINUTES}"
+                        ensure(minutes in PhoneNudge.MIN_THRESHOLD_MINUTES..PhoneNudge.MAX_THRESHOLD_MINUTES) {
+                            text(
+                                R.string.import_reason_phone_nudge_threshold_out_of_range,
+                                minutes,
+                                PhoneNudge.MIN_THRESHOLD_MINUTES,
+                                PhoneNudge.MAX_THRESHOLD_MINUTES
+                            )
                         }
                     }
                 },
             phoneNudgePauseSeconds = obj.setting("phoneNudgePauseSeconds", onSkip) { key ->
                 intValue(key).also { seconds ->
-                    require(seconds in PhoneNudge.MIN_PAUSE_SECONDS..PhoneNudge.MAX_PAUSE_SECONDS) {
-                        "phone nudge pause $seconds is outside " +
-                            "${PhoneNudge.MIN_PAUSE_SECONDS}..${PhoneNudge.MAX_PAUSE_SECONDS}"
+                    ensure(seconds in PhoneNudge.MIN_PAUSE_SECONDS..PhoneNudge.MAX_PAUSE_SECONDS) {
+                        text(
+                            R.string.import_reason_phone_nudge_pause_out_of_range,
+                            seconds,
+                            PhoneNudge.MIN_PAUSE_SECONDS,
+                            PhoneNudge.MAX_PAUSE_SECONDS
+                        )
                     }
                 }
             },
@@ -652,14 +708,14 @@ class RuleExporter @Inject constructor() {
                 // `intValue` truncates a fractional Number, which is harmless for a length but
                 // not for a clock time: 12.5 would silently become 12:00 and move the user's
                 // logical day. Refuse it instead -- the brief treats a non-int as a skipped key.
-                require((opt(key) as? Number)?.toDouble() == minute.toDouble()) {
-                    "is not a whole number of minutes"
+                ensure((opt(key) as? Number)?.toDouble() == minute.toDouble()) {
+                    text(R.string.import_reason_value_not_whole_minutes)
                 }
                 // 0..1439 is a real minute of a day. Anything else would be clamped at runtime,
                 // so importing it would silently reorganise the user's logical day around a
                 // number the file does not really describe.
-                require(minute in 0 until MINUTES_PER_DAY) {
-                    "day start $minute is outside 0..${MINUTES_PER_DAY - 1}"
+                ensure(minute in 0 until MINUTES_PER_DAY) {
+                    text(R.string.import_reason_day_start_out_of_range, minute, MINUTES_PER_DAY - 1)
                 }
                 minute
             }
@@ -674,17 +730,17 @@ class RuleExporter @Inject constructor() {
      */
     private fun <T> JSONObject.setting(
         key: String,
-        onSkip: (String) -> Unit,
+        onSkip: (UiText) -> Unit,
         read: JSONObject.(String) -> T
     ): T? {
         if (!has(key) || isNull(key)) return null
         return try {
             read(key)
         } catch (e: JSONException) {
-            onSkip("Setting \"$key\": ${e.skipReason()}")
+            onSkip(text(R.string.import_reason_setting, key, e.skipReason()))
             null
         } catch (e: IllegalArgumentException) {
-            onSkip("Setting \"$key\": ${e.skipReason()}")
+            onSkip(text(R.string.import_reason_setting, key, e.skipReason()))
             null
         }
     }
@@ -699,8 +755,8 @@ class RuleExporter @Inject constructor() {
      */
     private fun parseRule(obj: JSONObject): ExportedRule {
         val rule = parseRuleFields(obj)
-        require(rule.packageName != null || rule.groupName != null) { "Names no app and no group" }
-        require(rule.packageName == null || rule.groupName == null) { "Names both an app and a group" }
+        ensure(rule.packageName != null || rule.groupName != null) { text(R.string.import_reason_no_target) }
+        ensure(rule.packageName == null || rule.groupName == null) { text(R.string.import_reason_two_targets) }
         return rule
     }
 
@@ -722,19 +778,19 @@ class RuleExporter @Inject constructor() {
         val allApps = obj.opt("allApps") == true
 
         if (allApps) {
-            require(rule.packageName == null && rule.groupName == null) {
-                "Names an app or a group as well as all apps"
+            ensure(rule.packageName == null && rule.groupName == null) {
+                text(R.string.import_reason_all_apps_with_target)
             }
         } else {
-            require(firstUnlockMinutes != null) { "Needs a newer version of Nudge" }
+            ensure(firstUnlockMinutes != null) { text(R.string.import_reason_needs_newer_nudge) }
             // Same invariant `rules` enforces: exactly one target. A row naming both would be
             // refused by the repository on write, and a row naming NEITHER would be written as a
             // rule that targets nothing, which the repository now refuses too.
-            require(rule.packageName != null || rule.groupName != null) {
-                "Names no app and no group"
+            ensure(rule.packageName != null || rule.groupName != null) {
+                text(R.string.import_reason_no_target)
             }
-            require(rule.packageName == null || rule.groupName == null) {
-                "Names both an app and a group"
+            ensure(rule.packageName == null || rule.groupName == null) {
+                text(R.string.import_reason_two_targets)
             }
         }
 
@@ -760,12 +816,12 @@ class RuleExporter @Inject constructor() {
     private fun JSONObject.firstUnlockMinutesValue(): Int? {
         if (!has("firstUnlockMinutes") || isNull("firstUnlockMinutes")) return null
         val number = opt("firstUnlockMinutes") as? Number
-            ?: throw JSONException("\"firstUnlockMinutes\" is not a number")
+            ?: throw ImportReasonException(text(R.string.import_reason_key_not_number, "firstUnlockMinutes"))
         val minutes = number.toInt()
-        require(number.toDouble() == minutes.toDouble()) {
-            "\"firstUnlockMinutes\" is not a whole number of minutes"
+        ensure(number.toDouble() == minutes.toDouble()) {
+            text(R.string.import_reason_key_not_whole_minutes, "firstUnlockMinutes")
         }
-        require(minutes > 0) { "\"firstUnlockMinutes\" must be a positive number of minutes" }
+        ensure(minutes > 0) { text(R.string.import_reason_key_not_positive_minutes, "firstUnlockMinutes") }
         return minutes
     }
 
@@ -779,8 +835,8 @@ class RuleExporter @Inject constructor() {
 
     private fun parseRuleFields(obj: JSONObject): ExportedRule {
         val mode = obj.getString("mode")
-        require(mode in VALID_MODES) {
-            "Unknown block mode: $mode"
+        ensure(mode in VALID_MODES) {
+            text(R.string.import_reason_unknown_mode, mode)
         }
 
         return ExportedRule(
@@ -831,9 +887,9 @@ class RuleExporter @Inject constructor() {
      */
     private fun parseHistoryEvent(obj: JSONObject): ExportedHistoryEvent {
         val packageName = obj.requiredString("packageName")
-        require(packageName.isNotBlank()) { "Package name is blank" }
+        ensure(packageName.isNotBlank()) { text(R.string.import_reason_blank_package) }
         val timestamp = obj.requiredLong("timestamp")
-        require(timestamp > 0L) { "Timestamp is not a positive epoch-millisecond value" }
+        ensure(timestamp > 0L) { text(R.string.import_reason_bad_timestamp) }
 
         return ExportedHistoryEvent(
             packageName = packageName,
@@ -846,7 +902,7 @@ class RuleExporter @Inject constructor() {
 
     private fun parseGroup(obj: JSONObject): ExportedGroup {
         val name = obj.getString("name")
-        require(name.isNotBlank()) { "Group name is blank" }
+        ensure(name.isNotBlank()) { text(R.string.import_reason_blank_group_name) }
         val membersArr = obj.optJSONArray("members") ?: JSONArray()
         val members = (0 until membersArr.length()).map { membersArr.getString(it) }
         return ExportedGroup(
@@ -878,20 +934,23 @@ class RuleExporter @Inject constructor() {
     // --- Exact-type readers, used by the history parser (see [parseHistoryEvent]) ---
 
     private fun JSONObject.requiredString(key: String): String =
-        opt(key) as? String ?: throw JSONException("\"$key\" is missing or is not text")
+        opt(key) as? String
+            ?: throw ImportReasonException(text(R.string.import_reason_key_missing_or_not_text, key))
 
     private fun JSONObject.requiredLong(key: String): Long =
         (opt(key) as? Number)?.toLong()
-            ?: throw JSONException("\"$key\" is missing or is not a number")
+            ?: throw ImportReasonException(text(R.string.import_reason_key_missing_or_not_number, key))
 
     private fun JSONObject.strictBoolean(key: String, default: Boolean = false): Boolean {
         if (!has(key) || isNull(key)) return default
-        return opt(key) as? Boolean ?: throw JSONException("\"$key\" is not true or false")
+        return opt(key) as? Boolean
+            ?: throw ImportReasonException(text(R.string.import_reason_key_not_true_or_false, key))
     }
 
     private fun JSONObject.strictStringOrNull(key: String): String? {
         if (!has(key) || isNull(key)) return null
-        return opt(key) as? String ?: throw JSONException("\"$key\" is not text")
+        return opt(key) as? String
+            ?: throw ImportReasonException(text(R.string.import_reason_key_not_text, key))
     }
 
     // --- Exact-type readers for the settings block. Same strictness as the history readers (a
@@ -899,13 +958,15 @@ class RuleExporter @Inject constructor() {
     // messages omit the key: `setting` already prefixes it. ---
 
     private fun JSONObject.booleanValue(key: String): Boolean =
-        opt(key) as? Boolean ?: throw JSONException("is not true or false")
+        opt(key) as? Boolean
+            ?: throw ImportReasonException(text(R.string.import_reason_value_not_true_or_false))
 
     private fun JSONObject.stringValue(key: String): String =
-        opt(key) as? String ?: throw JSONException("is not text")
+        opt(key) as? String ?: throw ImportReasonException(text(R.string.import_reason_value_not_text))
 
     private fun JSONObject.intValue(key: String): Int =
-        (opt(key) as? Number)?.toInt() ?: throw JSONException("is not a number")
+        (opt(key) as? Number)?.toInt()
+            ?: throw ImportReasonException(text(R.string.import_reason_value_not_number))
 
     /**
      * A user-owned word/site list, isolated per ENTRY as well as per key: one unreadable word must
@@ -914,15 +975,23 @@ class RuleExporter @Inject constructor() {
      * screen uses, so a hand-edited file cannot store a form the app itself would refuse, and the
      * [ContentFilterUserList.MAX_ENTRIES] cap holds.
      */
-    private fun JSONObject.entryListValue(key: String, onSkip: (String) -> Unit): List<String> {
-        val array = opt(key) as? JSONArray ?: throw JSONException("is not a list")
+    private fun JSONObject.entryListValue(key: String, onSkip: (UiText) -> Unit): List<String> {
+        val array = opt(key) as? JSONArray
+            ?: throw ImportReasonException(text(R.string.import_reason_value_not_list))
         val accepted = mutableListOf<String>()
         for (i in 0 until array.length()) {
             val raw = array.opt(i) as? String
             when {
-                raw == null -> onSkip("Setting \"$key\": entry ${i + 1} is not text")
-                ContentFilterUserList.normalize(raw) == null ->
-                    onSkip("Setting \"$key\": entry ${i + 1} is not a word or site")
+                raw == null -> onSkip(
+                    text(R.string.import_reason_setting, key, text(R.string.import_reason_list_entry_not_text, i + 1))
+                )
+                ContentFilterUserList.normalize(raw) == null -> onSkip(
+                    text(
+                        R.string.import_reason_setting,
+                        key,
+                        text(R.string.import_reason_list_entry_not_word_or_site, i + 1)
+                    )
+                )
                 else -> accepted.add(raw)
             }
         }
@@ -930,8 +999,11 @@ class RuleExporter @Inject constructor() {
         val distinct = accepted.mapNotNullTo(HashSet()) { ContentFilterUserList.normalize(it) }.size
         if (distinct > canonical.size) {
             onSkip(
-                "Setting \"$key\": only the first ${ContentFilterUserList.MAX_ENTRIES} " +
-                    "entries were kept"
+                text(
+                    R.string.import_reason_setting,
+                    key,
+                    plural(R.plurals.import_reason_list_truncated, ContentFilterUserList.MAX_ENTRIES)
+                )
             )
         }
         return canonical

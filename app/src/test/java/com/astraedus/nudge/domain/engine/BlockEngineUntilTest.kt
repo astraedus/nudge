@@ -1,5 +1,7 @@
 package com.astraedus.nudge.domain.engine
 
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.model.AllAppsBlock
@@ -67,13 +69,13 @@ class BlockEngineUntilTest {
     @Test
     fun `a non-deciding rule's until and All apps line never leak`() {
         val now = at(4, 10, 0)
-        val group = anActiveRule(mode = BlockMode.HARD_BLOCK, ruleName = "Social")
-        val allApps = anActiveRule(mode = BlockMode.DELAY, scheduleStartMinute = 9 * 60, scheduleEndMinute = 17 * 60, allApps = allAppsLine, ruleName = "All apps")
+        val group = anActiveRule(mode = BlockMode.HARD_BLOCK, ruleName = raw("Social"))
+        val allApps = anActiveRule(mode = BlockMode.DELAY, scheduleStartMinute = 9 * 60, scheduleEndMinute = 17 * 60, allApps = allAppsLine, ruleName = raw("All apps"))
 
         for (rules in listOf(listOf(group, allApps), listOf(allApps, group))) {
             val decision = block(engineAt(now).evaluate("app", rules, 0L))
             assertEquals(BlockMode.HARD_BLOCK, decision.mode)
-            assertEquals("Social", decision.ruleName)
+            assertEquals("Social", decision.ruleName?.let(EnglishStrings::resolve))
             assertNull(decision.allApps)
             assertNull(decision.until)
         }

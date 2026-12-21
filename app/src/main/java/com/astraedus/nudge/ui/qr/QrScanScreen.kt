@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.astraedus.nudge.R
 
 /** Viewfinder side as a fraction of screen width, capped so it never crowds the header. */
 private const val VIEWFINDER_WIDTH_FRACTION = 0.72f
@@ -108,7 +110,7 @@ internal fun QrScanScreen(
             )
             Viewfinder(side = side, top = windowTop)
             Text(
-                text = "Hold the code inside the frame. It scans by itself.",
+                text = stringResource(R.string.qr_scan_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = ON_CAMERA_MUTED,
                 textAlign = TextAlign.Center,
@@ -147,7 +149,7 @@ internal fun QrScanScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             TextButton(onClick = onCancel) {
-                Text("Cancel", color = ON_CAMERA, style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.common_cancel), color = ON_CAMERA, style = MaterialTheme.typography.titleMedium)
             }
             if (state == ScanScreenState.SCANNING && torchAvailable) {
                 TorchButton(torchOn = torchOn, onToggle = onToggleTorch)
@@ -180,7 +182,7 @@ private fun Header(title: String, subtitle: String?, modifier: Modifier = Modifi
 
 @Composable
 private fun TorchButton(torchOn: Boolean, onToggle: () -> Unit) {
-    val label = if (torchOn) "Turn flashlight off" else "Turn flashlight on"
+    val label = stringResource(if (torchOn) R.string.qr_flashlight_turn_off else R.string.qr_flashlight_turn_on)
     FilledTonalIconButton(
         onClick = onToggle,
         modifier = Modifier
@@ -282,18 +284,16 @@ private fun PermissionPanel(
         PanelIcon(if (blocked) Icons.Outlined.NoPhotography else Icons.Outlined.PhotoCamera)
         Spacer(Modifier.height(20.dp))
         Text(
-            text = if (blocked) "Camera access is off" else "Nudge needs the camera to scan",
+            text = stringResource(if (blocked) R.string.qr_permission_blocked_title else R.string.qr_permission_rationale_title),
             style = MaterialTheme.typography.titleLarge,
             color = ON_CAMERA,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            text = if (blocked) {
-                "Android won't ask again. Allow Camera for Nudge in Settings, then come back here."
-            } else {
-                "It's used only to read the code. Nothing is photographed, saved or sent anywhere."
-            },
+            text = stringResource(
+                if (blocked) R.string.qr_permission_blocked_body else R.string.qr_permission_rationale_body
+            ),
             style = MaterialTheme.typography.bodyMedium,
             color = ON_CAMERA_MUTED,
             textAlign = TextAlign.Center
@@ -301,11 +301,11 @@ private fun PermissionPanel(
         when (state) {
             ScanScreenState.RATIONALE -> {
                 Spacer(Modifier.height(24.dp))
-                Button(onClick = onAllowCamera) { Text("Allow camera") }
+                Button(onClick = onAllowCamera) { Text(stringResource(R.string.qr_allow_camera)) }
             }
             ScanScreenState.BLOCKED -> {
                 Spacer(Modifier.height(24.dp))
-                Button(onClick = onOpenSettings) { Text("Open settings") }
+                Button(onClick = onOpenSettings) { Text(stringResource(R.string.common_open_settings)) }
             }
             else -> Unit
         }

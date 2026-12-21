@@ -1,5 +1,6 @@
 package com.astraedus.nudge.domain.health
 
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -91,7 +92,7 @@ class ServiceHealthTest {
     @Test
     fun `a non-enforcing state never claims to be active`() {
         ServiceHealth.entries.forEach { health ->
-            val copy = health.notificationCopy()
+            val copy = health.notificationCopy().onScreen(EnglishStrings::resolve)
             if (health != ServiceHealth.ACTIVE) {
                 assertFalse(
                     "$health must not claim Nudge is active: ${copy.title} / ${copy.body}",
@@ -99,7 +100,7 @@ class ServiceHealthTest {
                 )
             }
         }
-        assertEquals("Nudge is active", ServiceHealth.ACTIVE.notificationCopy().title)
+        assertEquals("Nudge is active", ServiceHealth.ACTIVE.notificationCopy().onScreen(EnglishStrings::resolve).title)
     }
 
     /**
@@ -109,7 +110,7 @@ class ServiceHealthTest {
      */
     @Test
     fun `every state has distinct, non-blank copy`() {
-        val copies = ServiceHealth.entries.map { it.notificationCopy() }
+        val copies = ServiceHealth.entries.map { it.notificationCopy().onScreen(EnglishStrings::resolve) }
         copies.forEach {
             assertTrue("title must not be blank", it.title.isNotBlank())
             assertTrue("body must not be blank", it.body.isNotBlank())
@@ -128,7 +129,7 @@ class ServiceHealthTest {
     @Test
     fun `degraded copy names the recovery action`() {
         ServiceHealth.entries.filter { it.isDegraded }.forEach { health ->
-            val body = health.notificationCopy().body.lowercase()
+            val body = health.notificationCopy().onScreen(EnglishStrings::resolve).body.lowercase()
             assertTrue(
                 "$health must tell the user to tap: $body",
                 body.contains("tap")

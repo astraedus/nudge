@@ -3,27 +3,38 @@ package com.astraedus.nudge.ui.screens.settings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.runtime.Composable
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.ContentFilterUserList
 import com.astraedus.nudge.domain.lock.ContentFilterBlocklistWeakening
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.text
 
-internal const val BLOCKLIST_TITLE = "Blocked words & sites"
-internal const val BLOCKLIST_SUBTITLE =
-    "Words and phrases block pages and searches containing them. A site blocks pages on that " +
-        "site and its subdomains."
-internal const val BLOCKLIST_STRICT_SUFFIX = " Removing one requires the unlock challenge."
-internal const val BLOCKLIST_UNLOCK_PROMPT = "Remove a blocked word or site"
-internal const val BLOCKLIST_INVALID =
-    "Enter a word or a site, up to ${ContentFilterUserList.MAX_ENTRY_LENGTH} characters."
-internal const val BLOCKLIST_DUPLICATE = "Already on the list."
-internal const val BLOCKLIST_FULL =
-    "The list is full (${ContentFilterUserList.MAX_ENTRIES}). Remove one first."
-internal const val BLOCKLIST_EMPTY = "Nothing blocked yet."
+// The rejection messages are shared with the allow list (same control, same words).
+internal val BLOCKLIST_INVALID: UiText =
+    plural(R.plurals.settings_filter_entry_invalid, ContentFilterUserList.MAX_ENTRY_LENGTH)
+internal val BLOCKLIST_DUPLICATE: UiText = text(R.string.settings_filter_entry_duplicate)
+internal val BLOCKLIST_FULL: UiText =
+    text(R.string.settings_filter_list_full, ContentFilterUserList.MAX_ENTRIES)
 
-private val BLOCKLIST_COPY = UserListCopy(
-    title = BLOCKLIST_TITLE,
+/**
+ * The block list's words. Under Strict Mode the description gains one sentence saying a removal
+ * takes the unlock challenge; two finished sentences, so they are [UiText.Joined].
+ */
+internal fun blocklistCopy(strictModeEnabled: Boolean): UserListCopy = UserListCopy(
+    title = R.string.settings_filter_blocklist_title,
     icon = Icons.Outlined.Block,
-    subtitle = BLOCKLIST_SUBTITLE,
-    empty = BLOCKLIST_EMPTY
+    subtitle = if (strictModeEnabled) {
+        UiText.Joined(
+            listOf(
+                text(R.string.settings_filter_blocklist_subtitle),
+                text(R.string.settings_filter_blocklist_strict_note)
+            )
+        )
+    } else {
+        text(R.string.settings_filter_blocklist_subtitle)
+    },
+    empty = R.string.settings_filter_blocklist_empty
 )
 
 /**
@@ -69,10 +80,7 @@ internal fun ContentFilterBlocklistEditor(
     onRemove: (String) -> Unit
 ) {
     UserListEditor(
-        copy = BLOCKLIST_COPY.copy(
-            subtitle = BLOCKLIST_SUBTITLE +
-                if (strictModeEnabled) BLOCKLIST_STRICT_SUFFIX else ""
-        ),
+        copy = blocklistCopy(strictModeEnabled),
         entries = entries,
         submit = { blocklistSubmit(it, entries) },
         onAdd = onAdd,

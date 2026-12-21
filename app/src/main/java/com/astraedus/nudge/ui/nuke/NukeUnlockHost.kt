@@ -17,10 +17,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeEmergencyCode
 import com.astraedus.nudge.ui.components.ChallengeDialog
 import com.astraedus.nudge.ui.qr.ScanQrContract
+import com.astraedus.nudge.ui.text.asString
 
 /** Whether this device has any camera at all. A phone without one gets null from every scan. */
 fun hasAnyCamera(context: Context): Boolean =
@@ -50,33 +53,34 @@ fun NukeUnlockHost(
     val context = LocalContext.current
     val hasCamera = remember { hasAnyCamera(context) }
     val active = state ?: return
+    val promptText = active.prompt.asString()
 
     val target = active.emergencyTarget
     if (target != null) {
         ChallengeDialog(
             target = target,
-            title = "Emergency: end Nuke",
-            prompt = "${active.prompt}. No code on you? Type all ${NukeEmergencyCode.LENGTH} " +
-                "characters below, exactly. Every attempt gets a new one.",
+            title = stringResource(R.string.nuke_unlock_emergency_title),
+            prompt = stringResource(R.string.nuke_unlock_emergency_prompt, promptText, NukeEmergencyCode.LENGTH),
             onUnlock = onVerifyEmergency,
             onCancel = onBackToChoice,
-            confirmLabel = "End it"
+            confirmLabel = stringResource(R.string.nuke_unlock_emergency_confirm)
         )
         return
     }
 
+    val scanTitle = stringResource(R.string.nuke_unlock_scan_title)
+
     AlertDialog(
         onDismissRequest = onCancel,
         icon = { Icon(Icons.Outlined.QrCodeScanner, contentDescription = null) },
-        title = { Text("Nuke is on") },
+        title = { Text(stringResource(R.string.nuke_unlock_title)) },
         text = {
             Column {
                 Text(
                     if (hasCamera) {
-                        "${active.prompt}? That needs your Nuke code. Go and get it, and scan it here."
+                        stringResource(R.string.nuke_unlock_body, promptText)
                     } else {
-                        "${active.prompt}? That needs your Nuke code, and this phone has no camera " +
-                            "to scan it with. The emergency code is the way out."
+                        stringResource(R.string.nuke_unlock_body_no_camera, promptText)
                     },
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -85,7 +89,7 @@ fun NukeUnlockHost(
                     // A locked code is not a mistake: plain body text, so it never reads like the
                     // link below it. A wrong code keeps the error colour.
                     Text(
-                        it,
+                        it.asString(),
                         color = if (active.errorIsCodeLock) {
                             MaterialTheme.colorScheme.onSurfaceVariant
                         } else {
@@ -96,7 +100,7 @@ fun NukeUnlockHost(
                 }
                 Spacer(Modifier.height(12.dp))
                 TextButton(onClick = onUseEmergencyCode) {
-                    Text("No code on you? Type the emergency code")
+                    Text(stringResource(R.string.nuke_unlock_use_emergency))
                 }
             }
         },
@@ -104,14 +108,14 @@ fun NukeUnlockHost(
             TextButton(
                 enabled = hasCamera,
                 onClick = {
-                    scanner.launch(ScanQrContract.Request(title = "Scan your Nuke code", subtitle = active.prompt))
+                    scanner.launch(ScanQrContract.Request(title = scanTitle, subtitle = promptText))
                 }
             ) {
-                Text("Scan code")
+                Text(stringResource(R.string.nuke_unlock_scan))
             }
         },
         dismissButton = {
-            TextButton(onClick = onCancel) { Text("Never mind") }
+            TextButton(onClick = onCancel) { Text(stringResource(R.string.nuke_unlock_never_mind)) }
         }
     )
 }

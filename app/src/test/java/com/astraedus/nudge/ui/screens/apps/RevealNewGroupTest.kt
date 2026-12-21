@@ -14,6 +14,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
+import com.astraedus.nudge.ui.text.TextResolver
 
 /**
  * Device QA (PR 2): the first group saved from Manage Apps "vanished". The list keeps its first
@@ -61,7 +63,7 @@ class RevealNewGroupTest {
     private val db = FakeRuleDatabase()
 
     private fun viewModel(): AppListViewModel =
-        AppListViewModel(FakeInstalledAppsRepository(), db.repository, FakeNudgePreferences(), FakeEssentialPackages())
+        AppListViewModel(FakeInstalledAppsRepository(), db.repository, FakeNudgePreferences(), FakeEssentialPackages(), TextResolver(EnglishStrings::resolve))
 
     @Test
     fun `the first group saved is revealed, once`() = runTest {

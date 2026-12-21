@@ -90,7 +90,7 @@ class TodayUsageContractTest {
             val body = Regex("""\b([A-Z]\w*Content)\(""").find(call)!!.groupValues[1]
             assertTrue("$mode: $body is not handed the line", call.contains("todayUsage = todayUsage.value"))
             val source = code("com/astraedus/nudge/ui/overlay/$body.kt")
-            assertTrue("$body must take the line", source.contains("todayUsage: String?"))
+            assertTrue("$body must take the line", source.contains("todayUsage: UiText?"))
             assertTrue("$body must draw the line", source.contains("TodayUsageText(todayUsage"))
         }
         assertEquals(

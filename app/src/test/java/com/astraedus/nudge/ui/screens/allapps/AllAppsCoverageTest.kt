@@ -1,5 +1,8 @@
 package com.astraedus.nudge.ui.screens.allapps
 
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aGroupMember
 import com.astraedus.nudge.testing.aGroupRule
 import com.astraedus.nudge.testing.anApp
@@ -32,6 +35,13 @@ import org.junit.Test
 class AllAppsCoverageTest {
 
     private fun count(rule: com.astraedus.nudge.data.db.entity.BlockRule) = blockedCount(rule, tables(), device)
+
+    /** The English a person reads for [text], or null for no line at all. */
+    private fun en(text: UiText?): String? = text?.let { EnglishStrings.resolve(it) }
+
+    private fun en(texts: List<UiText>): List<String> = texts.map { EnglishStrings.resolve(it) }
+
+    private fun names(vararg names: String): List<UiText> = names.map { raw(it) }
 
     // --- Blocks N apps ---
 
@@ -92,7 +102,7 @@ class AllAppsCoverageTest {
         // never a bare "All apps" (orchestrator screenshot review, PR 4).
         assertEquals(
             listOf("its own rule", "Social", "All apps except Work, Game"),
-            alsoBlockedBy(FEED, t.otherRules(editedRuleId = 20), t, device)
+            en(alsoBlockedBy(FEED, t.otherRules(editedRuleId = 20), t, device))
         )
     }
 
@@ -105,13 +115,13 @@ class AllAppsCoverageTest {
         )
         assertEquals(listOf(title), alsoBlockedBy(CHAT, t.otherRules(null), t, device))
         // A stale group and an uninstalled app are left out, as the editor hides them.
-        assertEquals("All apps except Work, Game", title)
+        assertEquals("All apps except Work, Game", EnglishStrings.resolve(title))
     }
 
     @Test
     fun `an All apps rule with nothing allowed is All apps`() {
         val t = tables(listOf(allAppsRule(id = 12)))
-        assertEquals(listOf("All apps"), alsoBlockedBy(CHAT, t.otherRules(null), t, device))
+        assertEquals(listOf("All apps"), en(alsoBlockedBy(CHAT, t.otherRules(null), t, device)))
     }
 
     @Test
@@ -122,36 +132,39 @@ class AllAppsCoverageTest {
             appRule(id = 14, pkg = CHAT, features = "REELS")
         )
         val t = tables(rules)
-        assertEquals(emptyList<String>(), alsoBlockedBy(CHAT, t.otherRules(editedRuleId = 20), t, device))
+        assertEquals(emptyList<String>(), en(alsoBlockedBy(CHAT, t.otherRules(editedRuleId = 20), t, device)))
     }
 
     @Test
     fun `two All apps rules read as All apps once`() {
         val t = tables(listOf(allAppsRule(id = 12), allAppsRule(id = 15)))
-        assertEquals(listOf("All apps"), alsoBlockedBy(GAME, t.otherRules(null), t, device))
+        assertEquals(listOf("All apps"), en(alsoBlockedBy(GAME, t.otherRules(null), t, device)))
     }
 
     @Test
     fun `another All apps rule that allows the app does not block it`() {
         val t = tables(listOf(allAppsRule(id = 12, allowedPackages = listOf(GAME))))
-        assertEquals(emptyList<String>(), alsoBlockedBy(GAME, t.otherRules(null), t, device))
+        assertEquals(emptyList<String>(), en(alsoBlockedBy(GAME, t.otherRules(null), t, device)))
     }
 
     @Test
     fun `also blocked by text`() {
         assertNull(alsoBlockedByText(emptyList()))
-        assertEquals("Also blocked by Social", alsoBlockedByText(listOf("Social")))
-        assertEquals("Also blocked by its own rule and Social", alsoBlockedByText(listOf("its own rule", "Social")))
+        assertEquals("Also blocked by Social", en(alsoBlockedByText(names("Social"))))
+        assertEquals(
+            "Also blocked by its own rule and Social",
+            en(alsoBlockedByText(names("its own rule", "Social")))
+        )
         assertEquals(
             "Also blocked by its own rule and All apps except Maps",
-            alsoBlockedByText(listOf("its own rule", "All apps except Maps"))
+            en(alsoBlockedByText(names("its own rule", "All apps except Maps")))
         )
         // Never a comma between two rules: an All apps title has its own commas.
         assertEquals(
             "Also blocked by Social and All apps except Work, Maps",
-            alsoBlockedByText(listOf("Social", "All apps except Work, Maps"))
+            en(alsoBlockedByText(names("Social", "All apps except Work, Maps")))
         )
-        assertEquals("Also blocked by 3 rules", alsoBlockedByText(listOf("a", "b", "c")))
+        assertEquals("Also blocked by 3 rules", en(alsoBlockedByText(names("a", "b", "c"))))
     }
 
     // --- Still blocked ---
@@ -169,37 +182,42 @@ class AllAppsCoverageTest {
     @Test
     fun `still blocked text`() {
         assertNull(stillBlockedText(0))
-        assertEquals("1 still blocked by another rule", stillBlockedText(1))
-        assertEquals("2 still blocked by other rules", stillBlockedText(2))
+        assertEquals("1 still blocked by another rule", en(stillBlockedText(1)))
+        assertEquals("2 still blocked by other rules", en(stillBlockedText(2)))
     }
 
     // --- Copy ---
 
     @Test
     fun `blocks text says would while the rule is off`() {
-        assertEquals("Blocks 47 apps", blocksText(47, enabled = true))
-        assertEquals("Blocks 1 app", blocksText(1, enabled = true))
-        assertEquals("Would block 0 apps", blocksText(0, enabled = false))
+        assertEquals("Blocks 47 apps", en(blocksText(47, enabled = true)))
+        assertEquals("Blocks 1 app", en(blocksText(1, enabled = true)))
+        assertEquals("Would block 0 apps", en(blocksText(0, enabled = false)))
+        assertEquals("Would block 1 app", en(blocksText(1, enabled = false)))
     }
 
     @Test
     fun `confirm title counts the apps`() {
-        assertEquals("Block 47 apps all the time?", confirmTitle(47))
-        assertEquals("Block 1 app all the time?", confirmTitle(1))
+        assertEquals("Block 47 apps all the time?", en(confirmTitle(47)))
+        assertEquals("Block 1 app all the time?", en(confirmTitle(1)))
     }
 
     @Test
     fun `always allowed names three apps, then counts the rest`() {
-        assertEquals("Always allowed: your essential apps", alwaysAllowedText(emptyList()))
-        assertEquals("Always allowed: Phone", alwaysAllowedText(listOf("Phone")))
-        assertEquals("Always allowed: Phone and Messages", alwaysAllowedText(listOf("Phone", "Messages")))
+        assertEquals("Always allowed: your essential apps", en(alwaysAllowedText(emptyList())))
+        assertEquals("Always allowed: Phone", en(alwaysAllowedText(listOf("Phone"))))
+        assertEquals("Always allowed: Phone and Messages", en(alwaysAllowedText(listOf("Phone", "Messages"))))
         assertEquals(
             "Always allowed: Phone, Messages and Settings",
-            alwaysAllowedText(listOf("Phone", "Messages", "Settings"))
+            en(alwaysAllowedText(listOf("Phone", "Messages", "Settings")))
         )
         assertEquals(
             "Always allowed: Phone, Messages, Settings and 5 more",
-            alwaysAllowedText(listOf("Phone", "Messages", "Settings", "a", "b", "c", "d", "e"))
+            en(alwaysAllowedText(listOf("Phone", "Messages", "Settings", "a", "b", "c", "d", "e")))
+        )
+        assertEquals(
+            "Always allowed: Phone, Messages, Settings and 1 more",
+            en(alwaysAllowedText(listOf("Phone", "Messages", "Settings", "a")))
         )
     }
 

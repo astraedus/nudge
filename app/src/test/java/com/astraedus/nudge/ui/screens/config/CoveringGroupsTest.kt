@@ -2,6 +2,7 @@ package com.astraedus.nudge.ui.screens.config
 
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aGroupMember
 import com.astraedus.nudge.testing.anAppGroup
@@ -11,6 +12,9 @@ import org.junit.Test
 
 /** "Also covered by" on App config (spec 3.7): listed only when a group actually blocks the app. */
 class CoveringGroupsTest {
+
+    /** Each row as (group id, the English a person reads). */
+    private fun List<CoveringGroup>.english() = map { it.groupId to EnglishStrings.resolve(it.label) }
 
     private val app = "com.instagram.android"
     private val social = anAppGroup("Social", id = 1)
@@ -36,8 +40,8 @@ class CoveringGroupsTest {
         val covering = coveringGroups(app, facts, listOf(social, evening, work), members, rules)
 
         assertEquals(
-            listOf(CoveringGroup(2, "Evening · Hard Block"), CoveringGroup(1, "Social · Delay 15s")),
-            covering
+            listOf(2L to "Evening · Hard Block", 1L to "Social · Delay 15s"),
+            covering.english()
         )
     }
 
@@ -68,8 +72,8 @@ class CoveringGroupsTest {
         val youtube = facts.copy(category = AppCategory.VIDEO)
 
         assertEquals(
-            listOf(CoveringGroup(4, "Videos · Hard Block")),
-            coveringGroups("com.youtube", youtube, listOf(videos), emptyList(), listOf(videoRule))
+            listOf(4L to "Videos · Hard Block"),
+            coveringGroups("com.youtube", youtube, listOf(videos), emptyList(), listOf(videoRule)).english()
         )
     }
 
@@ -101,8 +105,8 @@ class CoveringGroupsTest {
 
         assertTrue(coveringGroups("com.other", facts, listOf(videos), emptyList(), listOf(videoRule)).isEmpty())
         assertEquals(
-            listOf(CoveringGroup(4, "Videos · Hard Block")),
-            coveringGroups("com.other", facts, listOf(videos), added, listOf(videoRule))
+            listOf(4L to "Videos · Hard Block"),
+            coveringGroups("com.other", facts, listOf(videos), added, listOf(videoRule)).english()
         )
     }
 }

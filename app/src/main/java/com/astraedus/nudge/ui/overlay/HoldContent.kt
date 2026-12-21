@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The overlay for a [com.astraedus.nudge.domain.model.BlockMode.HOLD] block: the app opens after the
@@ -47,8 +49,8 @@ fun HoldContent(
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
     dailyLimitSurface: String? = null,
-    todayUsage: String? = null,
-    titlePool: List<String> = NudgeMessages.delayTitles,
+    todayUsage: UiText? = null,
+    titlePool: List<String> = NudgeMessages.delayTitleIds.resolved(),
     canUseEmergencyPass: Boolean = false,
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
@@ -87,7 +89,7 @@ fun HoldContent(
                 TodayUsageText(todayUsage)
                 if (dailyTimeRemainingMs != null && dailyLimitMinutes != null && dailyLimitMinutes > 0) {
                     Text(
-                        text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface),
+                        text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface).asString(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
                     )

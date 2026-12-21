@@ -1,5 +1,9 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.usage.SurfaceKey
 import com.astraedus.nudge.domain.web.WebSessionKey
@@ -21,11 +25,11 @@ internal object OverlayBlockInfo {
      * ("All apps except Spotify, Maps"); every other block shows the name the service sent.
      * [exceptNames] are group names first, then the installed except-app labels.
      */
-    fun visibleRuleName(ruleName: String?, isAllApps: Boolean, exceptNames: List<String>): String? =
-        if (isAllApps) RuleSummary.allAppsTitle(exceptNames) else ruleName
+    fun visibleRuleName(ruleName: String?, isAllApps: Boolean, exceptNames: List<String>): UiText? =
+        if (isAllApps) RuleSummary.allAppsTitle(exceptNames) else ruleName?.let { raw(it) }
 
     /** "Until 8:42 AM" for a block that carries an end time, or null (no line) for one that does not. */
-    fun untilLine(untilMs: Long?, formatClock: (Long) -> String): String? =
+    fun untilLine(untilMs: Long?, formatClock: (Long) -> String): UiText? =
         untilMs?.let { RuleSummary.untilText(formatClock(it)) }
 
     /**
@@ -112,14 +116,20 @@ internal object OverlayBlockInfo {
      * "12m left today", or "12m left today on Instagram Reels" when the limit counts only time on
      * [surfaceLabel] (#190), so the number is not read as the whole app's.
      */
-    fun leftTodayText(remainingMs: Long, surfaceLabel: String?): String =
-        "${formatDuration(remainingMs)} left today" + surfaceSuffix(surfaceLabel)
+    fun leftTodayText(remainingMs: Long, surfaceLabel: String?): UiText =
+        if (surfaceLabel.isNullOrBlank()) {
+            text(R.string.overlay_left_today, formatDuration(remainingMs))
+        } else {
+            text(R.string.overlay_left_today_on_surface, formatDuration(remainingMs), surfaceLabel)
+        }
 
     /** "Daily limit reached", or "Daily limit reached on Instagram Reels" for a limit on [surfaceLabel] alone. */
-    fun limitReachedText(surfaceLabel: String?): String = "Daily limit reached" + surfaceSuffix(surfaceLabel)
-
-    private fun surfaceSuffix(surfaceLabel: String?): String =
-        if (surfaceLabel.isNullOrBlank()) "" else " on $surfaceLabel"
+    fun limitReachedText(surfaceLabel: String?): UiText =
+        if (surfaceLabel.isNullOrBlank()) {
+            text(R.string.overlay_limit_reached)
+        } else {
+            text(R.string.overlay_limit_reached_on_surface, surfaceLabel)
+        }
 
     /**
      * "You've used Instagram for 1h 12m today", or null (no line). [appLabel] is the block's subject
@@ -128,8 +138,8 @@ internal object OverlayBlockInfo {
      * Access not granted reads as 0, so it lands under the minimum and shows nothing. The time is in
      * the block screen's own duration format, the one its "X left today" line uses.
      */
-    fun todayUsageLine(appLabel: String?, usageMs: Long?): String? {
+    fun todayUsageLine(appLabel: String?, usageMs: Long?): UiText? {
         if (appLabel.isNullOrBlank() || usageMs == null || usageMs < TODAY_USAGE_MIN_SHOWN_MS) return null
-        return "You've used $appLabel for ${formatDuration(usageMs)} today"
+        return text(R.string.overlay_today_usage, appLabel, formatDuration(usageMs))
     }
 }

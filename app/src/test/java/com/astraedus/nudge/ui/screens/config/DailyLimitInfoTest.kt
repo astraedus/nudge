@@ -1,9 +1,11 @@
 package com.astraedus.nudge.ui.screens.config
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.usage.LimitScope
 import com.astraedus.nudge.domain.usage.SurfaceKey
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.aBlockRuleData
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -64,7 +66,7 @@ class DailyLimitInfoTest {
             for (mode in listOf(BlockMode.NONE, BlockMode.DELAY))
                 for (reels in listOf(null, FeatureMode.INHERIT, FeatureMode.DELAY)) {
                     val s = state(isBrowser, webOn, mode, reels)
-                    val text = s.dailyLimitInfo
+                    val text = EnglishStrings.resolve(s.dailyLimitInfo)
                     val scope = scopeSaved(s)
                     val case = "browser=$isBrowser web=$webOn mode=$mode reels=$reels: $text"
 
@@ -77,7 +79,7 @@ class DailyLimitInfoTest {
 
     @Test
     fun `the report's setup reads as a Reels-only limit`() {
-        val text = state(isBrowser = false, webOn = false, mode = BlockMode.NONE, reels = FeatureMode.DELAY).dailyLimitInfo
+        val text = EnglishStrings.resolve(state(isBrowser = false, webOn = false, mode = BlockMode.NONE, reels = FeatureMode.DELAY).dailyLimitInfo)
         assertEquals(
             "Set how much time you can spend here each day.\n\n" +
                 "With \"Block the whole app\" off, it counts only time on the features turned on below. " +
@@ -89,15 +91,33 @@ class DailyLimitInfoTest {
 
     @Test
     fun `a whole-app limit with websites says the sites count too`() {
-        val text = state(isBrowser = false, webOn = true, mode = BlockMode.DELAY, reels = null).dailyLimitInfo
+        val text = EnglishStrings.resolve(state(isBrowser = false, webOn = true, mode = BlockMode.DELAY, reels = null).dailyLimitInfo)
         assertTrue(text, text.contains("It counts all your time in the app."))
         assertTrue(text, text.endsWith("Time on the websites below counts too, and they are blocked when it runs out."))
     }
 
     @Test
     fun `a browser with no websites is told its limit has nothing to count`() {
-        val text = state(isBrowser = true, webOn = false, mode = BlockMode.NONE, reels = null).dailyLimitInfo
+        val text = EnglishStrings.resolve(state(isBrowser = true, webOn = false, mode = BlockMode.NONE, reels = null).dailyLimitInfo)
         assertTrue(text, text.contains("With none added, it has nothing to count."))
         assertFalse(text, text.contains("right away"))
+    }
+
+    @Test
+    fun `the duration control is called Hold Duration over a hold rule and Delay Duration otherwise`() {
+        val hold = UnifiedAppConfigState(defaultMode = BlockMode.HOLD)
+        val delay = UnifiedAppConfigState(defaultMode = BlockMode.DELAY)
+        assertEquals("Hold Duration", EnglishStrings.string(hold.delayDurationLabelRes))
+        assertEquals("Custom Hold Duration", EnglishStrings.string(hold.customDelayDurationTitleRes))
+        assertEquals("Delay Duration", EnglishStrings.string(delay.delayDurationLabelRes))
+        assertEquals("Custom Delay Duration", EnglishStrings.string(delay.customDelayDurationTitleRes))
+    }
+
+    @Test
+    fun `the interaction and scroll counts take the singular for one`() {
+        assertEquals("After 1 interaction", EnglishStrings.plural(R.plurals.config_auto_kick_after_interactions, 1))
+        assertEquals("After 30 interactions", EnglishStrings.plural(R.plurals.config_auto_kick_after_interactions, 30))
+        assertEquals("After 1 scroll", EnglishStrings.plural(R.plurals.config_auto_kick_after_scrolls, 1))
+        assertEquals("After 30 scrolls", EnglishStrings.plural(R.plurals.config_auto_kick_after_scrolls, 30))
     }
 }

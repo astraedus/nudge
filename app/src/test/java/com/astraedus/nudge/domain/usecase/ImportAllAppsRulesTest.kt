@@ -5,6 +5,7 @@ import com.astraedus.nudge.data.export.RuleExporter
 import com.astraedus.nudge.data.repository.BlockRuleRepository
 import com.astraedus.nudge.data.repository.normalizedAllAppsRule
 import com.astraedus.nudge.domain.packages.EssentialPackages
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeRuleDatabase
@@ -202,7 +203,10 @@ class ImportAllAppsRulesTest {
 
         assertEquals(1, outcome.importedCount)
         assertEquals(1, outcome.invalidCount)
-        assertEquals(listOf("Rule for group \"Ghost\": no group by that name"), outcome.invalidReasons)
+        assertEquals(
+            listOf("Rule for group \"Ghost\": no group by that name"),
+            outcome.invalidReasons.map(EnglishStrings::resolve)
+        )
         assertEquals(listOf("com.yt"), target.rules.map { it.packageName })
     }
 

@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
 
 class ImportValidationTest {
 
@@ -21,14 +22,14 @@ class ImportValidationTest {
     fun `invalid JSON returns error`() {
         val result = exporter.importRules("not json at all {{{")
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("Invalid JSON"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("Invalid JSON"))
     }
 
     @Test
     fun `empty JSON object returns version error`() {
         val result = exporter.importRules("{}")
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("version"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("version"))
     }
 
     @Test
@@ -36,7 +37,7 @@ class ImportValidationTest {
         val json = """{"rules": []}"""
         val result = exporter.importRules(json)
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("version"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("version"))
     }
 
     @Test
@@ -44,7 +45,7 @@ class ImportValidationTest {
         val json = """{"version": 0, "rules": []}"""
         val result = exporter.importRules(json)
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("version"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("version"))
     }
 
     @Test
@@ -52,8 +53,8 @@ class ImportValidationTest {
         val json = """{"version": 99, "rules": []}"""
         val result = exporter.importRules(json)
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("newer"))
-        assertTrue(result.error!!.contains("update"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("newer"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("update"))
     }
 
     /**
@@ -83,7 +84,7 @@ class ImportValidationTest {
         """.trimIndent()
         val result = exporter.importRules(json)
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("INVALID_MODE"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("INVALID_MODE"))
         assertEquals(1, result.invalidCount)
         assertEquals(0, result.rules.size)
     }
@@ -171,7 +172,7 @@ class ImportValidationTest {
         assertEquals(2, result.invalidCount)
         assertEquals(
             listOf("Rule 1: Names no app and no group", "Rule 2: Names both an app and a group"),
-            result.invalidReasons
+            result.invalidReasons.map(EnglishStrings::resolve)
         )
     }
 

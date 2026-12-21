@@ -19,6 +19,7 @@ import com.astraedus.nudge.domain.health.ServiceHealthCopy
 import com.astraedus.nudge.domain.health.StatusNotificationGate
 import com.astraedus.nudge.domain.health.notificationCopy
 import com.astraedus.nudge.domain.logging.NudgeLog
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.util.NudgeLogger
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -310,7 +311,7 @@ class NudgeMonitorService : Service() {
         // not-running, start no poll, stop, and do not ask to be restarted, or a sticky restart
         // would hit the same refusal and crash-loop. See [tryStartForeground] for what the
         // platform has already cleaned up by the time it throws.
-        val startupCopy = ServiceHealth.ACTIVE.notificationCopy()
+        val startupCopy = ServiceHealth.ACTIVE.notificationCopy().onScreen { it.resolve(this@NudgeMonitorService) }
         val denied = tryStartForeground {
             startForeground(NOTIFICATION_ID, buildStatusNotification(startupCopy))
         }
@@ -438,7 +439,9 @@ class NudgeMonitorService : Service() {
         // service keeps running (a dismissal does not stop a foreground service) and blocking is
         // unaffected, so re-posting would buy nothing and would be exactly the every-few-seconds
         // resurrection the reporter complained about. It comes back on the next real state change.
-        val copy = health.notificationCopy()
+        // Resolved on every evaluation, so the gate compares the words actually on screen: a
+        // language change re-posts in the new language even when the health did not change.
+        val copy = health.notificationCopy().onScreen { it.resolve(this@NudgeMonitorService) }
         if (notificationGate.shouldPost(copy)) {
             val manager = getSystemService(NotificationManager::class.java)
             if (manager != null) {

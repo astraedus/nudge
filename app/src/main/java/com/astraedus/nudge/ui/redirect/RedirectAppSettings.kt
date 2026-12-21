@@ -12,11 +12,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.repository.RedirectAppRepository
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.asString
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 
@@ -37,10 +43,10 @@ class RedirectAppSettingsViewModel @Inject constructor(
  * how many more ("Wikipedia +2"). Only apps that would show on a block screen are passed in, so an
  * uninstalled one is never counted.
  */
-internal fun redirectAppsSummary(names: List<String>): String = when (names.size) {
-    0 -> "None"
-    1 -> names.first()
-    else -> "${names.first()} +${names.size - 1}"
+internal fun redirectAppsSummary(names: List<String>): UiText = when (names.size) {
+    0 -> text(R.string.redirect_apps_summary_none)
+    1 -> raw(names.first())
+    else -> text(R.string.redirect_apps_summary_more, names.first(), names.size - 1)
 }
 
 /**
@@ -51,8 +57,8 @@ internal fun redirectAppsSummary(names: List<String>): String = when (names.size
 fun RedirectAppSettingsRow(controller: RedirectAppController) {
     val targets = controller.targets
     ListItem(
-        headlineContent = { Text("Redirect apps") },
-        supportingContent = { Text(redirectAppsSummary(targets.map { it.appName })) },
+        headlineContent = { Text(stringResource(R.string.redirect_settings_title)) },
+        supportingContent = { Text(redirectAppsSummary(targets.map { it.appName }).asString()) },
         leadingContent = {
             val icon = targets.firstOrNull()?.icon
             if (icon != null) {

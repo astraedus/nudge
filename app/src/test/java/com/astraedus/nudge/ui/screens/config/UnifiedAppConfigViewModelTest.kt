@@ -13,6 +13,7 @@ import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.usecase.SetDayStartMinuteUseCase
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeRuleDatabase
@@ -392,7 +393,8 @@ class UnifiedAppConfigViewModelTest {
         assertFalse(viewModel().uiState.value.isBrowser)
         val asBrowser = viewModel(browsers = setOf(packageName)).uiState.value
         assertTrue(asBrowser.isBrowser)
-        assertTrue(asBrowser.dailyLimitInfo, asBrowser.dailyLimitInfo.contains("In a browser"))
+        val info = EnglishStrings.resolve(asBrowser.dailyLimitInfo)
+        assertTrue(info, info.contains("In a browser"))
     }
 
     // ── Tab Vanish / Following steer: registry-driven visibility ───────────

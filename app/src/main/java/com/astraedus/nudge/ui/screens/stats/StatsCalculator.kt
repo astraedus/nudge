@@ -5,8 +5,10 @@ import com.astraedus.nudge.data.db.entity.isShownConfrontation
 import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.ui.screens.stats.charts.DayData
 import com.astraedus.nudge.ui.screens.stats.charts.TrendDay
-import java.util.Calendar
-import java.util.TimeZone
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.TextStyle
+import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -121,19 +123,8 @@ class StatsCalculator @Inject constructor(
      * The day a bar is labelled with — and, everywhere a bar also carries a count, the bucket
      * that count was gathered into.
      */
-    private fun getDayLabel(dayStartMs: Long): String {
-        val cal = Calendar.getInstance(TimeZone.getDefault())
-        cal.timeInMillis = dayStartMs
-        return when (cal.get(Calendar.DAY_OF_WEEK)) {
-            Calendar.MONDAY -> "Mon"
-            Calendar.TUESDAY -> "Tue"
-            Calendar.WEDNESDAY -> "Wed"
-            Calendar.THURSDAY -> "Thu"
-            Calendar.FRIDAY -> "Fri"
-            Calendar.SATURDAY -> "Sat"
-            Calendar.SUNDAY -> "Sun"
-            else -> ""
-        }
-    }
+    private fun getDayLabel(dayStartMs: Long): String =
+        Instant.ofEpochMilli(dayStartMs).atZone(ZoneId.systemDefault()).dayOfWeek
+            .getDisplayName(TextStyle.SHORT, Locale.getDefault())
 
 }

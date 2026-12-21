@@ -15,6 +15,7 @@ import com.astraedus.nudge.domain.engine.BrowserRouting
 import com.astraedus.nudge.domain.engine.CoverageFacts
 import com.astraedus.nudge.domain.engine.RuleCoverage
 import com.astraedus.nudge.domain.engine.RuleEvaluator
+import com.astraedus.nudge.domain.engine.RuleNameText
 import com.astraedus.nudge.domain.engine.ScheduleEvaluator
 import com.astraedus.nudge.domain.engine.WholeAppCoverage
 import com.astraedus.nudge.domain.model.ActiveRule
@@ -26,6 +27,7 @@ import com.astraedus.nudge.domain.model.WebBlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import com.astraedus.nudge.domain.packages.PackageFacts
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.domain.usage.DailyBudget
 import com.astraedus.nudge.domain.usage.LimitScope
 import com.astraedus.nudge.domain.usage.SurfaceTime
@@ -469,7 +471,7 @@ class EvaluateBlockUseCase @Inject constructor(
             enabled = true,
             inAppFeatures = null,
             grayscale = false,
-            ruleName = "Restricted content"
+            ruleName = RuleNameText.RESTRICTED_CONTENT
         )
 
         // The content filter has no limit, so there is no usage to read.
@@ -539,17 +541,9 @@ class EvaluateBlockUseCase @Inject constructor(
         }
     }
 
-    private fun buildWebDomainRuleName(packageName: String?, mode: BlockMode): String {
-        val modeName = when (mode) {
-            BlockMode.HARD_BLOCK -> "Hard Block"
-            BlockMode.DELAY -> "Delay"
-            BlockMode.HOLD -> "Hold"
-            BlockMode.BREATHING -> "Breathing"
-            BlockMode.MIRROR -> "Mirror"
-            BlockMode.NONE -> "Off" // unreachable: NONE rules are filtered out before this point
-        }
-        return "Web - $modeName"
-    }
+    // NONE reads "Web - Off", unreachable: NONE rules are filtered out before this point.
+    private fun buildWebDomainRuleName(packageName: String?, mode: BlockMode): UiText =
+        RuleNameText.web(mode)
 
     private companion object {
         // Default delay applied when content filter mode is DELAY (no per-rule

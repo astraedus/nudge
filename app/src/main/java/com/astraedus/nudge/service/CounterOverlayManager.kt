@@ -9,6 +9,11 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.util.NudgeLogger
 import com.astraedus.nudge.domain.logging.NudgeLog
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -93,7 +98,7 @@ class CounterOverlayManager @Inject constructor(
     override fun updateCount(sessionCount: Int, dailyTotal: Int) {
         if (!isShowing) return
         counterText?.text = sessionCount.toString()
-        dailyText?.text = "today: $dailyTotal"
+        dailyText?.let { it.text = it.context.getString(R.string.service_counter_today, dailyTotal) }
 
         val counterColor = when {
             sessionCount >= 30 -> Color.argb(220, 255, 0, 0)
@@ -117,7 +122,7 @@ class CounterOverlayManager @Inject constructor(
         // corrected" look identical from the outside otherwise -- which is exactly how the stale
         // "shorts" survived a QA pass.
         logger.d("counter overlay label updated to $label")
-        labelText?.text = label
+        labelText?.let { it.text = counterLabel(label).resolve(it.context) }
     }
 
     override fun hide() {
@@ -172,7 +177,7 @@ class CounterOverlayManager @Inject constructor(
         container.addView(counterText)
 
         labelText = AwarenessOverlayWindow.Label(ctx).apply {
-            text = label
+            text = counterLabel(label).resolve(ctx)
             setTextColor(Color.argb(200, 255, 255, 255))
             textSize = 16f
             gravity = Gravity.CENTER
@@ -180,7 +185,7 @@ class CounterOverlayManager @Inject constructor(
         container.addView(labelText)
 
         dailyText = AwarenessOverlayWindow.Label(ctx).apply {
-            text = "today: 0"
+            text = ctx.getString(R.string.service_counter_today, 0)
             setTextColor(Color.argb(150, 255, 255, 255))
             textSize = 13f
             gravity = Gravity.CENTER
@@ -191,16 +196,19 @@ class CounterOverlayManager @Inject constructor(
     }
 
     companion object {
-        fun formatCompactDuration(ms: Long): String {
-            if (ms <= 0) return "0s"
-            val totalSeconds = ms / 1000
-            val hours = totalSeconds / 3600
-            val minutes = (totalSeconds % 3600) / 60
-            return when {
-                hours > 0 -> "${hours}h ${minutes}m"
-                minutes > 0 -> "${minutes}m"
-                else -> "${totalSeconds}s"
-            }
+        /**
+         * The word under the counter's number. The counting pipeline carries the label as a stable
+         * key ("taps", "scrolls", or an [com.astraedus.nudge.domain.apps.InAppFeature.countNoun]),
+         * which is what its tests and logs compare; it becomes words only here, on the overlay. An
+         * unknown key is shown as it is rather than dropped.
+         */
+        fun counterLabel(label: String): UiText = when (label) {
+            "taps" -> text(R.string.service_counter_label_taps)
+            "scrolls" -> text(R.string.service_counter_label_scrolls)
+            "reels" -> text(R.string.service_counter_label_reels)
+            "shorts" -> text(R.string.service_counter_label_shorts)
+            "videos" -> text(R.string.service_counter_label_videos)
+            else -> raw(label)
         }
     }
 }

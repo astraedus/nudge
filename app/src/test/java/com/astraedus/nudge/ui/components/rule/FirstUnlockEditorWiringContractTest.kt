@@ -1,5 +1,7 @@
 package com.astraedus.nudge.ui.components.rule
 
+import com.astraedus.nudge.R
+import com.astraedus.nudge.testing.EnglishStrings
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +30,12 @@ class FirstUnlockEditorWiringContractTest {
             .first { it.exists() }
             .readText()
 
+    /** The English of every `strictModeGate.run(prompt = text(R.string.x)` in [text]. */
+    private fun challengePrompts(text: String): List<String> =
+        Regex("""strictModeGate\.run\(prompt = text\(R\.string\.(\w+)\)""").findAll(text)
+            .map { EnglishStrings.string(R.string::class.java.getField(it.groupValues[1]).getInt(null)) }
+            .toList()
+
     @Test
     fun `every editor writes the day start through the gated use case`() {
         viewModels.forEach { path ->
@@ -42,7 +50,7 @@ class FirstUnlockEditorWiringContractTest {
             )
             assertTrue(
                 "$path must challenge a weakening change",
-                text.contains("strictModeGate.run(prompt = \"Change when your day starts\"")
+                challengePrompts(text).contains("Change when your day starts")
             )
             assertTrue(
                 "$path must not call setDayStartMinute on the preferences itself",

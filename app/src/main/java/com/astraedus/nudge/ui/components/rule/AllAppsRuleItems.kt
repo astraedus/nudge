@@ -9,6 +9,7 @@ import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.repository.target
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.text.UiText
 
 /** The stock icon of an All apps rule, in the same 40dp tonal container a group's folder uses. */
 val AllAppsIcon: ImageVector get() = Icons.Default.Apps
@@ -22,11 +23,19 @@ val AllAppsIcon: ImageVector get() = Icons.Default.Apps
 @Immutable
 data class AllAppsRuleItem(
     val ruleId: Long,
-    val title: String,
-    val summary: String,
+    val title: UiText,
+    val summary: UiText,
     val enabled: Boolean,
     val rule: BlockRule
-)
+) {
+    /**
+     * Whether a Manage Apps search finds this row: [needle] anywhere in the title as the user reads
+     * it ([titleText] resolves it in their language), so "all" or "except" finds it as well as an
+     * allowed app's name.
+     */
+    fun matchesSearch(needle: String, titleText: (UiText) -> String): Boolean =
+        titleText(title).contains(needle, ignoreCase = true)
+}
 
 /**
  * The All apps rules among [rules] as rows, oldest first (by id). [groups] names the rule's allowed

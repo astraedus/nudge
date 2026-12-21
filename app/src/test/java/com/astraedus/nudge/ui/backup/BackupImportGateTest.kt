@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.backup
 
 import com.astraedus.nudge.MainDispatcherRule
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.export.ExportedSettings
 import com.astraedus.nudge.data.export.ImportResult
 import com.astraedus.nudge.testing.FakeNudgePreferences
@@ -8,6 +9,8 @@ import com.astraedus.nudge.domain.usecase.ExportRulesUseCase
 import com.astraedus.nudge.domain.usecase.ImportOutcome
 import com.astraedus.nudge.domain.usecase.ImportPreview
 import com.astraedus.nudge.domain.usecase.ImportRulesUseCase
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.testing.EnglishStrings
 import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -105,7 +108,11 @@ class BackupImportGateTest {
         assertNull("no outcome dialog while the import is pending", vm.uiState.value.importOutcome)
         val challenge = vm.challenge.value
         assertNotNull("a challenge must be raised", challenge)
-        assertEquals("Import a backup that reduces protection", challenge!!.prompt)
+        assertEquals(text(R.string.import_strict_mode_prompt), challenge!!.prompt)
+        assertEquals(
+            "Import a backup that reduces protection",
+            EnglishStrings.string(R.string.import_strict_mode_prompt)
+        )
         // The confirmation dialog steps aside so the challenge does not stack on top of it.
         assertNull(vm.uiState.value.importPreview)
     }

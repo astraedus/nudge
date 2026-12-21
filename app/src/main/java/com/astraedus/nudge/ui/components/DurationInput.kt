@@ -10,9 +10,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 
 /**
  * Pure helpers behind the free-form "minutes" inputs used by the auto-kick controls.
@@ -157,8 +159,8 @@ fun MinutesField(
             value = value,
             onValueChange = { onValueChange(DurationInput.sanitize(it)) },
             label = { Text(labelText) },
-            suffix = { Text("min") },
-            placeholder = { Text("Off") },
+            suffix = { Text(stringResource(R.string.component_minutes_suffix)) },
+            placeholder = { Text(stringResource(R.string.component_minutes_placeholder_off)) },
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Number,
                 imeAction = ImeAction.Done
@@ -168,7 +170,7 @@ fun MinutesField(
             modifier = Modifier.fillMaxWidth()
         )
         val helper = when {
-            invalid -> "Enter 1-$maxMinutes minutes, or leave blank for off"
+            invalid -> stringResource(R.string.component_minutes_invalid, maxMinutes)
             supportingText != null -> supportingText
             else -> null
         }

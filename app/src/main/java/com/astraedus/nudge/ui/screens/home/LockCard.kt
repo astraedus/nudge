@@ -25,11 +25,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.engine.ScheduleEvaluator
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.RuleTarget
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.ui.components.rule.AllAppsIcon
 import com.astraedus.nudge.ui.components.rule.RuleSummary
+import com.astraedus.nudge.ui.text.asString
 import java.util.Calendar
 import java.util.Date
 
@@ -43,13 +47,13 @@ import java.util.Date
 data class LockCard(
     val ruleId: Long,
     /** "All apps except Spotify, Maps"; the card reads "<title> are blocked". */
-    val title: String,
+    val title: UiText,
     val untilMs: Long?
 ) {
-    val headline: String get() = "$title are blocked"
+    val headline: UiText get() = text(R.string.home_lock_headline, title)
 
     /** "Until 8:42 AM", with [formatClock] turning the end into the user's 12/24-hour text. */
-    fun untilText(formatClock: (Long) -> String): String? =
+    fun untilText(formatClock: (Long) -> String): UiText? =
         untilMs?.let { RuleSummary.untilText(formatClock(it)) }
 }
 
@@ -113,13 +117,15 @@ fun LockCardTile(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val until = card.untilText { DateFormat.getTimeFormat(context).format(Date(it)) }
+    val until = card.untilText { DateFormat.getTimeFormat(context).format(Date(it)) }?.asString()
+    val title = card.title.asString()
+    val headline = card.headline.asString()
     val contentColor = MaterialTheme.colorScheme.onSurfaceVariant
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick, onClickLabel = card.title)
-            .semantics { contentDescription = listOfNotNull(card.headline, until).joinToString(". ") },
+            .clickable(onClick = onClick, onClickLabel = title)
+            .semantics { contentDescription = listOfNotNull(headline, until).joinToString(". ") },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -135,7 +141,7 @@ fun LockCardTile(
             Spacer(Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    card.headline,
+                    headline,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Medium,
                     color = contentColor

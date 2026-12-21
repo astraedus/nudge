@@ -1,6 +1,8 @@
 package com.astraedus.nudge.ui.components
 
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.autokick.UseReminderEvaluator
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -106,7 +108,12 @@ class UsageReminderInputTest {
         val hint = UsageReminderInput.supersededHint(20, 20)
 
         assertNotNull(hint)
-        assertTrue(hint!!, hint.contains("20"))
+        val english = EnglishStrings.resolve(hint!!)
+        assertEquals(
+            "Auto-kick at 20 min comes first, so this reminder won't show. Set it below 20 min to get both.",
+            english
+        )
+        assertTrue(english, english.contains("20"))
     }
 
     @Test
@@ -114,8 +121,9 @@ class UsageReminderInputTest {
         val hint = UsageReminderInput.supersededHint(30, 20)
 
         assertNotNull(hint)
-        assertTrue(hint!!, hint.contains("20"))
-        assertFalse("must name the kick, not the reminder threshold", hint.contains("30"))
+        val english = EnglishStrings.resolve(hint!!)
+        assertTrue(english, english.contains("20"))
+        assertFalse("must name the kick, not the reminder threshold", english.contains("30"))
     }
 
     @Test
@@ -141,8 +149,12 @@ class UsageReminderInputTest {
 
     @Test
     fun `info mentions apps only exactly when websites are configured`() {
-        assertTrue(UsageReminderInput.info(websitesConfigured = true).contains("Apps only"))
-        assertFalse(UsageReminderInput.info(websitesConfigured = false).contains("Apps only"))
+        assertTrue(EnglishStrings.resolve(UsageReminderInput.info(websitesConfigured = true)).contains("Apps only"))
+        assertFalse(EnglishStrings.resolve(UsageReminderInput.info(websitesConfigured = false)).contains("Apps only"))
+        assertTrue(
+            EnglishStrings.resolve(UsageReminderInput.info(websitesConfigured = true))
+                .endsWith("\n\nApps only: it does not cover the websites below.")
+        )
     }
 
     // ── copy tone ──
@@ -151,12 +163,13 @@ class UsageReminderInputTest {
     fun `no user-facing copy shames or lectures`() {
         val banned = listOf("wasted", "too long", "again", "addict", "should")
         val copy = listOf(
-            "TITLE" to UsageReminderInput.TITLE,
-            "FIELD_LABEL" to UsageReminderInput.FIELD_LABEL,
-            "FIELD_SUPPORTING" to UsageReminderInput.FIELD_SUPPORTING,
-            "BLOCKED_WARNING" to UsageReminderInput.BLOCKED_WARNING,
-            "info(true)" to UsageReminderInput.info(true),
-            "info(false)" to UsageReminderInput.info(false)
+            "title" to EnglishStrings.string(R.string.component_usage_reminder_title),
+            "field label" to EnglishStrings.string(R.string.component_usage_reminder_field_label),
+            "field supporting" to EnglishStrings.string(R.string.component_usage_reminder_field_supporting),
+            "blocked warning" to EnglishStrings.string(R.string.component_usage_reminder_blocked_warning),
+            "hint" to EnglishStrings.resolve(UsageReminderInput.supersededHint(20, 20)!!),
+            "info(true)" to EnglishStrings.resolve(UsageReminderInput.info(true)),
+            "info(false)" to EnglishStrings.resolve(UsageReminderInput.info(false))
         )
 
         for ((name, text) in copy) {

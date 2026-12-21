@@ -1,6 +1,9 @@
 package com.astraedus.nudge.ui.screens.stats
 
 import androidx.compose.runtime.Immutable
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
@@ -97,17 +100,17 @@ data class StatsDaySelection(
 object StatsDateLabels {
 
     /** "Today" / "Yesterday" / "Thu, Aug 21". */
-    fun day(date: LocalDate, today: LocalDate): String = when (date) {
-        today -> "Today"
-        today.minusDays(1) -> "Yesterday"
+    fun day(date: LocalDate, today: LocalDate): UiText = when (date) {
+        today -> text(R.string.common_today)
+        today.minusDays(1) -> text(R.string.common_yesterday)
         else -> full(date)
     }
 
     /** Always the explicit date: "Thu, Aug 21". */
-    fun full(date: LocalDate): String {
+    fun full(date: LocalDate): UiText {
         val dayOfWeek = date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
         val month = date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-        return "$dayOfWeek, $month ${date.dayOfMonth}"
+        return text(R.string.stats_date_full, dayOfWeek, month, date.dayOfMonth)
     }
 
     /**
@@ -115,11 +118,12 @@ object StatsDateLabels {
      * "Last 7 days"; a scrolled-back window gets explicit dates, because that is exactly when
      * the user needs to know they are not looking at now.
      */
-    fun range(start: LocalDate, end: LocalDate, today: LocalDate): String =
-        if (end == today) "Last 7 days" else "${shortDate(start)} – ${shortDate(end)}"
+    fun range(start: LocalDate, end: LocalDate, today: LocalDate): UiText =
+        if (end == today) text(R.string.stats_last_7_days)
+        else text(R.string.stats_date_range, shortDate(start), shortDate(end))
 
-    private fun shortDate(date: LocalDate): String {
+    private fun shortDate(date: LocalDate): UiText {
         val month = date.month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-        return "$month ${date.dayOfMonth}"
+        return text(R.string.stats_date_short, month, date.dayOfMonth)
     }
 }

@@ -1,6 +1,7 @@
 package com.astraedus.nudge.ui.components
 
 import com.astraedus.nudge.ui.components.rule.BLOCKING_MODES
+import com.astraedus.nudge.testing.EnglishStrings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
@@ -16,7 +17,7 @@ class BlockModeShortLabelTest {
     @Test
     fun `every mode in the picker has a one-word short label`() {
         for (mode in BLOCKING_MODES) {
-            val label = blockModeShortLabel(mode)
+            val label = EnglishStrings.string(blockModeShortLabelRes(mode))
             assertFalse("$mode -> \"$label\" has a space", label.contains(' '))
         }
     }
@@ -24,7 +25,10 @@ class BlockModeShortLabelTest {
     @Test
     fun `short labels keep the full label's first word, so the two never disagree`() {
         for (mode in BLOCKING_MODES) {
-            assertEquals(blockModeLabel(mode).substringBefore(' '), blockModeShortLabel(mode))
+            assertEquals(
+                EnglishStrings.string(blockModeLabelRes(mode)).substringBefore(' '),
+                EnglishStrings.string(blockModeShortLabelRes(mode)),
+            )
         }
     }
 }

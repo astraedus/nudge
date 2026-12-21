@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -30,24 +31,24 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.ContentFilterUserList
 import com.astraedus.nudge.domain.lock.ContentFilterAllowlistWeakening
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.plural
+import com.astraedus.nudge.domain.text.text
+import com.astraedus.nudge.ui.text.asString
 
-internal const val ALLOWLIST_TITLE = "Allowed words & sites"
-internal const val ALLOWLIST_SUBTITLE =
-    "Words here excuse strict keyword matches and your blocked words. An allowed site skips " +
-        "both on that site."
-internal const val ALLOWLIST_STRICT_SUFFIX = " Adding one requires the unlock challenge."
-internal const val ALLOWLIST_UNLOCK_PROMPT = "Add an allowed word or site"
-internal const val ALLOWLIST_INVALID =
-    "Enter a word or a site, up to ${ContentFilterUserList.MAX_ENTRY_LENGTH} characters."
-internal const val ALLOWLIST_DUPLICATE = "Already on the list."
-internal const val ALLOWLIST_FULL =
-    "The list is full (${ContentFilterUserList.MAX_ENTRIES}). Remove one first."
-internal const val ALLOWLIST_EMPTY = "No exceptions yet."
+// The rejection messages are shared with the block list (same control, same words).
+internal val ALLOWLIST_INVALID: UiText =
+    plural(R.plurals.settings_filter_entry_invalid, ContentFilterUserList.MAX_ENTRY_LENGTH)
+internal val ALLOWLIST_DUPLICATE: UiText = text(R.string.settings_filter_entry_duplicate)
+internal val ALLOWLIST_FULL: UiText =
+    text(R.string.settings_filter_list_full, ContentFilterUserList.MAX_ENTRIES)
 
 /** What submitting one of the user-owned list editors does. */
 internal sealed interface UserListSubmit {
@@ -55,7 +56,7 @@ internal sealed interface UserListSubmit {
     data class Add(val entry: String, val needsUnlock: Boolean) : UserListSubmit
 
     /** Nothing is stored; show [message] under the field. */
-    data class Rejected(val message: String) : UserListSubmit
+    data class Rejected(val message: UiText) : UserListSubmit
 }
 
 /**
@@ -63,17 +64,30 @@ internal sealed interface UserListSubmit {
  * words and the gated direction differ.
  */
 internal data class UserListCopy(
-    val title: String,
+    @StringRes val title: Int,
     val icon: ImageVector,
-    val subtitle: String,
-    val empty: String
+    val subtitle: UiText,
+    @StringRes val empty: Int
 )
 
-private val ALLOWLIST_COPY = UserListCopy(
-    title = ALLOWLIST_TITLE,
+/**
+ * The allow list's words. Under Strict Mode the description gains one sentence saying an add takes
+ * the unlock challenge; two finished sentences, so they are [UiText.Joined], not one built string.
+ */
+internal fun allowlistCopy(strictModeEnabled: Boolean): UserListCopy = UserListCopy(
+    title = R.string.settings_filter_allowlist_title,
     icon = Icons.Outlined.TaskAlt,
-    subtitle = ALLOWLIST_SUBTITLE,
-    empty = ALLOWLIST_EMPTY
+    subtitle = if (strictModeEnabled) {
+        UiText.Joined(
+            listOf(
+                text(R.string.settings_filter_allowlist_subtitle),
+                text(R.string.settings_filter_allowlist_strict_note)
+            )
+        )
+    } else {
+        text(R.string.settings_filter_allowlist_subtitle)
+    },
+    empty = R.string.settings_filter_allowlist_empty
 )
 
 /**
@@ -116,10 +130,7 @@ internal fun ContentFilterAllowlistEditor(
     onRemove: (String) -> Unit
 ) {
     UserListEditor(
-        copy = ALLOWLIST_COPY.copy(
-            subtitle = ALLOWLIST_SUBTITLE +
-                if (strictModeEnabled) ALLOWLIST_STRICT_SUFFIX else ""
-        ),
+        copy = allowlistCopy(strictModeEnabled),
         entries = entries,
         submit = { allowlistSubmit(it, entries, strictModeEnabled) },
         onAdd = onAdd,
@@ -142,7 +153,7 @@ internal fun UserListEditor(
     onRemove: (String) -> Unit
 ) {
     var input by rememberSaveable { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var error by remember { mutableStateOf<UiText?>(null) }
     val sorted = remember(entries) { entries.sorted() }
 
     // Clear the field once what it holds has actually been stored. Not on submit: under Strict Mode
@@ -160,8 +171,8 @@ internal fun UserListEditor(
 
     Column {
         ListItem(
-            headlineContent = { Text(copy.title) },
-            supportingContent = { Text(copy.subtitle) },
+            headlineContent = { Text(stringResource(copy.title)) },
+            supportingContent = { Text(copy.subtitle.asString()) },
             leadingContent = { Icon(copy.icon, contentDescription = null) }
         )
         Row(
@@ -174,11 +185,11 @@ internal fun UserListEditor(
                     input = it
                     error = null
                 },
-                label = { Text("Word or site") },
-                placeholder = { Text("A word, phrase or site") },
+                label = { Text(stringResource(R.string.settings_filter_field_label)) },
+                placeholder = { Text(stringResource(R.string.settings_filter_field_placeholder)) },
                 singleLine = true,
                 isError = error != null,
-                supportingText = error?.let { message -> { Text(message) } },
+                supportingText = error?.let { message -> { Text(message.asString()) } },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrectEnabled = false,
@@ -187,11 +198,13 @@ internal fun UserListEditor(
                 keyboardActions = KeyboardActions(onDone = { submitInput() }),
                 modifier = Modifier.weight(1f)
             )
-            TextButton(onClick = { submitInput() }, enabled = input.isNotBlank()) { Text("Add") }
+            TextButton(onClick = { submitInput() }, enabled = input.isNotBlank()) {
+                Text(stringResource(R.string.common_add))
+            }
         }
         if (sorted.isEmpty()) {
             Text(
-                copy.empty,
+                stringResource(copy.empty),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -202,6 +215,7 @@ internal fun UserListEditor(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 sorted.forEach { entry ->
+                    val removeLabel = stringResource(R.string.settings_filter_remove_entry, entry)
                     InputChip(
                         selected = false,
                         onClick = { onRemove(entry) },
@@ -209,7 +223,7 @@ internal fun UserListEditor(
                         trailingIcon = {
                             Icon(
                                 Icons.Outlined.Close,
-                                contentDescription = "Remove $entry",
+                                contentDescription = removeLabel,
                                 modifier = Modifier.size(InputChipDefaults.IconSize)
                             )
                         }

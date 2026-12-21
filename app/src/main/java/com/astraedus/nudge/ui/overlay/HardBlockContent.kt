@@ -19,8 +19,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
+import com.astraedus.nudge.ui.text.asString
 
 @Composable
 fun HardBlockContent(
@@ -32,7 +35,7 @@ fun HardBlockContent(
     dailyTimeRemainingMs: Long? = null,
     dailyLimitMinutes: Int? = null,
     dailyLimitSurface: String? = null,
-    messagePool: List<String> = NudgeMessages.hardBlockMessages,
+    messagePool: List<String> = NudgeMessages.hardBlockMessageIds.resolved(),
     canUseEmergencyPass: Boolean = false,
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
@@ -62,7 +65,7 @@ fun HardBlockContent(
         ) {
             Icon(
                 imageVector = Icons.Filled.Block,
-                contentDescription = "Blocked",
+                contentDescription = stringResource(R.string.overlay_blocked_icon_description),
                 modifier = Modifier.size(80.dp),
                 tint = MaterialTheme.colorScheme.error
             )
@@ -70,7 +73,7 @@ fun HardBlockContent(
             Spacer(modifier = Modifier.height(24.dp))
 
             Text(
-                text = appLabel ?: "App Blocked",
+                text = appLabel ?: stringResource(R.string.overlay_app_blocked_title),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -78,7 +81,7 @@ fun HardBlockContent(
             if (dailyTimeRemainingMs != null && dailyTimeRemainingMs <= 0L && dailyLimitMinutes != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = OverlayBlockInfo.limitReachedText(dailyLimitSurface),
+                    text = OverlayBlockInfo.limitReachedText(dailyLimitSurface).asString(),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -104,7 +107,7 @@ fun HardBlockContent(
 
             Spacer(Modifier.height(24.dp))
 
-            LeaveButton(text = "Go Back", onClick = onGoBack)
+            LeaveButton(text = stringResource(R.string.overlay_go_back), onClick = onGoBack)
 
             Spacer(Modifier.height(24.dp))
 

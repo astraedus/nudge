@@ -13,17 +13,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.ui.components.rule.MirrorCameraNote
 import com.astraedus.nudge.ui.components.rule.rememberMirrorCameraAccess
 import kotlinx.coroutines.launch
-
-internal const val BLOCK_SCREEN_CAMERA_TITLE = "Show the camera on block screens"
-internal const val BLOCK_SCREEN_CAMERA_SUBTITLE =
-    "You see yourself instead of a plain screen. Nothing is recorded."
-internal const val BLOCK_SCREEN_CAMERA_OFF_NOTE = "Camera is off, so block screens stay plain."
 
 /** Turning the switch ON asks for the camera, unless it is already granted. Turning it OFF never asks. */
 internal fun shouldRequestCameraOnToggle(enable: Boolean, granted: Boolean): Boolean = enable && !granted
@@ -48,8 +45,8 @@ internal fun BlockScreenCameraRow(preferences: NudgePreferences) {
 
     Column {
         ListItem(
-            headlineContent = { Text(BLOCK_SCREEN_CAMERA_TITLE) },
-            supportingContent = { Text(BLOCK_SCREEN_CAMERA_SUBTITLE) },
+            headlineContent = { Text(stringResource(R.string.settings_camera_title)) },
+            supportingContent = { Text(stringResource(R.string.settings_camera_subtitle)) },
             leadingContent = { Icon(Icons.Outlined.PhotoCamera, contentDescription = null) },
             trailingContent = { Switch(checked = enabled, onCheckedChange = onToggle) },
             modifier = Modifier.clickable { onToggle(!enabled) }
@@ -58,7 +55,7 @@ internal fun BlockScreenCameraRow(preferences: NudgePreferences) {
             MirrorCameraNote(
                 access,
                 modifier = Modifier.padding(horizontal = 16.dp),
-                text = BLOCK_SCREEN_CAMERA_OFF_NOTE
+                text = stringResource(R.string.settings_camera_off_note)
             )
         }
     }

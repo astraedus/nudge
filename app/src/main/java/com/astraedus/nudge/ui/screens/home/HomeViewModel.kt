@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.BlockRuleRepository
@@ -22,13 +23,17 @@ import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.nuke.NukeClock
 import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.domain.nuke.NukeState
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.service.EssentialApps
+import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.ui.nuke.NukeGate
 import com.astraedus.nudge.ui.nuke.NukeUnlockState
 import com.astraedus.nudge.ui.lock.StrictModeGate
 import com.astraedus.nudge.ui.screens.stats.AppInterventionStat
 import com.astraedus.nudge.ui.screens.stats.InsightsCalculator
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel.Companion.formatDayTotal
+import com.astraedus.nudge.domain.text.compactDuration
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.Calendar
@@ -73,7 +78,7 @@ data class TopBlockedApp(
 @Immutable
 data class HomeUiState(
     val isGlobalEnabled: Boolean = true,
-    val todayTotalUsageFormatted: String = "0s",
+    val todayTotalUsageFormatted: UiText = compactDuration(0L),
     val activeAppCount: Int = 0,
     /**
      * The "Blocked" tiles: confrontations the user was SHOWN, each counted once. A walk-away is a
@@ -87,7 +92,7 @@ data class HomeUiState(
     val hasUsagePermission: Boolean = true,
     /** The two mini charts on the dashboard. */
     val charts: HomeCharts = HomeCharts(),
-    val weekTotalFormatted: String = "0s",
+    val weekTotalFormatted: UiText = compactDuration(0L),
     /** Apps that pulled hardest over the same 7 days the card above them charts. */
     val topBlocked: List<TopBlockedApp> = emptyList()
 )
@@ -370,7 +375,7 @@ class HomeViewModel @Inject constructor(
         )
         HomeUiState(
             isGlobalEnabled = enabled,
-            todayTotalUsageFormatted = formatDayTotal(screenTime.todayMs, timeTracker),
+            todayTotalUsageFormatted = formatDayTotal(screenTime.todayMs),
             activeAppCount = activeAppCount,
             blockedCountToday = counts.shownToday,
             changedMindCountToday = counts.changedMindToday,
@@ -378,7 +383,7 @@ class HomeViewModel @Inject constructor(
             allTimeChangedMindCount = counts.allTimeChangedMind,
             hasUsagePermission = screenTime.hasPermission,
             charts = charts,
-            weekTotalFormatted = timeTracker.formatDuration(charts.weekTotalMs)
+            weekTotalFormatted = compactDuration(charts.weekTotalMs)
         )
     }.combine(topBlockedFlow) { state, topBlocked ->
         state.copy(topBlocked = topBlocked)
@@ -404,7 +409,7 @@ class HomeViewModel @Inject constructor(
                 label = insightsCalculator.appDisplayLabel(
                     stat.packageName,
                     installedAppsRepository.resolveAppName(stat.packageName)
-                ),
+                ).resolve(context),
                 icon = installedAppsRepository.resolveIcon(stat.packageName)?.rasterise(iconPx),
                 count = stat.total
             )
@@ -455,10 +460,10 @@ class HomeViewModel @Inject constructor(
                 // only once the one before it has been satisfied.
                 val nuke = nudgePreferences.nukeState.first()
                 nukeGate.run(
-                    prompt = "Turn off all blocking",
+                    prompt = text(R.string.home_turn_off_blocking_prompt),
                     weaken = NukePolicy.masterToggleOffRequiresUnlock(nuke)
                 ) {
-                    strictModeGate.run(prompt = "Turn off all blocking") {
+                    strictModeGate.run(prompt = text(R.string.home_turn_off_blocking_prompt)) {
                         nudgePreferences.setGlobalEnabled(false)
                     }
                 }

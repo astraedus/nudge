@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -38,6 +39,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,10 +49,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.nuke.NukeProfiles
 import com.astraedus.nudge.domain.nuke.NukeTimer
 import com.astraedus.nudge.ui.nuke.NukeCustomDuration
+import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.nuke.NukeTimerCopy
+import com.astraedus.nudge.ui.text.asString
+import com.astraedus.nudge.ui.text.resolve
 import kotlinx.coroutines.launch
 
 /*
@@ -72,14 +78,14 @@ import kotlinx.coroutines.launch
 fun NukeListHeader(canSave: Boolean, onSaveAsProfile: () -> Unit) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "Apps to nuke",
+            stringResource(R.string.nuke_list_heading),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f)
         )
         if (canSave) {
             Text(
-                "Save as profile",
+                stringResource(R.string.nuke_save_as_profile),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.clickable(role = Role.Button, onClick = onSaveAsProfile)
@@ -106,6 +112,11 @@ fun NukeProfileChips(
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         chips.forEach { chip ->
             var menuOpen by remember(chip.name) { mutableStateOf(false) }
+            val chipDescription = if (chip.selected) {
+                stringResource(R.string.nuke_profile_chip_in_use, chip.name)
+            } else {
+                stringResource(R.string.nuke_profile_chip, chip.name)
+            }
             Box {
                 FilterChip(
                     selected = chip.selected,
@@ -115,19 +126,19 @@ fun NukeProfileChips(
                     // Selection shows by fill alone, no check mark, so a chip never changes width.
                     label = { Text(chip.name) },
                     modifier = Modifier.semantics {
-                        contentDescription = if (chip.selected) "Profile ${chip.name}, in use" else "Profile ${chip.name}"
+                        contentDescription = chipDescription
                     }
                 )
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
-                        text = { Text("Rename") },
+                        text = { Text(stringResource(R.string.nuke_profile_rename)) },
                         onClick = {
                             menuOpen = false
                             onRename(chip.name)
                         }
                     )
                     DropdownMenuItem(
-                        text = { Text("Delete") },
+                        text = { Text(stringResource(R.string.common_delete)) },
                         onClick = {
                             menuOpen = false
                             onDelete(chip.name)
@@ -151,7 +162,7 @@ fun NukeProfileNameDialog(
     title: String,
     initialName: String,
     confirmLabel: (String) -> String,
-    submit: suspend (String) -> String?,
+    submit: suspend (String) -> UiText?,
     onDismiss: () -> Unit
 ) {
     // The existing name starts selected (Rename), so typing replaces it.
@@ -159,12 +170,15 @@ fun NukeProfileNameDialog(
         mutableStateOf(TextFieldValue(initialName, selection = TextRange(0, initialName.length)))
     }
     val name = field.text
+    // Resolved when it is shown, then saved as text, so a rotation keeps the message (a UiText is not
+    // a Bundle value).
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    val resources = LocalContext.current.resources
     val scope = rememberCoroutineScope()
     val save: () -> Unit = {
         scope.launch {
             val refusal = submit(name)
-            if (refusal == null) onDismiss() else error = refusal
+            if (refusal == null) onDismiss() else error = refusal.resolve(resources)
         }
     }
     // Open ready to type: the Name field focused and the keyboard up.
@@ -189,7 +203,7 @@ fun NukeProfileNameDialog(
                     }
                     error = null
                 },
-                label = { Text("Name") },
+                label = { Text(stringResource(R.string.nuke_profile_name_label)) },
                 singleLine = true,
                 isError = error != null,
                 supportingText = error?.let { message -> { Text(message) } },
@@ -202,7 +216,7 @@ fun NukeProfileNameDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
 }
@@ -211,15 +225,15 @@ fun NukeProfileNameDialog(
 fun NukeDeleteProfileDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Delete “$name”?") },
+        title = { Text(stringResource(R.string.nuke_profile_delete_title, name)) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) { Text("Delete") }
+            ) { Text(stringResource(R.string.common_delete)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
 }
@@ -234,7 +248,9 @@ fun NukeDeleteProfileDialog(name: String, onConfirm: () -> Unit, onDismiss: () -
 fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var customOpen by rememberSaveable { mutableStateOf(false) }
-    val label = NukeTimerCopy.choiceLabel(choiceMinutes)
+    val label = NukeTimerCopy.choiceLabel(choiceMinutes).asString()
+    val pickerLabel = stringResource(NukeTimerCopy.PICKER_LABEL)
+    val pickerDescription = stringResource(R.string.nuke_timer_picker_description, pickerLabel, label)
     val valueColor = MaterialTheme.colorScheme.onSurfaceVariant
     Box(modifier = Modifier.fillMaxWidth()) {
         Row(
@@ -242,11 +258,11 @@ fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Un
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clickable(role = Role.DropdownList) { open = true }
-                .semantics { contentDescription = "${NukeTimerCopy.PICKER_LABEL}: $label" },
+                .semantics { contentDescription = pickerDescription },
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                NukeTimerCopy.PICKER_LABEL,
+                pickerLabel,
                 style = MaterialTheme.typography.bodyLarge,
                 color = contentColor,
                 modifier = Modifier.weight(1f)
@@ -268,7 +284,7 @@ fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Un
             DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
                 NukeTimer.CHOICES_MINUTES.forEach { minutes ->
                     DropdownMenuItem(
-                        text = { Text(NukeTimerCopy.choiceLabel(minutes)) },
+                        text = { Text(NukeTimerCopy.choiceLabel(minutes).asString()) },
                         onClick = {
                             open = false
                             onPick(minutes)
@@ -276,7 +292,7 @@ fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Un
                     )
                 }
                 DropdownMenuItem(
-                    text = { Text(NukeTimerCopy.CUSTOM_LABEL) },
+                    text = { Text(stringResource(NukeTimerCopy.CUSTOM_LABEL)) },
                     onClick = {
                         open = false
                         customOpen = true
@@ -322,7 +338,7 @@ fun NukeCustomDurationDialog(choiceMinutes: Int, onSet: (Int) -> Unit, onDismiss
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(NukeTimerCopy.PICKER_LABEL) },
+        title = { Text(stringResource(NukeTimerCopy.PICKER_LABEL)) },
         text = {
             NukeCustomDurationFields(
                 hours = hours,
@@ -334,10 +350,10 @@ fun NukeCustomDurationDialog(choiceMinutes: Int, onSet: (Int) -> Unit, onDismiss
             )
         },
         confirmButton = {
-            TextButton(onClick = set, enabled = length != null) { Text("Set") }
+            TextButton(onClick = set, enabled = length != null) { Text(stringResource(R.string.nuke_custom_set)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
         }
     )
 }
@@ -356,8 +372,8 @@ fun NukeCustomDurationFields(
         OutlinedTextField(
             value = hours,
             onValueChange = onHoursChange,
-            label = { Text("Hours") },
-            supportingText = { Text(NukeCustomDuration.BOUND_TEXT) },
+            label = { Text(stringResource(R.string.nuke_custom_hours)) },
+            supportingText = { Text(stringResource(NukeCustomDuration.BOUND_TEXT)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
             singleLine = true,
             modifier = Modifier.weight(1f).then(hoursModifier)
@@ -365,7 +381,7 @@ fun NukeCustomDurationFields(
         OutlinedTextField(
             value = minutes,
             onValueChange = onMinutesChange,
-            label = { Text("Minutes") },
+            label = { Text(stringResource(R.string.nuke_custom_minutes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onDone() }),
             singleLine = true,

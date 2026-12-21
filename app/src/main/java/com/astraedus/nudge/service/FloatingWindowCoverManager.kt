@@ -11,6 +11,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import androidx.annotation.VisibleForTesting
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.windows.FloatingCoverEffect
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.windows.WindowBounds
@@ -207,7 +208,7 @@ class FloatingWindowCoverManager(
          * press reaches it). The OEM's own close handle is usually drawn INSIDE the window's
          * bounds, under this cover, so the button is the user's way out.
          */
-        @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
+        @SuppressLint("ClickableViewAccessibility")
         fun buildCoverView(ctx: Context, onClose: () -> Unit): View {
             fun dp(v: Float): Int = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, v, ctx.resources.displayMetrics
@@ -222,18 +223,18 @@ class FloatingWindowCoverManager(
             // Consume every touch that reaches the scrim. The button below is a child, so it gets
             // its own tap first.
             root.setOnTouchListener { _, _ -> true }
-            root.contentDescription = "Blocked by Nudge"
+            root.contentDescription = ctx.getString(R.string.cover_blocked_by_nudge)
             root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
 
             val title = AwarenessOverlayWindow.Label(ctx)
-            title.text = "Blocked by Nudge"
+            title.text = ctx.getString(R.string.cover_blocked_by_nudge)
             title.setTextColor(TEXT)
             title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             title.gravity = Gravity.CENTER
             root.addView(title)
 
             val body = AwarenessOverlayWindow.Label(ctx)
-            body.text = "This app is blocked right now, floating window included."
+            body.text = ctx.getString(R.string.cover_floating_window_body)
             body.setTextColor(MUTED)
             body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             body.gravity = Gravity.CENTER
@@ -241,7 +242,7 @@ class FloatingWindowCoverManager(
             root.addView(body)
 
             val close = AwarenessOverlayWindow.Label(ctx)
-            close.text = "Close window"
+            close.text = ctx.getString(R.string.cover_floating_window_close)
             close.setTextColor(TEXT)
             close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             close.gravity = Gravity.CENTER

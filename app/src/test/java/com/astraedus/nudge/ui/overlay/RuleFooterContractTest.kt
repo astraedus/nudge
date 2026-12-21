@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.SourceScan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -33,15 +34,16 @@ class RuleFooterContractTest {
         contents.forEach { file ->
             val src = code(file.readText())
             assertTrue("${file.name} must render RuleFooter", src.contains("RuleFooter(ruleName = ruleName, until = untilText)"))
-            assertFalse("${file.name} must not print its own rule line", src.contains("\"Rule: "))
+            assertFalse("${file.name} must not print its own rule line", src.contains("R.string.overlay_rule_footer"))
         }
     }
 
     @Test
     fun `the footer is the only place that prints the rule line`() {
         val printers = overlayDir().listFiles { f -> f.name.endsWith(".kt") }!!
-            .filter { code(it.readText()).contains("\"Rule: ") }
+            .filter { code(it.readText()).contains("R.string.overlay_rule_footer") }
         assertEquals(listOf("RuleFooter.kt"), printers.map { it.name })
+        assertEquals("Rule: %1\$s", EnglishStrings.strings["overlay_rule_footer"])
     }
 
     @Test

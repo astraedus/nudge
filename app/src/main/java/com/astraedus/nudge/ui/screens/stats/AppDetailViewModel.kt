@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.db.entity.isShownConfrontation
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
@@ -11,6 +12,8 @@ import com.astraedus.nudge.data.repository.ScreenTimeProvider
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.di.IoDispatcher
 import com.astraedus.nudge.domain.engine.TimeTracker
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.usage.WeeklyUsage
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel.Companion.formatDayTotal
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel.Companion.polled
@@ -31,12 +34,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import com.astraedus.nudge.domain.text.compactDuration
 
 @Immutable
 data class AppDetailUiState(
     val packageName: String = "",
     val appName: String = "",
-    val todayFormatted: String = "0s",
+    val todayFormatted: UiText = compactDuration(0L),
     val weeklyData: List<DayData> = emptyList(),
     val hourlyMs: List<Long> = List(24) { 0L },
     val trendData: List<TrendDay> = emptyList(),
@@ -46,11 +50,11 @@ data class AppDetailUiState(
     val walkedAwayCountTotal: Int = 0,
     val blockModeBreakdown: Map<String, Int> = emptyMap(),
     val isToday: Boolean = true,
-    val dateLabel: String = "Today",
+    val dateLabel: UiText = text(R.string.common_today),
     val selectedDayIndex: Int = StatsDaySelection.WINDOW_DAYS - 1,
-    val weekRangeLabel: String = "Last 7 days",
+    val weekRangeLabel: UiText = text(R.string.stats_last_7_days),
     val canGoForward: Boolean = false,
-    val weekTotalFormatted: String = "0s"
+    val weekTotalFormatted: UiText = compactDuration(0L)
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -181,10 +185,7 @@ class AppDetailViewModel @Inject constructor(
             packageName = packageName,
             appName = appName(),
             // The selected bar's own value — read from the series that drew it, not recomputed.
-            todayFormatted = formatDayTotal(
-                weeklyUsage.perAppOn(dayStartMs)[packageName] ?: 0L,
-                timeTracker
-            ),
+            todayFormatted = formatDayTotal(weeklyUsage.perAppOn(dayStartMs)[packageName] ?: 0L),
             weeklyData = statsCalculator.buildWeeklyDataFromTotals(weeklyTotals, weekEndStartMs),
             hourlyMs = hourlyMs,
             trendData = statsCalculator.buildAppTrendData(weekEvents, packageName, weekEndStartMs),
@@ -198,7 +199,7 @@ class AppDetailViewModel @Inject constructor(
             selectedDayIndex = selection.selectedIndex,
             weekRangeLabel = StatsDateLabels.range(loadedWeekStart, loadedWeekEnd, today),
             canGoForward = selection.canGoForward(today),
-            weekTotalFormatted = timeTracker.formatDuration(weeklyTotals.sum())
+            weekTotalFormatted = compactDuration(weeklyTotals.sum())
         )
     }
 

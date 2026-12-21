@@ -27,8 +27,8 @@ sealed interface ManageAppsRow {
         override val key = TOP_KEY
     }
 
-    /** A section heading. Its key has no dot, so it can never equal a package name. */
-    data class Header(override val key: String, val title: String) : ManageAppsRow
+    /** A section heading ([title] is a string resource). Its key has no dot, so it can never equal a package name. */
+    data class Header(override val key: String, val title: Int) : ManageAppsRow
 
     data class App(val app: AppRow) : ManageAppsRow {
         // A package name always contains a dot, so it can never equal a fixed key above.

@@ -36,10 +36,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.ui.components.ProportionalBar
 import com.astraedus.nudge.ui.components.blockModeLabel
@@ -111,7 +114,7 @@ private fun PickAppsPicture() {
         Column {
             AppSwitchRow(TileRose, "Instagram", on = true)
             AppSwitchRow(TileRed, "YouTube", on = true)
-            AppSwitchRow(TileBlue, "Maps", on = false)
+            AppSwitchRow(TileBlue, stringResource(R.string.tour_picture_app_maps), on = false)
         }
     }
 }
@@ -144,11 +147,11 @@ private fun ModesPicture() {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 4.dp)) {
             // Names come from the one place the app names its modes, so this cannot drift from the
             // picker the page is describing.
-            ModeRow(Icons.Outlined.Timer, blockModeLabel(BlockMode.DELAY), "Count down")
-            ModeRow(Icons.Outlined.TouchApp, blockModeLabel(BlockMode.HOLD), "Keep a finger down")
-            ModeRow(Icons.Outlined.Air, blockModeLabel(BlockMode.BREATHING), "Breathe first")
-            ModeRow(Icons.Outlined.Face, blockModeLabel(BlockMode.MIRROR), "Face yourself")
-            ModeRow(Icons.Outlined.Block, blockModeLabel(BlockMode.HARD_BLOCK), "Stays shut")
+            ModeRow(Icons.Outlined.Timer, blockModeLabel(BlockMode.DELAY), stringResource(R.string.tour_picture_mode_delay))
+            ModeRow(Icons.Outlined.TouchApp, blockModeLabel(BlockMode.HOLD), stringResource(R.string.tour_picture_mode_hold))
+            ModeRow(Icons.Outlined.Air, blockModeLabel(BlockMode.BREATHING), stringResource(R.string.tour_picture_mode_breathing))
+            ModeRow(Icons.Outlined.Face, blockModeLabel(BlockMode.MIRROR), stringResource(R.string.tour_picture_mode_mirror))
+            ModeRow(Icons.Outlined.Block, blockModeLabel(BlockMode.HARD_BLOCK), stringResource(R.string.tour_picture_mode_hard_block))
         }
     }
 }
@@ -201,7 +204,7 @@ private fun WaitOrLeavePicture() {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "I changed my mind",
+                    stringResource(R.string.tour_picture_changed_my_mind),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
@@ -252,13 +255,19 @@ private fun LimitsPicture() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PictureCard {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                PictureHeading(Icons.Outlined.Timer, "30 minutes a day")
+                PictureHeading(
+                    Icons.Outlined.Timer,
+                    pluralStringResource(R.plurals.tour_picture_minutes_a_day, 30, 30)
+                )
                 Spacer(Modifier.height(12.dp))
                 // 18 of 30 minutes used. The same bar the real screens draw.
                 ProportionalBar(fraction = 0.6f, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "12m left today",
+                    stringResource(
+                        R.string.tour_picture_left_today,
+                        stringResource(R.string.duration_compact_minutes, 12)
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -266,17 +275,31 @@ private fun LimitsPicture() {
         }
         PictureCard {
             Column(modifier = Modifier.padding(vertical = 4.dp)) {
-                PictureHeading(Icons.Outlined.CalendarMonth, "9:00 to 17:00")
+                PictureHeading(
+                    Icons.Outlined.CalendarMonth,
+                    stringResource(R.string.tour_picture_time_range, "9:00", "17:00")
+                )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf("M", "T", "W", "T", "F", "S", "S").forEachIndexed { index, day ->
-                        DayDot(day, on = index < 5)
+                    DayLetters.forEachIndexed { index, day ->
+                        DayDot(stringResource(day), on = index < 5)
                     }
                 }
             }
         }
     }
 }
+
+/** One letter per day, Monday first, as the picture's day circles show them. */
+private val DayLetters = listOf(
+    R.string.tour_picture_day_mon,
+    R.string.tour_picture_day_tue,
+    R.string.tour_picture_day_wed,
+    R.string.tour_picture_day_thu,
+    R.string.tour_picture_day_fri,
+    R.string.tour_picture_day_sat,
+    R.string.tour_picture_day_sun
+)
 
 @Composable
 private fun PictureHeading(icon: ImageVector, text: String) {
@@ -316,7 +339,7 @@ private fun FeedsPicture() {
         Column {
             FeedRow(TileRed, "YouTube Shorts", open = false)
             FeedRow(TileRose, "Instagram Reels", open = false)
-            FeedRow(null, "The rest of the app", open = true)
+            FeedRow(null, stringResource(R.string.tour_picture_rest_of_app), open = true)
         }
     }
 }
@@ -357,7 +380,7 @@ private fun FeedRow(tile: Color?, name: String, open: Boolean) {
                 .padding(horizontal = 12.dp, vertical = 4.dp)
         ) {
             Text(
-                if (open) "Open" else "Blocked",
+                stringResource(if (open) R.string.tour_picture_status_open else R.string.tour_picture_status_blocked),
                 style = MaterialTheme.typography.labelMedium,
                 color = if (open) colors.onPrimaryContainer else colors.onErrorContainer
             )

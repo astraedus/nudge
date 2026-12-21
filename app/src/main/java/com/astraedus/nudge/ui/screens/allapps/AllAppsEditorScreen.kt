@@ -23,18 +23,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.AppPicker
-import com.astraedus.nudge.ui.components.rule.HowAndWhenFields
-import com.astraedus.nudge.ui.components.rule.scheduleKindOf
 import com.astraedus.nudge.ui.components.StrictModeChallengeHost
 import com.astraedus.nudge.ui.components.rule.EditorAddRow
 import com.astraedus.nudge.ui.components.rule.EditorSectionTitle
+import com.astraedus.nudge.ui.components.rule.HowAndWhenFields
+import com.astraedus.nudge.ui.components.rule.scheduleKindOf
+import com.astraedus.nudge.ui.text.asString
 
 /**
  * The All apps editor (spec 3.4), top to bottom: is it on and how big it is, what it leaves alone
@@ -84,12 +87,12 @@ fun AllAppsEditorScreen(
     if (state.showDiscardConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::keepEditing,
-            title = { Text("Discard changes?") },
+            title = { Text(stringResource(R.string.allapps_discard_title)) },
             confirmButton = {
-                TextButton(onClick = viewModel::discardChanges) { Text("Discard") }
+                TextButton(onClick = viewModel::discardChanges) { Text(stringResource(R.string.allapps_discard)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::keepEditing) { Text("Keep editing") }
+                TextButton(onClick = viewModel::keepEditing) { Text(stringResource(R.string.allapps_keep_editing)) }
             }
         )
     }
@@ -105,16 +108,16 @@ fun AllAppsEditorScreen(
     if (state.showDeleteConfirmation) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDelete,
-            title = { Text("Delete this rule?") },
-            text = { Text("Apps will no longer be blocked by this rule.") },
+            title = { Text(stringResource(R.string.allapps_delete_title)) },
+            text = { Text(stringResource(R.string.allapps_delete_body)) },
             confirmButton = {
                 TextButton(
                     onClick = viewModel::confirmDelete,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text("Delete") }
+                ) { Text(stringResource(R.string.common_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = viewModel::dismissDelete) { Text("Cancel") }
+                TextButton(onClick = viewModel::dismissDelete) { Text(stringResource(R.string.common_cancel)) }
             }
         )
     }
@@ -122,15 +125,15 @@ fun AllAppsEditorScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("All apps except a few") },
+                title = { Text(stringResource(R.string.allapps_screen_title)) },
                 navigationIcon = {
                     IconButton(onClick = viewModel::requestLeave) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back))
                     }
                 },
                 actions = {
                     TextButton(onClick = viewModel::save, enabled = state.canSave) {
-                        Text("Save")
+                        Text(stringResource(R.string.common_save))
                     }
                 }
             )
@@ -151,12 +154,12 @@ fun AllAppsEditorScreen(
         ) {
             EnabledRow(
                 enabled = state.form.enabled,
-                blocksText = blocksText(state.blockedCount, state.form.enabled),
+                blocksText = blocksText(state.blockedCount, state.form.enabled).asString(),
                 onEnabledChange = viewModel::setEnabled
             )
 
             Spacer(Modifier.height(16.dp))
-            EditorSectionTitle("Except these")
+            EditorSectionTitle(stringResource(R.string.allapps_except_these))
             rows.groups.forEach { row ->
                 AllowedGroupItem(
                     row = row,
@@ -167,8 +170,8 @@ fun AllAppsEditorScreen(
             rows.apps.forEach { row ->
                 AllowedAppItem(row = row, onRemove = { viewModel.removeApp(row.packageName) })
             }
-            EditorAddRow(text = "Add apps or groups", onClick = viewModel::openPicker)
-            AlwaysAllowedItem(text = alwaysAllowed, onClick = viewModel::openAlwaysAllowed)
+            EditorAddRow(text = stringResource(R.string.allapps_add_apps_or_groups), onClick = viewModel::openPicker)
+            AlwaysAllowedItem(text = alwaysAllowed.asString(), onClick = viewModel::openAlwaysAllowed)
 
             HowAndWhen(
                 form = state.form,
@@ -186,7 +189,7 @@ fun AllAppsEditorScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                ) { Text("Delete rule") }
+                ) { Text(stringResource(R.string.allapps_delete_rule)) }
             }
             Spacer(Modifier.height(24.dp))
         }
