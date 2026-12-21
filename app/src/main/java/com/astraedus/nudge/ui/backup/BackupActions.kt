@@ -13,9 +13,12 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.components.StrictModeChallengeHost
+import com.astraedus.nudge.ui.text.asString
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -103,16 +106,16 @@ fun BackupDialogs(viewModel: BackupViewModel) {
     state.importPreview?.let { preview ->
         AlertDialog(
             onDismissRequest = { viewModel.cancelImport() },
-            title = { Text("Import backup") },
-            text = { Text(buildImportPreviewMessage(preview)) },
+            title = { Text(stringResource(R.string.import_dialog_title)) },
+            text = { Text(buildImportPreviewMessage(preview).asString()) },
             confirmButton = {
                 TextButton(onClick = { viewModel.confirmImport() }) {
-                    Text("Import")
+                    Text(stringResource(R.string.import_button_import))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { viewModel.cancelImport() }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.common_cancel))
                 }
             }
         )
@@ -121,11 +124,11 @@ fun BackupDialogs(viewModel: BackupViewModel) {
     state.importOutcome?.let { outcome ->
         AlertDialog(
             onDismissRequest = { viewModel.clearImportOutcome() },
-            title = { Text("Import Complete") },
-            text = { Text(buildImportOutcomeMessage(outcome)) },
+            title = { Text(stringResource(R.string.import_complete_title)) },
+            text = { Text(buildImportOutcomeMessage(outcome).asString()) },
             confirmButton = {
                 TextButton(onClick = { viewModel.clearImportOutcome() }) {
-                    Text("OK")
+                    Text(stringResource(R.string.common_ok))
                 }
             }
         )
@@ -134,11 +137,11 @@ fun BackupDialogs(viewModel: BackupViewModel) {
     state.importError?.let { error ->
         AlertDialog(
             onDismissRequest = { viewModel.clearImportOutcome() },
-            title = { Text("Import Failed") },
-            text = { Text(error) },
+            title = { Text(stringResource(R.string.import_failed_title)) },
+            text = { Text(error.asString()) },
             confirmButton = {
                 TextButton(onClick = { viewModel.clearImportOutcome() }) {
-                    Text("OK")
+                    Text(stringResource(R.string.common_ok))
                 }
             }
         )
@@ -147,11 +150,11 @@ fun BackupDialogs(viewModel: BackupViewModel) {
     state.saveMessage?.let { message ->
         AlertDialog(
             onDismissRequest = { viewModel.dismissSaveMessage() },
-            title = { Text("Save backup") },
-            text = { Text(message) },
+            title = { Text(stringResource(R.string.backup_save_title)) },
+            text = { Text(message.asString()) },
             confirmButton = {
                 TextButton(onClick = { viewModel.dismissSaveMessage() }) {
-                    Text("OK")
+                    Text(stringResource(R.string.common_ok))
                 }
             }
         )
@@ -199,5 +202,5 @@ private suspend fun shareBackupJson(context: Context, json: String) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
-    context.startActivity(Intent.createChooser(shareIntent, "Share backup"))
+    context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.backup_share_chooser_title)))
 }

@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ===== Backup: save and share (Settings > Save backup / Share backup) ===== -->
+    <!-- Title of the dialog that reports the result of saving a backup file -->
+    <string name="backup_save_title">Save backup</string>
+    <string name="backup_save_success">Backup saved. It holds your rules, your history and your app settings.</string>
+    <string name="backup_save_failure">Could not write the backup there. Try again, or pick a different folder.</string>
+    <!-- Title of the system share sheet that sends the backup file to another app -->
+    <string name="backup_share_chooser_title">Share backup</string>
+
+    <!-- ===== Import backup: dialogs (title and buttons) ===== -->
+    <!-- Title of the confirmation dialog shown before a backup file is imported -->
+    <string name="import_dialog_title">Import backup</string>
+    <!-- Button that confirms importing the backup file -->
+    <string name="import_button_import">Import</string>
+    <!-- Title of the dialog shown after an import finished -->
+    <string name="import_complete_title">Import Complete</string>
+    <!-- Title of the dialog shown when a backup file could not be imported -->
+    <string name="import_failed_title">Import Failed</string>
+    <!-- Strict Mode unlock challenge: what the user is unlocking by typing the challenge -->
+    <string name="import_strict_mode_prompt">Import a backup that reduces protection</string>
+
+    <!-- ===== Import backup: confirmation dialog body, shown before anything is written ===== -->
+    <!-- A number of rules, used inside import_preview_question_*: %1$d number of rules -->
+    <plurals name="import_count_rules">
+        <item quantity="one">%1$d rule</item>
+        <item quantity="other">%1$d rules</item>
+    </plurals>
+    <!-- A number of app groups, used inside import_preview_question_rules_groups: %1$d number of groups -->
+    <plurals name="import_count_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <!-- A number of usage history events, used inside import_preview_history: %1$d number of events -->
+    <plurals name="import_count_history_events">
+        <item quantity="one">%1$d history event</item>
+        <item quantity="other">%1$d history events</item>
+    </plurals>
+    <!-- How many of the history events are not on this phone yet, used inside import_preview_history: %1$d number of new events -->
+    <plurals name="import_count_new">
+        <item quantity="one">%1$d new</item>
+        <item quantity="other">%1$d new</item>
+    </plurals>
+    <!-- %1$s the number of rules, from import_count_rules (e.g. "3 rules") -->
+    <string name="import_preview_question_rules">Import %1$s?</string>
+    <!-- %1$s the number of rules, from import_count_rules (e.g. "3 rules"); %2$s the number of groups, from import_count_groups (e.g. "1 group") -->
+    <string name="import_preview_question_rules_groups">Import %1$s and %2$s?</string>
+    <string name="import_preview_duplicates_skipped">Duplicate rules will be skipped.</string>
+    <!-- %1$s the number of history events in the file, from import_count_history_events (e.g. "40 history events"); %2$s how many are new, from import_count_new (e.g. "12 new") -->
+    <string name="import_preview_history">Includes %1$s (%2$s).</string>
+    <string name="import_preview_settings_restored">Also restores app settings, replacing this device\'s.</string>
+    <!-- Followed by a bulleted list of reasons. %1$d number of rules or groups in the file that could not be read -->
+    <plurals name="import_preview_entries_unreadable">
+        <item quantity="one">%1$d entry could not be read and will be left out:</item>
+        <item quantity="other">%1$d entries could not be read and will be left out:</item>
+    </plurals>
+    <!-- Followed by a bulleted list of reasons. %1$d number of history events in the file that could not be read -->
+    <plurals name="import_preview_history_unreadable">
+        <item quantity="one">%1$d history event could not be read and will be left out:</item>
+        <item quantity="other">%1$d history events could not be read and will be left out:</item>
+    </plurals>
+    <!-- Followed by a bulleted list of reasons. %1$d number of app settings in the file that could not be read -->
+    <plurals name="import_preview_settings_unreadable">
+        <item quantity="one">%1$d setting could not be read and will be left out:</item>
+        <item quantity="other">%1$d settings could not be read and will be left out:</item>
+    </plurals>
+
+    <!-- ===== Import backup: result dialog body (one line each) ===== -->
+    <!-- %1$d number of rules that were added -->
+    <plurals name="import_outcome_imported_rules">
+        <item quantity="one">Imported: %1$d rule</item>
+        <item quantity="other">Imported: %1$d rules</item>
+    </plurals>
+    <!-- Label and count: %1$d number of app groups that were created -->
+    <string name="import_outcome_groups_created">Groups created: %1$d</string>
+    <!-- Label and count: %1$d number of rules not added because the phone already has them -->
+    <string name="import_outcome_duplicates_skipped">Skipped (duplicates): %1$d</string>
+    <!-- Label and count: %1$d number of usage history events that were added -->
+    <string name="import_outcome_history_restored">History events restored: %1$d</string>
+    <!-- Label and count: %1$d number of history events the phone already had -->
+    <string name="import_outcome_history_present">History already present: %1$d</string>
+    <!-- Label and count: %1$d number of history events that could not be read -->
+    <string name="import_outcome_history_unreadable">History could not be read: %1$d</string>
+    <string name="import_outcome_settings_restored">App settings restored</string>
+    <!-- Label and count: %1$d number of app settings that could not be read -->
+    <string name="import_outcome_settings_unreadable">Settings that could not be read: %1$d</string>
+    <!-- Label and count, followed by a bulleted list of reasons: %1$d number of entries that could not be read -->
+    <string name="import_outcome_unreadable_skipped">Skipped (could not be read): %1$d</string>
+
+    <!-- ===== Import backup: why a file could not be imported (the Import Failed dialog) ===== -->
+    <string name="import_error_unreadable_file">Could not read that file.</string>
+    <string name="import_error_missing_version">Invalid or missing version field</string>
+    <!-- %1$d the backup format version of the file; %2$d the newest version this app can read -->
+    <string name="import_error_newer_version">Export version %1$d is newer than supported (%2$d). Please update the app.</string>
+    <!-- %1$s why the file is not valid JSON (may be a technical message in English) -->
+    <string name="import_error_invalid_json">Invalid JSON format: %1$s</string>
+    <!-- %1$s why the data is invalid (may be a technical message in English) -->
+    <string name="import_error_invalid_data">Invalid data: %1$s</string>
+    <!-- Followed by a list of reasons, one per line. %1$d number of entries in the file, all unreadable -->
+    <plurals name="import_error_all_invalid">
+        <item quantity="one">No valid rules or groups found. %1$d entry was invalid:</item>
+        <item quantity="other">No valid rules or groups found. All %1$d entries were invalid:</item>
+    </plurals>
+
+    <!-- ===== Import backup: per-entry reasons (why one entry of the file was left out) ===== -->
+    <!-- One line of a bulleted list: %1$s the line's text -->
+    <string name="import_reason_list_item">• %1$s</string>
+    <!-- Last line of a shortened list: %1$d how many more reasons were not listed -->
+    <plurals name="import_reasons_more">
+        <item quantity="one">...and %1$d more</item>
+        <item quantity="other">...and %1$d more</item>
+    </plurals>
+    <!-- %1$d position of the rule in the file (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_rule">Rule %1$d: %2$s</string>
+    <!-- An "all apps" or "first unlock" rule. %1$d position of the rule in its list (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_extended_rule">Extended rule %1$d: %2$s</string>
+    <!-- %1$d position of the app group in the file (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_group">Group %1$d: %2$s</string>
+    <!-- %1$d position of the usage history event in the file (1, 2, 3...); %2$s why it was left out -->
+    <string name="import_reason_history_event">History event %1$d: %2$s</string>
+    <!-- %1$s the setting's key in the file, never translated (e.g. "contentFilterMode"); %2$s why it was left out -->
+    <string name="import_reason_setting">Setting \"%1$s\": %2$s</string>
+    <!-- %1$s the group name the rule points at (user data) -->
+    <string name="import_reason_rule_group_missing">Rule for group \"%1$s\": no group by that name</string>
+    <string name="import_reason_unreadable">could not be read</string>
+    <!-- %1$s the block mode written in the file (a code such as "TELEPORT", not translated) -->
+    <string name="import_reason_unknown_mode">Unknown block mode: %1$s</string>
+    <!-- After "Setting \"key\": ". %1$s the block mode written in the file (a code, not translated) -->
+    <string name="import_reason_setting_unknown_mode">unknown block mode: %1$s</string>
+    <string name="import_reason_no_target">Names no app and no group</string>
+    <string name="import_reason_two_targets">Names both an app and a group</string>
+    <string name="import_reason_all_apps_with_target">Names an app or a group as well as all apps</string>
+    <string name="import_reason_needs_newer_nudge">Needs a newer version of Nudge</string>
+    <string name="import_reason_blank_package">Package name is blank</string>
+    <string name="import_reason_bad_timestamp">Timestamp is not a positive epoch-millisecond value</string>
+    <string name="import_reason_blank_group_name">Group name is blank</string>
+    <!-- %1$s a key in the file, never translated (e.g. "timestamp") -->
+    <string name="import_reason_key_missing_or_not_text">\"%1$s\" is missing or is not text</string>
+    <!-- %1$s a key in the file, never translated (e.g. "timestamp") -->
+    <string name="import_reason_key_missing_or_not_number">\"%1$s\" is missing or is not a number</string>
+    <!-- %1$s a key in the file, never translated (e.g. "wasBlocked") -->
+    <string name="import_reason_key_not_true_or_false">\"%1$s\" is not true or false</string>
+    <!-- %1$s a key in the file, never translated (e.g. "blockMode") -->
+    <string name="import_reason_key_not_text">\"%1$s\" is not text</string>
+    <!-- %1$s a key in the file, never translated (e.g. "firstUnlockMinutes") -->
+    <string name="import_reason_key_not_number">\"%1$s\" is not a number</string>
+    <!-- %1$s a key in the file, never translated (e.g. "firstUnlockMinutes") -->
+    <string name="import_reason_key_not_whole_minutes">\"%1$s\" is not a whole number of minutes</string>
+    <!-- %1$s a key in the file, never translated (e.g. "firstUnlockMinutes") -->
+    <string name="import_reason_key_not_positive_minutes">\"%1$s\" must be a positive number of minutes</string>
+    <!-- The file's top level is the wrong shape. %1$s a key in the file, never translated (e.g. "rules") -->
+    <string name="import_reason_key_not_array">\"%1$s\" must be an array</string>
+    <!-- The file's top level is the wrong shape. %1$s a key in the file, never translated (e.g. "settings") -->
+    <string name="import_reason_key_not_object">\"%1$s\" must be an object</string>
+
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_true_or_false">is not true or false</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_text">is not text</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_number">is not a number</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_list">is not a list</string>
+    <!-- After "Setting \"key\": ", so it starts in lower case -->
+    <string name="import_reason_value_not_whole_minutes">is not a whole number of minutes</string>
+    <!-- After "Setting \"key\": ". %1$d the length in the file; %2$d the longest allowed length -->
+    <string name="import_reason_challenge_length_out_of_range">challenge length %1$d is outside 1..%2$d</string>
+    <!-- After "Setting \"key\": ". %1$d minutes in the file; %2$d smallest allowed; %3$d largest allowed -->
+    <string name="import_reason_phone_nudge_threshold_out_of_range">phone nudge threshold %1$d is outside %2$d..%3$d</string>
+    <!-- After "Setting \"key\": ". %1$d seconds in the file; %2$d smallest allowed; %3$d largest allowed -->
+    <string name="import_reason_phone_nudge_pause_out_of_range">phone nudge pause %1$d is outside %2$d..%3$d</string>
+    <!-- After "Setting \"key\": ". %1$d minutes after midnight in the file; %2$d the largest allowed -->
+    <string name="import_reason_day_start_out_of_range">day start %1$d is outside 0..%2$d</string>
+    <!-- After "Setting \"key\": ", about one entry of a word/site list. %1$d position of the entry in the list (1, 2, 3...) -->
+    <string name="import_reason_list_entry_not_text">entry %1$d is not text</string>
+    <!-- After "Setting \"key\": ", about one entry of a word/site list. %1$d position of the entry in the list (1, 2, 3...) -->
+    <string name="import_reason_list_entry_not_word_or_site">entry %1$d is not a word or site</string>
+    <!-- After "Setting \"key\": ". %1$d the most entries a word/site list keeps -->
+    <plurals name="import_reason_list_truncated">
+        <item quantity="one">only the first %1$d entry was kept</item>
+        <item quantity="other">only the first %1$d entries were kept</item>
+    </plurals>
+</resources>
