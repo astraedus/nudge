@@ -123,6 +123,19 @@ class RecapCalculatorTest {
     }
 
     @Test
+    fun `an hour below the users own average is never called strong`() {
+        // The bench phone, 1.37.0: 10 am is the weak hour (3 of 14 walked away), 11 am is the
+        // only other hour (1 of 9, 11%). Overall is 4 of 23, 17%. 11 am is not a strong hour.
+        val events = (1..3).flatMap { walked("a", at(2026, 12, it, 10)) } +
+            (4..14).flatMap { shown("a", at(2026, 12, it, 10)) } +
+            walked("a", at(2026, 12, 1, 11)) +
+            (2..9).flatMap { shown("a", at(2026, 12, it, 11)) }
+        val s = summarize(events)
+        assertEquals(10, s.weakHour?.hour)
+        assertNull(s.strongHour)
+    }
+
+    @Test
     fun `nobody who never walked away gets a strong hour`() {
         assertNull(summarize((1..30).flatMap { shown("a", at(2026, 9, it, 22)) }).strongHour)
     }
