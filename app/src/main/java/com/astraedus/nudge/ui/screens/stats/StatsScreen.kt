@@ -1,5 +1,8 @@
 package com.astraedus.nudge.ui.screens.stats
 
+import com.astraedus.nudge.ui.screens.recap.RecapBanner
+import com.astraedus.nudge.ui.screens.recap.RecapCalculator
+import java.time.ZoneId
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.clickable
@@ -34,6 +37,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +62,8 @@ fun StatsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToAppDetail: (String) -> Unit = {},
     onNavigateToWillpower: () -> Unit = {},
-    onNavigateToInterventions: () -> Unit = {}
+    onNavigateToInterventions: () -> Unit = {},
+    onOpenRecap: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -262,6 +267,18 @@ fun StatsScreen(
                         )
                     }
                 }
+            }
+
+            // The year recap, here all year. Home offers it too, but only around New Year.
+            item {
+                val recapYear = remember {
+                    RecapCalculator().window(System.currentTimeMillis(), ZoneId.systemDefault()).year
+                }
+                RecapBanner(
+                    year = recapYear,
+                    onClick = onOpenRecap,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
             }
 
             item { Spacer(Modifier.height(16.dp)) }

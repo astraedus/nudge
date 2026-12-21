@@ -4,6 +4,19 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-12-21
+
+### Added
+- **Your year recap.** A set of full-screen cards about your year with Nudge, tapped through one at a time: how many times Nudge stepped in, how many times you walked away, the app you reached for most, your weak hour and your strong hour, your roughest day, how the months compared, and a one-line "type" for the year. The last card can share a picture of it through the Android share sheet. It is on Home from 1 December to 15 January and in Usage Stats all year. In January it covers the year that just ended. Someone with fewer than 20 block screens gets a short "not enough yet" version.
+- **Send feedback.** Settings → About → Send feedback (also on the recap's last card): a text box, then "Send by email" or "Post on GitHub". Nudge hands the message to your mail app or browser with the app and Android version attached. It still has no internet permission and sends nothing itself.
+- A "What's new" note for this release.
+
+### Changed
+- The Settings row "Source Code & Feedback" is now "Source code"; feedback has its own row.
+
+### Internal
+- `ui/screens/recap/`: `RecapCalculator` (pure, reuses `InsightsCalculator.classify`), `RecapPages` (which cards, and every sentence), `RecapScreen` (Compose animation and `Canvas` only, no new dependency, no assets), `RecapShare` (a 1080 x 1350 bitmap through the one FileProvider). The recap reads `usage_events` once and writes nothing. No screen-time figure: Nudge keeps 35 days of it. `ui/feedback/`: `Feedback` (pure link builders) and `FeedbackSheet`. Preview renders of every card are in `ReadmeShots`.
+
 ## [1.36.1] - 2026-12-20
 
 ### Fixed

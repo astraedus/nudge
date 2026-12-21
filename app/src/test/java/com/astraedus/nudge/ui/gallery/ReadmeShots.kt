@@ -1,5 +1,24 @@
 package com.astraedus.nudge.ui.gallery
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import com.astraedus.nudge.data.db.entity.UsageEvent
+import com.astraedus.nudge.ui.feedback.FeedbackForm
+import com.astraedus.nudge.ui.screens.recap.RecapAppRow
+import com.astraedus.nudge.ui.screens.recap.RecapBanner
+import com.astraedus.nudge.ui.screens.recap.RecapCalculator
+import com.astraedus.nudge.ui.screens.recap.RecapContent
+import com.astraedus.nudge.ui.screens.recap.RecapShare
+import com.astraedus.nudge.ui.screens.recap.RecapUiState
+import java.time.LocalDateTime
+import java.time.ZoneId
+import kotlin.random.Random
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -125,6 +144,81 @@ class ReadmeShots {
                 )
             }
         }
+    }
+
+    // ---- The year recap (1.37.0). One settled card per picture, from a fictional year.
+
+    @Test fun recapIntro() = recap(0)
+    @Test fun recapTotal() = recap(1)
+    @Test fun recapWalkAways() = recap(2)
+    @Test fun recapTopApp() = recap(3)
+    @Test fun recapWeakHour() = recap(4)
+    @Test fun recapStrongHour() = recap(5)
+    @Test fun recapRoughDay() = recap(6)
+    @Test fun recapMonths() = recap(7)
+    @Test fun recapType() = recap(8)
+    @Test fun recapEnd() = recap(9)
+
+    @Test
+    fun recapShareCard() = shot(dark = true) {
+        val state = recapState()
+        val bitmap = RecapShare.render(state.summary, state.topApps.first().label, is24Hour = false)
+        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+            Image(bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxWidth())
+        }
+    }
+
+    @Test
+    fun recapBanner() = shot(dark = false) {
+        Column(Modifier.fillMaxSize().background(Color(0xFFFBFDF9)).padding(16.dp)) {
+            RecapBanner(year = 2026, onClick = {})
+        }
+    }
+
+    @Test
+    fun feedbackForm() = shot(dark = false) {
+        Column(Modifier.fillMaxSize().background(Color(0xFFFBFDF9)).padding(top = 24.dp)) {
+            FeedbackForm(message = "", onMessageChange = {}, onEmail = {}, onGitHub = {})
+        }
+    }
+
+    private fun recap(page: Int) = shot(dark = true) {
+        RecapContent(
+            state = recapState(),
+            is24Hour = false,
+            onClose = {},
+            onShare = {},
+            onFeedback = {},
+            initialPage = page,
+            animate = false
+        )
+    }
+
+    /** A made-up year: started in August, worst late at night, better by December. */
+    private fun recapState(): RecapUiState {
+        val zone = ZoneId.of("UTC")
+        fun ts(month: Int, day: Int, hour: Int) =
+            LocalDateTime.of(2026, month, day, hour, 0).atZone(zone).toInstant().toEpochMilli()
+        val events = mutableListOf<UsageEvent>()
+        fun add(pkg: String, month: Int, day: Int, hour: Int, walked: Boolean) {
+            val t = ts(month, day, hour) + events.size
+            events += UsageEvent(packageName = pkg, timestamp = t, wasBlocked = true, blockMode = "DELAY")
+            if (walked) events += UsageEvent(packageName = pkg, timestamp = t + 1, wasBlocked = true, userChangedMind = true)
+        }
+        val random = Random(7)
+        val perMonth = mapOf(8 to 150, 9 to 310, 10 to 420, 11 to 290, 12 to 180)
+        val walkRate = mapOf(8 to 0.22, 9 to 0.27, 10 to 0.31, 11 to 0.38, 12 to 0.44)
+        val apps = listOf("Instagram", "Instagram", "Instagram", "YouTube", "YouTube", "Reddit")
+        val hours = listOf(23, 23, 23, 22, 22, 0, 21, 21, 13, 12, 8, 8, 9, 16, 18, 20, 7)
+        for ((month, count) in perMonth) repeat(count) {
+            val hour = hours[random.nextInt(hours.size)]
+            val day = if (month == 10 && random.nextInt(9) == 0) 14 else 1 + random.nextInt(if (month == 12) 20 else 28)
+            val morning = hour in 7..9
+            add(apps[random.nextInt(apps.size)], month, day, hour, random.nextDouble() < walkRate.getValue(month) + if (morning) 0.3 else 0.0)
+        }
+        val calc = RecapCalculator()
+        val summary = calc.summarize(events, calc.window(ts(12, 21, 10), zone), zone)
+        return RecapUiState(false, summary, summary.apps.take(3).map { RecapAppRow(it.packageName, it.attempts, it.walkAways) })
     }
 
     private fun shot(dark: Boolean, content: @Composable () -> Unit) {

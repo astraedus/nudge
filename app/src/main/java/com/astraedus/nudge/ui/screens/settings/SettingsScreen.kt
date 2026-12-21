@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.Accessibility
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.InvertColors
 import androidx.compose.material.icons.outlined.Info
@@ -89,6 +90,7 @@ import com.astraedus.nudge.ui.components.AccessibilityDisclosureDialog
 import com.astraedus.nudge.ui.components.ChallengeDialog
 import com.astraedus.nudge.ui.guide.GUIDE_TITLE
 import com.astraedus.nudge.ui.hasGrayscalePermission
+import com.astraedus.nudge.ui.feedback.FeedbackSheet
 import com.astraedus.nudge.ui.whatsnew.WHATS_NEW_TITLE
 import com.astraedus.nudge.ui.whatsnew.WhatsNew
 import com.astraedus.nudge.ui.whatsnew.WhatsNewSheet
@@ -137,6 +139,7 @@ fun SettingsScreen(
     var developerOptionsVisible by rememberSaveable { mutableStateOf(false) }
     var showAccessibilityDisclosure by remember { mutableStateOf(false) }
     var showWhatsNew by rememberSaveable { mutableStateOf(false) }
+    var showFeedback by rememberSaveable { mutableStateOf(false) }
     // Strict Mode gates every protection-WEAKENING flip on this screen behind the unlock challenge.
     // One pending slot serves them all: the freshly generated target, the dialog prompt, and the
     // action to run once the user types it. Null = no dialog up.
@@ -195,6 +198,8 @@ fun SettingsScreen(
         // Every note, not only the unseen ones, and no guide button: its row is on this screen.
         WhatsNewSheet(notes = WhatsNew.releases, onDismiss = { showWhatsNew = false })
     }
+
+    if (showFeedback) FeedbackSheet(onDismiss = { showFeedback = false })
 
     Scaffold(
         topBar = {
@@ -600,8 +605,14 @@ fun SettingsScreen(
             )
 
             ListItem(
-                headlineContent = { Text("Source Code & Feedback") },
-                supportingContent = { Text("Open source on GitHub. Report bugs or suggest features.") },
+                headlineContent = { Text("Send feedback") },
+                leadingContent = { Icon(Icons.Outlined.Feedback, contentDescription = null) },
+                modifier = Modifier.clickable { showFeedback = true }
+            )
+
+            ListItem(
+                headlineContent = { Text("Source code") },
+                supportingContent = { Text("Open source on GitHub.") },
                 leadingContent = { Icon(Icons.Outlined.Code, contentDescription = null) },
                 modifier = Modifier.clickable {
                     openExternalLink(context, "https://github.com/astraedus/nudge")
