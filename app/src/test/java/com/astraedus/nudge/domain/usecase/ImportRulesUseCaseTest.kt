@@ -30,6 +30,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * End-to-end cover for [issue #20](https://github.com/astraedus/nudge/issues/20): the counts a user
@@ -111,7 +112,7 @@ class ImportRulesUseCaseTest {
         assertEquals(1, outcome.invalidCount)
         assertEquals(0, outcome.duplicateCount)
         assertEquals(listOf("com.app1", "com.app3"), addedRules.map { it.packageName })
-        assertTrue(outcome.invalidReasons.single().contains("TELEPORT"))
+        assertTrue(EnglishStrings.resolve(outcome.invalidReasons.single()).contains("TELEPORT"))
     }
 
     @Test

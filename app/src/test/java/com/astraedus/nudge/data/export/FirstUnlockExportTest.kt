@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * L4. The backup format for the first-unlock schedule (spec 5.8, 5.3).
@@ -194,8 +195,8 @@ class FirstUnlockExportTest {
         assertEquals(20, result.rules.last().firstUnlockMinutes)
         assertEquals(4, result.invalidCount)
         assertEquals(4, result.invalidReasons.size)
-        assertTrue(result.invalidReasons[0].startsWith("Extended rule 1: "))
-        assertTrue(result.invalidReasons.all { it.contains("firstUnlockMinutes") })
+        assertTrue(EnglishStrings.resolve(result.invalidReasons[0]).startsWith("Extended rule 1: "))
+        assertTrue(result.invalidReasons.map(EnglishStrings::resolve).all { it.contains("firstUnlockMinutes") })
     }
 
     @Test
@@ -210,7 +211,7 @@ class FirstUnlockExportTest {
 
         assertTrue(result.rules.isEmpty())
         assertEquals(1, result.invalidCount)
-        assertTrue(result.invalidReasons.single().contains("both an app and a group"))
+        assertTrue(EnglishStrings.resolve(result.invalidReasons.single()).contains("both an app and a group"))
     }
 
     @Test
@@ -228,7 +229,7 @@ class FirstUnlockExportTest {
 
         assertTrue(result.rules.isEmpty())
         assertEquals(1, result.invalidCount)
-        assertTrue(result.invalidReasons.single().contains("no app and no group"))
+        assertTrue(EnglishStrings.resolve(result.invalidReasons.single()).contains("no app and no group"))
     }
 
     /**
@@ -298,7 +299,7 @@ class FirstUnlockExportTest {
 
             assertNull("$value must not fail the file", result.error)
             assertEquals(value, 1, result.invalidSettingsCount)
-            assertTrue(value, result.invalidSettingsReasons.single().contains("dayStartMinute"))
+            assertTrue(value, EnglishStrings.resolve(result.invalidSettingsReasons.single()).contains("dayStartMinute"))
             assertEquals(
                 "the rest of the settings still apply",
                 ExportedSettings(strictModeEnabled = true),

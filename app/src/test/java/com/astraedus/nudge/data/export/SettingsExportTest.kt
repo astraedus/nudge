@@ -14,6 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aUsageEvent
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * The FILE FORMAT contract for app settings.
@@ -306,7 +307,7 @@ class SettingsExportTest {
         )
 
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("settings"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("settings"))
         assertTrue("nothing may survive an envelope failure", result.rules.isEmpty())
         assertNull(result.settings)
     }
@@ -336,7 +337,7 @@ class SettingsExportTest {
         val result = exporter.importRules(fileWithSettings(""""emergencyPassEnabled": 1"""))
 
         assertEquals(1, result.invalidSettingsCount)
-        val reason = result.invalidSettingsReasons.single()
+        val reason = EnglishStrings.resolve(result.invalidSettingsReasons.single())
         assertTrue(reason, reason.contains("emergencyPassEnabled"))
         assertTrue(reason, reason.contains("true or false"))
     }
@@ -409,7 +410,7 @@ class SettingsExportTest {
         assertEquals(1, result.invalidSettingsCount)
         assertNull(result.settings?.contentFilterMode)
         assertEquals(true, result.settings?.contentFilterEnabled)
-        assertTrue(result.invalidSettingsReasons.single().contains("TELEPORT"))
+        assertTrue(EnglishStrings.resolve(result.invalidSettingsReasons.single()).contains("TELEPORT"))
     }
 
     @Test

@@ -11,6 +11,7 @@ import org.junit.Test
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aGroupMember
 import com.astraedus.nudge.testing.anAppGroup
+import com.astraedus.nudge.testing.EnglishStrings
 
 /**
  * L4. The backup format for All apps rules (spec 5.8): they ride in their own top-level
@@ -134,11 +135,11 @@ class AllAppsExportTest {
         assertEquals(2, result.rules.size)
         assertTrue(result.rules[1].allApps)
         assertEquals(5, result.invalidCount)
-        assertEquals("Extended rule 1: Needs a newer version of Nudge", result.invalidReasons[0])
-        assertEquals("Extended rule 2: Needs a newer version of Nudge", result.invalidReasons[1])
-        assertEquals("Extended rule 3: Names an app or a group as well as all apps", result.invalidReasons[2])
-        assertEquals("Extended rule 4: Names an app or a group as well as all apps", result.invalidReasons[3])
-        assertTrue(result.invalidReasons[4].startsWith("Extended rule 5: "))
+        assertEquals("Extended rule 1: Needs a newer version of Nudge", EnglishStrings.resolve(result.invalidReasons[0]))
+        assertEquals("Extended rule 2: Needs a newer version of Nudge", EnglishStrings.resolve(result.invalidReasons[1]))
+        assertEquals("Extended rule 3: Names an app or a group as well as all apps", EnglishStrings.resolve(result.invalidReasons[2]))
+        assertEquals("Extended rule 4: Names an app or a group as well as all apps", EnglishStrings.resolve(result.invalidReasons[3]))
+        assertTrue(EnglishStrings.resolve(result.invalidReasons[4]).startsWith("Extended rule 5: "))
     }
 
     @Test

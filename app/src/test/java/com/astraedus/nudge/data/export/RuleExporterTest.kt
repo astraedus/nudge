@@ -12,6 +12,7 @@ import org.junit.Test
 import com.astraedus.nudge.testing.aBlockRule
 import com.astraedus.nudge.testing.aGroupMember
 import com.astraedus.nudge.testing.anAppGroup
+import com.astraedus.nudge.testing.EnglishStrings
 
 class RuleExporterTest {
 
@@ -137,7 +138,7 @@ class RuleExporterTest {
         val result = exporter.importRules(json)
 
         assertNotNull(result.error)
-        assertTrue(result.error!!.contains("TELEPORT"))
+        assertTrue(EnglishStrings.resolve(result.error!!).contains("TELEPORT"))
         assertEquals(1, result.invalidCount)
         assertTrue(result.rules.isEmpty())
     }
