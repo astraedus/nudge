@@ -52,7 +52,7 @@ class StatsInsightEntryContractTest {
     private fun insightEntryRegion(): String {
         val text = source(statsScreen)
         val start = text.indexOf("StreakCounter(")
-        val end = text.indexOf("\"Screen time\"")
+        val end = text.indexOf("R.string.stats_section_screen_time")
 
         assertTrue(
             "$statsScreen must still render the StreakCounter — this test navigates by it",

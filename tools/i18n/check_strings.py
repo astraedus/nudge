@@ -101,7 +101,11 @@ def lint_text(where, name, text):
     if re.search(r"(?<!\\)'", strip_quoted(text)):
         errors.append(f"{where}: {name}: unescaped apostrophe (write \\')")
     ph = placeholders(text)
-    if len(ph) > 1 and re.search(r'%[-#+ 0,(]*\d*(?:\.\d+)?[sdf]', text):
+    # Scan with PLACEHOLDER, never a bare search: it consumes `%%` first, so "38 %% du temps" is a
+    # literal percent, not a "% d" with a space flag (that false positive made three translators
+    # reword recap_trend_line).
+    unnumbered = [m for m in PLACEHOLDER.finditer(text) if m.group(2) != '%' and not m.group(1)]
+    if len(ph) > 1 and unnumbered:
         errors.append(f'{where}: {name}: several placeholders must be positional (%1$s, %2$d)')
     return errors
 
