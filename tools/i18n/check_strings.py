@@ -133,7 +133,15 @@ def main():
                     continue
                 path = os.path.join(dirpath, fn)
                 for lineno, line in enumerate(open(path, encoding='utf-8'), 1):
-                    if line.lstrip().startswith(('*', '//', '/*')):
+                    stripped = line.lstrip()
+                    # Kotlin comments NEST: `values/*.xml` inside a KDoc opens a second comment
+                    # that never closes, and the file fails to compile ("Unclosed comment").
+                    # Writing paths into KDoc is common in extraction work, and CI is the only
+                    # compiler here, so catch it in seconds instead of a 6-minute round trip.
+                    if stripped.startswith('*') and '/*' in stripped:
+                        errors.append(f'{path}:{lineno}: "/*" inside a comment opens a nested '
+                                      'comment in Kotlin (rephrase, e.g. "values/ XML files")')
+                    if stripped.startswith(('*', '//', '/*')):
                         continue  # KDoc prose like `R.string.x` is not a reference
                     for kind, name in ref.findall(line.split('//')[0]):
                         entry = default.get(name)

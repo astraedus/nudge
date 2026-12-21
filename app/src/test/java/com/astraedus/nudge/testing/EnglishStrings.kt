@@ -8,7 +8,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
 /**
- * Resolves a [UiText] to the app's real English, read from `app/src/main/res/values/*.xml`, so a
+ * Resolves a [UiText] to the app's real English, read from every XML file in `app/src/main/res/values/`, so a
  * JVM test can assert on the words a person sees without Robolectric or a device.
  *
  * Fixture honesty (docs/testing-strategy.md rule b): nothing is retyped here. The text comes from
