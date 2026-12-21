@@ -690,7 +690,7 @@
     <string name="redirect_apps_summary_more">%1$s +%2$d</string>
 
     <string name="redirect_picker_title">Elige apps mejores</string>
-    <string name="redirect_picker_subtitle">Hasta %1$d, en cada pantalla de bloqueo. Con un toque vas allí.</string>
+    <string name="redirect_picker_subtitle">Hasta %1$d, en cada pantalla de app bloqueada. Con un toque vas allí.</string>
     <string name="redirect_picker_search_placeholder">Buscar apps…</string>
     <string name="redirect_picker_empty">No hay apps para ofrecer.</string>
     <string name="redirect_picker_no_match">Ninguna app coincide con “%1$s”.</string>
@@ -801,7 +801,7 @@
     <string name="guide_several_apps_all">Todo queda bloqueado menos las apps que permitas. Las apps esenciales siempre siguen abiertas.</string>
 
     <string name="guide_topic_daily_pass">Pase diario de 2 minutos</string>
-    <string name="guide_daily_pass_button">Un botón en la pantalla de bloqueo que abre la app durante 2 minutos.</string>
+    <string name="guide_daily_pass_button">Un botón en la pantalla de app bloqueada que te deja entrar durante 2 minutos.</string>
     <string name="guide_daily_pass_one_a_day">Tienes uno cada 24 horas, compartido por todas tus apps.</string>
     <string name="guide_daily_pass_turn_off">Desactívalo en Ajustes si prefieres no tenerlo.</string>
 
@@ -818,7 +818,7 @@
 
     <string name="guide_topic_more_tools">Más herramientas</string>
     <string name="guide_more_tools_redirect_lead">Apps alternativas</string>
-    <string name="guide_more_tools_redirect">Hasta cuatro apps mejores, a un toque en cada pantalla de bloqueo. En Ajustes.</string>
+    <string name="guide_more_tools_redirect">Hasta cuatro apps mejores, a un toque en cada pantalla de app bloqueada. En Ajustes.</string>
     <string name="guide_more_tools_auto_kick_lead">Expulsión automática</string>
     <string name="guide_more_tools_auto_kick">Te manda a la pantalla de inicio tras un número de scrolls o de minutos. En la regla de una app.</string>
     <string name="guide_more_tools_counter_lead">Contador de interacciones</string>
@@ -853,7 +853,7 @@
     <string name="whats_new_1_33_usage_title">El uso de hoy en la pantalla de espera</string>
     <string name="whats_new_1_33_usage_detail">La cuenta atrás muestra cuánto tiempo has usado la app hoy.</string>
     <string name="whats_new_1_33_redirect_title">Hasta cuatro apps alternativas</string>
-    <string name="whats_new_1_33_redirect_detail">Sitios mejores a los que ir, a un toque en cada pantalla de bloqueo.</string>
+    <string name="whats_new_1_33_redirect_detail">Sitios mejores a los que ir, a un toque en cada pantalla de app bloqueada.</string>
     <string name="whats_new_1_33_nuke_title">Bloqueos nucleares más largos</string>
     <string name="whats_new_1_33_nuke_detail">Bloquea tu código del modo nuclear durante el tiempo que quieras, hasta 7 días.</string>
 
@@ -880,8 +880,8 @@
     <string name="settings_permission_accessibility_crashed">Activado, pero tu teléfono lo ha detenido: desactívalo y vuelve a activarlo para que el bloqueo funcione de nuevo.</string>
     <string name="settings_permission_accessibility_desc">Necesario para detectar las apps en primer plano</string>
     <string name="settings_permission_overlay_title">Permiso de superposición</string>
-    <string name="settings_permission_overlay_granted">Muestra las pantallas de bloqueo y ayuda a Nudge a reiniciar la protección si Android la detiene en segundo plano</string>
-    <string name="settings_permission_overlay_off">Desactivado: Nudge no puede mostrar pantallas de bloqueo y es más probable que Android detenga la protección hasta que vuelvas a abrir la app</string>
+    <string name="settings_permission_overlay_granted">Muestra las pantallas de app bloqueada y ayuda a Nudge a reiniciar la protección si Android la detiene en segundo plano</string>
+    <string name="settings_permission_overlay_off">Desactivado: Nudge no puede mostrar pantallas de app bloqueada y es más probable que Android detenga la protección hasta que vuelvas a abrir la app</string>
     <string name="settings_permission_usage_title">Acceso a datos de uso</string>
     <string name="settings_permission_usage_desc">Necesario para registrar el uso de las apps</string>
     <string name="settings_permission_grayscale_title">Permiso de escala de grises</string>
@@ -922,7 +922,7 @@
     <!-- ===== Settings: Personalize section ===== -->
     <string name="settings_section_personalize">Personalizar</string>
     <string name="settings_edit_messages_title">Editar mensajes de bloqueo</string>
-    <string name="settings_edit_messages_desc">Personaliza el texto motivador que aparece en las pantallas de bloqueo y de espera.</string>
+    <string name="settings_edit_messages_desc">Personaliza el texto motivador que aparece en las pantallas de app bloqueada y de espera.</string>
 
     <!-- ===== Settings: Backup section ===== -->
     <string name="settings_section_backup">Copia de seguridad</string>
@@ -1033,9 +1033,9 @@
     <string name="settings_support_no_browser">No se ha encontrado ningún navegador para abrir %1$s</string>
 
     <!-- ===================== Camera on block screens row (BlockScreenCameraRow.kt) ===================== -->
-    <string name="settings_camera_title">Mostrar la cámara en las pantallas de bloqueo</string>
+    <string name="settings_camera_title">Mostrar la cámara en las pantallas de app bloqueada</string>
     <string name="settings_camera_subtitle">Te ves a ti en lugar de una pantalla lisa. No se graba nada.</string>
-    <string name="settings_camera_off_note">La cámara está desactivada, así que las pantallas de bloqueo se quedan lisas.</string>
+    <string name="settings_camera_off_note">La cámara está desactivada, así que las pantallas de app bloqueada se quedan lisas.</string>
 
     <!-- ===================== Block screens and Nuke mode ===================== -->
     <string name="overlay_delay_title_1">Tómate un momento para pensar...</string>
@@ -1296,7 +1296,7 @@
 
     <string name="recap_months_eyebrow">Mes a mes</string>
     <string name="recap_months_headline">Veces que Nudge intervino</string>
-    <string name="recap_trend_line">Lo dejaste el %1$d%% en %2$s y el %3$d%% en %4$s. %5$s</string>
+    <string name="recap_trend_line">Lo dejaste el %1$d%% de las veces en %2$s y el %3$d%% en %4$s. %5$s</string>
     <string name="recap_trend_stronger">Cada vez más fuerte.</string>
     <string name="recap_trend_slip">Un tropiezo. Enero es un nuevo comienzo.</string>
     <string name="recap_trend_steady">Te mantienes estable.</string>
@@ -1429,8 +1429,8 @@
     <string name="insights_range_30_days">30 días</string>
     <string name="insights_websites">Sitios web</string>
     <string name="insights_percent">%1$d%%</string>
-    <string name="insights_hour_am">%1$d a. m.</string>
-    <string name="insights_hour_pm">%1$d p. m.</string>
+    <string name="insights_hour_am">%2$d h</string>
+    <string name="insights_hour_pm">%2$d h</string>
     <string name="insights_mode_hard_block">Bloqueo total</string>
     <string name="insights_mode_delay">Espera</string>
     <string name="insights_mode_hold">Mantener</string>
