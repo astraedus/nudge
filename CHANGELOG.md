@@ -4,6 +4,8 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.39.1] - 2026-12-21
+
 ### Fixed
 - **Strict Mode: lowering the difficulty now asks for the code** ([#242](https://github.com/astraedus/nudge/issues/242), reported by sndy049). With Strict Mode on, the Settings chips let you drop from Hard (48 characters) to Easy (12) without typing anything, which made the next unlock four times shorter. Lowering it now asks for a code at the current difficulty first; raising it stays free, and nothing changes while Strict Mode is off. A backup import making the same change was already challenged; the two now share one rule.
 

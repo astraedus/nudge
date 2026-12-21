@@ -1,0 +1,1 @@
+• Fixed: with Strict Mode on, the difficulty could be lowered without typing the code. Lowering it now asks for the code; raising it stays free.
