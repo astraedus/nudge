@@ -699,7 +699,7 @@
     <string name="redirect_apps_summary_none">Нет</string>
     <string name="redirect_apps_summary_more">%1$s +%2$d</string>
     <string name="redirect_picker_title">Выбери приложения получше</string>
-    <string name="redirect_picker_subtitle">До %1$d, на каждом экране блокировки. Одно касание, и ты там вместо этого.</string>
+    <string name="redirect_picker_subtitle">До %1$d, на каждом экране-заглушке. Одно касание, и ты там вместо этого.</string>
     <string name="redirect_picker_search_placeholder">Поиск приложений…</string>
     <string name="redirect_picker_empty">Нечего предложить.</string>
     <string name="redirect_picker_no_match">Нет приложений по запросу «%1$s».</string>
@@ -802,7 +802,7 @@
     <string name="guide_several_apps_all_lead">Все приложения, кроме некоторых</string>
     <string name="guide_several_apps_all">Блокируется всё, кроме разрешённых тобой приложений. Необходимые приложения всегда остаются открытыми.</string>
     <string name="guide_topic_daily_pass">Пропуск на 2 минуты в день</string>
-    <string name="guide_daily_pass_button">Кнопка на экране блокировки, которая открывает приложение на 2 минуты.</string>
+    <string name="guide_daily_pass_button">Кнопка на экране-заглушке, которая открывает приложение на 2 минуты.</string>
     <string name="guide_daily_pass_one_a_day">Он даётся раз в 24 часа, один на все приложения.</string>
     <string name="guide_daily_pass_turn_off">Выключи его в настройках, если он тебе не нужен.</string>
     <string name="guide_topic_strict_mode">Строгий режим</string>
@@ -816,7 +816,7 @@
     <string name="guide_nuke_mode_setup">Настрой его на карточке ядерного режима на экране «Главная».</string>
     <string name="guide_topic_more_tools">Другие инструменты</string>
     <string name="guide_more_tools_redirect_lead">Альтернативные приложения</string>
-    <string name="guide_more_tools_redirect">До четырёх приложений получше, в одно касание на каждом экране блокировки. В настройках.</string>
+    <string name="guide_more_tools_redirect">До четырёх приложений получше, в одно касание на каждом экране-заглушке. В настройках.</string>
     <string name="guide_more_tools_auto_kick_lead">Автовыход</string>
     <string name="guide_more_tools_auto_kick">Отправляет на главный экран после заданного числа прокруток или минут. В правиле приложения.</string>
     <string name="guide_more_tools_counter_lead">Счётчик действий</string>
@@ -845,7 +845,7 @@
     <string name="whats_new_1_33_usage_title">Время за сегодня на экране ожидания</string>
     <string name="whats_new_1_33_usage_detail">Обратный отсчёт показывает, сколько времени за сегодня ушло на это приложение.</string>
     <string name="whats_new_1_33_redirect_title">До четырёх альтернативных приложений</string>
-    <string name="whats_new_1_33_redirect_detail">Места получше, в одно касание на каждом экране блокировки.</string>
+    <string name="whats_new_1_33_redirect_detail">Места получше, в одно касание на каждом экране-заглушке.</string>
     <string name="whats_new_1_33_nuke_title">Более долгая блокировка ядерного режима</string>
     <string name="whats_new_1_33_nuke_detail">Запри код ядерного режима на нужный срок, до 7 дней.</string>
     <string name="onboarding_get_started">Начать</string>
@@ -874,8 +874,8 @@
     <string name="settings_permission_accessibility_crashed">Включено, но телефон остановил службу. Выключи её и включи снова, чтобы возобновить блокировку.</string>
     <string name="settings_permission_accessibility_desc">Нужно, чтобы определять открытое приложение</string>
     <string name="settings_permission_overlay_title">Поверх других приложений</string>
-    <string name="settings_permission_overlay_granted">Показывает экраны блокировки и помогает Nudge перезапускать защиту, если Android остановит её в фоне</string>
-    <string name="settings_permission_overlay_off">Выключено: Nudge не может показывать экраны блокировки, и Android чаще останавливает защиту, пока ты снова не откроешь приложение</string>
+    <string name="settings_permission_overlay_granted">Показывает экраны-заглушки и помогает Nudge перезапускать защиту, если Android остановит её в фоне</string>
+    <string name="settings_permission_overlay_off">Выключено: Nudge не может показывать экраны-заглушки, и Android чаще останавливает защиту, пока ты снова не откроешь приложение</string>
     <string name="settings_permission_usage_title">Доступ к истории использования</string>
     <string name="settings_permission_usage_desc">Нужно, чтобы учитывать время в приложениях</string>
     <string name="settings_permission_grayscale_title">Разрешение для чёрно-белого режима</string>
@@ -918,7 +918,7 @@
     <!-- ===== Settings: Personalize section ===== -->
     <string name="settings_section_personalize">Персонализация</string>
     <string name="settings_edit_messages_title">Изменить сообщения блокировки</string>
-    <string name="settings_edit_messages_desc">Свой мотивирующий текст на экранах блокировки и задержки.</string>
+    <string name="settings_edit_messages_desc">Свой мотивирующий текст на экранах-заглушках и экранах задержки.</string>
 
     <!-- ===== Settings: Backup section ===== -->
     <string name="settings_section_backup">Резервная копия</string>
@@ -1041,9 +1041,9 @@
     <string name="settings_support_no_browser">Не найден браузер, чтобы открыть %1$s</string>
 
     <!-- ===================== Camera on block screens row (BlockScreenCameraRow.kt) ===================== -->
-    <string name="settings_camera_title">Камера на экранах блокировки</string>
+    <string name="settings_camera_title">Камера на экранах-заглушках</string>
     <string name="settings_camera_subtitle">Вместо пустого экрана ты видишь себя. Ничего не записывается.</string>
-    <string name="settings_camera_off_note">Камера выключена, поэтому экраны блокировки остаются обычными.</string>
+    <string name="settings_camera_off_note">Камера выключена, поэтому экраны-заглушки остаются обычными.</string>
 
     <!-- ===================== Block screens and Nuke mode ===================== -->
 
@@ -1452,8 +1452,8 @@
     <string name="insights_range_30_days">30 дней</string>
     <string name="insights_websites">Сайты</string>
     <string name="insights_percent">%1$d%%</string>
-    <string name="insights_hour_am">%1$dAM</string>
-    <string name="insights_hour_pm">%1$dPM</string>
+    <string name="insights_hour_am">%2$d:00</string>
+    <string name="insights_hour_pm">%2$d:00</string>
     <string name="insights_mode_hard_block">Жёсткая блокировка</string>
     <string name="insights_mode_delay">Задержка</string>
     <string name="insights_mode_hold">Удержание</string>
