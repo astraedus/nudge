@@ -176,6 +176,8 @@ Nudge requires three permissions. Here's exactly what each does and why:
 
 No internet permission. No contacts. No location. No storage. The camera is used only if you turn on Mirror mode or the block-screen camera, and only as a live preview: nothing is recorded or saved.
 
+**Banking and UPI apps.** Some banking and payment apps refuse to open while any accessibility service is turned on, whichever app it belongs to. If one of yours does, turn Nudge off in Android Settings → Accessibility before you pay, then turn it back on. Blocking stops while it is off.
+
 ## Tech stack
 
 - Kotlin + Jetpack Compose + Material 3
