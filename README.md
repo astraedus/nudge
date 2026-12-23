@@ -212,6 +212,14 @@ No internet permission. No contacts. No location. No storage. The camera is used
 
 Issues and PRs welcome. If Instagram or YouTube changes their UI and breaks in-app detection rules, that's especially useful to report.
 
+### Translations
+
+Nudge is in English, German, French, Spanish, Brazilian Portuguese, Russian and Ukrainian. We wrote the first versions ourselves, so a native speaker will find things to fix.
+
+You can correct a translation or add a new language on [Hosted Weblate](https://hosted.weblate.org/engage/nudge/), in the browser, without touching code. Weblate sends the changes here as a pull request.
+
+<a href="https://hosted.weblate.org/engage/nudge/"><img src="https://hosted.weblate.org/widget/nudge/android/multi-auto.svg" alt="Translation status"></a>
+
 ## Support
 
 Nudge is free and stays free. If it helps you, you can leave a tip on [Ko-fi](https://ko-fi.com/antiraedus). It is optional and unlocks nothing.
