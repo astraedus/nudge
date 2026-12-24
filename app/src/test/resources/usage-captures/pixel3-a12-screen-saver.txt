@@ -1,0 +1,30 @@
+# Bench capture for #253: `adb shell dumpsys usagestats`, filtered to the ACTIVITY_*, SCREEN_* and
+# KEYGUARD_* lines (instanceId/taskRoot fields cut). Pixel 3, Android 12 (API 31), Pixel Launcher,
+# on the charger, screen saver = Clock (com.google.android.deskclock), "start while charging" on,
+# screen timeout 15 s, stay-awake off. 2026-12-24 AEST.
+#   22:02:3x  Nudge opened, then Home; phone left alone
+#   22:03:40  screen timeout -> the screen saver starts (Android reports SCREEN_NON_INTERACTIVE,
+#             then RESUMES the screen saver's activity a second later)
+#   22:03:46  keyguard comes up behind the screen saver (this phone has a PIN)
+#   22:04:57  phone woken
+# EXPECTED (test oracle): the launcher is credited 22:02:38 -> 22:03:40 (62 s) and nothing after;
+# the screen saver (deskclock) is credited 0 s; Nudge 4 s. Before the fix the screen saver was
+# credited 22:03:41 -> 22:03:46 (5 s) here, and on a phone where no KEYGUARD_SHOWN follows
+# (#253: Pixel 10 Pro, Android 17) until the screen saver ended in the morning.
+time="2026-12-24 22:02:32" type=SCREEN_INTERACTIVE package=android
+time="2026-12-24 22:02:34" type=ACTIVITY_RESUMED package=dev.astraedus.nudge class=com.astraedus.nudge.MainActivity
+time="2026-12-24 22:02:34" type=KEYGUARD_HIDDEN package=android
+time="2026-12-24 22:02:38" type=ACTIVITY_PAUSED package=dev.astraedus.nudge class=com.astraedus.nudge.MainActivity
+time="2026-12-24 22:02:38" type=ACTIVITY_RESUMED package=com.google.android.apps.nexuslauncher class=com.google.android.apps.nexuslauncher.NexusLauncherActivity
+time="2026-12-24 22:02:38" type=ACTIVITY_STOPPED package=dev.astraedus.nudge class=com.astraedus.nudge.MainActivity
+time="2026-12-24 22:03:40" type=SCREEN_NON_INTERACTIVE package=android
+time="2026-12-24 22:03:41" type=ACTIVITY_PAUSED package=com.google.android.apps.nexuslauncher class=com.google.android.apps.nexuslauncher.NexusLauncherActivity
+time="2026-12-24 22:03:41" type=ACTIVITY_RESUMED package=com.google.android.deskclock class=android.service.dreams.DreamActivity
+time="2026-12-24 22:03:41" type=ACTIVITY_STOPPED package=com.google.android.apps.nexuslauncher class=com.google.android.apps.nexuslauncher.NexusLauncherActivity
+time="2026-12-24 22:03:46" type=KEYGUARD_SHOWN package=android
+time="2026-12-24 22:04:57" type=SCREEN_INTERACTIVE package=android
+time="2026-12-24 22:04:57" type=ACTIVITY_PAUSED package=com.google.android.deskclock class=android.service.dreams.DreamActivity
+time="2026-12-24 22:04:57" type=ACTIVITY_RESUMED package=com.google.android.apps.nexuslauncher class=com.google.android.apps.nexuslauncher.NexusLauncherActivity
+time="2026-12-24 22:04:57" type=ACTIVITY_PAUSED package=com.google.android.apps.nexuslauncher class=com.google.android.apps.nexuslauncher.NexusLauncherActivity
+time="2026-12-24 22:04:57" type=ACTIVITY_STOPPED package=com.google.android.deskclock class=android.service.dreams.DreamActivity
+time="2026-12-24 22:04:57" type=ACTIVITY_STOPPED package=com.google.android.apps.nexuslauncher class=com.google.android.apps.nexuslauncher.NexusLauncherActivity

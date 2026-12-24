@@ -10,6 +10,7 @@ import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.usage.DailyUsageAccumulator
 import com.astraedus.nudge.domain.usage.ForegroundSpanTracker
 import com.astraedus.nudge.domain.usage.HourlyUsageAccumulator
+import com.astraedus.nudge.domain.usage.UsageEventKind
 import com.astraedus.nudge.domain.usage.WeeklyUsage
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
@@ -267,26 +268,29 @@ class ScreenTimeProvider @Inject constructor(
      * events, reported by the platform under package `"android"`, and the constants are added
      * after our minSdk of 26 — harmless, since they are compile-time ints and an older device
      * simply never emits them (`ACTIVITY_RESUMED` itself is an API-29 constant).
+     *
+     * `SCREEN_INTERACTIVE` and `KEYGUARD_HIDDEN` are read too (#253): between screen-off and
+     * screen-on nothing is credited, because a screen saver resumes an activity in the dark.
+     * The rules live in [ForegroundSpanTracker.onEvent]; this loop only names the events.
      */
     private fun feed(events: UsageEvents, tracker: ForegroundSpanTracker) {
         val event = UsageEvents.Event()
         while (events.hasNextEvent()) {
             events.getNextEvent(event)
-            when (event.eventType) {
-                // Device-level first, and deliberately not gated on a package name: these say the
-                // foreground ended regardless of whose it was.
-                UsageEvents.Event.SCREEN_NON_INTERACTIVE,
-                UsageEvents.Event.KEYGUARD_SHOWN,
-                UsageEvents.Event.DEVICE_SHUTDOWN ->
-                    tracker.onForegroundEnded(event.timeStamp)
-
-                UsageEvents.Event.ACTIVITY_RESUMED ->
-                    event.packageName?.let { tracker.onResumed(it, event.className, event.timeStamp) }
-                UsageEvents.Event.ACTIVITY_PAUSED ->
-                    event.packageName?.let { tracker.onPaused(it, event.timeStamp) }
-                UsageEvents.Event.ACTIVITY_STOPPED ->
-                    event.packageName?.let { tracker.onStopped(it, event.className, event.timeStamp) }
-            }
+            // Naming only: what each event MEANS is decided in ForegroundSpanTracker.onEvent, so a
+            // recorded dumpsys capture replays through the same decision in a JVM test.
+            val kind = when (event.eventType) {
+                UsageEvents.Event.SCREEN_NON_INTERACTIVE -> UsageEventKind.SCREEN_NON_INTERACTIVE
+                UsageEvents.Event.SCREEN_INTERACTIVE -> UsageEventKind.SCREEN_INTERACTIVE
+                UsageEvents.Event.KEYGUARD_SHOWN -> UsageEventKind.KEYGUARD_SHOWN
+                UsageEvents.Event.KEYGUARD_HIDDEN -> UsageEventKind.KEYGUARD_HIDDEN
+                UsageEvents.Event.DEVICE_SHUTDOWN -> UsageEventKind.DEVICE_SHUTDOWN
+                UsageEvents.Event.ACTIVITY_RESUMED -> UsageEventKind.ACTIVITY_RESUMED
+                UsageEvents.Event.ACTIVITY_PAUSED -> UsageEventKind.ACTIVITY_PAUSED
+                UsageEvents.Event.ACTIVITY_STOPPED -> UsageEventKind.ACTIVITY_STOPPED
+                else -> null
+            } ?: continue
+            tracker.onEvent(kind, event.packageName, event.className, event.timeStamp)
         }
     }
 

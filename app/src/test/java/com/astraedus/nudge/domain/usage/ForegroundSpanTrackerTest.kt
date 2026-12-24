@@ -291,4 +291,95 @@ class ForegroundSpanTrackerTest {
 
         assertEquals(0L, total())
     }
+
+    // --- #253: nothing is foreground while the screen is dark ---
+
+    private val launcher = "com.sss.launcher"
+    // The class the bench Pixel 3 reported (usage-captures/pixel3-a12-screen-saver.txt).
+    private val dream = "android" + ForegroundSpanTracker.SCREEN_SAVER_ACTIVITY_SUFFIX
+
+    @Test
+    fun `#253 an activity resumed after the screen went off is credited only from screen-on`() {
+        val tracker = tracker()
+        tracker.onScreenOff(at(0))
+        // A screen saver or the launcher behind it, resumed in the dark, the usual way.
+        tracker.onResumed(launcher, "Home", at(0, 1))
+        tracker.onScreenOn(at(6))
+        tracker.onPaused(launcher, at(6, 10))
+        tracker.finish(nowMs = at(7), extendOpenSpanToNow = true)
+
+        assertEquals(minutes(10), totalFor(launcher))
+    }
+
+    @Test
+    fun `#253 a span opened and closed in the dark is worth nothing`() {
+        val tracker = tracker()
+        tracker.onScreenOff(at(0))
+        tracker.onResumed(launcher, "Home", at(0, 1))
+        tracker.onPaused(launcher, at(5))
+        tracker.onScreenOn(at(6))
+        tracker.finish(nowMs = at(7), extendOpenSpanToNow = true)
+
+        assertEquals(0L, total())
+    }
+
+    @Test
+    fun `#253 a span still open in the dark is not extended to now`() {
+        val tracker = tracker()
+        tracker.onScreenOff(at(0))
+        tracker.onResumed(launcher, "Home", at(0, 1))
+        tracker.finish(nowMs = at(3), extendOpenSpanToNow = true)
+
+        assertEquals(0L, total())
+    }
+
+    @Test
+    fun `#253 a window that starts in the dark - the open span is credited from screen-on`() {
+        // The query window began while the screen was off, so no SCREEN_NON_INTERACTIVE is in
+        // it; SCREEN_INTERACTIVE only fires after one, so the span before it was opened in the dark.
+        val tracker = tracker()
+        tracker.onResumed(launcher, "Home", at(0))
+        tracker.onScreenOn(at(6))
+        tracker.onPaused(launcher, at(6, 5))
+        tracker.finish(nowMs = at(7), extendOpenSpanToNow = true)
+
+        assertEquals(minutes(5), totalFor(launcher))
+    }
+
+    @Test
+    fun `#253 the screen saver's activity ends the foreground and is never credited`() {
+        val tracker = tracker()
+        tracker.onResumed(youtube, "WatchActivity", at(23))
+        // A phone that does not report SCREEN_NON_INTERACTIVE when its screen saver starts.
+        tracker.onResumed("com.android.systemui", dream, at(23, 30))
+        tracker.onPaused("com.android.systemui", at(6 + 24))
+        tracker.finish(nowMs = at(7 + 24), extendOpenSpanToNow = true)
+
+        assertEquals(minutes(30), totalFor(youtube))
+        assertEquals(minutes(30), total())
+    }
+
+    @Test
+    fun `#253 a shutdown forgets the dark, so a phone with no screen-on event after boot still counts`() {
+        val tracker = tracker()
+        tracker.onScreenOff(at(1))
+        tracker.onDeviceShutdown(at(2))
+        tracker.onResumed(chrome, "Main", at(3))
+        tracker.onPaused(chrome, at(4))
+        tracker.finish(nowMs = at(5), extendOpenSpanToNow = true)
+
+        assertEquals(hours(1), totalFor(chrome))
+    }
+
+    @Test
+    fun `#253 the keyguard going away means the screen is on`() {
+        val tracker = tracker()
+        tracker.onScreenOff(at(0))
+        tracker.onResumed(chrome, "Main", at(1))
+        tracker.onEvent(UsageEventKind.KEYGUARD_HIDDEN, "android", null, at(8))
+        tracker.onPaused(chrome, at(9))
+        tracker.finish(nowMs = at(10), extendOpenSpanToNow = true)
+
+        assertEquals(hours(1), totalFor(chrome))
+    }
 }
