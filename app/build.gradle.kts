@@ -25,8 +25,8 @@ android {
         applicationId = "dev.astraedus.nudge"
         minSdk = 26
         targetSdk = 36
-        versionCode = 98
-        versionName = "1.39.1"
+        versionCode = 99
+        versionName = "1.39.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

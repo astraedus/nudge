@@ -4,6 +4,11 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.39.2] - 2026-12-24
+
+### Fixed
+- **A screen saver no longer counts as screen time** ([#253](https://github.com/astraedus/nudge/issues/253), reported by Miltora). With "screen saver while charging" on, Usage Stats showed hours of System UI and launcher time every night while the phone sat on the charger. Android starts a screen saver after reporting the screen as off and then opens an activity for it, and Nudge started counting from that activity. Now nothing counts between the screen going off and coming back on, and the screen saver's own activity is never counted. Daily limits use the same count, so an app left open under a screen saver no longer uses up its limit overnight. Leaving System UI and launchers out of Screen Time altogether is a separate question and is not in this release.
+
 ## [1.39.1] - 2026-12-21
 
 ### Fixed

@@ -1,0 +1,1 @@
+• Fixed: a screen saver while charging was counted as hours of screen time for System UI and your launcher. Time while the screen is off or showing a screen saver no longer counts.
