@@ -27,6 +27,17 @@ package com.astraedus.nudge.domain.usage
  *   activity that opened it, the screen going non-interactive, the keyguard appearing, the device
  *   shutting down. The screen turning off is the important one — it is the moment a phone left in
  *   a pocket stops accruing time, and the old code had no idea it had happened.
+ * - **Nothing is foreground while the screen is dark** (#253). After `SCREEN_NON_INTERACTIVE`
+ *   no span is credited until the screen is reported on again (`SCREEN_INTERACTIVE`, or
+ *   `KEYGUARD_HIDDEN`, which only an unlock produces). The platform keeps reporting activities
+ *   while the screen is off: a screen saver ("screen saver while charging") starts with
+ *   `SCREEN_NON_INTERACTIVE` and then *resumes an activity*, and before this rule that RESUMED
+ *   reopened a span in the dark. On a phone where nothing closed it again, the screen saver
+ *   was billed until morning (#253: ~3 h of System UI and ~5 h of launcher, 12am-6am, gone the
+ *   night the screen saver was switched off).
+ * - **A screen saver is never usage.** Its activity ([SCREEN_SAVER_ACTIVITIES]) ends the
+ *   foreground instead of opening a span, for phones that do not report the screen going
+ *   non-interactive when one starts.
  * - **An open span is inferred, so it is capped** ([openTailLimitMs]). Only the *start* of that
  *   span was observed; extending it to "now" with no limit is how a lost close event became a
  *   day of usage. Time we actually measured (both endpoints seen) is never capped.
@@ -53,6 +64,31 @@ class ForegroundSpanTracker(
     private var lastEmittedEndMs = Long.MIN_VALUE
 
     /**
+     * The screen was last reported non-interactive and has not been reported on since (#253).
+     * A span opened in this state is held, not credited: it is credited from the moment the
+     * screen comes back on, or dropped if it closes first.
+     *
+     * Starts false: the stream starts at an arbitrary instant and we cannot see the screen
+     * state before it. [onScreenOn] covers that case from the other side, by moving the start of
+     * any span still open forward to the moment the screen came on.
+     */
+    private var screenDark = false
+
+    /** The stream's dispatch: one platform event, already named. `ScreenTimeProvider.feed` calls this. */
+    fun onEvent(kind: UsageEventKind, packageName: String?, className: String?, timestampMs: Long) {
+        when (kind) {
+            UsageEventKind.SCREEN_NON_INTERACTIVE -> onScreenOff(timestampMs)
+            UsageEventKind.SCREEN_INTERACTIVE,
+            UsageEventKind.KEYGUARD_HIDDEN -> onScreenOn(timestampMs)
+            UsageEventKind.KEYGUARD_SHOWN -> onForegroundEnded(timestampMs)
+            UsageEventKind.DEVICE_SHUTDOWN -> onDeviceShutdown(timestampMs)
+            UsageEventKind.ACTIVITY_RESUMED -> packageName?.let { onResumed(it, className, timestampMs) }
+            UsageEventKind.ACTIVITY_PAUSED -> packageName?.let { onPaused(it, timestampMs) }
+            UsageEventKind.ACTIVITY_STOPPED -> packageName?.let { onStopped(it, className, timestampMs) }
+        }
+    }
+
+    /**
      * An activity moved to the foreground.
      *
      * A different package taking the foreground **closes** whatever was open, at this timestamp.
@@ -63,6 +99,12 @@ class ForegroundSpanTracker(
      * always used for a malformed sequence.
      */
     fun onResumed(packageName: String, className: String?, timestampMs: Long) {
+        if (className != null && className in SCREEN_SAVER_ACTIVITIES) {
+            // The phone is showing a screen saver: whatever was foreground stopped being used
+            // here, and the screen saver itself is not something the user is doing (#253).
+            closeOpenSpan(timestampMs)
+            return
+        }
         if (packageName == openPackage) {
             openStartMs = maxOf(openStartMs, timestampMs)
             openClassName = className
@@ -108,6 +150,36 @@ class ForegroundSpanTracker(
     }
 
     /**
+     * `SCREEN_NON_INTERACTIVE`: the open span ends here, and nothing opened until the screen is on
+     * again counts (#253). Captured on a Pixel 3 / Android 12 with the screen saver set to start
+     * while charging: `SCREEN_NON_INTERACTIVE` at 22:03:40, the launcher PAUSED and the screen
+     * saver's activity RESUMED at 22:03:41 (`test/resources/usage-captures/`).
+     */
+    fun onScreenOff(timestampMs: Long) {
+        closeOpenSpan(timestampMs)
+        screenDark = true
+    }
+
+    /**
+     * `SCREEN_INTERACTIVE` or `KEYGUARD_HIDDEN`: the screen is on. A span still open was opened in
+     * the dark (or before the stream began, when we could not see the screen), so it is credited
+     * from now, not from its RESUMED.
+     */
+    fun onScreenOn(timestampMs: Long) {
+        screenDark = false
+        if (openPackage != null) openStartMs = maxOf(openStartMs, timestampMs)
+    }
+
+    /**
+     * `DEVICE_SHUTDOWN` ends the foreground, and forgets the screen state: after a reboot we have
+     * no event saying the screen is on, and assuming it is dark would zero everything after it.
+     */
+    fun onDeviceShutdown(timestampMs: Long) {
+        closeOpenSpan(timestampMs)
+        screenDark = false
+    }
+
+    /**
      * Closes the stream.
      *
      * A span still open is time we have **not** measured — only its start was observed — so it is
@@ -119,7 +191,7 @@ class ForegroundSpanTracker(
      * Idempotent: the open span is consumed, so a second call adds nothing.
      */
     fun finish(nowMs: Long, extendOpenSpanToNow: Boolean) {
-        if (openPackage != null && extendOpenSpanToNow) {
+        if (openPackage != null && extendOpenSpanToNow && !screenDark) {
             closeOpenSpan(minOf(nowMs, openStartMs + openTailLimitMs))
         }
         openPackage = null
@@ -131,6 +203,8 @@ class ForegroundSpanTracker(
         val startMs = openStartMs
         openPackage = null
         openClassName = null
+        // Opened while the screen was dark and closed before it came back on: nothing was used.
+        if (screenDark) return
 
         // Never reach back into an already-emitted span: consumers add spans up, so an overlap
         // would be double-counted. Nothing above can produce one; this keeps that true if
@@ -155,5 +229,17 @@ class ForegroundSpanTracker(
          * shortened, however long it is.
          */
         const val DEFAULT_OPEN_TAIL_LIMIT_MS = 4L * 60L * 60L * 1000L
+
+        /**
+         * The activity Android hosts every screen saver in (API 30+), whatever app the screen
+         * saver comes from: the platform starts it in the screen saver's own package, so the
+         * package name says nothing (deskclock on the bench Pixel 3, System UI on newer Pixels).
+         * `android.service.dreams.DreamActivity` is the class the bench Pixel 3 (Android 12)
+         * reported; the `com.android.internal` name is where AOSP first put it.
+         */
+        val SCREEN_SAVER_ACTIVITIES: Set<String> = setOf(
+            "android.service.dreams.DreamActivity",
+            "com.android.internal.service.dreams.DreamActivity"
+        )
     }
 }
