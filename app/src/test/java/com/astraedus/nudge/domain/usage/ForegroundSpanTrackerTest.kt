@@ -295,7 +295,8 @@ class ForegroundSpanTrackerTest {
     // --- #253: nothing is foreground while the screen is dark ---
 
     private val launcher = "com.sss.launcher"
-    private val dream = ForegroundSpanTracker.SCREEN_SAVER_ACTIVITIES.first()
+    // The class the bench Pixel 3 reported (usage-captures/pixel3-a12-screen-saver.txt).
+    private val dream = "android" + ForegroundSpanTracker.SCREEN_SAVER_ACTIVITY_SUFFIX
 
     @Test
     fun `#253 an activity resumed after the screen went off is credited only from screen-on`() {

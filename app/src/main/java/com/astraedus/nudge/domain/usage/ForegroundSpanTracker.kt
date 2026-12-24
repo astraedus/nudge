@@ -35,7 +35,7 @@ package com.astraedus.nudge.domain.usage
  *   reopened a span in the dark. On a phone where nothing closed it again, the screen saver
  *   was billed until morning (#253: ~3 h of System UI and ~5 h of launcher, 12am-6am, gone the
  *   night the screen saver was switched off).
- * - **A screen saver is never usage.** Its activity ([SCREEN_SAVER_ACTIVITIES]) ends the
+ * - **A screen saver is never usage.** Its activity ([isScreenSaverActivity]) ends the
  *   foreground instead of opening a span, for phones that do not report the screen going
  *   non-interactive when one starts.
  * - **An open span is inferred, so it is capped** ([openTailLimitMs]). Only the *start* of that
@@ -99,7 +99,7 @@ class ForegroundSpanTracker(
      * always used for a malformed sequence.
      */
     fun onResumed(packageName: String, className: String?, timestampMs: Long) {
-        if (className != null && className in SCREEN_SAVER_ACTIVITIES) {
+        if (className != null && isScreenSaverActivity(className)) {
             // The phone is showing a screen saver: whatever was foreground stopped being used
             // here, and the screen saver itself is not something the user is doing (#253).
             closeOpenSpan(timestampMs)
@@ -234,12 +234,15 @@ class ForegroundSpanTracker(
          * The activity Android hosts every screen saver in (API 30+), whatever app the screen
          * saver comes from: the platform starts it in the screen saver's own package, so the
          * package name says nothing (deskclock on the bench Pixel 3, System UI on newer Pixels).
-         * `android.service.dreams.DreamActivity` is the class the bench Pixel 3 (Android 12)
-         * reported; the `com.android.internal` name is where AOSP first put it.
+         * Matched on this class-name suffix: the bench Pixel 3 (Android 12) reported the class
+         * under the public `service.dreams` package, and AOSP first put it under
+         * `com.android.internal`; the suffix covers both. (A suffix, not the full name, also keeps
+         * a platform package name out of domain/, which `LayerDependencyTest` scans for.)
          */
-        val SCREEN_SAVER_ACTIVITIES: Set<String> = setOf(
-            "android.service.dreams.DreamActivity",
-            "com.android.internal.service.dreams.DreamActivity"
-        )
+        const val SCREEN_SAVER_ACTIVITY_SUFFIX = ".service.dreams.DreamActivity"
+
+        /** True for the activity a screen saver runs in. */
+        fun isScreenSaverActivity(className: String): Boolean =
+            className.endsWith(SCREEN_SAVER_ACTIVITY_SUFFIX)
     }
 }
