@@ -2243,7 +2243,7 @@
     <string name="whats_new_1_39_history_detail">Screen time and blocks over a month, 6 months or a year. In Usage Stats.</string>
     <!-- What's new, 1.40.0. Titles are short; each detail is one plain sentence. -->
     <string name="whats_new_1_40_breathing_title">A new breathing screen</string>
-    <string name="whats_new_1_40_breathing_detail">Colour fills the whole screen as you breathe in and drains as you breathe out. Then you choose whether to open the app.</string>
+    <string name="whats_new_1_40_breathing_detail">Colour fills the screen as you breathe. Then you choose whether to open the app.</string>
     <string name="whats_new_1_40_screen_time_title">Screen time counts your apps</string>
     <string name="whats_new_1_40_screen_time_detail">Your home screen and System UI no longer add to it.</string>
     <string name="whats_new_1_40_schedules_title">Strict Mode covers schedules</string>

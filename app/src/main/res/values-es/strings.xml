@@ -1535,7 +1535,7 @@
     <string name="whats_new_1_39_history_title">Historial más largo</string>
     <string name="whats_new_1_39_history_detail">Tiempo de pantalla y bloqueos en un mes, 6 meses o un año. En Estadísticas de uso.</string>
     <string name="whats_new_1_40_breathing_title">Nueva pantalla de respiración</string>
-    <string name="whats_new_1_40_breathing_detail">El color llena toda la pantalla al inspirar y se retira al espirar. Después decides si abres la app.</string>
+    <string name="whats_new_1_40_breathing_detail">El color llena la pantalla al respirar. Después decides si abres la app.</string>
     <string name="whats_new_1_40_screen_time_title">El tiempo de pantalla cuenta tus apps</string>
     <string name="whats_new_1_40_screen_time_detail">La pantalla de inicio y la interfaz del sistema ya no suman.</string>
     <string name="whats_new_1_40_schedules_title">El modo estricto cubre los horarios</string>

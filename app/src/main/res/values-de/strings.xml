@@ -1394,7 +1394,7 @@
     <string name="whats_new_1_39_history_title">Längerer Verlauf</string>
     <string name="whats_new_1_39_history_detail">Bildschirmzeit und Blockierungen über bis zu ein Jahr. In der Nutzungsstatistik.</string>
     <string name="whats_new_1_40_breathing_title">Neuer Atembildschirm</string>
-    <string name="whats_new_1_40_breathing_detail">Beim Einatmen füllt Farbe den ganzen Bildschirm, beim Ausatmen zieht sie sich zurück. Danach entscheidest du, ob du die App öffnest.</string>
+    <string name="whats_new_1_40_breathing_detail">Farbe füllt den Bildschirm im Takt deines Atems. Dann entscheidest du, ob du öffnest.</string>
     <string name="whats_new_1_40_screen_time_title">Bildschirmzeit zählt deine Apps</string>
     <string name="whats_new_1_40_screen_time_detail">Startbildschirm und System-UI zählen nicht mehr mit.</string>
     <string name="whats_new_1_40_schedules_title">Strenger Modus schützt Zeitpläne</string>

@@ -1449,7 +1449,7 @@
     <string name="whats_new_1_39_history_title">Histórico mais longo</string>
     <string name="whats_new_1_39_history_detail">Tempo de tela e bloqueios em um mês, 6 meses ou um ano. Em Estatísticas de uso.</string>
     <string name="whats_new_1_40_breathing_title">Nova tela de respiração</string>
-    <string name="whats_new_1_40_breathing_detail">A cor enche a tela inteira quando você inspira e recua quando você expira. Depois você decide se abre o app.</string>
+    <string name="whats_new_1_40_breathing_detail">A cor enche a tela enquanto você respira. Depois você decide se abre o app.</string>
     <string name="whats_new_1_40_screen_time_title">O tempo de tela conta seus apps</string>
     <string name="whats_new_1_40_screen_time_detail">A tela inicial e a interface do sistema não entram mais na conta.</string>
     <string name="whats_new_1_40_schedules_title">O modo rígido cobre os horários</string>
