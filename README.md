@@ -71,7 +71,7 @@ Nudge is open source, requests zero internet permissions, and keeps all your dat
 
 ### Core blocking
 
-- **Delay-to-open** -- Before opening a blocked app, you wait through a breathing exercise or countdown timer. Not a hard lock -- a moment of friction that breaks the autopilot habit loop. This is the feature no other open-source blocker has.
+- **Delay-to-open** -- Before opening a blocked app, you wait through a breathing exercise or countdown timer, then choose: Continue, or "I changed my mind" (a setting can open the app by itself instead). Not a hard lock -- a moment of friction that breaks the autopilot habit loop. This is the feature no other open-source blocker has.
 - **Hold to open** -- The same wait as Delay, but the clock only runs while you keep a finger on the screen. Let go and it starts over.
 - **Hard blocking** -- Completely block apps you don't want to access at all.
 - **Mirror mode** -- Instead of a block screen, the wait shows you your own face through the front camera. Same wait times and exits as Delay. Preview only, never recorded or saved; without the camera it falls back to the normal countdown.
@@ -159,7 +159,7 @@ AccessibilityService detects foreground app change
   -> Decision: ALLOW | HARD_BLOCK | DELAY | BREATHING
   -> If blocked: full-screen overlay appears
   -> User can wait through the timer, or go back home
-  -> After delay/breathing completes: passthrough until user leaves the app
+  -> After the wait, on "Continue": passthrough until user leaves the app
 ```
 
 The delay/breathing modes are the core idea. They don't lock you out -- they insert a moment of intentional friction. Research shows this small pause is enough to break the automatic habit loop that drives most mindless phone usage.

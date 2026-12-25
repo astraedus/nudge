@@ -12,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -30,8 +32,10 @@ import com.astraedus.nudge.ui.guide.TourScreen
 import com.astraedus.nudge.ui.whatsnew.WhatsNew
 import com.astraedus.nudge.ui.whatsnew.WhatsNewBody
 import com.astraedus.nudge.ui.components.rule.WhenSection
+import com.astraedus.nudge.ui.overlay.BreathingContent
 import com.astraedus.nudge.ui.overlay.DelayContent
 import com.astraedus.nudge.ui.overlay.HardBlockContent
+import com.astraedus.nudge.ui.overlay.HoldContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
 import com.astraedus.nudge.ui.redirect.RedirectAppBubbles
 import com.astraedus.nudge.ui.redirect.RedirectAppPickerBody
@@ -121,15 +125,81 @@ class ScreenGalleryTest {
         )
     }
 
+    // The breathing screen (#213) at three fixed moments of a 15 s wait (breaths of 7.5 s).
+
+    @Test
+    fun blockOverlay_breathing_start_light() = snapshot(dark = false) { breathingAt(0L) }
+
+    @Test
+    fun blockOverlay_breathing_halfIn_dark() = snapshot(dark = true) { breathingAt(1_900L) }
+
+    @Test
+    fun blockOverlay_breathing_full_dark() = snapshot(dark = true) { breathingAt(3_700L) }
+
+    /** The wait is over: the question in the ring and the way in under it (#213). */
+    @Test
+    fun blockOverlay_breathing_choose_light() = snapshot(dark = false) { breathingAt(15_000L) }
+
+    @Composable
+    private fun breathingAt(elapsedMs: Long) = BreathingContent(
+        delaySeconds = 15,
+        onComplete = {},
+        onCancel = {},
+        ruleName = "Evenings",
+        appLabel = GalleryFixtures.BLOCKED_LABEL,
+        dailyTimeRemainingMs = GalleryFixtures.DELAY_REMAINING_TODAY_MS,
+        dailyLimitMinutes = GalleryFixtures.DELAY_DAILY_LIMIT_MINUTES,
+        todayUsage = GalleryFixtures.todayUsageLine(),
+        subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
+        clock = { remember { mutableLongStateOf(elapsedMs) } },
+        redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
+    )
+
+    /** At its tightest: a 360dp phone at 1.3x text with every optional line showing. */
+    @Test
+    fun blockOverlay_breathing_everything_360dp() = snapshot(
+        dark = false,
+        deviceConfig = phone360
+    ) { breathingAt(3_700L) }
+
     /**
      * The DELAY screen with its "You've used Instagram for 1h 12m today" line (#202) beside the
      * daily limit's "X left today". The line is built by the production function from a pinned
      * reading, never read from a clock or the usage service.
      */
     @Test
-    fun blockOverlay_delay_todayUsage_light() = snapshot(dark = false) {
+    fun blockOverlay_delay_todayUsage_light() = snapshot(dark = false) { delayOf(seconds = 15) }
+
+    /** #213: a finished delay asks. The leave button is exactly where it was during the wait. */
+    @Test
+    fun blockOverlay_delay_choose_light() = snapshot(dark = false) { delayOf(seconds = 0) }
+
+    @Test
+    fun blockOverlay_delay_choose_360dp() = snapshot(
+        dark = false,
+        deviceConfig = phone360
+    ) { delayOf(seconds = 0) }
+
+    /** #213: the same question once a hold is complete, in the target the finger was on. */
+    @Test
+    fun blockOverlay_hold_choose_dark() = snapshot(dark = true) {
+        HoldContent(
+            holdSeconds = 15,
+            onComplete = {},
+            onCancel = {},
+            ruleName = "Evenings",
+            appLabel = GalleryFixtures.BLOCKED_LABEL,
+            todayUsage = GalleryFixtures.todayUsageLine(),
+            titlePool = listOf(GalleryFixtures.delayTitle()),
+            startAsking = true,
+            redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
+        )
+    }
+
+    @Composable
+    private fun delayOf(seconds: Int) {
         DelayContent(
-            delaySeconds = 15,
+            delaySeconds = seconds,
             onComplete = {},
             onCancel = {},
             ruleName = "Evenings",

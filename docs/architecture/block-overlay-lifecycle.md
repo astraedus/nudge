@@ -16,8 +16,10 @@ Fix for [#8](https://github.com/astraedus/nudge/issues/8): the delay could be by
 - **Finish on stop** — `BlockOverlayActivity.onStop()` clears `NudgeAccessibilityService.isOverlayActive` and `finish()`es, guarded by `!isFinishing` (the normal completion paths — `onTimerComplete` / `navigateHome` / emergency pass — already finished us) and `!isChangingConfigurations` (**a rotation must not dismiss a live block**). Home, a recents switch or screen-off therefore dismiss the overlay; the next entry into the blocked app is evaluated fresh and gets a fresh FULL delay. This also permanently removes the orphaned-overlay-task case that `isOverlayBypassedByForeground` exists to paper over.
 - **Lifecycle-gated tickers** — both countdowns run inside `lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED)` (`DelayContent`, `BreathingContent`), covering the `onPause`→`onStop` gap. `repeatOnLifecycle` **cancels and restarts from the top**, so all countdown state is `remember`ed OUTSIDE the block and a pause resumes rather than restarts. Uses `androidx.lifecycle.compose.LocalLifecycleOwner` (NOT the deprecated `androidx.compose.ui.platform` one); `repeatOnLifecycle` resolves from the existing `lifecycle-runtime-compose:2.8.7`, which carries `lifecycle-runtime-ktx` as an **api** dependency — no new Gradle dep needed.
 - **Defensive grant** — `onTimerComplete()` only calls `passthroughManager.grant()` when `lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)`. A countdown that somehow completed while backgrounded finishes without opening the app.
-- **Exactly-once completion** — `onComplete()` sits after the countdown loop *inside* the `repeatOnLifecycle` block, so once the count has reached zero a pause/resume cycle would fall straight through the loop and fire it again. Both composables guard it with an `AtomicBoolean.compareAndSet`. Not reachable today (`onTimerComplete` always `finish()`es, so the activity never returns to RESUMED after completing) — but `onComplete` **grants passthrough**, and this path must not depend on an invariant that lives in another file.
+- **Exactly-once completion** — `onComplete()` sits after the countdown loop *inside* the `repeatOnLifecycle` block, so once the count has reached zero a pause/resume cycle would fall straight through the loop and fire it again. `DelayContent` guards it with an `AtomicBoolean.compareAndSet` (this path runs only with "Ask before opening" off, see below). Not reachable today (`onTimerComplete` always `finish()`es, so the activity never returns to RESUMED after completing) — but `onComplete` **grants passthrough**, and this path must not depend on an invariant that lives in another file.
 - `BreathingContent` additionally accumulates elapsed time **per visible segment** (`advanceBreathingElapsed`/`breathingProgress`/`isBreathingComplete`, pure + unit-tested in `BreathingElapsedTest`) instead of measuring `now - startTime` from one timestamp — otherwise wall-clock time spent away from the overlay would still count toward completion. The accumulator clamps at zero so a backwards clock jump cannot rewind progress.
+- **The breathing screen's clock (1.40.0, #213)** is frame-based: `rememberBreathingClock` adds each visible frame to that accumulator, so the wait ends on its exact second (it used to be checked once per 4 s phase, which made a 5 s wait take 8 s). `BreathPacer` (pure, `BreathPacerTest`) fits whole breaths of about 8 s into the wait, so it always ends on an out-breath, and turns elapsed time into breath size, phase and seconds left. `BreathingBloom` draws them. The composable takes a `clock` so screenshot tests can pin a moment.
+- **A finished wait asks, it does not open (1.40.0, #213, "Ask before opening", on by default).** On DELAY, HOLD, BREATHING and MIRROR the centre turns into "Still want it?" and `ContinueButton` appears above "I changed my mind". On the first three it takes the place of the line under the centre (`ContinueSlot`, which has the button's height from the start and keeps the line's own), on MIRROR the exits are anchored to the bottom, so the leave button never moves under a finger. `onComplete` (the pass grant) runs from that tap only, once (`AtomicBoolean` in `ContinueButton`). Leaving, Home and Back from the question are the same walk-away as during the wait, and the question waits as long as it takes. MIRROR keeps the camera open while it asks and closes it on Continue. `BlockOverlayActivity` reads `NudgePreferences.askBeforeOpening` before the first frame and hands it to the four bodies as `askFirst`; off, each calls `onComplete` itself when the wait ends. Turning it off is a weakening (`LockedToggle.ASK_BEFORE_OPENING`, and an axis of `ImportedSettingsWeakening`). HARD_BLOCK and Nuke have no wait and no question. Pinned by `LeaveButtonContractTest`.
 - **Known cosmetic**: rotation recreates the activity, and countdown state is `remember` (not `rememberSaveable`), so the timer restarts at full length. Errs toward *more* delay, never less.
 - **Device-verified** (Pixel 3, 15s DELAY rule on Keep): Home mid-count → wait past the would-be expiry → return shows a fresh full delay with no passthrough grant in logcat; Home → immediate return shows 15/15, not a continued count; rotation mid-count keeps `BlockOverlayActivity` resumed.
 
@@ -327,7 +329,7 @@ Every block body's way out is ONE shared composable, `LeaveButton`: a filled pri
 tall, `widthIn(max = 320.dp).fillMaxWidth()` (cap first, or the cap never bites), `titleMedium` label.
 "I changed my mind" on Delay/Hold/Breathing, "Go Back" on the hard block, "Go home" on Nuke. It sits
 directly under the centre visual, ABOVE the redirect bubble, the daily pass and the rule footer, so leaving
-is the biggest and easiest target on the screen. On Delay and Hold the title (and Delay's subtitle) moved
+is the biggest and easiest target on the screen. On Delay and Hold the title sits
 above the visual so the visual and the button stay together in the vertical middle. The countdown ring and
 the `HoldTarget` are never the exit: on HOLD the centre is the press-and-hold that lets the user IN.
 Layout only; every callback is the body's existing one. Pinned by `LeaveButtonContractTest`.
@@ -493,7 +495,7 @@ legible over any face or room.
 - `mirrorCameraLifecycleState(parent, open)` decides when the camera is OPEN. CameraX
   binds the `Preview` use case to a `GatedLifecycleOwner` (the same class `PauseWhile` uses) held at
   that state: RESUMED only while the block body is RESUMED and `open` holds (for MIRROR: the
-  countdown is running), CREATED otherwise, never above the parent. The camera itself is
+  countdown is running or the screen is asking), CREATED otherwise, never above the parent. The camera itself is
   `FrontCameraPreview` (`ui/overlay/FrontCameraPreview.kt`), the one composable that talks to CameraX
   for a picture; MIRROR and the camera backdrop below both draw it.
 
@@ -514,8 +516,8 @@ or a dark room, is a working camera showing the truth.
 
 ### Camera lifecycle: when it closes
 
-The camera owner drops below STARTED (and CameraX closes the camera) when the countdown reaches
-zero, when the user walks away (the activity pauses), when the redirect picker opens (`PauseWhile`
+The camera owner drops below STARTED (and CameraX closes the camera) when the user taps Continue (or,
+with "Ask before opening" off, when the countdown reaches zero), when the user walks away (the activity pauses), when the redirect picker opens (`PauseWhile`
 caps the body at STARTED), when the activity stops, and when the body leaves composition (a new
 block token, a camera failure swapping to `DelayBody`, the overlay finishing). On dispose it calls
 `unbind(preview)`, never `unbindAll()`, so it can never touch a use case it did not bind.
@@ -569,7 +571,7 @@ which of them try the camera:
 | HARD_BLOCK + nuke | `NukeBlockContent` | yes | a block that keeps you out like any other |
 | DELAY | `DelayContent` | yes | also the kicked-out re-entry (the auto-kick cooldown is launched as DELAY, "Auto-kick cooldown"), the web cooldown and a delay schedule window |
 | HOLD | `HoldContent` | yes | every screen the overlay shows; the hold face keeps its own fill |
-| BREATHING | `BreathingContent` | yes | the circles are translucent containers and stay visible over the scrim |
+| BREATHING | `BreathingContent` | yes | the bloom is translucent and stays visible over the scrim |
 | MIRROR | `MirrorContent` | no | its body already IS the camera; a second backdrop would open it twice |
 | NONE | none | no | never rendered |
 

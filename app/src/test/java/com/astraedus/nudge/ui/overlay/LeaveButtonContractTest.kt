@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.overlay
 
+import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.testing.EnglishStrings
 import com.astraedus.nudge.testing.SourceScan
 import org.junit.Assert.assertEquals
@@ -61,7 +62,7 @@ class LeaveButtonContractTest {
         mapOf(
             "DelayContent" to "CircularProgressIndicator(",
             "HoldContent" to "HoldTarget(",
-            "BreathingContent" to "LinearProgressIndicator(",
+            "BreathingContent" to "BreathingBloom(",
             // The camera feed is the visual; the countdown number sits over it, above the exits.
             "MirrorContent" to "FrontCameraPreview("
         ).forEach { (body, visual) ->
@@ -71,6 +72,51 @@ class LeaveButtonContractTest {
                 source.indexOf(visual) in 0 until source.indexOf("LeaveButton(")
             )
         }
+    }
+
+    /**
+     * #213, "Ask before opening": a finished wait ends in a question. With the setting on, only the
+     * tap on Continue may let the user in, on every block that waits.
+     */
+    @Test
+    fun `every timed overlay asks before it opens the app, above and quieter than leaving`() {
+        mapOf(
+            "DelayContent" to "ContinueSlot(asking = countdown.asking, onContinue = onContinue)",
+            "HoldContent" to "onHoldComplete = if (askFirst) ({ asking = true }) else onComplete",
+            "BreathingContent" to "ContinueSlot(asking = asking, onContinue = onComplete)",
+            "MirrorContent" to "asking = countdown.asking,"
+        ).forEach { (body, call) ->
+            val source = code(body)
+            assertTrue("$body must ask: $call", source.indexOf(call) in 0 until source.indexOf("LeaveButton("))
+            assertTrue("$body asks unless told not to", source.contains("askFirst: Boolean = true"))
+        }
+        assertTrue(code("HoldTarget").contains("ContinueSlot(asking = asking, onContinue = onContinue)"))
+        assertTrue(
+            "the countdown opens the app by itself only when it is not asking",
+            code("OverlayCountdown").contains("if (!askFirst && completed.compareAndSet(false, true)) currentOnComplete()")
+        )
+        assertTrue(
+            "nor does the breathing clock",
+            code("BreathingContent").contains("if (moment == BreathingMoment.DONE && !askFirst) {")
+        )
+
+        assertTrue(
+            "Mirror asks its question when it can be answered, not during the wait",
+            code("MirrorContent").contains("val questionToCome = countdown.askFirst && !countdown.asking")
+        )
+
+        val button = code("ContinueButton")
+        assertTrue("it grants the pass, so it fires once", button.contains("if (tapped.compareAndSet(false, true)) onContinue()"))
+        assertTrue("outlined, so leaving stays the loudest control", button.contains("OutlinedButton("))
+        assertEquals("Continue", EnglishStrings.strings["overlay_continue"])
+    }
+
+    @Test
+    fun `the activity hands the setting to every timed overlay`() {
+        assertEquals(
+            BlockMode.entries.count { it.usesDuration },
+            Regex("""askFirst = askBeforeOpening\b""").findAll(code("BlockOverlayActivity")).count()
+        )
     }
 
     @Test

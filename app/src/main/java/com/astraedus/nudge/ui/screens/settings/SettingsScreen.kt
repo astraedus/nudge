@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -134,6 +135,7 @@ fun SettingsScreen(
         initialValue = StrictModeChallenge.DEFAULT_LENGTH
     )
     val emergencyPassEnabled by preferences.emergencyPassEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val askBeforeOpening by preferences.askBeforeOpening.collectAsStateWithLifecycle(initialValue = true)
     val coroutineScope = rememberCoroutineScope()
     var versionTapCount by rememberSaveable { mutableIntStateOf(0) }
     var developerOptionsVisible by rememberSaveable { mutableStateOf(false) }
@@ -550,6 +552,23 @@ fun SettingsScreen(
                 color = MaterialTheme.colorScheme.primary
             )
 
+            // Turning it OFF makes every wait easier to get past, so that direction takes the unlock
+            // challenge under Strict Mode; turning it on is free.
+            val onAskBeforeOpeningChange: (Boolean) -> Unit = { enable ->
+                applyLockedToggle(LockedToggle.ASK_BEFORE_OPENING, enable) {
+                    coroutineScope.launch { preferences.setAskBeforeOpening(enable) }
+                }
+            }
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.settings_ask_title)) },
+                supportingContent = { Text(stringResource(R.string.settings_ask_desc)) },
+                leadingContent = { Icon(Icons.Outlined.TouchApp, contentDescription = null) },
+                trailingContent = {
+                    Switch(checked = askBeforeOpening, onCheckedChange = onAskBeforeOpeningChange)
+                },
+                modifier = Modifier.clickable { onAskBeforeOpeningChange(!askBeforeOpening) }
+            )
+
             ListItem(
                 headlineContent = { Text(stringResource(R.string.settings_edit_messages_title)) },
                 supportingContent = {
@@ -803,6 +822,7 @@ private fun unlockPrompt(toggle: LockedToggle): Int = when (toggle) {
     LockedToggle.EMERGENCY_PASS -> R.string.settings_unlock_prompt_emergency_pass
     LockedToggle.CONTENT_FILTER -> R.string.settings_unlock_prompt_content_filter
     LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS -> R.string.settings_unlock_prompt_strict_keywords
+    LockedToggle.ASK_BEFORE_OPENING -> R.string.settings_unlock_prompt_ask
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

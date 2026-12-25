@@ -1,0 +1,4 @@
+• Every wait now ends with a choice: Continue, or "I changed my mind". You can turn this off in Settings.
+• New breathing screen. Colour fills the screen as you breathe in and drains as you breathe out, for exactly as long as you set.
+• Screen time no longer counts your home screen or System UI.
+• Strict Mode now asks for the code before you shorten a schedule, turn off a Shorts or Reels block, or remove a website from a rule.

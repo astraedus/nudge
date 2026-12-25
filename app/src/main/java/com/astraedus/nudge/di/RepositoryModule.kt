@@ -18,6 +18,8 @@ import com.astraedus.nudge.domain.engine.ScheduleEvaluator
 import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.usage.SurfaceTime
+import com.astraedus.nudge.service.SYSTEM_UI_PACKAGE
+import com.astraedus.nudge.service.homeScreenPackages
 import com.astraedus.nudge.ui.screens.stats.StatsCalculator
 import com.astraedus.nudge.util.NudgeLogger
 import dagger.Module
@@ -90,7 +92,12 @@ object RepositoryModule {
         @ApplicationContext context: Context,
         timeTracker: TimeTracker,
         nudgeLog: NudgeLog
-    ): ScreenTimeProvider = ScreenTimeProvider(context, timeTracker, nudgeLog)
+    ): ScreenTimeProvider = ScreenTimeProvider(
+        context,
+        timeTracker,
+        nudgeLog,
+        notApps = { homeScreenPackages(context, nudgeLog) + SYSTEM_UI_PACKAGE }
+    )
 
     /** Feature and website time for daily limits (#190): the one recorder, read through its interface. */
     @Provides

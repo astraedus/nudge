@@ -22,12 +22,15 @@ import java.util.concurrent.atomic.AtomicBoolean
  * a second countdown that could complete twice.
  */
 @Stable
-class BlockCountdown internal constructor(val totalSeconds: Int) {
+class BlockCountdown internal constructor(val totalSeconds: Int, val askFirst: Boolean) {
     var remainingSeconds by mutableIntStateOf(totalSeconds)
         private set
 
     /** True from the moment the wait has reached zero. */
     val finished: Boolean get() = remainingSeconds <= 0
+
+    /** True once the wait is over and the screen is asking instead of opening the app (#213). */
+    val asking: Boolean get() = askFirst && finished
 
     internal fun tick() {
         if (remainingSeconds > 0) remainingSeconds--
@@ -35,8 +38,9 @@ class BlockCountdown internal constructor(val totalSeconds: Int) {
 }
 
 /**
- * Remember the countdown for this block and run it, calling [onComplete] exactly once when it
- * reaches zero.
+ * Remember the countdown for this block and run it. At zero it calls [onComplete] exactly once, or,
+ * with [askFirst] ("Ask before opening", the default), calls nothing: [BlockCountdown.asking] turns
+ * true and the app opens from the body's [ContinueButton].
  *
  * Unkeyed by design: BlockOverlayActivity composes the block body under a per-delivery key, so a
  * new block already gets fresh state (issue #15). Keying here on the seconds would look like a fix
@@ -54,8 +58,8 @@ class BlockCountdown internal constructor(val totalSeconds: Int) {
  * passthrough, and this path must never be able to grant it twice.
  */
 @Composable
-fun rememberBlockCountdown(delaySeconds: Int, onComplete: () -> Unit): BlockCountdown {
-    val countdown = remember { BlockCountdown(delaySeconds) }
+fun rememberBlockCountdown(delaySeconds: Int, askFirst: Boolean, onComplete: () -> Unit): BlockCountdown {
+    val countdown = remember { BlockCountdown(delaySeconds, askFirst) }
     val completed = remember { AtomicBoolean(false) }
     val currentOnComplete by rememberUpdatedState(onComplete)
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -68,7 +72,7 @@ fun rememberBlockCountdown(delaySeconds: Int, onComplete: () -> Unit): BlockCoun
                 // blocked app is paused, so UsageStatsManager accrues nothing against the budget.
                 // Draining the display would show the user spending time they are not spending.
             }
-            if (completed.compareAndSet(false, true)) currentOnComplete()
+            if (!askFirst && completed.compareAndSet(false, true)) currentOnComplete()
         }
     }
     return countdown

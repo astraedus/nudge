@@ -35,12 +35,12 @@ fun appSaveWeakens(old: AppRuleSet, new: AppRuleSet, isBrowser: Boolean): Boolea
         anyFeatureWeakened(old.scheduledFeatures, new.scheduledFeatures) ||
         limitStopsCoveringApp(old, new, isBrowser)
 
+/** A rule that was off protected nothing, so only the enabled ones are judged. */
 private fun isReplacedByWeaker(old: BlockRule?, new: BlockRule?): Boolean =
-    old != null && RuleWeakening.isWeakening(old, new ?: old.copy(enabled = false))
+    old != null && old.enabled && RuleWeakening.isWeakening(old, new ?: old.copy(enabled = false))
 
-/** A feature rule that was off protected nothing, so only the enabled ones are judged. */
 private fun anyFeatureWeakened(old: Map<String, BlockRule>, new: Map<String, BlockRule>): Boolean =
-    old.any { (key, rule) -> rule.enabled && isReplacedByWeaker(rule, new[key]) }
+    old.any { (key, rule) -> isReplacedByWeaker(rule, new[key]) }
 
 /**
  * True when the app's daily limit covered the whole app and now covers only some features. On an app

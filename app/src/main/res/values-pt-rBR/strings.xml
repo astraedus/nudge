@@ -707,12 +707,13 @@
     </plurals>
     <string name="guide_topics_heading">Tópicos</string>
     <string name="guide_topic_block_modes">Modos de bloqueio</string>
-    <string name="guide_block_modes_delay">Uma contagem regressiva, e depois o app abre.</string>
+    <string name="guide_block_modes_delay">Uma contagem regressiva durante a espera.</string>
     <string name="guide_block_modes_hold">Mantenha o dedo na tela durante toda a espera. Se soltar, ela recomeça.</string>
     <string name="guide_block_modes_breathing">Um exercício de respiração durante a espera.</string>
     <string name="guide_block_modes_mirror">A contagem regressiva sobre a sua câmera frontal. Nada é gravado.</string>
     <string name="guide_block_modes_hard_block">O app não abre.</string>
     <string name="guide_topic_after_wait">Depois da espera</string>
+    <string name="guide_after_wait_ask">Quando a espera termina, toque em \"Continuar\" para abrir o app ou em \"Mudei de ideia\" para sair. Você pode desativar isso nas Configurações.</string>
     <string name="guide_after_wait_stays_open">O app fica aberto até você sair dele.</string>
     <string name="guide_after_wait_home_ends">Ir para a tela inicial encerra isso. A próxima abertura espera de novo.</string>
     <string name="guide_after_wait_short_trips">Trocar de app ou bloquear o celular não encerra, se você voltar em até 2 minutos.</string>
@@ -855,10 +856,13 @@
     <string name="settings_unlock_prompt_emergency_pass">Ativar o passe diário de 2 minutos</string>
     <string name="settings_unlock_prompt_content_filter">Desativar o bloqueio de sites</string>
     <string name="settings_unlock_prompt_strict_keywords">Desativar o filtro rígido de palavras-chave</string>
+    <string name="settings_unlock_prompt_ask">Desativar \"Perguntar antes de abrir\"</string>
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Check-ins</string>
     <!-- ===== Settings: Personalize section ===== -->
     <string name="settings_section_personalize">Personalizar</string>
+    <string name="settings_ask_title">Perguntar antes de abrir</string>
+    <string name="settings_ask_desc">Quando a espera termina, você toca em \"Continuar\" ou \"Mudei de ideia\". Desativado: o app abre sozinho.</string>
     <string name="settings_edit_messages_title">Editar mensagens de bloqueio</string>
     <string name="settings_edit_messages_desc">Personalize o texto motivacional mostrado nas telas de app bloqueado e de espera.</string>
     <!-- ===== Settings: Backup section ===== -->
@@ -997,6 +1001,7 @@
     <string name="overlay_go_back">Voltar</string>
     <string name="overlay_go_home">Ir para o início</string>
     <string name="overlay_leave_button">Mudei de ideia</string>
+    <string name="overlay_continue">Continuar</string>
     <string name="overlay_rule_footer">Regra: %1$s</string>
     <string name="overlay_today_usage">Você usou %1$s por %2$s hoje</string>
     <string name="overlay_left_today">Restam %1$s hoje</string>
@@ -1010,8 +1015,8 @@
     <string name="overlay_allowed_apps_heading">Abrir um app permitido</string>
     <string name="overlay_allowed_app_open">Abrir %1$s</string>
     <!-- ===== Block screens: breathing ===== -->
-    <string name="overlay_breathe_in">Inspire...</string>
-    <string name="overlay_breathe_out">Expire...</string>
+    <string name="overlay_breathe_in">Inspire</string>
+    <string name="overlay_breathe_out">Expire</string>
     <string name="overlay_breathing_remaining">%1$ds restantes</string>
     <!-- ===== Block screens: mirror ===== -->
     <string name="overlay_mirror_still_want_it">Ainda quer?</string>
@@ -1448,4 +1453,12 @@
     <string name="history_month_year">%1$s de %2$d</string>
     <string name="whats_new_1_39_history_title">Histórico mais longo</string>
     <string name="whats_new_1_39_history_detail">Tempo de tela e bloqueios em um mês, 6 meses ou um ano. Em Estatísticas de uso.</string>
+    <string name="whats_new_1_40_ask_title">Você decide, toda vez</string>
+    <string name="whats_new_1_40_ask_detail">Quando a espera termina, você escolhe se continua. Dá para desativar nas Configurações.</string>
+    <string name="whats_new_1_40_breathing_title">Nova tela de respiração</string>
+    <string name="whats_new_1_40_breathing_detail">A cor enche a tela quando você inspira e recua quando você expira.</string>
+    <string name="whats_new_1_40_screen_time_title">O tempo de tela conta seus apps</string>
+    <string name="whats_new_1_40_screen_time_detail">A tela inicial e a interface do sistema não entram mais na conta.</string>
+    <string name="whats_new_1_40_schedules_title">O modo rígido cobre os horários</string>
+    <string name="whats_new_1_40_schedules_detail">Encurtar o horário de um app ou grupo agora pede o código.</string>
 </resources>

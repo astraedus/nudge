@@ -4,7 +4,18 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.40.0] - 2026-12-25
+
+### Changed
+- **A new breathing screen** ([#213](https://github.com/astraedus/nudge/issues/213)). A soft bloom fills the whole screen and opens and closes with each breath, with the words, the seconds left and a progress ring in the middle and the way out at the bottom. Breaths are paced to fit the wait, so it always ends on an out-breath. Light and dark, all seven languages.
+- **Every wait ends with a choice** ([#213](https://github.com/astraedus/nudge/issues/213), asked for by RahulB-era for the breathing screen). After a Delay, Hold, Breathing or Mirror wait the app no longer opens by itself: the screen asks "Still want it?" and you tap Continue or "I changed my mind". A new setting, "Ask before opening", is on by default; turn it off to have the app open by itself as before. With Strict Mode on, turning it off asks for the code. It is part of the backup file.
+- **The home screen and System UI no longer count as screen time** ([#253](https://github.com/astraedus/nudge/issues/253), asked for by Miltora). Launchers and System UI are left out of the total, the app list, the hourly chart and History, including days already saved. Totals will be a little lower than before. Limits and blocking are unchanged.
+- **Strict Mode: shortening a rule's schedule asks for the code** ([#242](https://github.com/astraedus/nudge/issues/242), asked for by sndy049). Dropping a day, starting later, ending earlier or removing a time window on an app or group rule used to be free, so a rule could be switched off for today by unticking today. Blocking for longer stays free, and nothing changes while Strict Mode is off.
+
 ### Fixed
+- **A breathing wait now lasts as long as you set.** It was only checked every four seconds, so a 5 second wait took 8 and the number jumped.
+- **Block screens fill the whole display on Android 14 and older.** The status bar kept a grey strip and the navigation bar a black one.
+- **No white flash before a block screen in dark mode.**
 - **Strict Mode: three ways to loosen an app's rule without the code** ([#242](https://github.com/astraedus/nudge/issues/242), sndy049 asked for a wider check). With Strict Mode on, the app editor let you turn off or soften a Shorts or Reels block, drop or swap a website on a rule's list, and shrink a whole-app daily limit to one feature by adding a Shorts or Reels rule, all without typing anything. Each now asks for the code first. Making a rule stricter stays free, and nothing changes while Strict Mode is off.
 
 ## [1.39.2] - 2026-12-24

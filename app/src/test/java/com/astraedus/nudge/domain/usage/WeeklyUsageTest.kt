@@ -134,6 +134,19 @@ class WeeklyUsageTest {
         assertEquals(dayStarts.last(), empty.lastDayStartMs)
     }
 
+    /** #253: the bar and the list under it lose the home screen together. */
+    @Test
+    fun `leaving packages out takes them from the totals and the lists`() {
+        val launcher = "com.example.launcher"
+        val week = WeeklyUsage(dayStarts, dayStarts.map { mapOf(chrome to 10L, launcher to 5L) })
+
+        val left = week.without(setOf(launcher, "com.android.systemui"))
+
+        assertEquals(List(7) { 10L }, left.dailyTotals())
+        assertEquals(mapOf(chrome to 10L), left.perAppOn(dayStarts[2]))
+        assertEquals(dayStarts, left.dayStartsMs)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `day starts and day buckets must line up`() {
         WeeklyUsage(dayStarts, listOf(emptyMap(), emptyMap()))

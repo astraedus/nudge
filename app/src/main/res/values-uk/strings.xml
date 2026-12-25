@@ -767,13 +767,14 @@
     <string name="guide_topics_heading">Теми</string>
 
     <string name="guide_topic_block_modes">Режими блокування</string>
-    <string name="guide_block_modes_delay">Зворотний відлік, а потім застосунок відкривається.</string>
+    <string name="guide_block_modes_delay">Зворотний відлік на весь час очікування.</string>
     <string name="guide_block_modes_hold">Тримай палець на екрані весь час очікування. Відпустиш — і все почнеться спочатку.</string>
     <string name="guide_block_modes_breathing">Дихальна вправа на весь час очікування.</string>
     <string name="guide_block_modes_mirror">Зворотний відлік на тлі фронтальної камери. Нічого не записується.</string>
     <string name="guide_block_modes_hard_block">Застосунок не відкривається.</string>
 
     <string name="guide_topic_after_wait">Після очікування</string>
+    <string name="guide_after_wait_ask">Коли очікування скінчиться, натисни «Продовжити», щоб відкрити застосунок, або «Передумати», щоб піти. Це можна вимкнути в налаштуваннях.</string>
     <string name="guide_after_wait_stays_open">Застосунок лишається відкритим, доки ти з нього не вийдеш.</string>
     <string name="guide_after_wait_home_ends">Вихід на головний екран це завершує. Наступне відкриття знову з очікуванням.</string>
     <string name="guide_after_wait_short_trips">Перехід в інший застосунок чи блокування телефону — ні, якщо повернешся протягом 2 хвилин.</string>
@@ -928,10 +929,13 @@
     <string name="settings_unlock_prompt_emergency_pass">Увімкнути щоденну 2-хвилинну перепустку</string>
     <string name="settings_unlock_prompt_content_filter">Вимкнути блокування сайтів</string>
     <string name="settings_unlock_prompt_strict_keywords">Вимкнути суворий пошук ключових слів</string>
+    <string name="settings_unlock_prompt_ask">Вимкнути «Запитувати перед відкриттям»</string>
 
     <string name="settings_section_check_ins">Нагадування</string>
 
     <string name="settings_section_personalize">Персоналізація</string>
+    <string name="settings_ask_title">Запитувати перед відкриттям</string>
+    <string name="settings_ask_desc">Коли очікування скінчиться, натисни «Продовжити» або «Передумати». Якщо вимкнено, застосунок відкриється сам.</string>
     <string name="settings_edit_messages_title">Змінити повідомлення блокування</string>
     <string name="settings_edit_messages_desc">Налаштуй мотиваційний текст на стоп-екранах: з повним блокуванням і із затримкою.</string>
 
@@ -1062,6 +1066,7 @@
     <string name="overlay_go_back">Назад</string>
     <string name="overlay_go_home">На головний екран</string>
     <string name="overlay_leave_button">Передумати</string>
+    <string name="overlay_continue">Продовжити</string>
     <string name="overlay_rule_footer">Правило: %1$s</string>
     <string name="overlay_today_usage">Сьогодні ти вже %2$s в %1$s</string>
     <string name="overlay_left_today">Сьогодні лишилося %1$s</string>
@@ -1075,8 +1080,8 @@
     <string name="overlay_allowed_apps_heading">Відкрий дозволений застосунок</string>
     <string name="overlay_allowed_app_open">Відкрити %1$s</string>
 
-    <string name="overlay_breathe_in">Вдих…</string>
-    <string name="overlay_breathe_out">Видих…</string>
+    <string name="overlay_breathe_in">Вдих</string>
+    <string name="overlay_breathe_out">Видих</string>
     <string name="overlay_breathing_remaining">Лишилося %1$d с</string>
 
     <string name="overlay_mirror_still_want_it">Досі хочеш?</string>
@@ -1556,4 +1561,12 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Довша історія</string>
     <string name="whats_new_1_39_history_detail">Екранний час і блокування за місяць, пів року або рік. У «Статистиці використання».</string>
+    <string name="whats_new_1_40_ask_title">Вирішуєш ти, щоразу</string>
+    <string name="whats_new_1_40_ask_detail">Коли очікування скінчиться, обери, чи продовжувати. Можна вимкнути в налаштуваннях.</string>
+    <string name="whats_new_1_40_breathing_title">Новий екран дихання</string>
+    <string name="whats_new_1_40_breathing_detail">Колір заповнює екран на вдиху й відступає на видиху.</string>
+    <string name="whats_new_1_40_screen_time_title">Екранний час рахує застосунки</string>
+    <string name="whats_new_1_40_screen_time_detail">Головний екран і системний інтерфейс більше не враховуються.</string>
+    <string name="whats_new_1_40_schedules_title">Суворий режим захищає розклади</string>
+    <string name="whats_new_1_40_schedules_detail">Щоб скоротити розклад застосунку або групи, тепер потрібен код.</string>
 </resources>

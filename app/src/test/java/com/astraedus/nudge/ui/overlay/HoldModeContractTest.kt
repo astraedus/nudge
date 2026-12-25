@@ -124,7 +124,8 @@ class HoldModeContractTest {
         )
         assertTrue(
             "HoldContent must hand the target its own onComplete rather than a second path",
-            content.contains("onHoldComplete = onComplete")
+            content.contains("onHoldComplete = if (askFirst) ({ asking = true }) else onComplete") &&
+                content.contains("onContinue = onComplete")
         )
         assertEquals(
             "HoldContent must render exactly one hold target",

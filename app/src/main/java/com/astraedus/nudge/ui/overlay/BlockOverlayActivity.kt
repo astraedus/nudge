@@ -2,6 +2,7 @@ package com.astraedus.nudge.ui.overlay
 
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,7 +10,9 @@ import android.os.SystemClock
 import android.provider.Browser
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -278,6 +281,32 @@ class BlockOverlayActivity : ComponentActivity() {
     }
 
     /**
+     * The block screen fills the display, status and navigation bars included. Android 15 and up do
+     * this to every app; before that the bars kept a grey and a black strip of their own over the
+     * screen's colour. Every overlay body insets its content (`safeDrawingPadding`).
+     *
+     * The bar icons follow what is under them: white over the camera whatever the theme, otherwise
+     * dark icons on the light theme and light ones on the dark theme.
+     */
+    private fun drawUnderSystemBars(screen: OverlayScreen?, cameraOnBlockScreens: Boolean) {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val onCamera = screen != null &&
+            (screen == OverlayScreen.MIRROR || BlockBackdrop.wantsCamera(cameraOnBlockScreens, screen)) &&
+            MirrorFallback.bodyFor(
+                permissionGranted = hasCameraPermission(this),
+                hasFrontCamera = hasFrontCameraFeature(this),
+                cameraFailed = false
+            ) == MirrorBody.CAMERA
+        val bars = if (night || onCamera) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+    }
+
+    /**
      * Back must ALWAYS walk away, never dismiss the overlay.
      *
      * From targetSdk 36 the platform runs predictive back by default: `onBackPressed()` is no longer
@@ -456,6 +485,8 @@ class BlockOverlayActivity : ComponentActivity() {
         // "Show the camera on block screens", read before the first frame like everything above:
         // a screen that draws plain and then turns into the camera would be a visible flash.
         var cameraOnBlockScreens = false
+        // "Ask before opening": when the wait ends, Continue opens the app instead of the timer.
+        var askBeforeOpening = true
         runBlocking {
             titlePool = NudgeMessages.resolvePool(
                 nudgePreferences.customDelayTitles.first(), NudgeMessages.delayTitleIds.resolve(resources)
@@ -468,6 +499,7 @@ class BlockOverlayActivity : ComponentActivity() {
             )
 
             cameraOnBlockScreens = nudgePreferences.cameraOnBlockScreens.first()
+            askBeforeOpening = nudgePreferences.askBeforeOpening.first()
 
             todayUsageFirstFrame = todayUsageLookup?.awaitWithin(OverlayBlockInfo.TODAY_USAGE_FIRST_FRAME_BUDGET_MS)
 
@@ -571,6 +603,8 @@ class BlockOverlayActivity : ComponentActivity() {
         val blockToken = overlayLifecycle.renderToken
         scheduleBlockEnd(blockToken, endsAt)
 
+        drawUnderSystemBars(OverlayScreen.of(mode, nuke), cameraOnBlockScreens)
+
         setContent {
             NudgeTheme {
                 key(blockToken) {
@@ -627,6 +661,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -649,6 +684,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -670,6 +706,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -693,6 +730,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -882,7 +920,10 @@ class BlockOverlayActivity : ComponentActivity() {
         )
     }
 
-    /** Timer finished -- user waited patiently, let them through to the blocked app. */
+    /**
+     * The user waited, and (with "Ask before opening" on) tapped Continue: let them through to the
+     * blocked app.
+     */
     private fun onTimerComplete() {
         runEffects(
             overlayLifecycle.onTimerCompleted(

@@ -81,20 +81,20 @@ object RuleWeakening {
      *    of schedule KIND (first-unlock / days-and-times / all the time) is weakening whichever way
      *    it moves, and within the first-unlock kind a shorter window is weakening. A longer window
      *    (`30 -> 60`) only blocks for longer. Edits where neither side is a first-unlock rule are
-     *    untouched by this axis, so a pure days-and-times edit stays free (follow-up F6).
+     *    judged by the next axis instead.
+     *
+     *  - the days and times got shorter, on ANY rule (#242): some minute of the week the old
+     *    schedule blocked is no longer blocked ([ScheduleWeek]). Scheduled -> "All the time" only
+     *    adds minutes, so it is free; "All the time" -> scheduled loses minutes, so it challenges.
+     *    The week is the union of every window of the rule (#187): adding a window is free, and
+     *    removing or narrowing one challenges only when a minute is left that no remaining window
+     *    covers. App and group rules were exempt until 1.40.0 (spec follow-up F6); the owner
+     *    reversed that, because dropping today from a rule's days switched it off with no code.
      *
      *  - All apps rules only (spec 5.6 + the PR 4 decision on windows):
      *    - an app added to the except list ([BlockRule.exceptPackages] grew): one more app opens;
-     *    - a group added to the except list ([BlockRule.exceptGroupIds] grew): its members open;
-     *    - the window shortened: some minute of the week the old schedule blocked is no longer
-     *      blocked ([ScheduleWeek]). Scheduled -> "All the time" only adds minutes, so it is free;
-     *      "All the time" -> scheduled loses minutes, so it challenges. The week is the union of
-     *      every window of the rule (#187): adding a window is free, and removing or narrowing one
-     *      challenges only when a minute is left that no remaining window covers.
-     *    Removing or reordering except entries only blocks more, so it is free. The window axis is
-     *    deliberately NOT applied to app and group rules: for them a days-and-times edit stays free
-     *    (spec F6), because their schedule is how the user sets WHEN a single app is blocked, and an
-     *    All apps rule's window is the whole lock (shortening it opens every app at once).
+     *    - a group added to the except list ([BlockRule.exceptGroupIds] grew): its members open.
+     *    Removing or reordering except entries only blocks more, so it is free.
      *
      *  - `remindAfterMinutes` (#77) is deliberately NOT a dimension either: a usage reminder is a
      *    notification and enforces nothing, exactly like `showCounter`, `showTimeRemaining` and
@@ -151,7 +151,10 @@ object RuleWeakening {
         // WHICH kind of schedule the rule is on, opens minutes that were blocked before.
         if (isFirstUnlockScheduleWeakened(old, new)) return true
 
-        // An All apps rule: its except lists and its window are protection too.
+        // Fewer minutes of the week blocked than before, whatever the rule targets (#242).
+        if (isWindowShortened(old, new)) return true
+
+        // An All apps rule: its except lists are protection too.
         if (isAllAppsWeakened(old, new)) return true
 
         return false
@@ -160,9 +163,8 @@ object RuleWeakening {
     /**
      * True when [new] is a weaker first-unlock schedule than [old].
      *
-     * Only applies when a first-unlock schedule is on at least one side. That is deliberate: a
-     * window, days or times edit on an ordinary days-and-times rule stays free (follow-up F6), so
-     * this axis must not start judging those.
+     * Only applies when a first-unlock schedule is on at least one side. An ordinary days-and-times
+     * edit is [isWindowShortened]'s question.
      *
      * A change of [ScheduleKind] is weakening in EITHER direction, the simple, safe reading of spec
      * 5.6 ("any change of schedule kind counts as weakening"). That includes `15 -> null`
@@ -226,15 +228,21 @@ object RuleWeakening {
     }
 
     /**
-     * True when both versions are All apps rules and [new] allows an app or group [old] did not, or
-     * blocks during fewer minutes of the week than [old].
+     * True when neither version is a first-unlock rule and [new] blocks during fewer minutes of the
+     * week than [old]. A first-unlock window starts at the user's own unlock, so it has no fixed
+     * minutes to compare: [isFirstUnlockScheduleWeakened] judges those, and the kind change.
      */
+    private fun isWindowShortened(old: BlockRule, new: BlockRule): Boolean {
+        if (old.firstUnlockMinutes != null || new.firstUnlockMinutes != null) return false
+        return ScheduleWeek.isShortened(old = weekOf(old), new = weekOf(new))
+    }
+
+    /** True when both versions are All apps rules and [new] allows an app or group [old] did not. */
     private fun isAllAppsWeakened(old: BlockRule, new: BlockRule): Boolean {
         val oldTarget = targetOf(old) as? RuleTarget.AllApps ?: return false
         val newTarget = targetOf(new) as? RuleTarget.AllApps ?: return false
         if ((newTarget.exceptPackages - oldTarget.exceptPackages).isNotEmpty()) return true
-        if ((newTarget.exceptGroupIds - oldTarget.exceptGroupIds).isNotEmpty()) return true
-        return ScheduleWeek.isShortened(old = weekOf(old), new = weekOf(new))
+        return (newTarget.exceptGroupIds - oldTarget.exceptGroupIds).isNotEmpty()
     }
 
     /**

@@ -100,6 +100,7 @@ class NudgePreferences internal constructor(
         val EMERGENCY_PASS_USAGE = stringPreferencesKey("emergency_pass_usage")
         val BOUNCE_CHECK_IN_ENABLED = booleanPreferencesKey("bounce_check_in_enabled")
         val CAMERA_ON_BLOCK_SCREENS = booleanPreferencesKey("camera_on_block_screens")
+        val ASK_BEFORE_OPENING = booleanPreferencesKey("ask_before_opening")
         val PHONE_NUDGE_ENABLED = booleanPreferencesKey("phone_nudge_enabled")
         val PHONE_NUDGE_THRESHOLD_MINUTES = intPreferencesKey("phone_nudge_threshold_minutes")
         val PHONE_NUDGE_PAUSE_SECONDS = intPreferencesKey("phone_nudge_pause_seconds")
@@ -436,6 +437,20 @@ class NudgePreferences internal constructor(
 
     suspend fun setCameraOnBlockScreens(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.CAMERA_ON_BLOCK_SCREENS] = enabled }
+    }
+
+    /**
+     * "Ask before opening" (#213): on by default. When a block's wait ends, the app opens only if the
+     * user taps Continue. Off, it opens by itself. Turning it off makes every wait easier to get
+     * past, so it IS a protection setting: Strict Mode gates it
+     * ([com.astraedus.nudge.domain.lock.LockedToggle.ASK_BEFORE_OPENING]), on an import too.
+     */
+    val askBeforeOpening: Flow<Boolean> = dataStore.data
+        .map { prefs -> prefs[Keys.ASK_BEFORE_OPENING] ?: true }
+        .distinctUntilChanged()
+
+    suspend fun setAskBeforeOpening(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.ASK_BEFORE_OPENING] = enabled }
     }
 
     /**
@@ -856,6 +871,7 @@ class NudgePreferences internal constructor(
         emergencyPassEnabled = emergencyPassEnabled.first(),
         bounceCheckInEnabled = bounceCheckInEnabled.first(),
         cameraOnBlockScreens = cameraOnBlockScreens.first(),
+        askBeforeOpening = askBeforeOpening.first(),
         phoneNudgeEnabled = phoneNudgeEnabled.first(),
         phoneNudgeThresholdMinutes = phoneNudgeThresholdMinutes.first(),
         phoneNudgePauseSeconds = phoneNudgePauseSeconds.first(),
@@ -902,6 +918,7 @@ class NudgePreferences internal constructor(
             settings.emergencyPassEnabled?.let { prefs[Keys.EMERGENCY_PASS_ENABLED] = it }
             settings.bounceCheckInEnabled?.let { prefs[Keys.BOUNCE_CHECK_IN_ENABLED] = it }
             settings.cameraOnBlockScreens?.let { prefs[Keys.CAMERA_ON_BLOCK_SCREENS] = it }
+            settings.askBeforeOpening?.let { prefs[Keys.ASK_BEFORE_OPENING] = it }
             settings.phoneNudgeEnabled?.let { prefs[Keys.PHONE_NUDGE_ENABLED] = it }
             settings.phoneNudgeThresholdMinutes?.let {
                 prefs[Keys.PHONE_NUDGE_THRESHOLD_MINUTES] = it

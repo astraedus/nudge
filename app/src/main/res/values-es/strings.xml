@@ -752,13 +752,14 @@
     <string name="guide_topics_heading">Temas</string>
 
     <string name="guide_topic_block_modes">Modos de bloqueo</string>
-    <string name="guide_block_modes_delay">Una cuenta atrás y luego se abre la app.</string>
+    <string name="guide_block_modes_delay">Una cuenta atrás que dura lo que la espera.</string>
     <string name="guide_block_modes_hold">Deja el dedo en la pantalla durante toda la espera. Si lo levantas, vuelve a empezar.</string>
     <string name="guide_block_modes_breathing">Un ejercicio de respiración que dura lo que la espera.</string>
     <string name="guide_block_modes_mirror">La cuenta atrás sobre tu cámara frontal. No se graba nada.</string>
     <string name="guide_block_modes_hard_block">La app no se abre.</string>
 
     <string name="guide_topic_after_wait">Después de la espera</string>
+    <string name="guide_after_wait_ask">Al terminar la espera, toca «Continuar» para abrir la app o «Cambié de opinión» para salir. Puedes desactivarlo en Ajustes.</string>
     <string name="guide_after_wait_stays_open">La app sigue abierta hasta que sales de ella.</string>
     <string name="guide_after_wait_home_ends">Ir a la pantalla de inicio lo termina. La próxima vez que la abras, volverás a esperar.</string>
     <string name="guide_after_wait_short_trips">Cambiar a otra app o bloquear el teléfono no lo termina, si vuelves antes de 2 minutos.</string>
@@ -918,12 +919,15 @@
     <string name="settings_unlock_prompt_emergency_pass">Activar el pase diario de 2 minutos</string>
     <string name="settings_unlock_prompt_content_filter">Desactivar el bloqueo de sitios web</string>
     <string name="settings_unlock_prompt_strict_keywords">Desactivar la coincidencia estricta de palabras clave</string>
+    <string name="settings_unlock_prompt_ask">Desactivar «Preguntar antes de abrir»</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Avisos</string>
 
     <!-- ===== Settings: Personalize section ===== -->
     <string name="settings_section_personalize">Personalizar</string>
+    <string name="settings_ask_title">Preguntar antes de abrir</string>
+    <string name="settings_ask_desc">Al terminar la espera, tocas «Continuar» o «Cambié de opinión». Desactivado: la app se abre sola.</string>
     <string name="settings_edit_messages_title">Editar mensajes de bloqueo</string>
     <string name="settings_edit_messages_desc">Personaliza el texto motivador que aparece en las pantallas de app bloqueada y de espera.</string>
 
@@ -1062,6 +1066,7 @@
     <string name="overlay_go_back">Volver</string>
     <string name="overlay_go_home">Ir al inicio</string>
     <string name="overlay_leave_button">Cambié de opinión</string>
+    <string name="overlay_continue">Continuar</string>
     <string name="overlay_rule_footer">Regla: %1$s</string>
     <string name="overlay_today_usage">Hoy llevas %2$s en %1$s</string>
     <string name="overlay_left_today">Te quedan %1$s hoy</string>
@@ -1075,8 +1080,8 @@
     <string name="overlay_allowed_apps_heading">Abre una app permitida</string>
     <string name="overlay_allowed_app_open">Abrir %1$s</string>
 
-    <string name="overlay_breathe_in">Inspira...</string>
-    <string name="overlay_breathe_out">Espira...</string>
+    <string name="overlay_breathe_in">Inspira</string>
+    <string name="overlay_breathe_out">Espira</string>
     <string name="overlay_breathing_remaining">Quedan %1$d s</string>
 
     <string name="overlay_mirror_still_want_it">¿Todavía quieres entrar?</string>
@@ -1534,4 +1539,12 @@
     <string name="history_month_year">%1$s de %2$d</string>
     <string name="whats_new_1_39_history_title">Historial más largo</string>
     <string name="whats_new_1_39_history_detail">Tiempo de pantalla y bloqueos en un mes, 6 meses o un año. En Estadísticas de uso.</string>
+    <string name="whats_new_1_40_ask_title">Tú decides, cada vez</string>
+    <string name="whats_new_1_40_ask_detail">Al terminar la espera, eliges si continúas. Se puede desactivar en Ajustes.</string>
+    <string name="whats_new_1_40_breathing_title">Nueva pantalla de respiración</string>
+    <string name="whats_new_1_40_breathing_detail">El color llena la pantalla al inspirar y se retira al espirar.</string>
+    <string name="whats_new_1_40_screen_time_title">El tiempo de pantalla cuenta tus apps</string>
+    <string name="whats_new_1_40_screen_time_detail">La pantalla de inicio y la interfaz del sistema ya no suman.</string>
+    <string name="whats_new_1_40_schedules_title">El modo estricto cubre los horarios</string>
+    <string name="whats_new_1_40_schedules_detail">Acortar el horario de una app o un grupo ahora pide el código.</string>
 </resources>

@@ -776,6 +776,29 @@ class UnifiedAppConfigViewModelTest {
         assertNull(storedReels())
     }
 
+    /** The other half of #242: a rule's days and times are protection too. */
+    @Test
+    fun `dropping a day from an app's schedule takes the challenge, adding one is free`() = runTest {
+        val weekdays = aBlockRule(
+            packageName = packageName,
+            mode = "HARD_BLOCK",
+            scheduleDays = "1,2,3,4,5",
+            scheduleStartMinute = 540,
+            scheduleEndMinute = 1020
+        )
+        val shorter = viewModel(listOf(openApp, weekdays), strictMode = true)
+        shorter.setScheduleDays(setOf(1, 2, 3, 4))
+        shorter.save()
+        assertNotNull(shorter.challenge.value)
+        assertEquals("1,2,3,4,5", db.rules.single { it.scheduleDays != null }.scheduleDays)
+
+        val longer = viewModel(listOf(openApp, weekdays), strictMode = true)
+        longer.setScheduleDays(setOf(1, 2, 3, 4, 5, 6))
+        longer.save()
+        assertNull(longer.challenge.value)
+        assertEquals("1,2,3,4,5,6", db.rules.single { it.scheduleDays != null }.scheduleDays)
+    }
+
     @Test
     fun `turning a scheduled Reels block off takes the challenge`() = runTest {
         val window = aBlockRule(

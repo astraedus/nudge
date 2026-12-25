@@ -82,6 +82,10 @@ class WeeklyUsage(
     fun dailyTotalsFor(packageName: String): List<Long> =
         perDayPerApp.map { day -> day[packageName] ?: 0L }
 
+    /** The same window with every entry for [packages] left out, bars and lists alike. */
+    fun without(packages: Set<String>): WeeklyUsage =
+        if (packages.isEmpty()) this else WeeklyUsage(dayStartsMs, perDayPerApp.map { it - packages })
+
     companion object {
         /**
          * How far a requested day start may sit from a real one and still mean the same day.

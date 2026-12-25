@@ -4,6 +4,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Until
 import com.astraedus.nudge.ui.testtags.UiTags
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -11,7 +12,7 @@ import org.junit.runner.RunWith
 
 /**
  * delay-block (ported from `scripts/device-qa.sh`): a DELAY rule really gates the app, and really
- * lets it through when the countdown ends.
+ * lets it through on Continue once the countdown ends.
  *
  * Starts from Home: a completed countdown GRANTS a passthrough that survives a force-stop and
  * relaunch, and only leaving to the launcher revokes it (#58). A case that expects a block without
@@ -40,11 +41,14 @@ class DelayBlockTest : NudgeCase() {
         assertTrue("the overlay's leave button is not the delay screen's", device.hasObject(By.text("I changed my mind")))
         assertTrue("the delay overlay does not name the app", device.hasObject(By.textContains("YouTube")))
 
-        // The countdown's end is the overlay going away and YouTube coming to the front. Not a
-        // wall-clock sleep: DelayContent only ticks while it is on screen (#8).
-        val through = QaDevice.awaitForeground(youtube, 30_000)
-        shot("11-youtube-open")
-        assertTrue("the countdown finished but YouTube never came to the front (got '${QaDevice.foregroundPackage()}')", through)
+        // The countdown's end is the question. Not a wall-clock sleep: DelayContent only ticks while
+        // it is on screen (#8). Until it is answered the app stays shut.
+        assertTrue("the countdown never ended in a question", device.wait(Until.hasObject(By.res(UiTags.CONTINUE)), 30_000) == true)
+        shot("11-delay-asks")
+        assertFalse("YouTube opened without a tap on Continue", QaDevice.awaitForeground(youtube, 5_000))
+        val through = continueIntoYouTube()
+        shot("12-youtube-open")
+        assertTrue("Continue was tapped but YouTube never came to the front (got '${QaDevice.foregroundPackage()}')", through)
         Logcat.save("DelayBlockTest-logcat")
     }
 }

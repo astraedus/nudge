@@ -769,26 +769,26 @@ check "bounce_trace fire: BOUNCE-SKIP lines are never a fire" \
 check "bounce_trace: no capture file is empty, not an error" \
   run_qa "$OUT" -- "declare -F bounce_trace >/dev/null && LOGCAT_FILE='$TMP/none' && [[ -z \$(bounce_trace fire) ]]"
 
-# The settings-only backup: valid, sets ONLY the check-in, shaped like the shipped fixture.
+# The settings-only backup: valid, sets the check-in and its ask-before-opening counterpart, shaped like the shipped fixture.
 run_qa "$OUT" -- "bounce_settings_json true" || true
 cp "$OUT" "$TMP/bounce-true.json"
-check "bounce_settings_json true: rules/groups/history empty, settings is only bounceCheckInEnabled=true" \
+check "bounce_settings_json true: rules/groups/history empty, settings is bounceCheckInEnabled=true and askBeforeOpening=false" \
   python3 -I -c "
 import json
 d = json.load(open('$TMP/bounce-true.json'))
 ship = json.load(open('$ROOT/.maestro/fixtures/rules.json'))
-assert d['settings'] == {'bounceCheckInEnabled': True}, d
+assert d['settings'] == {'bounceCheckInEnabled': True, 'askBeforeOpening': False}, d
 assert d['rules'] == d['groups'] == d['history'] == [], d
 assert set(d) == set(ship) | {'settings'}, set(d) ^ set(ship)
 assert d['version'] == ship['version'], d['version']"
 run_qa "$OUT" -- "bounce_settings_json false" || true
-check "bounce_settings_json false: bounceCheckInEnabled=false" \
-  python3 -I -c "import json; assert json.load(open('$OUT'))['settings'] == {'bounceCheckInEnabled': False}"
+check "bounce_settings_json false: bounceCheckInEnabled=false, askBeforeOpening back on" \
+  python3 -I -c "import json; assert json.load(open('$OUT'))['settings'] == {'bounceCheckInEnabled': False, 'askBeforeOpening': True}"
 rc=0; run_qa "$OUT" -- "declare -F bounce_settings_json >/dev/null || exit 0; bounce_settings_json yes" || rc=$?
 check "bounce_settings_json: anything but true/false is refused, and nothing is written" \
   bash -c "[[ $rc != 0 ]] && ! grep -q '{' '$OUT'"
-check "the importer reads the 'settings' object and the bounceCheckInEnabled key" \
-  bash -c "grep -qF 'objectOrNull(\"settings\")' '$ROOT/app/src/main/java/com/astraedus/nudge/data/export/RuleExporter.kt' && grep -qF 'setting(\"bounceCheckInEnabled\", ' '$ROOT/app/src/main/java/com/astraedus/nudge/data/export/RuleExporter.kt'"
+check "the importer reads the 'settings' object and both keys" \
+  bash -c "grep -qF 'objectOrNull(\"settings\")' '$ROOT/app/src/main/java/com/astraedus/nudge/data/export/RuleExporter.kt' && grep -qF 'setting(\"bounceCheckInEnabled\", ' '$ROOT/app/src/main/java/com/astraedus/nudge/data/export/RuleExporter.kt' && grep -qF 'setting(\"askBeforeOpening\", ' '$ROOT/app/src/main/java/com/astraedus/nudge/data/export/RuleExporter.kt'"
 
 # set_bounce_checkin walks the same import as the boundary seed, with its own file.
 : >"$TMP/seed.log"; rm -f "$TMP/seed.json"

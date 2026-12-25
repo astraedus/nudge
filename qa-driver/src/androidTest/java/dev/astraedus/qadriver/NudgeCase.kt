@@ -3,6 +3,9 @@ package dev.astraedus.qadriver
 import android.os.Bundle
 import android.util.Log
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Until
+import com.astraedus.nudge.ui.testtags.UiTags
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,6 +54,16 @@ abstract class NudgeCase {
 
     /** `<Class>-<nn>-<what>`, so a pulled run directory sorts into case order. */
     protected fun shot(name: String) = QaDevice.screenshot("${javaClass.simpleName}-$name")
+
+    /**
+     * Lets the wait on screen run out, answers its question with Continue (#213, "Ask before
+     * opening", on by default) and says whether [youtube] came to the front.
+     */
+    protected fun continueIntoYouTube(): Boolean {
+        val button = device.wait(Until.findObject(By.res(UiTags.CONTINUE)), 30_000) ?: return false
+        button.click()
+        return QaDevice.awaitForeground(youtube, 15_000)
+    }
 
     @Before
     fun baseline() {

@@ -1,47 +1,63 @@
 package com.astraedus.nudge.ui.overlay
 
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.astraedus.nudge.R
-import com.astraedus.nudge.domain.text.UiText
-import com.astraedus.nudge.ui.text.asString
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import java.util.concurrent.atomic.AtomicBoolean
+import com.astraedus.nudge.R
+import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.ui.text.asString
 
+/**
+ * The BREATHING block screen (#213): the whole screen fills with colour on the breath in and empties
+ * on the breath out ([BreathingBloom]), with the words and the time left in the middle. The app it
+ * is about sits at the top and every way out at the bottom.
+ *
+ * With [askFirst] ("Ask before opening", the default) the end of the exercise does not open the app:
+ * the ring's words turn into the question and [ContinueButton] takes the place of the line under it.
+ * [onComplete] runs when that is tapped. Without it, [onComplete] runs as the exercise ends.
+ *
+ * [clock] is the time spent on the exercise so far. Production always uses the default; a screenshot
+ * test passes a fixed one to draw a chosen moment.
+ */
 @Composable
 fun BreathingContent(
     delaySeconds: Int,
@@ -59,80 +75,41 @@ fun BreathingContent(
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
     onUseEmergencyPass: () -> Unit = {},
+    askFirst: Boolean = true,
+    clock: @Composable (totalMs: Long) -> LongState = { rememberBreathingClock(it) },
     redirect: @Composable () -> Unit = {}
 ) {
     // Unkeyed by design: BlockOverlayActivity composes this subtree under a per-delivery key, so a
     // re-delivered block already gets fresh state (issue #15).
     val subtitle = remember { subtitlePool.random() }
-    val circleScale = remember { Animatable(0.6f) }
-    var isInhaling by remember { mutableStateOf(true) }
-    var overallProgress by remember { mutableFloatStateOf(0f) }
-
-    val inhaleMs = 4000
-    val exhaleMs = 4000
     val totalMs = delaySeconds * 1000L
+    val elapsed = clock(totalMs)
 
-    // Time the user has actually spent looking at the exercise. Held outside the lifecycle block so
-    // it survives a pause, and accumulated per visible segment rather than measured from a single
-    // start timestamp — otherwise time spent away from the overlay would still count down (#8).
-    var elapsedMs by remember { mutableLongStateOf(0L) }
-
-    // repeatOnLifecycle cancels the block below RESUMED and starts a NEW one from the top on
-    // re-entry. Once elapsedMs has covered totalMs, the first tick() of that new block would
-    // complete again — so completion is guarded exactly-once. onComplete grants passthrough, and
-    // this path must never be able to grant it twice.
-    val completed = remember { AtomicBoolean(false) }
-
-    // Breathing cycle animation — runs ONLY while the overlay is on screen (issue #8).
-    val lifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(lifecycleOwner, totalMs) {
-        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-            var segmentStart = System.currentTimeMillis()
-
-            // Fold the segment that just ended into the accumulated total, refresh the progress
-            // bar, and report whether the exercise is finished.
-            fun tick(): Boolean {
-                val now = System.currentTimeMillis()
-                elapsedMs = advanceBreathingElapsed(elapsedMs, segmentStart, now)
-                segmentStart = now
-                overallProgress = breathingProgress(elapsedMs, totalMs)
-                // "X left today" is deliberately NOT ticked down here: while this overlay is up the
-                // blocked app is paused, so UsageStatsManager accrues nothing against the budget.
-                // Draining the display would show the user spending time they are not spending.
-                return isBreathingComplete(elapsedMs, totalMs)
-            }
-
-            fun completeOnce() {
-                if (completed.compareAndSet(false, true)) onComplete()
-            }
-
-            while (true) {
-                if (tick()) {
-                    completeOnce()
-                    break
-                }
-
-                // Inhale: scale from 0.6 to 1.0 over 4 seconds
-                isInhaling = true
-                circleScale.animateTo(
-                    targetValue = 1.0f,
-                    animationSpec = tween(durationMillis = inhaleMs, easing = LinearEasing)
-                )
-
-                if (tick()) {
-                    completeOnce()
-                    break
-                }
-
-                // Exhale: scale from 1.0 to 0.6 over 4 seconds
-                isInhaling = false
-                circleScale.animateTo(
-                    targetValue = 0.6f,
-                    animationSpec = tween(durationMillis = exhaleMs, easing = LinearEasing)
-                )
+    // The clock moves every frame. The words and the number change a few times a breath, so they
+    // read it through derived state; the drawing reads it while drawing. Neither recomposes per frame.
+    val moment by remember(totalMs) {
+        derivedStateOf {
+            when {
+                isBreathingComplete(elapsed.longValue, totalMs) -> BreathingMoment.DONE
+                BreathPacer.at(elapsed.longValue, totalMs).inhaling -> BreathingMoment.IN
+                else -> BreathingMoment.OUT
             }
         }
     }
+    val asking = askFirst && moment == BreathingMoment.DONE
+    if (moment == BreathingMoment.DONE && !askFirst) {
+        // The clock only reaches the end while the screen is showing, and never leaves it: once.
+        val currentOnComplete by rememberUpdatedState(onComplete)
+        LaunchedEffect(Unit) { currentOnComplete() }
+    }
+    val remainingSeconds by remember(totalMs) {
+        derivedStateOf { BreathPacer.remainingSeconds(elapsed.longValue, totalMs) }
+    }
+
+    // Where the ring landed, so the colour opens from behind the words wherever the layout put them.
+    var canvasOrigin by remember { mutableStateOf(Offset.Zero) }
+    var ringMiddle by remember { mutableStateOf(Offset.Zero) }
+    var ringRadius by remember { mutableFloatStateOf(0f) }
 
     // Centred while it fits, scrollable only when it does not: see overlayContentScroll.
     val scroll = rememberScrollState()
@@ -141,119 +118,178 @@ fun BreathingContent(
         // Clear only while CameraBackdrop draws the camera under it; the theme background otherwise.
         color = overlaySurfaceColor()
     ) {
-        Column(
+        BreathingBloom(
+            fullness = { BreathPacer.at(elapsed.longValue, totalMs).fullness },
+            center = { ringMiddle - canvasOrigin },
+            restRadius = { ringRadius },
+            overCamera = LocalCameraBackdrop.current,
+            modifier = Modifier
+                .fillMaxSize()
+                .onGloballyPositioned { canvasOrigin = it.positionInRoot() }
+        )
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
                 // targetSdk 36 enforces edge-to-edge with no opt-out, so the window now spans
-                // under the status and navigation bars. The Surface above stays full-bleed (the
-                // block must cover every pixel of the app behind it); only the CONTENT is inset.
+                // under the status and navigation bars. The Surface and the colour above stay
+                // full-bleed (the block must cover every pixel of the app behind it); only the
+                // CONTENT is inset.
                 .safeDrawingPadding()
-                .overlayContentScroll(scroll)
-                .padding(32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
         ) {
-            if (appLabel != null) {
-                Text(
-                    text = appLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                TodayUsageText(todayUsage)
-                if (dailyTimeRemainingMs != null && dailyLimitMinutes != null && dailyLimitMinutes > 0) {
-                    Text(
-                        text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface).asString(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-            Text(
-                text = stringResource(if (isInhaling) R.string.overlay_breathe_in else R.string.overlay_breathe_out),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(200.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(160.dp)
-                        .scale(circleScale.value)
-                        .clip(CircleShape)
-                        .background(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f)
-                        )
-                )
-
-                Box(
-                    modifier = Modifier
-                        .size(100.dp)
-                        .scale(circleScale.value)
-                        .clip(CircleShape)
-                        .background(
-                            MaterialTheme.colorScheme.primary.copy(alpha = 0.3f)
-                        )
-                )
-            }
-
-            Spacer(modifier = Modifier.height(40.dp))
-
-            // Overall progress bar
-            LinearProgressIndicator(
-                progress = { overallProgress },
+            val ringSize = minOf(RING_SIZE, maxWidth - 64.dp, maxHeight * 0.45f)
+            Column(
                 modifier = Modifier
-                    .padding(horizontal = 48.dp)
-                    .height(4.dp),
-                color = MaterialTheme.colorScheme.primary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
-            )
+                    .fillMaxWidth()
+                    .overlayContentScroll(scroll)
+                    // At least the window's height, so the app stays at the top and the exits at
+                    // the bottom; taller content simply scrolls.
+                    .heightIn(min = maxHeight)
+                    .padding(horizontal = 32.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (appLabel != null) {
+                        Text(
+                            text = appLabel,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                        TodayUsageText(todayUsage)
+                        if (dailyTimeRemainingMs != null && dailyLimitMinutes != null && dailyLimitMinutes > 0) {
+                            Text(
+                                text = OverlayBlockInfo.leftTodayText(dailyTimeRemainingMs, dailyLimitSurface).asString(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = timeRemainingColor(dailyTimeRemainingMs, dailyLimitMinutes)
+                            )
+                        }
+                    }
+                }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier.padding(vertical = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .size(ringSize)
+                            .onGloballyPositioned {
+                                ringRadius = it.size.width / 2f
+                                ringMiddle = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f)
+                            }
+                    ) {
+                        BreathingProgressRing(
+                            progress = { breathingProgress(elapsed.longValue, totalMs) },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Column(
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Crossfade(targetState = moment, animationSpec = tween(500), label = "breath") { now ->
+                                if (now == BreathingMoment.DONE && askFirst) {
+                                    StillWantItText(
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    Text(
+                                        text = stringResource(
+                                            if (now == BreathingMoment.IN) {
+                                                R.string.overlay_breathe_in
+                                            } else {
+                                                R.string.overlay_breathe_out
+                                            }
+                                        ),
+                                        modifier = Modifier.fillMaxWidth(),
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.Light,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
+                            }
+                            if (!asking) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(R.string.overlay_breathing_remaining, remainingSeconds),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
 
-            val remainingSeconds = ((1f - overallProgress) * delaySeconds).toInt()
-            Text(
-                text = stringResource(R.string.overlay_breathing_remaining, remainingSeconds),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline
-            )
+                    Spacer(modifier = Modifier.height(24.dp))
 
-            Spacer(Modifier.height(24.dp))
+                    ContinueSlot(asking = asking, onContinue = onComplete) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                }
 
-            // The way out sits right under the circle and its progress, big and centred.
-            LeaveButton(onClick = onCancel)
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // The way out: big, centred, under the exercise.
+                    LeaveButton(onClick = onCancel)
 
-            Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(16.dp))
 
-            // The redirect app: one tap leaves for somewhere better, through the same walk-away.
-            redirect()
+                    // The redirect app: one tap leaves for somewhere better, through the same walk-away.
+                    redirect()
 
-            EmergencyPassAction(
-                canUse = canUseEmergencyPass,
-                locked = emergencyLocked,
-                nextPassMs = nextPassMs,
-                onUse = onUseEmergencyPass
-            )
+                    EmergencyPassAction(
+                        canUse = canUseEmergencyPass,
+                        locked = emergencyLocked,
+                        nextPassMs = nextPassMs,
+                        onUse = onUseEmergencyPass
+                    )
 
-            RuleFooter(ruleName = ruleName, until = untilText)
+                    RuleFooter(ruleName = ruleName, until = untilText)
+                }
+            }
         }
     }
+}
+
+private val RING_SIZE = 272.dp
+
+/** Where the exercise is: a breath in, a breath out, or over. */
+private enum class BreathingMoment { IN, OUT, DONE }
+
+/**
+ * The exercise's clock: milliseconds the user has actually spent looking at it, moving every frame
+ * until it covers [totalMs], where it stops.
+ */
+@Composable
+private fun rememberBreathingClock(totalMs: Long): LongState {
+    // Held outside the lifecycle block so it survives a pause, and accumulated per visible segment
+    // rather than measured from a single start timestamp: otherwise time spent away from the
+    // overlay would still count down (#8).
+    val elapsedMs = remember { mutableLongStateOf(0L) }
+
+    // Runs ONLY while the overlay is on screen (issue #8). "X left today" is deliberately NOT ticked
+    // down here: while this overlay is up the blocked app is paused, so UsageStatsManager accrues
+    // nothing against the budget, and draining it would show time the user is not spending.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(lifecycleOwner, totalMs) {
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            var segmentStart = System.currentTimeMillis()
+            while (true) {
+                val now = System.currentTimeMillis()
+                elapsedMs.longValue = advanceBreathingElapsed(elapsedMs.longValue, segmentStart, now)
+                segmentStart = now
+                if (isBreathingComplete(elapsedMs.longValue, totalMs)) break
+                // The next frame, not an animation: it keeps time with "Remove animations" on too.
+                withFrameMillis { }
+            }
+        }
+    }
+    return elapsedMs
 }
 
 /**

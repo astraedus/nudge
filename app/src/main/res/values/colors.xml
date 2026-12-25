@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What a block screen's window shows for the frame or two before its content draws. The night
+         value is in values-night: white here flashed before every dark block screen. -->
+    <color name="overlay_window">#FFFFFFFF</color>
+</resources>

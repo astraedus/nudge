@@ -760,12 +760,13 @@
     </plurals>
     <string name="guide_topics_heading">Темы</string>
     <string name="guide_topic_block_modes">Режимы блокировки</string>
-    <string name="guide_block_modes_delay">Обратный отсчёт, потом приложение открывается.</string>
+    <string name="guide_block_modes_delay">Обратный отсчёт на всё время ожидания.</string>
     <string name="guide_block_modes_hold">Держи палец на экране всё время ожидания. Отпустишь, и отсчёт начнётся заново.</string>
     <string name="guide_block_modes_breathing">Дыхательное упражнение на всё время ожидания.</string>
     <string name="guide_block_modes_mirror">Обратный отсчёт поверх фронтальной камеры. Ничего не записывается.</string>
     <string name="guide_block_modes_hard_block">Приложение не открывается.</string>
     <string name="guide_topic_after_wait">После ожидания</string>
+    <string name="guide_after_wait_ask">Когда ожидание закончится, нажми «Продолжить», чтобы открыть приложение, или «Не буду открывать», чтобы уйти. Это можно выключить в настройках.</string>
     <string name="guide_after_wait_stays_open">Приложение остаётся открытым, пока ты из него не выйдешь.</string>
     <string name="guide_after_wait_home_ends">Выход на главный экран это завершает. При следующем открытии снова придётся ждать.</string>
     <string name="guide_after_wait_short_trips">Переход в другое приложение или блокировка телефона не завершают доступ, если вернёшься в течение 2 минут.</string>
@@ -914,12 +915,15 @@
     <string name="settings_unlock_prompt_emergency_pass">Включить пропуск на 2 минуты в день</string>
     <string name="settings_unlock_prompt_content_filter">Выключить блокировку сайтов</string>
     <string name="settings_unlock_prompt_strict_keywords">Выключить строгую проверку слов</string>
+    <string name="settings_unlock_prompt_ask">Выключить «Спрашивать перед открытием»</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Проверки</string>
 
     <!-- ===== Settings: Personalize section ===== -->
     <string name="settings_section_personalize">Персонализация</string>
+    <string name="settings_ask_title">Спрашивать перед открытием</string>
+    <string name="settings_ask_desc">Когда ожидание закончится, нажми «Продолжить» или «Не буду открывать». Если выключено, приложение откроется само.</string>
     <string name="settings_edit_messages_title">Изменить сообщения блокировки</string>
     <string name="settings_edit_messages_desc">Свой мотивирующий текст на экранах-заглушках и экранах задержки.</string>
 
@@ -1073,6 +1077,7 @@
     <string name="overlay_go_back">Назад</string>
     <string name="overlay_go_home">На главный экран</string>
     <string name="overlay_leave_button">Не буду открывать</string>
+    <string name="overlay_continue">Продолжить</string>
     <string name="overlay_rule_footer">Правило: %1$s</string>
     <string name="overlay_today_usage">Сегодня в %1$s: %2$s</string>
     <string name="overlay_left_today">Сегодня осталось %1$s</string>
@@ -1089,8 +1094,8 @@
     <string name="overlay_allowed_app_open">Открыть %1$s</string>
 
     <!-- ===== Block screens: breathing ===== -->
-    <string name="overlay_breathe_in">Вдох...</string>
-    <string name="overlay_breathe_out">Выдох...</string>
+    <string name="overlay_breathe_in">Вдох</string>
+    <string name="overlay_breathe_out">Выдох</string>
     <string name="overlay_breathing_remaining">Осталось %1$d с</string>
 
     <!-- ===== Block screens: mirror ===== -->
@@ -1567,4 +1572,12 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Долгая история</string>
     <string name="whats_new_1_39_history_detail">Экранное время и блокировки за месяц, полгода или год. В «Статистике».</string>
+    <string name="whats_new_1_40_ask_title">Решаешь ты, каждый раз</string>
+    <string name="whats_new_1_40_ask_detail">Когда ожидание закончится, выбери, продолжать ли. Можно выключить в настройках.</string>
+    <string name="whats_new_1_40_breathing_title">Новый экран дыхания</string>
+    <string name="whats_new_1_40_breathing_detail">Цвет заполняет экран на вдохе и отступает на выдохе.</string>
+    <string name="whats_new_1_40_screen_time_title">Экранное время считает приложения</string>
+    <string name="whats_new_1_40_screen_time_detail">Главный экран и системный интерфейс больше не учитываются.</string>
+    <string name="whats_new_1_40_schedules_title">Строгий режим защищает расписания</string>
+    <string name="whats_new_1_40_schedules_detail">Чтобы сократить расписание приложения или группы, теперь нужен код.</string>
 </resources>
