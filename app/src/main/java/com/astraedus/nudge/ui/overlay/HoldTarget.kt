@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -79,11 +80,15 @@ import kotlin.math.ceil
  * @param onHoldComplete invoked exactly once, when the hold completes. This is the block overlay's
  *   existing completion callback, the one that grants passthrough: the hold IS the block's timer, it
  *   does not add a second way in.
+ * @param asking the hold is done and the screen is asking (#213): the target holds the question, is no
+ *   longer a control, and [onContinue] is the button under it.
  */
 @Composable
 fun HoldTarget(
     holdDurationMs: Long,
     onHoldComplete: () -> Unit,
+    asking: Boolean,
+    onContinue: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     // Keyed on the duration so a rule edit (or, later, a per-rule override) cannot leave a machine
@@ -93,11 +98,12 @@ fun HoldTarget(
     // Whether a finger is down, and whether TalkBack asked for a hold. Either one holds.
     var fingerDown by remember(holdDurationMs) { mutableStateOf(false) }
     var accessibilityHold by remember(holdDurationMs) { mutableStateOf(false) }
-    val holding = fingerDown || accessibilityHold
+    // Not while asking: the finger that finished the hold may still be down.
+    val holding = !asking && (fingerDown || accessibilityHold)
 
     // What the ring draws. Written once per frame by the loop below rather than derived from a
     // clock during composition, so the fill cannot advance while nothing is driving it.
-    var fraction by remember(holdDurationMs) { mutableFloatStateOf(0f) }
+    var fraction by remember(holdDurationMs) { mutableFloatStateOf(if (asking) 1f else 0f) }
 
     val haptics = LocalHapticFeedback.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -193,28 +199,36 @@ fun HoldTarget(
             modifier = Modifier
                 .size(180.dp)
                 .scale(pressScale)
-                // Merged into one node so a screen reader announces one control, not a ring, a
-                // number and a word.
-                .semantics(mergeDescendants = true) {
-                    role = Role.Button
-                    contentDescription = holdDescription
-                    onClick(label = holdOpenLabel) {
-                        accessibilityHold = true
-                        true
+                .then(
+                    if (asking) {
+                        Modifier
+                    } else {
+                        // Merged into one node so a screen reader announces one control, not a
+                        // ring, a number and a word.
+                        Modifier
+                            .semantics(mergeDescendants = true) {
+                                role = Role.Button
+                                contentDescription = holdDescription
+                                onClick(label = holdOpenLabel) {
+                                    accessibilityHold = true
+                                    true
+                                }
+                            }
+                            .pointerInput(holdDurationMs) {
+                                detectTapGestures(
+                                    onPress = {
+                                        fingerDown = true
+                                        // Suspends until the finger lifts OR the gesture is
+                                        // cancelled (a scroll steals it, the window goes away).
+                                        // Both mean "not holding any more", and both must put the
+                                        // ring back to zero.
+                                        tryAwaitRelease()
+                                        fingerDown = false
+                                    }
+                                )
+                            }
                     }
-                }
-                .pointerInput(holdDurationMs) {
-                    detectTapGestures(
-                        onPress = {
-                            fingerDown = true
-                            // Suspends until the finger lifts OR the gesture is cancelled (a
-                            // scroll steals it, the window goes away). Both mean "not holding
-                            // any more", and both must put the ring back to zero.
-                            tryAwaitRelease()
-                            fingerDown = false
-                        }
-                    )
-                }
+                )
         ) {
             Box(
                 modifier = Modifier
@@ -231,34 +245,43 @@ fun HoldTarget(
                 trackColor = MaterialTheme.colorScheme.surfaceVariant
             )
 
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "$remainingSeconds",
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp),
-                    // Always the face's own ON colour. The pressed state is already carried by the
-                    // face, the ring and the scale; tinting the number too would mean picking a
-                    // colour that has to stay legible on BOTH faces, and the obvious candidate
-                    // (primary on primaryContainer) is the one pairing M3 does not guarantee.
-                    color = faceContentColor
+            if (asking) {
+                StillWantItText(
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.padding(horizontal = 24.dp)
                 )
-                Text(
-                    text = stringResource(if (holding) R.string.overlay_hold_keep_holding else R.string.overlay_hold_label),
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 2.sp
-                    ),
-                    color = faceContentColor
-                )
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = "$remainingSeconds",
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp),
+                        // Always the face's own ON colour. The pressed state is already carried by the
+                        // face, the ring and the scale; tinting the number too would mean picking a
+                        // colour that has to stay legible on BOTH faces, and the obvious candidate
+                        // (primary on primaryContainer) is the one pairing M3 does not guarantee.
+                        color = faceContentColor
+                    )
+                    Text(
+                        text = stringResource(if (holding) R.string.overlay_hold_keep_holding else R.string.overlay_hold_label),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 2.sp
+                        ),
+                        color = faceContentColor
+                    )
+                }
             }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        Text(
-            text = stringResource(R.string.overlay_hold_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
-        )
+        ContinueSlot(asking = asking, onContinue = onContinue) {
+            Text(
+                text = stringResource(R.string.overlay_hold_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }

@@ -676,12 +676,13 @@
     </plurals>
     <string name="guide_topics_heading">Themen</string>
     <string name="guide_topic_block_modes">Blockiermodi</string>
-    <string name="guide_block_modes_delay">Ein Countdown, dann öffnet sich die App.</string>
+    <string name="guide_block_modes_delay">Ein Countdown, so lange wie die Wartezeit.</string>
     <string name="guide_block_modes_hold">Halte einen Finger die ganze Wartezeit über auf dem Bildschirm. Lässt du los, beginnt sie von vorn.</string>
-    <string name="guide_block_modes_breathing">Eine Atemübung, so lange wie die Wartezeit. Danach entscheidest du, ob du die App öffnest.</string>
+    <string name="guide_block_modes_breathing">Eine Atemübung, so lange wie die Wartezeit.</string>
     <string name="guide_block_modes_mirror">Der Countdown über deiner Frontkamera. Es wird nichts aufgenommen.</string>
     <string name="guide_block_modes_hard_block">Die App öffnet sich nicht.</string>
     <string name="guide_topic_after_wait">Nach der Wartezeit</string>
+    <string name="guide_after_wait_ask">Nach der Wartezeit tippst du auf „Weiter“, um die App zu öffnen, oder auf „Ich hab\'s mir anders überlegt“, um zu gehen. In den Einstellungen kannst du das ausschalten.</string>
     <string name="guide_after_wait_stays_open">Die App bleibt offen, bis du sie verlässt.</string>
     <string name="guide_after_wait_home_ends">Der Wechsel zum Startbildschirm beendet das. Beim nächsten Öffnen wartest du wieder.</string>
     <string name="guide_after_wait_short_trips">Der Wechsel in eine andere App oder das Sperren des Handys beendet es nicht, wenn du innerhalb von 2 Minuten zurück bist.</string>
@@ -824,10 +825,13 @@
     <string name="settings_unlock_prompt_emergency_pass">Täglichen 2-Minuten-Pass einschalten</string>
     <string name="settings_unlock_prompt_content_filter">Website-Blockierung ausschalten</string>
     <string name="settings_unlock_prompt_strict_keywords">Strengen Stichwortabgleich ausschalten</string>
+    <string name="settings_unlock_prompt_ask">„Vor dem Öffnen fragen“ ausschalten</string>
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Check-ins</string>
     <!-- ===== Settings: Personalize section ===== -->
     <string name="settings_section_personalize">Personalisieren</string>
+    <string name="settings_ask_title">Vor dem Öffnen fragen</string>
+    <string name="settings_ask_desc">Nach der Wartezeit tippst du auf „Weiter“ oder „Ich hab\'s mir anders überlegt“. Aus: Die App öffnet sich von selbst.</string>
     <string name="settings_edit_messages_title">Block-Nachrichten bearbeiten</string>
     <string name="settings_edit_messages_desc">Passe die motivierenden Texte auf Block- und Warte-Bildschirmen an.</string>
     <!-- ===== Settings: Backup section ===== -->
@@ -964,6 +968,7 @@
     <string name="overlay_go_back">Zurück</string>
     <string name="overlay_go_home">Zum Startbildschirm</string>
     <string name="overlay_leave_button">Ich hab\'s mir anders überlegt</string>
+    <string name="overlay_continue">Weiter</string>
     <string name="overlay_rule_footer">Regel: %1$s</string>
     <string name="overlay_today_usage">Du hast %1$s heute %2$s genutzt</string>
     <string name="overlay_left_today">Heute noch %1$s</string>
@@ -1393,8 +1398,10 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Längerer Verlauf</string>
     <string name="whats_new_1_39_history_detail">Bildschirmzeit und Blockierungen über bis zu ein Jahr. In der Nutzungsstatistik.</string>
+    <string name="whats_new_1_40_ask_title">Du entscheidest, jedes Mal</string>
+    <string name="whats_new_1_40_ask_detail">Nach der Wartezeit wählst du, ob du weitergehst. Abschaltbar in den Einstellungen.</string>
     <string name="whats_new_1_40_breathing_title">Neuer Atembildschirm</string>
-    <string name="whats_new_1_40_breathing_detail">Farbe füllt den Bildschirm im Takt deines Atems. Dann entscheidest du, ob du öffnest.</string>
+    <string name="whats_new_1_40_breathing_detail">Farbe füllt den Bildschirm beim Einatmen und weicht beim Ausatmen.</string>
     <string name="whats_new_1_40_screen_time_title">Bildschirmzeit zählt deine Apps</string>
     <string name="whats_new_1_40_screen_time_detail">Startbildschirm und System-UI zählen nicht mehr mit.</string>
     <string name="whats_new_1_40_schedules_title">Strenger Modus schützt Zeitpläne</string>

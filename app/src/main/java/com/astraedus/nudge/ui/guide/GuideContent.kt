@@ -71,6 +71,7 @@ object GuideContent {
             Icons.Outlined.MeetingRoom,
             R.string.guide_topic_after_wait,
             listOf(
+                GuidePoint(null, R.string.guide_after_wait_ask),
                 GuidePoint(null, R.string.guide_after_wait_stays_open),
                 GuidePoint(null, R.string.guide_after_wait_home_ends),
                 GuidePoint(null, R.string.guide_after_wait_short_trips),

@@ -167,8 +167,13 @@ class StrictModeGateTest {
     }
 
     @Test
-    fun `switching a content filter toggle off under strict mode is challenged, on and non-strict are free`() = runTest {
-        for (toggle in listOf(LockedToggle.CONTENT_FILTER, LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS)) {
+    fun `switching a protection toggle off under strict mode is challenged, on and non-strict are free`() = runTest {
+        val protections = listOf(
+            LockedToggle.CONTENT_FILTER,
+            LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS,
+            LockedToggle.ASK_BEFORE_OPENING
+        )
+        for (toggle in protections) {
             val (offApplied, offChallenge) = flipToggle(toggle, enable = false, strictOn = true)
             assertFalse("$toggle off must not apply until unlocked", offApplied)
             assertNotNull("$toggle off should raise a challenge", offChallenge)

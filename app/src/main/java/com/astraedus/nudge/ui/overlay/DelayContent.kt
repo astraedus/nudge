@@ -47,11 +47,13 @@ fun DelayContent(
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
     onUseEmergencyPass: () -> Unit = {},
+    askFirst: Boolean = true,
     redirect: @Composable () -> Unit = {}
 ) {
-    val countdown = rememberBlockCountdown(delaySeconds, onComplete)
+    val countdown = rememberBlockCountdown(delaySeconds, askFirst, onComplete)
     DelayBody(
         countdown = countdown,
+        onContinue = onComplete,
         onCancel = onCancel,
         ruleName = ruleName,
         untilText = untilText,
@@ -74,10 +76,14 @@ fun DelayContent(
  * The DELAY picture for a [countdown] someone else owns: the ring, the number and the exits.
  * [DelayContent] is this plus its own countdown; MIRROR renders it as its fallback over the SAME
  * countdown, so a camera that fails mid-wait changes the picture and nothing else.
+ *
+ * While the countdown is [BlockCountdown.asking], the ring holds the question and [onContinue] is
+ * the button under it.
  */
 @Composable
 internal fun DelayBody(
     countdown: BlockCountdown,
+    onContinue: () -> Unit,
     onCancel: () -> Unit,
     ruleName: String?,
     untilText: String?,
@@ -100,7 +106,12 @@ internal fun DelayBody(
     val delaySeconds = countdown.totalSeconds
 
     val progress by animateFloatAsState(
-        targetValue = if (delaySeconds > 0) remainingSeconds.toFloat() / delaySeconds.toFloat() else 0f,
+        // The question closes the ring: an empty one would read as something still to wait for.
+        targetValue = when {
+            countdown.asking -> 1f
+            delaySeconds > 0 -> remainingSeconds.toFloat() / delaySeconds.toFloat()
+            else -> 0f
+        },
         animationSpec = tween(durationMillis = 900),
         label = "countdown_progress"
     )
@@ -142,21 +153,12 @@ internal fun DelayBody(
                 Spacer(modifier = Modifier.height(24.dp))
             }
 
-            // Title and subtitle ABOVE the visual keep the visual and the leave button together
-            // in the vertical middle of the (centred) column.
+            // The title sits ABOVE the visual so the visual and the leave button stay together in
+            // the vertical middle of the (centred) column.
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
 
@@ -174,14 +176,32 @@ internal fun DelayBody(
                     trackColor = MaterialTheme.colorScheme.surfaceVariant
                 )
 
+                if (countdown.asking) {
+                    StillWantItText(
+                        style = MaterialTheme.typography.headlineSmall,
+                        modifier = Modifier.padding(horizontal = 20.dp)
+                    )
+                } else {
+                    Text(
+                        text = "$remainingSeconds",
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            ContinueSlot(asking = countdown.asking, onContinue = onContinue) {
                 Text(
-                    text = "$remainingSeconds",
-                    style = MaterialTheme.typography.displayLarge.copy(fontSize = 56.sp),
-                    color = MaterialTheme.colorScheme.primary
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
                 )
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
             // The way out sits right under the countdown, big and centred. The ring itself is never
             // clickable: leaving is this button, not a tap on the clock.

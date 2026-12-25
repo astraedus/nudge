@@ -35,6 +35,7 @@ import com.astraedus.nudge.ui.components.rule.WhenSection
 import com.astraedus.nudge.ui.overlay.BreathingContent
 import com.astraedus.nudge.ui.overlay.DelayContent
 import com.astraedus.nudge.ui.overlay.HardBlockContent
+import com.astraedus.nudge.ui.overlay.HoldContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
 import com.astraedus.nudge.ui.redirect.RedirectAppBubbles
 import com.astraedus.nudge.ui.redirect.RedirectAppPickerBody
@@ -167,9 +168,38 @@ class ScreenGalleryTest {
      * reading, never read from a clock or the usage service.
      */
     @Test
-    fun blockOverlay_delay_todayUsage_light() = snapshot(dark = false) {
+    fun blockOverlay_delay_todayUsage_light() = snapshot(dark = false) { delayOf(seconds = 15) }
+
+    /** #213: a finished delay asks. The leave button is exactly where it was during the wait. */
+    @Test
+    fun blockOverlay_delay_choose_light() = snapshot(dark = false) { delayOf(seconds = 0) }
+
+    @Test
+    fun blockOverlay_delay_choose_360dp() = snapshot(
+        dark = false,
+        deviceConfig = phone360
+    ) { delayOf(seconds = 0) }
+
+    /** #213: the same question once a hold is complete, in the target the finger was on. */
+    @Test
+    fun blockOverlay_hold_choose_dark() = snapshot(dark = true) {
+        HoldContent(
+            holdSeconds = 15,
+            onComplete = {},
+            onCancel = {},
+            ruleName = "Evenings",
+            appLabel = GalleryFixtures.BLOCKED_LABEL,
+            todayUsage = GalleryFixtures.todayUsageLine(),
+            titlePool = listOf(GalleryFixtures.delayTitle()),
+            startAsking = true,
+            redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
+        )
+    }
+
+    @Composable
+    private fun delayOf(seconds: Int) {
         DelayContent(
-            delaySeconds = 15,
+            delaySeconds = seconds,
             onComplete = {},
             onCancel = {},
             ruleName = "Evenings",

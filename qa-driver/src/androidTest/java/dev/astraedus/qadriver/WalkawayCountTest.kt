@@ -33,8 +33,6 @@ class WalkawayCountTest : NudgeCase() {
         for (i in 1..declines) {
             assertTrue("decline $i: Home did not reach the launcher", QaDevice.goHome())
             QaDevice.launch(youtube)
-            // Tap FIRST, screenshot after: the overlay lives only for the 5s countdown, so a
-            // screencap on the critical path is what loses the race.
             val leave = device.wait(Until.findObject(By.res(UiTags.LEAVE)), 20_000)
             assertNotNull("decline $i: no delay overlay to decline", leave)
             leave!!.click()

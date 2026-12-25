@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -35,9 +36,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,9 +51,9 @@ import com.astraedus.nudge.ui.text.asString
  * on the breath out ([BreathingBloom]), with the words and the time left in the middle. The app it
  * is about sits at the top and every way out at the bottom.
  *
- * The end of the exercise does not open the app: it asks. The ring's words turn into the question
- * and [OpenAppButton] takes the place of the line under it, so nothing else on the screen moves
- * under a finger that is already on its way to a button. [onComplete] runs when that is tapped.
+ * With [askFirst] ("Ask before opening", the default) the end of the exercise does not open the app:
+ * the ring's words turn into the question and [ContinueButton] takes the place of the line under it.
+ * [onComplete] runs when that is tapped. Without it, [onComplete] runs as the exercise ends.
  *
  * [clock] is the time spent on the exercise so far. Production always uses the default; a screenshot
  * test passes a fixed one to draw a chosen moment.
@@ -77,6 +75,7 @@ fun BreathingContent(
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
     onUseEmergencyPass: () -> Unit = {},
+    askFirst: Boolean = true,
     clock: @Composable (totalMs: Long) -> LongState = { rememberBreathingClock(it) },
     redirect: @Composable () -> Unit = {}
 ) {
@@ -91,13 +90,18 @@ fun BreathingContent(
     val moment by remember(totalMs) {
         derivedStateOf {
             when {
-                isBreathingComplete(elapsed.longValue, totalMs) -> BreathingMoment.CHOOSE
+                isBreathingComplete(elapsed.longValue, totalMs) -> BreathingMoment.DONE
                 BreathPacer.at(elapsed.longValue, totalMs).inhaling -> BreathingMoment.IN
                 else -> BreathingMoment.OUT
             }
         }
     }
-    val done = moment == BreathingMoment.CHOOSE
+    val asking = askFirst && moment == BreathingMoment.DONE
+    if (moment == BreathingMoment.DONE && !askFirst) {
+        // The clock only reaches the end while the screen is showing, and never leaves it: once.
+        val currentOnComplete by rememberUpdatedState(onComplete)
+        LaunchedEffect(Unit) { currentOnComplete() }
+    }
     val remainingSeconds by remember(totalMs) {
         derivedStateOf { BreathPacer.remainingSeconds(elapsed.longValue, totalMs) }
     }
@@ -184,31 +188,29 @@ fun BreathingContent(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Crossfade(targetState = moment, animationSpec = tween(500), label = "breath") { now ->
-                                Text(
-                                    text = stringResource(
-                                        when (now) {
-                                            BreathingMoment.IN -> R.string.overlay_breathe_in
-                                            BreathingMoment.OUT -> R.string.overlay_breathe_out
-                                            BreathingMoment.CHOOSE -> R.string.overlay_mirror_still_want_it
-                                        }
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        // The question is new information: a screen reader says it.
-                                        .then(
-                                            if (now == BreathingMoment.CHOOSE) {
-                                                Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                if (now == BreathingMoment.DONE && askFirst) {
+                                    StillWantItText(
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    Text(
+                                        text = stringResource(
+                                            if (now == BreathingMoment.IN) {
+                                                R.string.overlay_breathe_in
                                             } else {
-                                                Modifier
+                                                R.string.overlay_breathe_out
                                             }
                                         ),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    fontWeight = FontWeight.Light,
-                                    color = MaterialTheme.colorScheme.onBackground,
-                                    textAlign = TextAlign.Center
-                                )
+                                        modifier = Modifier.fillMaxWidth(),
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        fontWeight = FontWeight.Light,
+                                        color = MaterialTheme.colorScheme.onBackground,
+                                        textAlign = TextAlign.Center
+                                    )
+                                }
                             }
-                            if (!done) {
+                            if (!asking) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     text = stringResource(R.string.overlay_breathing_remaining, remainingSeconds),
@@ -221,18 +223,13 @@ fun BreathingContent(
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // One slot, sized for the button from the start, for the line and then the way in.
-                    Box(modifier = Modifier.heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
-                        if (done) {
-                            OpenAppButton(appLabel = appLabel, onOpen = onComplete)
-                        } else {
-                            Text(
-                                text = subtitle,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
+                    ContinueSlot(asking = asking, onContinue = onComplete) {
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
                     }
                 }
 
@@ -261,8 +258,8 @@ fun BreathingContent(
 
 private val RING_SIZE = 272.dp
 
-/** What the words in the ring are saying: the breath, then the question. */
-private enum class BreathingMoment { IN, OUT, CHOOSE }
+/** Where the exercise is: a breath in, a breath out, or over. */
+private enum class BreathingMoment { IN, OUT, DONE }
 
 /**
  * The exercise's clock: milliseconds the user has actually spent looking at it, moving every frame

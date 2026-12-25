@@ -1121,14 +1121,15 @@
 
     <!-- Guide topic: block modes. The line names are the block mode labels themselves. -->
     <string name="guide_topic_block_modes">Block modes</string>
-    <string name="guide_block_modes_delay">A countdown, then the app opens.</string>
+    <string name="guide_block_modes_delay">A countdown for the length of the wait.</string>
     <string name="guide_block_modes_hold">Keep a finger on the screen for the whole wait. Let go and it starts over.</string>
-    <string name="guide_block_modes_breathing">A breathing exercise for the length of the wait. Then you choose whether to open the app.</string>
+    <string name="guide_block_modes_breathing">A breathing exercise for the length of the wait.</string>
     <string name="guide_block_modes_mirror">The countdown over your front camera. Nothing is recorded.</string>
     <string name="guide_block_modes_hard_block">The app does not open.</string>
 
     <!-- Guide topic: what happens after the wait screen lets you in. -->
     <string name="guide_topic_after_wait">After the wait</string>
+    <string name="guide_after_wait_ask">When the wait ends, tap Continue to open the app or \"I changed my mind\" to leave. You can turn this off in Settings.</string>
     <string name="guide_after_wait_stays_open">The app stays open until you leave it.</string>
     <string name="guide_after_wait_home_ends">Going to the home screen ends that. The next open waits again.</string>
     <string name="guide_after_wait_short_trips">Switching to another app or locking the phone does not, if you are back within 2 minutes.</string>
@@ -1378,6 +1379,7 @@
     <string name="settings_unlock_prompt_emergency_pass">Turn on the daily 2-minute pass</string>
     <string name="settings_unlock_prompt_content_filter">Turn off website blocking</string>
     <string name="settings_unlock_prompt_strict_keywords">Turn off strict keyword matching</string>
+    <string name="settings_unlock_prompt_ask">Turn off \"Ask before opening\"</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <!-- Section header: optional notifications that check in on the user. -->
@@ -1386,6 +1388,8 @@
     <!-- ===== Settings: Personalize section ===== -->
     <!-- Section header. -->
     <string name="settings_section_personalize">Personalize</string>
+    <string name="settings_ask_title">Ask before opening</string>
+    <string name="settings_ask_desc">When a wait ends, you tap Continue or \"I changed my mind\". Off: the app opens by itself.</string>
     <!-- Row title: opens the editor for the text shown on block screens. -->
     <string name="settings_edit_messages_title">Edit block messages</string>
     <string name="settings_edit_messages_desc">Customize the motivational text shown on block and delay screens.</string>
@@ -1615,6 +1619,8 @@
     <string name="overlay_go_home">Go home</string>
     <!-- Button on the delay, breathing, hold and mirror screens: gives up opening the app. -->
     <string name="overlay_leave_button">I changed my mind</string>
+    <!-- The other choice when a wait ends: opens the blocked app. -->
+    <string name="overlay_continue">Continue</string>
     <!-- Footer of a block screen. %1$s is the name of the rule that blocked the app. -->
     <string name="overlay_rule_footer">Rule: %1$s</string>
     <!-- "Used today" line under the app name. %1$s is the app, website or in-app feature (e.g. Instagram Reels); %2$s is a short time such as "1h 12m". -->
@@ -1634,7 +1640,7 @@
 
     <!-- ===== Block screens: all-apps block, allowed apps ===== -->
     <string name="overlay_allowed_apps_heading">Open an allowed app</string>
-    <!-- Spoken action label for one allowed app icon, and the button after a breathing exercise. %1$s is the app\'s name. -->
+    <!-- Spoken action label for one allowed app icon. %1$s is the app\'s name. -->
     <string name="overlay_allowed_app_open">Open %1$s</string>
 
     <!-- ===== Block screens: breathing ===== -->
@@ -1644,7 +1650,7 @@
     <string name="overlay_breathing_remaining">%1$ds remaining</string>
 
     <!-- ===== Block screens: mirror ===== -->
-    <!-- Also the question in the ring when a breathing exercise ends. -->
+    <!-- The question every block screen asks when its wait ends. -->
     <string name="overlay_mirror_still_want_it">Still want it?</string>
 
     <!-- ===== Block screens: hold ===== -->
@@ -2242,8 +2248,10 @@
     <string name="whats_new_1_39_history_title">Longer history</string>
     <string name="whats_new_1_39_history_detail">Screen time and blocks over a month, 6 months or a year. In Usage Stats.</string>
     <!-- What's new, 1.40.0. Titles are short; each detail is one plain sentence. -->
+    <string name="whats_new_1_40_ask_title">You decide, every time</string>
+    <string name="whats_new_1_40_ask_detail">When a wait ends, choose Continue or \"I changed my mind\". Settings can turn this off.</string>
     <string name="whats_new_1_40_breathing_title">A new breathing screen</string>
-    <string name="whats_new_1_40_breathing_detail">Colour fills the screen as you breathe. Then you choose whether to open the app.</string>
+    <string name="whats_new_1_40_breathing_detail">Colour fills the screen as you breathe in and drains as you breathe out.</string>
     <string name="whats_new_1_40_screen_time_title">Screen time counts your apps</string>
     <string name="whats_new_1_40_screen_time_detail">Your home screen and System UI no longer add to it.</string>
     <string name="whats_new_1_40_schedules_title">Strict Mode covers schedules</string>

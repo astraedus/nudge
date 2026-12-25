@@ -732,13 +732,14 @@
     <string name="guide_topics_heading">Sujets</string>
 
     <string name="guide_topic_block_modes">Modes de blocage</string>
-    <string name="guide_block_modes_delay">Un compte à rebours, puis l’app s’ouvre.</string>
+    <string name="guide_block_modes_delay">Un compte à rebours pendant toute l’attente.</string>
     <string name="guide_block_modes_hold">Garde le doigt sur l’écran pendant toute l’attente. Si tu lâches, tout recommence.</string>
-    <string name="guide_block_modes_breathing">Un exercice de respiration pendant toute l’attente. Ensuite, tu choisis d’ouvrir l’app ou non.</string>
+    <string name="guide_block_modes_breathing">Un exercice de respiration pendant toute l’attente.</string>
     <string name="guide_block_modes_mirror">Le compte à rebours sur l’image de ta caméra frontale. Rien n’est enregistré.</string>
     <string name="guide_block_modes_hard_block">L’app ne s’ouvre pas.</string>
 
     <string name="guide_topic_after_wait">Après l’attente</string>
+    <string name="guide_after_wait_ask">À la fin de l’attente, touche « Continuer » pour ouvrir l’app ou « J’ai changé d’avis » pour partir. Tu peux désactiver ce choix dans les paramètres.</string>
     <string name="guide_after_wait_stays_open">L’app reste ouverte jusqu’à ce que tu la quittes.</string>
     <string name="guide_after_wait_home_ends">Revenir à l’écran d’accueil y met fin. La prochaine ouverture impose une nouvelle attente.</string>
     <string name="guide_after_wait_short_trips">Passer à une autre app ou verrouiller le téléphone n’y met pas fin, si tu reviens dans les 2 minutes.</string>
@@ -893,10 +894,13 @@
     <string name="settings_unlock_prompt_emergency_pass">Activer le pass quotidien de 2 minutes</string>
     <string name="settings_unlock_prompt_content_filter">Désactiver le blocage des sites</string>
     <string name="settings_unlock_prompt_strict_keywords">Désactiver les mots-clés stricts</string>
+    <string name="settings_unlock_prompt_ask">Désactiver « Demander avant d’ouvrir »</string>
 
     <string name="settings_section_check_ins">Rappels</string>
 
     <string name="settings_section_personalize">Personnaliser</string>
+    <string name="settings_ask_title">Demander avant d’ouvrir</string>
+    <string name="settings_ask_desc">À la fin de l’attente, tu touches « Continuer » ou « J’ai changé d’avis ». Désactivé : l’app s’ouvre toute seule.</string>
     <string name="settings_edit_messages_title">Modifier les messages de blocage</string>
     <string name="settings_edit_messages_desc">Personnalise le texte de motivation affiché sur les écrans de blocage et d’attente.</string>
 
@@ -1024,6 +1028,7 @@
     <string name="overlay_go_back">Retour</string>
     <string name="overlay_go_home">Accueil</string>
     <string name="overlay_leave_button">J’ai changé d’avis</string>
+    <string name="overlay_continue">Continuer</string>
     <string name="overlay_rule_footer">Règle : %1$s</string>
     <string name="overlay_today_usage">Tu as utilisé %1$s pendant %2$s aujourd’hui</string>
     <string name="overlay_left_today">Reste %1$s aujourd’hui</string>
@@ -1498,8 +1503,10 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Historique plus long</string>
     <string name="whats_new_1_39_history_detail">Temps d’écran et blocages sur un mois, 6 mois ou un an. Dans Statistiques d’utilisation.</string>
+    <string name="whats_new_1_40_ask_title">Tu décides, à chaque fois</string>
+    <string name="whats_new_1_40_ask_detail">À la fin de l’attente, tu choisis de continuer ou non. Désactivable dans les paramètres.</string>
     <string name="whats_new_1_40_breathing_title">Nouvel écran de respiration</string>
-    <string name="whats_new_1_40_breathing_detail">La couleur emplit l’écran au rythme du souffle. Ensuite, tu choisis d’ouvrir ou non.</string>
+    <string name="whats_new_1_40_breathing_detail">La couleur emplit l’écran à l’inspiration et se retire à l’expiration.</string>
     <string name="whats_new_1_40_screen_time_title">Le temps d’écran compte tes applis</string>
     <string name="whats_new_1_40_screen_time_detail">L’écran d’accueil et l’interface système ne comptent plus.</string>
     <string name="whats_new_1_40_schedules_title">Le mode strict couvre les horaires</string>

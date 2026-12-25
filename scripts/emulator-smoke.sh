@@ -305,7 +305,9 @@ if sys.argv[2] == "rotation-countdown":
 if sys.argv[2] == "redirect-lookup":
     groups.append({"name": "Smoke games", "members": [], "categories": ["GAME"], "includes": [], "excluded": []})
     rules.append(rule(None, "Smoke games"))
-print(json.dumps({"version": 1, "exportedAt": 1759000000000, "rules": rules, "groups": groups, "history": []}))
+# The rotation case times the countdown against the app opening, so the app must open by itself.
+extra = {"settings": {"askBeforeOpening": False}} if sys.argv[2] == "rotation-countdown" else {}
+print(json.dumps({"version": 1, "exportedAt": 1759000000000, "rules": rules, "groups": groups, "history": [], **extra}))
 PYEOF
 adb push "${OUT}/rules.json" "$FIXTURE_DEVICE_PATH" >/dev/null
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://${FIXTURE_DEVICE_PATH}" >/dev/null 2>&1

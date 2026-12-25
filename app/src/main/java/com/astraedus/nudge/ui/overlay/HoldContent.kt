@@ -12,7 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -37,6 +40,9 @@ import com.astraedus.nudge.ui.text.asString
  * @param onComplete the block's existing completion callback. The hold IS the timer; completing it
  *   lands in the same `onTimerComplete()` every other timed overlay lands in, which is where the one
  *   passthrough grant lives.
+ * @param askFirst "Ask before opening" (#213): a finished hold asks, and [onComplete] runs from the
+ *   [ContinueButton] instead of from the hold.
+ * @param startAsking for a screenshot test only: draws the question without a finger to hold for it.
  */
 @Composable
 fun HoldContent(
@@ -55,11 +61,15 @@ fun HoldContent(
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
     onUseEmergencyPass: () -> Unit = {},
+    askFirst: Boolean = true,
+    startAsking: Boolean = false,
     redirect: @Composable () -> Unit = {}
 ) {
     // Unkeyed by design, exactly as in DelayContent: BlockOverlayActivity composes this subtree
     // under a per-delivery key, so a new block already gets a fresh headline (issue #15).
     val title = remember { titlePool.random() }
+    // The hold is done and "Ask before opening" is on: the target asks, and Continue lets them in.
+    var asking by remember { mutableStateOf(startAsking) }
 
     // Centred while it fits, scrollable only when it does not: see overlayContentScroll.
     val scroll = rememberScrollState()
@@ -112,10 +122,12 @@ fun HoldContent(
                 holdDurationMs = holdSeconds.toLong() * 1000L,
                 // The SAME completion callback every other timed overlay hands to its timer. The
                 // hold gates the one existing grant; it never becomes a second way in.
-                onHoldComplete = onComplete
+                onHoldComplete = if (askFirst) ({ asking = true }) else onComplete,
+                asking = asking,
+                onContinue = onComplete
             )
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(16.dp))
 
             // The way out sits right under the target, big and centred. The target itself is never
             // the exit: in HOLD mode it is the press-and-hold that lets the user IN.

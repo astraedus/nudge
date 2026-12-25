@@ -99,6 +99,8 @@ data class ExportedSettings(
     val bounceCheckInEnabled: Boolean? = null,
     /** Camera preview behind block screens. Only a picture; not a protection setting, never weakening. */
     val cameraOnBlockScreens: Boolean? = null,
+    /** "Ask before opening" when a wait ends. Turning it off is weakening (Strict Mode gated). */
+    val askBeforeOpening: Boolean? = null,
     /** Whole-phone pause (#123). Off by default; not a protection setting. */
     val phoneNudgeEnabled: Boolean? = null,
     /** Minutes of session time before the first pause. */
@@ -133,6 +135,7 @@ data class ExportedSettings(
             emergencyPassEnabled == null &&
             bounceCheckInEnabled == null &&
             cameraOnBlockScreens == null &&
+            askBeforeOpening == null &&
             phoneNudgeEnabled == null &&
             phoneNudgeThresholdMinutes == null &&
             phoneNudgePauseSeconds == null &&

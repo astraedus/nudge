@@ -967,6 +967,12 @@ ui_tap_text() { # text [timeout_secs] — locate and tap in ONE pass, retrying u
   return 1
 }
 
+# The end of a wait: with "Ask before opening" on (the default) nothing opens until Continue is
+# tapped (#213). Not for a case that must not dump the screen; see bounce_settings_json.
+continue_into() { # package timeout_secs
+  ui_tap_text "Continue" "${2:-30}" && wait_fg "$1" 15
+}
+
 go_home() {
   ash input keyevent KEYCODE_HOME >/dev/null 2>&1
   sleep 2
@@ -1168,6 +1174,9 @@ case_setup() {
   # So the unlock is re-asserted HERE rather than only once at startup.
   wake_and_unlock || { fail "pm clear left the phone behind the keyguard and it would not unlock"; return 1; }
   ensure_grants || return 1
+  # Chrome too: a link opened from YouTube is a Chrome tab INSIDE YouTube's task, and it stays on
+  # top of every later YouTube launch, so YouTube never comes to the front.
+  ash am force-stop com.android.chrome >/dev/null 2>&1
   ash am force-stop "$YOUTUBE_PKG" >/dev/null 2>&1
   ash am force-stop "$LIMIT_PKG" >/dev/null 2>&1
   run_flow .maestro/nudge-setup.yaml || return 1
@@ -1226,18 +1235,27 @@ case_delay_block() {
     rc=1
   fi
 
-  # Wait the countdown out. The overlay disappearing is the completion signal; a wall-clock
-  # sleep would be the wrong model, since DelayContent only ticks while it is on screen (#8).
-  if wait_fg "$YOUTUBE_PKG" 30; then
-    shot 11-youtube-open
-    info "countdown completed, ${YOUTUBE_PKG} in front"
+  # Wait the countdown out. The question is the completion signal; a wall-clock sleep would be the
+  # wrong model, since DelayContent only ticks while it is on screen (#8). Then the app must stay
+  # shut for as long as nobody answers.
+  if ui_wait_text "Still want it?" 30; then
+    shot 11-delay-asks
+    sleep 5
+    [[ "$(foreground_package)" != "$YOUTUBE_PKG" ]] || { fail "${YOUTUBE_PKG} opened without a tap on Continue"; rc=1; }
   else
-    fail "the countdown finished but ${YOUTUBE_PKG} never came to the front (got '$(foreground_package)')"
+    fail "the countdown never ended in 'Still want it?'"
+    rc=1
+  fi
+  if continue_into "$YOUTUBE_PKG"; then
+    shot 12-youtube-open
+    info "Continue tapped, ${YOUTUBE_PKG} in front"
+  else
+    fail "Continue was tapped but ${YOUTUBE_PKG} never came to the front (got '$(foreground_package)')"
     rc=1
   fi
   stop_logcat
   cp -f "$LOGCAT_FILE" "${ALBUM}/logcat-delay-block.txt" 2>/dev/null || true
-  CASE_NOTE="delay_rule delaySeconds=5 fired; overlay shown; app opened after the countdown"
+  CASE_NOTE="delay_rule delaySeconds=5 fired; overlay shown; it asked, stayed shut, and opened on Continue"
   return $rc
 }
 
@@ -1263,7 +1281,7 @@ case_home_reopen() {
       sleep 1
     done
     (( ok )) || { fail "trial ${trial}: the first launch was not blocked"; rc=1; break; }
-    wait_fg "$YOUTUBE_PKG" 30 || { fail "trial ${trial}: the countdown never let YouTube through"; rc=1; break; }
+    continue_into "$YOUTUBE_PKG" || { fail "trial ${trial}: the countdown never let YouTube through"; rc=1; break; }
 
     # 2. use the app, then leave
     sleep 5
@@ -1306,14 +1324,14 @@ case_home_reopen() {
       rc=1; break
     fi
     # LET THE RE-BLOCK FINISH BEFORE THE NEXT TRIAL'S HOME. No cleanup tap (tapping "I changed
-    # my mind" raced the 5s countdown and only produced noise), so the overlay is left to count
-    # down. The next trial opens with `go_home`, and if that press lands within
-    # CompletionHandBack.WINDOW_MS (1.5s) of the countdown completing, the app reads it as the
+    # my mind" raced the 5s countdown and only produced noise), so the overlay is counted down and
+    # let through. The next trial opens with `go_home`, and if that press lands within
+    # CompletionHandBack.WINDOW_MS (1.5s) of the app being let through, Nudge reads it as the
     # completion falling through to the launcher and correctly hands the user back to YouTube
     # (#126), so the harness's own Home is undone and `wait_fg launcher` fails. That happened
     # on the bench (Home 0.25s after completion). Waiting for YouTube to be in front and then
     # past the hand-back window makes every trial start from the same settled state.
-    if ! wait_fg "$YOUTUBE_PKG" 30; then
+    if ! continue_into "$YOUTUBE_PKG"; then
       fail "trial ${trial}: the re-block countdown never let ${YOUTUBE_PKG} through (got '$(foreground_package)')"
       rc=1; break
     fi
@@ -1363,9 +1381,7 @@ case_walkaway_count() {
     go_home
     wait_fg "$LAUNCHER_PKG" 10 || { fail "decline ${i}: Home did not reach the launcher"; return 1; }
     ash monkey -p "$YOUTUBE_PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
-    # Tap FIRST, screenshot after. The overlay only lives for the 5s countdown, so spending a
-    # `screencap` on the critical path is what loses the race — and the tap succeeding is
-    # itself proof the overlay was there.
+    # The tap succeeding is itself proof the overlay was there.
     if ! ui_tap_text "I changed my mind" 20; then
       fail "decline ${i}: no delay overlay to decline"
       shot "3${i}-walkaway-missing"
@@ -2337,9 +2353,13 @@ if last is not None:
 
 # The backup file that sets ONLY the check-in switch: no rules, groups or history, so importing it
 # changes nothing else (the import merges, and an absent setting is left alone).
+#
+# "Ask before opening" goes the other way: this case may not dump the screen, so it cannot find
+# Continue, and its two walls must open by themselves. The closing `false` import turns it back on.
 bounce_settings_json() { # true|false
-  case "$1" in true|false) ;; *) fail "bounce_settings_json: '$1' is not true or false"; return 1 ;; esac
-  printf '{"version":1,"exportedAt":1759000000000,"rules":[],"groups":[],"history":[],"settings":{"bounceCheckInEnabled":%s}}\n' "$1"
+  local ask
+  case "$1" in true) ask=false ;; false) ask=true ;; *) fail "bounce_settings_json: '$1' is not true or false"; return 1 ;; esac
+  printf '{"version":1,"exportedAt":1759000000000,"rules":[],"groups":[],"history":[],"settings":{"bounceCheckInEnabled":%s,"askBeforeOpening":%s}}\n' "$1" "$ask"
 }
 
 # Sets the switch to a VALUE through Settings > Import backup, the path the user has. Not a tap on the

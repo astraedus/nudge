@@ -55,6 +55,7 @@ class SettingsExportTest {
         emergencyPassEnabled = false,
         bounceCheckInEnabled = true,
         cameraOnBlockScreens = true,
+        askBeforeOpening = false,
         phoneNudgeEnabled = true,
         phoneNudgeThresholdMinutes = 30,
         phoneNudgePauseSeconds = 10,
@@ -109,6 +110,7 @@ class SettingsExportTest {
         assertEquals(48, settings.getInt("strictModeChallengeLength"))
         assertEquals(true, settings.getBoolean("bounceCheckInEnabled"))
         assertEquals(true, settings.getBoolean("cameraOnBlockScreens"))
+        assertEquals(false, settings.getBoolean("askBeforeOpening"))
         assertEquals(30, settings.getInt("phoneNudgeThresholdMinutes"))
         assertEquals(10, settings.getInt("phoneNudgePauseSeconds"))
         assertEquals("Not today.", settings.getString("customHardBlockMessages"))

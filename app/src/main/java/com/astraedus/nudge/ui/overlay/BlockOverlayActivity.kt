@@ -485,6 +485,8 @@ class BlockOverlayActivity : ComponentActivity() {
         // "Show the camera on block screens", read before the first frame like everything above:
         // a screen that draws plain and then turns into the camera would be a visible flash.
         var cameraOnBlockScreens = false
+        // "Ask before opening": when the wait ends, Continue opens the app instead of the timer.
+        var askBeforeOpening = true
         runBlocking {
             titlePool = NudgeMessages.resolvePool(
                 nudgePreferences.customDelayTitles.first(), NudgeMessages.delayTitleIds.resolve(resources)
@@ -497,6 +499,7 @@ class BlockOverlayActivity : ComponentActivity() {
             )
 
             cameraOnBlockScreens = nudgePreferences.cameraOnBlockScreens.first()
+            askBeforeOpening = nudgePreferences.askBeforeOpening.first()
 
             todayUsageFirstFrame = todayUsageLookup?.awaitWithin(OverlayBlockInfo.TODAY_USAGE_FIRST_FRAME_BUDGET_MS)
 
@@ -658,6 +661,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -680,6 +684,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -701,6 +706,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -724,6 +730,7 @@ class BlockOverlayActivity : ComponentActivity() {
                             dailyLimitSurface = dailyLimitSurface,
                             todayUsage = todayUsage.value,
                             onComplete = { onTimerComplete() },
+                            askFirst = askBeforeOpening,
                             onCancel = { navigateHome() },
                             ruleName = visibleRuleName,
                             untilText = untilText,
@@ -913,7 +920,10 @@ class BlockOverlayActivity : ComponentActivity() {
         )
     }
 
-    /** Timer finished -- user waited patiently, let them through to the blocked app. */
+    /**
+     * The user waited, and (with "Ask before opening" on) tapped Continue: let them through to the
+     * blocked app.
+     */
     private fun onTimerComplete() {
         runEffects(
             overlayLifecycle.onTimerCompleted(

@@ -493,6 +493,7 @@ class RuleExporter @Inject constructor() {
         settings.emergencyPassEnabled?.let { put("emergencyPassEnabled", it) }
         settings.bounceCheckInEnabled?.let { put("bounceCheckInEnabled", it) }
         settings.cameraOnBlockScreens?.let { put("cameraOnBlockScreens", it) }
+        settings.askBeforeOpening?.let { put("askBeforeOpening", it) }
         settings.phoneNudgeEnabled?.let { put("phoneNudgeEnabled", it) }
         settings.phoneNudgeThresholdMinutes?.let { put("phoneNudgeThresholdMinutes", it) }
         settings.phoneNudgePauseSeconds?.let { put("phoneNudgePauseSeconds", it) }
@@ -673,6 +674,7 @@ class RuleExporter @Inject constructor() {
             emergencyPassEnabled = obj.setting("emergencyPassEnabled", onSkip) { booleanValue(it) },
             bounceCheckInEnabled = obj.setting("bounceCheckInEnabled", onSkip) { booleanValue(it) },
             cameraOnBlockScreens = obj.setting("cameraOnBlockScreens", onSkip) { booleanValue(it) },
+            askBeforeOpening = obj.setting("askBeforeOpening", onSkip) { booleanValue(it) },
             phoneNudgeEnabled = obj.setting("phoneNudgeEnabled", onSkip) { booleanValue(it) },
             phoneNudgeThresholdMinutes =
                 obj.setting("phoneNudgeThresholdMinutes", onSkip) { key ->

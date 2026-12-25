@@ -27,6 +27,7 @@ class ImportedSettingsWeakeningTest {
         emergencyPassEnabled: Boolean? = true,
         bounceCheckInEnabled: Boolean? = true,
         cameraOnBlockScreens: Boolean? = false,
+        askBeforeOpening: Boolean? = true,
         customDelayTitles: String? = "",
         customDelaySubtitles: String? = "",
         customHardBlockMessages: String? = ""
@@ -40,6 +41,7 @@ class ImportedSettingsWeakeningTest {
         emergencyPassEnabled = emergencyPassEnabled,
         bounceCheckInEnabled = bounceCheckInEnabled,
         cameraOnBlockScreens = cameraOnBlockScreens,
+        askBeforeOpening = askBeforeOpening,
         customDelayTitles = customDelayTitles,
         customDelaySubtitles = customDelaySubtitles,
         customHardBlockMessages = customHardBlockMessages
@@ -387,6 +389,17 @@ class ImportedSettingsWeakeningTest {
                 device(bounceCheckInEnabled = false)
             )
         )
+    }
+
+    // ── askBeforeOpening ──
+
+    @Test
+    fun `turning ask before opening off weakens, on or absent does not`() {
+        val on = device(askBeforeOpening = true)
+        val off = device(askBeforeOpening = false)
+        assertTrue(ImportedSettingsWeakening.isWeakening(on, off))
+        assertFalse(ImportedSettingsWeakening.isWeakening(off, on))
+        assertFalse(ImportedSettingsWeakening.isWeakening(on, device(askBeforeOpening = null)))
     }
 
     // ── cameraOnBlockScreens ──

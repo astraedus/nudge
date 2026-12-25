@@ -39,6 +39,10 @@ object WhatsNew {
             versionName = "1.40.0",
             items = listOf(
                 WhatsNewItem(
+                    R.string.whats_new_1_40_ask_title,
+                    R.string.whats_new_1_40_ask_detail
+                ),
+                WhatsNewItem(
                     R.string.whats_new_1_40_breathing_title,
                     R.string.whats_new_1_40_breathing_detail
                 ),

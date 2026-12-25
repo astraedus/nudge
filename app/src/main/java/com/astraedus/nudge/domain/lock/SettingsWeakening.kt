@@ -16,7 +16,10 @@ enum class LockedToggle {
     CONTENT_FILTER,
 
     /** The content filter's "Strict keyword matching" sub-toggle. */
-    CONTENT_FILTER_STRICT_KEYWORDS
+    CONTENT_FILTER_STRICT_KEYWORDS,
+
+    /** "Ask before opening": a block's wait ends in a choice instead of the app opening by itself. */
+    ASK_BEFORE_OPENING
 }
 
 /**
@@ -29,6 +32,8 @@ enum class LockedToggle {
  *   every block overlay); turning it off is free.
  * - [LockedToggle.CONTENT_FILTER] and [LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS]: turning the
  *   filter (or its strict keyword matching) OFF weakens; turning it on is free.
+ * - [LockedToggle.ASK_BEFORE_OPENING]: turning it OFF weakens, because every wait then lets the user
+ *   in without a decision; turning it on is free.
  *
  * The pass toggle is deliberately **not frozen** while Strict Mode is on (v1.10.0). Freezing it was
  * the old design and it also hid the pass from the overlays outright; now a user who opted into the
@@ -83,7 +88,8 @@ object SettingsWeakening {
     private fun isWeakening(toggle: LockedToggle, enable: Boolean): Boolean = when (toggle) {
         LockedToggle.STRICT_MODE,
         LockedToggle.CONTENT_FILTER,
-        LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS -> !enable
+        LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS,
+        LockedToggle.ASK_BEFORE_OPENING -> !enable
         LockedToggle.EMERGENCY_PASS -> enable
     }
 }

@@ -63,6 +63,9 @@ object ImportedSettingsWeakening {
         // overlay. Same direction SettingsWeakening applies to LockedToggle.EMERGENCY_PASS.
         if (turnedOn(current.emergencyPassEnabled, incoming.emergencyPassEnabled)) return true
 
+        // "Ask before opening": off, every wait ends with the app opening by itself.
+        if (turnedOff(current.askBeforeOpening, incoming.askBeforeOpening)) return true
+
         // Content filter: the master switch and its strict-keyword sub-toggle both weaken by going
         // off, and its block mode weakens by softening (HARD_BLOCK > DELAY > BREATHING > NONE).
         if (turnedOff(current.contentFilterEnabled, incoming.contentFilterEnabled)) return true

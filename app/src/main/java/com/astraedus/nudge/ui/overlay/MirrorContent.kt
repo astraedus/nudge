@@ -26,10 +26,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,10 +74,11 @@ fun MirrorContent(
     nextPassMs: Long = 0L,
     onUseEmergencyPass: () -> Unit = {},
     onCameraFallback: (reason: String) -> Unit = {},
+    askFirst: Boolean = true,
     redirect: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
-    val countdown = rememberBlockCountdown(delaySeconds, onComplete)
+    val countdown = rememberBlockCountdown(delaySeconds, askFirst, onComplete)
 
     // Read once per block. Revoking a runtime permission kills the process, so it cannot change
     // under a live overlay.
@@ -97,6 +100,7 @@ fun MirrorContent(
     when (body) {
         MirrorBody.CAMERA -> MirrorCameraBody(
             countdown = countdown,
+            onContinue = onComplete,
             onCameraFailed = { reason ->
                 if (!cameraFailed) {
                     cameraFailed = true
@@ -120,6 +124,7 @@ fun MirrorContent(
 
         MirrorBody.DELAY -> DelayBody(
             countdown = countdown,
+            onContinue = onComplete,
             onCancel = onCancel,
             ruleName = ruleName,
             untilText = untilText,
@@ -147,6 +152,7 @@ fun MirrorContent(
 @Composable
 private fun MirrorCameraBody(
     countdown: BlockCountdown,
+    onContinue: () -> Unit,
     onCameraFailed: (reason: String) -> Unit,
     onCancel: () -> Unit,
     ruleName: String?,
@@ -162,6 +168,9 @@ private fun MirrorCameraBody(
     onUseEmergencyPass: () -> Unit,
     redirect: @Composable () -> Unit
 ) {
+    // The camera closes the moment the app is on its way in, which may want it for itself.
+    var entering by remember { mutableStateOf(false) }
+
     // Opaque and full-bleed like every block body: it covers every pixel of the app behind, even
     // before the first camera frame arrives. Insets go on the content below, never on this.
     Surface(
@@ -169,7 +178,10 @@ private fun MirrorCameraBody(
         color = Color.Black
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            FrontCameraPreview(open = !countdown.finished, onCameraFailed = onCameraFailed)
+            FrontCameraPreview(
+                open = !entering && (countdown.asking || !countdown.finished),
+                onCameraFailed = onCameraFailed
+            )
 
             NudgeTheme(darkTheme = true) {
                 // Legibility scrims: the text sits on these, not on the raw feed.
@@ -223,9 +235,15 @@ private fun MirrorCameraBody(
                                     }
                                 }
                                 Spacer(Modifier.height(8.dp))
-                                // The countdown: small, but always there, camera or no camera.
+                                // The countdown: small, but there for the whole wait, camera or no
+                                // camera. Once the screen is asking it is gone, its space kept.
                                 Text(
                                     text = "${countdown.remainingSeconds}",
+                                    modifier = if (countdown.asking) {
+                                        Modifier.alpha(0f).clearAndSetSemantics {}
+                                    } else {
+                                        Modifier
+                                    },
                                     style = MaterialTheme.typography.displaySmall,
                                     fontWeight = FontWeight.Medium,
                                     color = Color.White
@@ -241,6 +259,18 @@ private fun MirrorCameraBody(
                                 )
 
                                 Spacer(Modifier.height(16.dp))
+
+                                // Pushes the question up, not the leave button down: the exits are
+                                // anchored to the bottom of the screen.
+                                if (countdown.asking) {
+                                    ContinueButton(
+                                        onContinue = {
+                                            entering = true
+                                            onContinue()
+                                        }
+                                    )
+                                    Spacer(Modifier.height(16.dp))
+                                }
 
                                 LeaveButton(onClick = onCancel)
 

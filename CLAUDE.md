@@ -126,6 +126,8 @@ The app ships in English (`res/values/`), German, French, Spanish, Brazilian Por
 
 ## Block modes
 
+A finished wait asks and opens on Continue only ("Ask before opening", on by default).
+
 - `HARD_BLOCK` — cannot open the app at all
 - `DELAY` — configurable countdown (5/15/30/60s) before app opens
 - `HOLD` — the same duration, but the clock only runs while a finger is held on the screen; letting go puts it back to zero ([#35](https://github.com/astraedus/nudge/issues/35))
