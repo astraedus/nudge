@@ -15,6 +15,9 @@ object UiTags {
     /** [com.astraedus.nudge.ui.overlay.LeaveButton]: the way out of every block screen. */
     const val LEAVE = "nudge_leave"
 
+    /** [com.astraedus.nudge.ui.overlay.OpenAppButton]: the way in after a breathing exercise. */
+    const val OPEN_APP = "nudge_open_app"
+
     /**
      * The dashboard's week card (HomeScreen), whose text carries "<n> blocked · <m> walked away".
      * On the CARD, not the summary Text: the card is clickable, which merges its children's

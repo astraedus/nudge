@@ -734,7 +734,7 @@
     <string name="guide_topic_block_modes">Modes de blocage</string>
     <string name="guide_block_modes_delay">Un compte à rebours, puis l’app s’ouvre.</string>
     <string name="guide_block_modes_hold">Garde le doigt sur l’écran pendant toute l’attente. Si tu lâches, tout recommence.</string>
-    <string name="guide_block_modes_breathing">Un exercice de respiration pendant toute l’attente.</string>
+    <string name="guide_block_modes_breathing">Un exercice de respiration pendant toute l’attente. Ensuite, tu choisis d’ouvrir l’app ou non.</string>
     <string name="guide_block_modes_mirror">Le compte à rebours sur l’image de ta caméra frontale. Rien n’est enregistré.</string>
     <string name="guide_block_modes_hard_block">L’app ne s’ouvre pas.</string>
 
@@ -1499,7 +1499,7 @@
     <string name="whats_new_1_39_history_title">Historique plus long</string>
     <string name="whats_new_1_39_history_detail">Temps d’écran et blocages sur un mois, 6 mois ou un an. Dans Statistiques d’utilisation.</string>
     <string name="whats_new_1_40_breathing_title">Nouvel écran de respiration</string>
-    <string name="whats_new_1_40_breathing_detail">La couleur remplit tout l’écran quand tu inspires et se retire quand tu expires.</string>
+    <string name="whats_new_1_40_breathing_detail">La couleur remplit tout l’écran quand tu inspires et se retire quand tu expires. Ensuite, tu choisis d’ouvrir l’app ou non.</string>
     <string name="whats_new_1_40_screen_time_title">Le temps d’écran compte tes applis</string>
     <string name="whats_new_1_40_screen_time_detail">L’écran d’accueil et l’interface système ne comptent plus.</string>
     <string name="whats_new_1_40_schedules_title">Le mode strict couvre les horaires</string>

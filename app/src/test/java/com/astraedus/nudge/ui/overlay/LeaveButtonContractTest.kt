@@ -73,6 +73,19 @@ class LeaveButtonContractTest {
         }
     }
 
+    /** #213: the breathing exercise ends in a question. Only the tap on "Open" may let the user in. */
+    @Test
+    fun `breathing opens the app from its button only, once, and quieter than leaving`() {
+        val source = code("BreathingContent")
+        val call = "OpenAppButton(appLabel = appLabel, onOpen = onComplete)"
+        assertTrue("the way in sits above the leave button", source.indexOf(call) in 0 until source.indexOf("LeaveButton("))
+        assertFalse("the clock must not open the app", source.contains("onComplete()"))
+        assertEquals("onComplete: the parameter and the button", 2, Regex("""\bonComplete\b""").findAll(source).count())
+        val button = code("OpenAppButton")
+        assertTrue("it grants the pass, so it fires once", button.contains("if (opened.compareAndSet(false, true)) onOpen()"))
+        assertTrue("outlined, so leaving stays the loudest control", button.contains("OutlinedButton("))
+    }
+
     @Test
     fun `the shared button is a filled, capped, thumb-sized primary target`() {
         val source = code("LeaveButton")

@@ -762,7 +762,7 @@
     <string name="guide_topic_block_modes">Режимы блокировки</string>
     <string name="guide_block_modes_delay">Обратный отсчёт, потом приложение открывается.</string>
     <string name="guide_block_modes_hold">Держи палец на экране всё время ожидания. Отпустишь, и отсчёт начнётся заново.</string>
-    <string name="guide_block_modes_breathing">Дыхательное упражнение на всё время ожидания.</string>
+    <string name="guide_block_modes_breathing">Дыхательное упражнение на всё время ожидания. Потом ты решаешь, открывать ли приложение.</string>
     <string name="guide_block_modes_mirror">Обратный отсчёт поверх фронтальной камеры. Ничего не записывается.</string>
     <string name="guide_block_modes_hard_block">Приложение не открывается.</string>
     <string name="guide_topic_after_wait">После ожидания</string>
@@ -1568,7 +1568,7 @@
     <string name="whats_new_1_39_history_title">Долгая история</string>
     <string name="whats_new_1_39_history_detail">Экранное время и блокировки за месяц, полгода или год. В «Статистике».</string>
     <string name="whats_new_1_40_breathing_title">Новый экран дыхания</string>
-    <string name="whats_new_1_40_breathing_detail">На вдохе цвет заполняет весь экран, на выдохе отступает.</string>
+    <string name="whats_new_1_40_breathing_detail">На вдохе цвет заполняет весь экран, на выдохе отступает. Потом ты решаешь, открывать ли приложение.</string>
     <string name="whats_new_1_40_screen_time_title">Экранное время считает приложения</string>
     <string name="whats_new_1_40_screen_time_detail">Главный экран и системный интерфейс больше не учитываются.</string>
     <string name="whats_new_1_40_schedules_title">Строгий режим защищает расписания</string>

@@ -1123,7 +1123,7 @@
     <string name="guide_topic_block_modes">Block modes</string>
     <string name="guide_block_modes_delay">A countdown, then the app opens.</string>
     <string name="guide_block_modes_hold">Keep a finger on the screen for the whole wait. Let go and it starts over.</string>
-    <string name="guide_block_modes_breathing">A breathing exercise for the length of the wait.</string>
+    <string name="guide_block_modes_breathing">A breathing exercise for the length of the wait. Then you choose whether to open the app.</string>
     <string name="guide_block_modes_mirror">The countdown over your front camera. Nothing is recorded.</string>
     <string name="guide_block_modes_hard_block">The app does not open.</string>
 
@@ -1634,7 +1634,7 @@
 
     <!-- ===== Block screens: all-apps block, allowed apps ===== -->
     <string name="overlay_allowed_apps_heading">Open an allowed app</string>
-    <!-- Spoken action label for one allowed app icon. %1$s is the app\'s name. -->
+    <!-- Spoken action label for one allowed app icon, and the button after a breathing exercise. %1$s is the app\'s name. -->
     <string name="overlay_allowed_app_open">Open %1$s</string>
 
     <!-- ===== Block screens: breathing ===== -->
@@ -1644,6 +1644,7 @@
     <string name="overlay_breathing_remaining">%1$ds remaining</string>
 
     <!-- ===== Block screens: mirror ===== -->
+    <!-- Also the question in the ring when a breathing exercise ends. -->
     <string name="overlay_mirror_still_want_it">Still want it?</string>
 
     <!-- ===== Block screens: hold ===== -->
@@ -2242,7 +2243,7 @@
     <string name="whats_new_1_39_history_detail">Screen time and blocks over a month, 6 months or a year. In Usage Stats.</string>
     <!-- What's new, 1.40.0. Titles are short; each detail is one plain sentence. -->
     <string name="whats_new_1_40_breathing_title">A new breathing screen</string>
-    <string name="whats_new_1_40_breathing_detail">Colour fills the whole screen as you breathe in and drains as you breathe out.</string>
+    <string name="whats_new_1_40_breathing_detail">Colour fills the whole screen as you breathe in and drains as you breathe out. Then you choose whether to open the app.</string>
     <string name="whats_new_1_40_screen_time_title">Screen time counts your apps</string>
     <string name="whats_new_1_40_screen_time_detail">Your home screen and System UI no longer add to it.</string>
     <string name="whats_new_1_40_schedules_title">Strict Mode covers schedules</string>

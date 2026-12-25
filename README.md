@@ -159,7 +159,7 @@ AccessibilityService detects foreground app change
   -> Decision: ALLOW | HARD_BLOCK | DELAY | BREATHING
   -> If blocked: full-screen overlay appears
   -> User can wait through the timer, or go back home
-  -> After delay/breathing completes: passthrough until user leaves the app
+  -> After the delay, or "Open" at the end of a breathing exercise: passthrough until user leaves the app
 ```
 
 The delay/breathing modes are the core idea. They don't lock you out -- they insert a moment of intentional friction. Research shows this small pause is enough to break the automatic habit loop that drives most mindless phone usage.

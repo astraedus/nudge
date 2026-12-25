@@ -121,7 +121,7 @@ class ReadmeShots {
             appLabel = GalleryFixtures.BLOCKED_LABEL,
             subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
             // Most of the way through a breath in, when the colour has opened out.
-            clock = { _, _ -> remember { mutableLongStateOf(10_000L) } }
+            clock = { remember { mutableLongStateOf(10_000L) } }
         )
     }
 

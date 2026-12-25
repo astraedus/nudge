@@ -135,6 +135,10 @@ class ScreenGalleryTest {
     @Test
     fun blockOverlay_breathing_full_dark() = snapshot(dark = true) { breathingAt(3_700L) }
 
+    /** The wait is over: the question in the ring and the way in under it (#213). */
+    @Test
+    fun blockOverlay_breathing_choose_light() = snapshot(dark = false) { breathingAt(15_000L) }
+
     @Composable
     private fun breathingAt(elapsedMs: Long) = BreathingContent(
         delaySeconds = 15,
@@ -146,7 +150,7 @@ class ScreenGalleryTest {
         dailyLimitMinutes = GalleryFixtures.DELAY_DAILY_LIMIT_MINUTES,
         todayUsage = GalleryFixtures.todayUsageLine(),
         subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
-        clock = { _, _ -> remember { mutableLongStateOf(elapsedMs) } },
+        clock = { remember { mutableLongStateOf(elapsedMs) } },
         redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
     )
 

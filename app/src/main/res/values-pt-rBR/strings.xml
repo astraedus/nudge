@@ -709,7 +709,7 @@
     <string name="guide_topic_block_modes">Modos de bloqueio</string>
     <string name="guide_block_modes_delay">Uma contagem regressiva, e depois o app abre.</string>
     <string name="guide_block_modes_hold">Mantenha o dedo na tela durante toda a espera. Se soltar, ela recomeça.</string>
-    <string name="guide_block_modes_breathing">Um exercício de respiração durante a espera.</string>
+    <string name="guide_block_modes_breathing">Um exercício de respiração durante a espera. Depois você decide se abre o app.</string>
     <string name="guide_block_modes_mirror">A contagem regressiva sobre a sua câmera frontal. Nada é gravado.</string>
     <string name="guide_block_modes_hard_block">O app não abre.</string>
     <string name="guide_topic_after_wait">Depois da espera</string>
@@ -1449,7 +1449,7 @@
     <string name="whats_new_1_39_history_title">Histórico mais longo</string>
     <string name="whats_new_1_39_history_detail">Tempo de tela e bloqueios em um mês, 6 meses ou um ano. Em Estatísticas de uso.</string>
     <string name="whats_new_1_40_breathing_title">Nova tela de respiração</string>
-    <string name="whats_new_1_40_breathing_detail">A cor enche a tela inteira quando você inspira e recua quando você expira.</string>
+    <string name="whats_new_1_40_breathing_detail">A cor enche a tela inteira quando você inspira e recua quando você expira. Depois você decide se abre o app.</string>
     <string name="whats_new_1_40_screen_time_title">O tempo de tela conta seus apps</string>
     <string name="whats_new_1_40_screen_time_detail">A tela inicial e a interface do sistema não entram mais na conta.</string>
     <string name="whats_new_1_40_schedules_title">O modo rígido cobre os horários</string>

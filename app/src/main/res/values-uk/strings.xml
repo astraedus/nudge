@@ -769,7 +769,7 @@
     <string name="guide_topic_block_modes">Режими блокування</string>
     <string name="guide_block_modes_delay">Зворотний відлік, а потім застосунок відкривається.</string>
     <string name="guide_block_modes_hold">Тримай палець на екрані весь час очікування. Відпустиш — і все почнеться спочатку.</string>
-    <string name="guide_block_modes_breathing">Дихальна вправа на весь час очікування.</string>
+    <string name="guide_block_modes_breathing">Дихальна вправа на весь час очікування. Потім ти вирішуєш, чи відкривати застосунок.</string>
     <string name="guide_block_modes_mirror">Зворотний відлік на тлі фронтальної камери. Нічого не записується.</string>
     <string name="guide_block_modes_hard_block">Застосунок не відкривається.</string>
 
@@ -1557,7 +1557,7 @@
     <string name="whats_new_1_39_history_title">Довша історія</string>
     <string name="whats_new_1_39_history_detail">Екранний час і блокування за місяць, пів року або рік. У «Статистиці використання».</string>
     <string name="whats_new_1_40_breathing_title">Новий екран дихання</string>
-    <string name="whats_new_1_40_breathing_detail">На вдиху колір заповнює весь екран, на видиху відступає.</string>
+    <string name="whats_new_1_40_breathing_detail">На вдиху колір заповнює весь екран, на видиху відступає. Потім ти вирішуєш, чи відкривати застосунок.</string>
     <string name="whats_new_1_40_screen_time_title">Екранний час рахує застосунки</string>
     <string name="whats_new_1_40_screen_time_detail">Головний екран і системний інтерфейс більше не враховуються.</string>
     <string name="whats_new_1_40_schedules_title">Суворий режим захищає розклади</string>

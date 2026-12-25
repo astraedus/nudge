@@ -678,7 +678,7 @@
     <string name="guide_topic_block_modes">Blockiermodi</string>
     <string name="guide_block_modes_delay">Ein Countdown, dann öffnet sich die App.</string>
     <string name="guide_block_modes_hold">Halte einen Finger die ganze Wartezeit über auf dem Bildschirm. Lässt du los, beginnt sie von vorn.</string>
-    <string name="guide_block_modes_breathing">Eine Atemübung, so lange wie die Wartezeit.</string>
+    <string name="guide_block_modes_breathing">Eine Atemübung, so lange wie die Wartezeit. Danach entscheidest du, ob du die App öffnest.</string>
     <string name="guide_block_modes_mirror">Der Countdown über deiner Frontkamera. Es wird nichts aufgenommen.</string>
     <string name="guide_block_modes_hard_block">Die App öffnet sich nicht.</string>
     <string name="guide_topic_after_wait">Nach der Wartezeit</string>
@@ -1394,7 +1394,7 @@
     <string name="whats_new_1_39_history_title">Längerer Verlauf</string>
     <string name="whats_new_1_39_history_detail">Bildschirmzeit und Blockierungen über bis zu ein Jahr. In der Nutzungsstatistik.</string>
     <string name="whats_new_1_40_breathing_title">Neuer Atembildschirm</string>
-    <string name="whats_new_1_40_breathing_detail">Beim Einatmen füllt Farbe den ganzen Bildschirm, beim Ausatmen zieht sie sich zurück.</string>
+    <string name="whats_new_1_40_breathing_detail">Beim Einatmen füllt Farbe den ganzen Bildschirm, beim Ausatmen zieht sie sich zurück. Danach entscheidest du, ob du die App öffnest.</string>
     <string name="whats_new_1_40_screen_time_title">Bildschirmzeit zählt deine Apps</string>
     <string name="whats_new_1_40_screen_time_detail">Startbildschirm und System-UI zählen nicht mehr mit.</string>
     <string name="whats_new_1_40_schedules_title">Strenger Modus schützt Zeitpläne</string>

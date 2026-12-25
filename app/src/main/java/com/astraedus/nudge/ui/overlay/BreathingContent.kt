@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
@@ -36,6 +35,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,12 +47,15 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.ui.text.asString
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The BREATHING block screen (#213): the whole screen fills with colour on the breath in and empties
  * on the breath out ([BreathingBloom]), with the words and the time left in the middle. The app it
  * is about sits at the top and every way out at the bottom.
+ *
+ * The end of the exercise does not open the app: it asks. The ring's words turn into the question
+ * and [OpenAppButton] takes the place of the line under it, so nothing else on the screen moves
+ * under a finger that is already on its way to a button. [onComplete] runs when that is tapped.
  *
  * [clock] is the time spent on the exercise so far. Production always uses the default; a screenshot
  * test passes a fixed one to draw a chosen moment.
@@ -72,22 +77,27 @@ fun BreathingContent(
     emergencyLocked: Boolean = false,
     nextPassMs: Long = 0L,
     onUseEmergencyPass: () -> Unit = {},
-    clock: @Composable (totalMs: Long, onComplete: () -> Unit) -> LongState = { totalMs, onDone ->
-        rememberBreathingClock(totalMs, onDone)
-    },
+    clock: @Composable (totalMs: Long) -> LongState = { rememberBreathingClock(it) },
     redirect: @Composable () -> Unit = {}
 ) {
     // Unkeyed by design: BlockOverlayActivity composes this subtree under a per-delivery key, so a
     // re-delivered block already gets fresh state (issue #15).
     val subtitle = remember { subtitlePool.random() }
     val totalMs = delaySeconds * 1000L
-    val elapsed = clock(totalMs, onComplete)
+    val elapsed = clock(totalMs)
 
     // The clock moves every frame. The words and the number change a few times a breath, so they
     // read it through derived state; the drawing reads it while drawing. Neither recomposes per frame.
-    val inhaling by remember(totalMs) {
-        derivedStateOf { BreathPacer.at(elapsed.longValue, totalMs).inhaling }
+    val moment by remember(totalMs) {
+        derivedStateOf {
+            when {
+                isBreathingComplete(elapsed.longValue, totalMs) -> BreathingMoment.CHOOSE
+                BreathPacer.at(elapsed.longValue, totalMs).inhaling -> BreathingMoment.IN
+                else -> BreathingMoment.OUT
+            }
+        }
     }
+    val done = moment == BreathingMoment.CHOOSE
     val remainingSeconds by remember(totalMs) {
         derivedStateOf { BreathPacer.remainingSeconds(elapsed.longValue, totalMs) }
     }
@@ -173,33 +183,57 @@ fun BreathingContent(
                             modifier = Modifier.padding(horizontal = 20.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Crossfade(targetState = inhaling, animationSpec = tween(500), label = "breath") { isIn ->
+                            Crossfade(targetState = moment, animationSpec = tween(500), label = "breath") { now ->
                                 Text(
-                                    text = stringResource(if (isIn) R.string.overlay_breathe_in else R.string.overlay_breathe_out),
-                                    modifier = Modifier.fillMaxWidth(),
+                                    text = stringResource(
+                                        when (now) {
+                                            BreathingMoment.IN -> R.string.overlay_breathe_in
+                                            BreathingMoment.OUT -> R.string.overlay_breathe_out
+                                            BreathingMoment.CHOOSE -> R.string.overlay_mirror_still_want_it
+                                        }
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        // The question is new information: a screen reader says it.
+                                        .then(
+                                            if (now == BreathingMoment.CHOOSE) {
+                                                Modifier.semantics { liveRegion = LiveRegionMode.Polite }
+                                            } else {
+                                                Modifier
+                                            }
+                                        ),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Light,
                                     color = MaterialTheme.colorScheme.onBackground,
                                     textAlign = TextAlign.Center
                                 )
                             }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = stringResource(R.string.overlay_breathing_remaining, remainingSeconds),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            if (!done) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = stringResource(R.string.overlay_breathing_remaining, remainingSeconds),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
-                    )
+                    // One slot, sized for the button from the start, for the line and then the way in.
+                    Box(modifier = Modifier.heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
+                        if (done) {
+                            OpenAppButton(appLabel = appLabel, onOpen = onComplete)
+                        } else {
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    }
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -227,23 +261,19 @@ fun BreathingContent(
 
 private val RING_SIZE = 272.dp
 
+/** What the words in the ring are saying: the breath, then the question. */
+private enum class BreathingMoment { IN, OUT, CHOOSE }
+
 /**
- * The exercise's clock: milliseconds the user has actually spent looking at it, moving every frame,
- * and [onComplete] exactly once when it covers [totalMs].
+ * The exercise's clock: milliseconds the user has actually spent looking at it, moving every frame
+ * until it covers [totalMs], where it stops.
  */
 @Composable
-private fun rememberBreathingClock(totalMs: Long, onComplete: () -> Unit): LongState {
+private fun rememberBreathingClock(totalMs: Long): LongState {
     // Held outside the lifecycle block so it survives a pause, and accumulated per visible segment
     // rather than measured from a single start timestamp: otherwise time spent away from the
     // overlay would still count down (#8).
     val elapsedMs = remember { mutableLongStateOf(0L) }
-    val currentOnComplete by rememberUpdatedState(onComplete)
-
-    // repeatOnLifecycle cancels the block below RESUMED and starts a NEW one from the top on
-    // re-entry. Once elapsedMs has covered totalMs, the first pass of that new block would
-    // complete again, so completion is guarded exactly-once. onComplete grants passthrough, and
-    // this path must never be able to grant it twice.
-    val completed = remember { AtomicBoolean(false) }
 
     // Runs ONLY while the overlay is on screen (issue #8). "X left today" is deliberately NOT ticked
     // down here: while this overlay is up the blocked app is paused, so UsageStatsManager accrues
@@ -256,10 +286,7 @@ private fun rememberBreathingClock(totalMs: Long, onComplete: () -> Unit): LongS
                 val now = System.currentTimeMillis()
                 elapsedMs.longValue = advanceBreathingElapsed(elapsedMs.longValue, segmentStart, now)
                 segmentStart = now
-                if (isBreathingComplete(elapsedMs.longValue, totalMs)) {
-                    if (completed.compareAndSet(false, true)) currentOnComplete()
-                    break
-                }
+                if (isBreathingComplete(elapsedMs.longValue, totalMs)) break
                 // The next frame, not an animation: it keeps time with "Remove animations" on too.
                 withFrameMillis { }
             }

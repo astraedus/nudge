@@ -8,6 +8,7 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ### Changed
 - **A new breathing screen** ([#213](https://github.com/astraedus/nudge/issues/213)). A soft bloom fills the whole screen and opens and closes with each breath, with the words, the seconds left and a progress ring in the middle and the way out at the bottom. Breaths are paced to fit the wait, so it always ends on an out-breath. Light and dark, all seven languages.
+- **A breathing wait ends with a choice** ([#213](https://github.com/astraedus/nudge/issues/213), asked for by RahulB-era). The app no longer opens by itself: the screen asks "Still want it?" with a button to open the app, above "I changed my mind". Delay, Hold and Mirror are unchanged.
 - **The home screen and System UI no longer count as screen time** ([#253](https://github.com/astraedus/nudge/issues/253), asked for by Miltora). Launchers and System UI are left out of the total, the app list, the hourly chart and History, including days already saved. Totals will be a little lower than before. Limits and blocking are unchanged.
 - **Strict Mode: shortening a rule's schedule asks for the code** ([#242](https://github.com/astraedus/nudge/issues/242), asked for by sndy049). Dropping a day, starting later, ending earlier or removing a time window on an app or group rule used to be free, so a rule could be switched off for today by unticking today. Blocking for longer stays free, and nothing changes while Strict Mode is off.
 
