@@ -22,7 +22,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * a second countdown that could complete twice.
  */
 @Stable
-class BlockCountdown internal constructor(val totalSeconds: Int, private val askFirst: Boolean) {
+class BlockCountdown internal constructor(val totalSeconds: Int, val askFirst: Boolean) {
     var remainingSeconds by mutableIntStateOf(totalSeconds)
         private set
 

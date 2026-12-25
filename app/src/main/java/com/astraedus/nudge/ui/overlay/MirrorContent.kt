@@ -251,8 +251,17 @@ private fun MirrorCameraBody(
                             }
 
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                // With "Ask before opening" the question comes with its answer, when
+                                // the wait is over. Until then its place and the button's are kept
+                                // empty, so nothing on the screen moves when they appear.
+                                val questionToCome = countdown.askFirst && !countdown.asking
                                 Text(
                                     text = stringResource(R.string.overlay_mirror_still_want_it),
+                                    modifier = if (questionToCome) {
+                                        Modifier.alpha(0f).clearAndSetSemantics {}
+                                    } else {
+                                        Modifier
+                                    },
                                     style = MaterialTheme.typography.titleMedium,
                                     color = Color.White,
                                     textAlign = TextAlign.Center
@@ -260,14 +269,14 @@ private fun MirrorCameraBody(
 
                                 Spacer(Modifier.height(16.dp))
 
-                                // Pushes the question up, not the leave button down: the exits are
-                                // anchored to the bottom of the screen.
-                                if (countdown.asking) {
-                                    ContinueButton(
+                                if (countdown.askFirst) {
+                                    ContinueSlot(
+                                        asking = countdown.asking,
                                         onContinue = {
                                             entering = true
                                             onContinue()
-                                        }
+                                        },
+                                        waiting = {}
                                     )
                                     Spacer(Modifier.height(16.dp))
                                 }

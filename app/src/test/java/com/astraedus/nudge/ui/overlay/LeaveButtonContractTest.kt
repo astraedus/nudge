@@ -84,7 +84,7 @@ class LeaveButtonContractTest {
             "DelayContent" to "ContinueSlot(asking = countdown.asking, onContinue = onContinue)",
             "HoldContent" to "onHoldComplete = if (askFirst) ({ asking = true }) else onComplete",
             "BreathingContent" to "ContinueSlot(asking = asking, onContinue = onComplete)",
-            "MirrorContent" to "if (countdown.asking) {\n"
+            "MirrorContent" to "asking = countdown.asking,"
         ).forEach { (body, call) ->
             val source = code(body)
             assertTrue("$body must ask: $call", source.indexOf(call) in 0 until source.indexOf("LeaveButton("))
@@ -98,6 +98,11 @@ class LeaveButtonContractTest {
         assertTrue(
             "nor does the breathing clock",
             code("BreathingContent").contains("if (moment == BreathingMoment.DONE && !askFirst) {")
+        )
+
+        assertTrue(
+            "Mirror asks its question when it can be answered, not during the wait",
+            code("MirrorContent").contains("val questionToCome = countdown.askFirst && !countdown.asking")
         )
 
         val button = code("ContinueButton")
