@@ -505,6 +505,31 @@ class RuleWeakeningTest {
         assertTrue(RuleWeakening.isWeakening(old, new))
     }
 
+    /** #242: only emptying the list used to count, so sites could be dropped or swapped one by one. */
+    @Test
+    fun `removing one website of several is weakening`() {
+        val old = example.copy(webDomains = "instagram.com,reddit.com")
+        assertTrue(RuleWeakening.isWeakening(old, old.copy(webDomains = "reddit.com")))
+    }
+
+    @Test
+    fun `swapping a website for another is weakening`() {
+        val old = example.copy(webDomains = "instagram.com")
+        assertTrue(RuleWeakening.isWeakening(old, old.copy(webDomains = "example.com")))
+    }
+
+    @Test
+    fun `adding, reordering or respelling the same websites is not weakening`() {
+        val old = example.copy(webDomains = "instagram.com,www.reddit.com")
+        listOf(
+            "instagram.com,reddit.com,x.com",
+            "reddit.com,instagram.com",
+            " Instagram.com , m.reddit.com ,"
+        ).forEach { domains ->
+            assertFalse(domains, RuleWeakening.isWeakening(old, old.copy(webDomains = domains)))
+        }
+    }
+
     @Test
     fun `adding web domains where there were none is not weakening`() {
         val old = example.copy(mode = "DELAY", webDomains = null)

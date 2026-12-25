@@ -703,4 +703,150 @@ class UnifiedAppConfigViewModelTest {
         assertNotNull("removing a rule is turning it off (spec 5.6)", vm.challenge.value)
         assertEquals("nothing is deleted before the challenge passes", 1, db.rules.count { it.scheduleDays != null })
     }
+
+    // ── Strict Mode judges every rule the save rewrites, not only the app-level one (#242) ──
+
+    /** "Block the whole app" off, Reels hard-blocked: the shape most Reels/Shorts users have. */
+    private val openApp = aBlockRule(packageName = packageName, mode = "NONE")
+    private val reelsBlocked =
+        aBlockRule(packageName = packageName, mode = "HARD_BLOCK", inAppFeatures = "REELS")
+
+    private fun storedReels() = db.rules.singleOrNull { it.inAppFeatures == "REELS" }
+
+    @Test
+    fun `turning a Reels block off takes the challenge, and keeps the block until it passes`() = runTest {
+        val vm = viewModel(listOf(openApp, reelsBlocked), strictMode = true)
+
+        vm.setFeatureOverride("REELS", FeatureOverride(mode = FeatureMode.INHERIT))
+        vm.save()
+
+        val challenge = vm.challenge.value
+        assertNotNull("Reels would open with no code", challenge)
+        assertEquals("HARD_BLOCK", storedReels()?.mode)
+
+        vm.verifyChallenge(challenge!!.target)
+        assertNull("the typed code lets the edit through", storedReels())
+    }
+
+    @Test
+    fun `softening a Reels block takes the challenge`() = runTest {
+        val vm = viewModel(listOf(openApp, reelsBlocked), strictMode = true)
+
+        val override = vm.uiState.value.featureOverrides.getValue("REELS")
+        vm.setFeatureOverride("REELS", override.copy(mode = FeatureMode.BREATHING))
+        vm.save()
+
+        assertNotNull(vm.challenge.value)
+        assertEquals("HARD_BLOCK", storedReels()?.mode)
+    }
+
+    @Test
+    fun `strengthening a Reels rule, adding one, or saving with no change stays free`() = runTest {
+        val delayed = reelsBlocked.copy(mode = "DELAY", delaySeconds = 30)
+        val stronger = viewModel(listOf(openApp, delayed), strictMode = true)
+        val override = stronger.uiState.value.featureOverrides.getValue("REELS")
+        stronger.setFeatureOverride("REELS", override.copy(mode = FeatureMode.BLOCK))
+        stronger.save()
+        assertNull(stronger.challenge.value)
+        assertEquals("HARD_BLOCK", storedReels()?.mode)
+
+        val added = viewModel(listOf(openApp), strictMode = true)
+        added.setFeatureOverride("REELS", FeatureOverride(mode = FeatureMode.DELAY))
+        added.save()
+        assertNull(added.challenge.value)
+        assertEquals("DELAY", storedReels()?.mode)
+
+        val untouched = viewModel(listOf(openApp, reelsBlocked), strictMode = true)
+        untouched.save()
+        assertNull(untouched.challenge.value)
+        assertTrue(untouched.uiState.value.isSaved)
+    }
+
+    @Test
+    fun `a Reels rule that is switched off protects nothing, so editing it is free`() = runTest {
+        val vm = viewModel(
+            listOf(openApp.copy(enabled = false), reelsBlocked.copy(enabled = false)),
+            strictMode = true
+        )
+
+        vm.setFeatureOverride("REELS", FeatureOverride(mode = FeatureMode.INHERIT))
+        vm.save()
+
+        assertNull(vm.challenge.value)
+        assertNull(storedReels())
+    }
+
+    @Test
+    fun `turning a scheduled Reels block off takes the challenge`() = runTest {
+        val window = aBlockRule(
+            packageName = packageName,
+            mode = "DELAY",
+            scheduleDays = "1,2,3,4,5",
+            scheduleStartMinute = 540,
+            scheduleEndMinute = 1020
+        )
+        val vm = viewModel(
+            listOf(openApp, window, window.copy(mode = "HARD_BLOCK", inAppFeatures = "REELS")),
+            strictMode = true
+        )
+
+        vm.setScheduledFeatureOverride("REELS", FeatureOverride(mode = FeatureMode.INHERIT))
+        vm.save()
+
+        assertNotNull(vm.challenge.value)
+        assertEquals("HARD_BLOCK", storedReels()?.mode)
+    }
+
+    /**
+     * #190 narrows an app-level limit to the features turned on below it, so a new Reels rule on an
+     * app that is otherwise open stops the limit from covering the rest of the app.
+     */
+    @Test
+    fun `a new Reels rule that narrows the app's daily limit takes the challenge`() = runTest {
+        val vm = viewModel(listOf(openApp.copy(dailyLimitMinutes = 30)), strictMode = true)
+
+        vm.setFeatureOverride("REELS", FeatureOverride(mode = FeatureMode.BREATHING))
+        vm.save()
+
+        assertNotNull("the 30 minutes would stop covering the rest of the app", vm.challenge.value)
+        assertNull(storedReels())
+    }
+
+    @Test
+    fun `a new Reels rule under a limit on a blocked app stays free, the limit still covers the app`() = runTest {
+        val vm = viewModel(
+            listOf(aBlockRule(packageName = packageName, mode = "DELAY", dailyLimitMinutes = 30)),
+            strictMode = true
+        )
+
+        vm.setFeatureOverride("REELS", FeatureOverride(mode = FeatureMode.BLOCK))
+        vm.save()
+
+        assertNull(vm.challenge.value)
+        assertEquals("HARD_BLOCK", storedReels()?.mode)
+    }
+
+    @Test
+    fun `removing one website from the list takes the challenge`() = runTest {
+        val vm = viewModel(
+            listOf(openApp.copy(webDomains = "instagram.com,reddit.com", webBlockMode = "HARD_BLOCK")),
+            strictMode = true
+        )
+
+        vm.setWebDomains("reddit.com")
+        vm.save()
+
+        assertNotNull(vm.challenge.value)
+        assertEquals("instagram.com,reddit.com", db.rules.single().webDomains)
+    }
+
+    @Test
+    fun `deleting an app that has only a Reels rule takes the challenge`() = runTest {
+        val vm = viewModel(listOf(reelsBlocked), strictMode = true)
+
+        vm.deleteAllRules()
+
+        assertNotNull(vm.challenge.value)
+        assertEquals(1, db.rules.size)
+    }
 }
