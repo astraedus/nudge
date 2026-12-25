@@ -14,6 +14,7 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 ### Fixed
 - **A breathing wait now lasts as long as you set.** It was only checked every four seconds, so a 5 second wait took 8 and the number jumped.
 - **Block screens fill the whole display on Android 14 and older.** The status bar kept a grey strip and the navigation bar a black one.
+- **No white flash before a block screen in dark mode.**
 - **Strict Mode: three ways to loosen an app's rule without the code** ([#242](https://github.com/astraedus/nudge/issues/242), sndy049 asked for a wider check). With Strict Mode on, the app editor let you turn off or soften a Shorts or Reels block, drop or swap a website on a rule's list, and shrink a whole-app daily limit to one feature by adding a Shorts or Reels rule, all without typing anything. Each now asks for the code first. Making a rule stricter stays free, and nothing changes while Strict Mode is off.
 
 ## [1.39.2] - 2026-12-24

@@ -3,6 +3,6 @@
     <style name="Theme.Nudge" parent="android:Theme.Material.Light.NoActionBar" />
     <style name="Theme.Nudge.Overlay" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowIsTranslucent">false</item>
-        <item name="android:windowBackground">@android:color/white</item>
+        <item name="android:windowBackground">@color/overlay_window</item>
     </style>
 </resources>
