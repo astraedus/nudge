@@ -39,15 +39,19 @@ internal fun BreathingBloom(
 ) {
     val scheme = MaterialTheme.colorScheme
     val base = scheme.background
-    val tint = scheme.primaryContainer
-    // Always lighter than what it falls on: the light theme's primary is a dark green.
-    val glow = if (base.luminance() < 0.5f) scheme.primary else Color.White
+    val dark = base.luminance() < 0.5f
+    // The light container is nearly as pale as the light background, so on its own the breath
+    // barely showed (measured on a Pixel: 6 levels of brightness). A little primary makes it
+    // readable as a breath and still leaves the primary-coloured text above it 4.5:1.
+    val tint = if (dark) scheme.primaryContainer else mix(scheme.primaryContainer, scheme.primary, 0.14f)
+    // Always lighter than what it falls on: the light theme's primary is a dark colour.
+    val glow = if (dark) scheme.primary else Color.White
     Canvas(modifier) {
         val middle = center()
         val rest = restRadius()
         if (rest <= 0f) return@Canvas // not laid out yet
         if (!overCamera) {
-            drawRect(Brush.verticalGradient(listOf(base, tint.copy(alpha = 0.35f).over(base))))
+            drawRect(Brush.verticalGradient(listOf(base, mix(base, tint, if (dark) 0.35f else 0.12f))))
         }
         // Far enough to cover the corner furthest from the middle, whatever the screen's shape.
         val reach = hypot(
@@ -102,11 +106,11 @@ private val BLOOM_LAYERS = listOf(
     BloomLayer(rest = 0.56f, reach = 0.37f, lag = 1.0f, alpha = 0.55f)
 )
 
-/** This translucent colour flattened onto an opaque [backdrop]. */
-private fun Color.over(backdrop: Color): Color = Color(
-    red = red * alpha + backdrop.red * (1f - alpha),
-    green = green * alpha + backdrop.green * (1f - alpha),
-    blue = blue * alpha + backdrop.blue * (1f - alpha)
+/** [amount] of [b] painted over [a]. Both opaque. */
+private fun mix(a: Color, b: Color, amount: Float): Color = Color(
+    red = lerp(a.red, b.red, amount),
+    green = lerp(a.green, b.green, amount),
+    blue = lerp(a.blue, b.blue, amount)
 )
 
 /** How much of the wait is done, as a thin ring around the words. [progress] is read while drawing. */

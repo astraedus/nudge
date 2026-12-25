@@ -2,6 +2,7 @@ package com.astraedus.nudge.ui.overlay
 
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,7 +10,9 @@ import android.os.SystemClock
 import android.provider.Browser
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -275,6 +278,32 @@ class BlockOverlayActivity : ComponentActivity() {
         }
         registerBackHandler()
         render(intent)
+    }
+
+    /**
+     * The block screen fills the display, status and navigation bars included. Android 15 and up do
+     * this to every app; before that the bars kept a grey and a black strip of their own over the
+     * screen's colour. Every overlay body insets its content (`safeDrawingPadding`).
+     *
+     * The bar icons follow what is under them: white over the camera whatever the theme, otherwise
+     * dark icons on the light theme and light ones on the dark theme.
+     */
+    private fun drawUnderSystemBars(screen: OverlayScreen?, cameraOnBlockScreens: Boolean) {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        val onCamera = screen != null &&
+            (screen == OverlayScreen.MIRROR || BlockBackdrop.wantsCamera(cameraOnBlockScreens, screen)) &&
+            MirrorFallback.bodyFor(
+                permissionGranted = hasCameraPermission(this),
+                hasFrontCamera = hasFrontCameraFeature(this),
+                cameraFailed = false
+            ) == MirrorBody.CAMERA
+        val bars = if (night || onCamera) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
     }
 
     /**
@@ -570,6 +599,8 @@ class BlockOverlayActivity : ComponentActivity() {
         // default 15s delay would still hand each other stale state.
         val blockToken = overlayLifecycle.renderToken
         scheduleBlockEnd(blockToken, endsAt)
+
+        drawUnderSystemBars(OverlayScreen.of(mode, nuke), cameraOnBlockScreens)
 
         setContent {
             NudgeTheme {
