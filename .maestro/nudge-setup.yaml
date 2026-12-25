@@ -82,6 +82,13 @@ appId: dev.astraedus.nudge
     timeout: 30000
 - takeScreenshot: 06-document-picker
 - tapOn: "nudge-qa-rules.json"
+# On a busy bench the tap can land as a long press: DocumentsUI then SELECTS the file ("1 selected")
+# instead of opening it, and its own Select button finishes the pick (seen 2026-12-25).
+- runFlow:
+    when:
+      visible: "1 selected"
+    commands:
+      - tapOn: "Select"
 - extendedWaitUntil:
     visible: "Import"
     timeout: 20000
