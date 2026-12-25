@@ -1209,6 +1209,43 @@ run_qa "$OUT" -- "sleep() { :; }; ui_tap_edittext() { return 0; }; nuke_type_fie
 check "nuke_search: an off-screen focused field ([0,0][0,0]) is scrolled into view, and the row's label is read" \
   bash -c "grep -qx scrolled '$TMP/scroll.state' && grep -qx 'label=Keep Notes' '$OUT'"
 
+# take_lock must adopt a lock its OWN session already holds under another owner label, and keep
+# refusing (with the exact rerun line) a lock held by anyone else. Uses the REAL device-lock.sh with
+# a throwaway state dir (DEVICE_LOCK_STATE_DIR), never the real Pixel lock. Liveness anchors on the
+# nearest ancestor whose comm is DEVICE_LOCK_ANCHOR_COMM, so a symlink named qaanchor stands in for
+# the Claude session: every lock call below shares that one pid, exactly like agents in one session.
+DL="$HOME/bin/device-lock.sh"
+if [[ -x "$DL" ]]; then
+  ln -s "$(command -v bash)" "$TMP/qaanchor"
+  # The inner script runs in a CHILD bash: forked subshells inherit comm qaanchor and would each
+  # become their own anchor. The trailing `:` stops the outer bash exec-ing it away.
+  cat >"$TMP/lockcase.sh" <<'LC'
+. "$QA"
+eval "$LC_SETUP"
+QA_RERUN_ARGS='all'; LOCK_OWNER=device-qa-new
+take_lock; echo "owner=$LOCK_OWNER held=$LOCK_HELD"; trap - EXIT
+LC
+  lockcase() { # <holder-setup snippet>; leaves the take_lock result in $OUT
+    rm -rf "$TMP/locks"
+    env -i PATH="$SHIMS:/usr/bin:/bin" HOME="$TMP/home" DEVICE_LOCK_STATE_DIR="$TMP/locks" \
+      DEVICE_LOCK_LOG="$TMP/locks.log" DEVICE_LOCK_ANCHOR_COMM=qaanchor DEVICE_LOCK_BIN="$DL" \
+      QA="$QA" LC_SETUP="$1" "$TMP/qaanchor" -c "bash '$TMP/lockcase.sh'; :" >"$OUT" 2>&1 || true
+  }
+  lockcase "'$DL' acquire pixel --owner earlier-probe >/dev/null"
+  check "take_lock: a lock held by this SAME session under another owner is adopted, not released by us" \
+    bash -c "grep -qx 'owner=earlier-probe held=0' '$OUT' && grep -q 'adopting' '$OUT'"
+  sleep 60 & FOREIGN=$!
+  lockcase "'$DL' acquire pixel --owner foreign-probe --pid $FOREIGN >/dev/null"
+  kill "$FOREIGN" 2>/dev/null
+  check "take_lock: a lock held by a DIFFERENT session is refused, never adopted, with the rerun line" \
+    bash -c "! grep -q 'adopting' '$OUT' && ! grep -q '^owner=' '$OUT' && grep -q 'rerun: QA_LOCK_OWNER=foreign-probe scripts/device-qa.sh all' '$OUT'"
+  lockcase "true"
+  check "take_lock: a free lock is acquired normally under our own owner and released by us" \
+    bash -c "grep -qx 'owner=device-qa-new held=1' '$OUT' && ! grep -q 'adopting' '$OUT'"
+else
+  echo "  skip - take_lock tests (no device-lock.sh)"
+fi
+
 echo
 echo "$pass passed, $fail failed"
 [[ "$fail" -eq 0 ]]
