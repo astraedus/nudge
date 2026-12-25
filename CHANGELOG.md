@@ -4,6 +4,9 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- **Strict Mode: three ways to loosen an app's rule without the code** ([#242](https://github.com/astraedus/nudge/issues/242), sndy049 asked for a wider check). With Strict Mode on, the app editor let you turn off or soften a Shorts or Reels block, drop or swap a website on a rule's list, and shrink a whole-app daily limit to one feature by adding a Shorts or Reels rule, all without typing anything. Each now asks for the code first. Making a rule stricter stays free, and nothing changes while Strict Mode is off.
+
 ## [1.39.2] - 2026-12-24
 
 ### Fixed

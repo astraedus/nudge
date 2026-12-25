@@ -139,7 +139,9 @@ it installs on Android 8.0/8.1/9, where calling a method the platform class does
   (`sdkmanager "system-images;android-26;google_apis;x86"`) to find out what else is broken down there, or
   a deliberate decision to raise `minSdk` and stop claiming support we have never verified.
 
-## [ ] The widget refresh debounce is leading-edge only, so a burst drops its final state (found 2026-09-12)
+## [x] ~~The widget refresh debounce is leading-edge only, so a burst drops its final state~~ (found 2026-09-12)
+
+**Already fixed, noticed 2026-12-25:** `WidgetRefreshDebouncer` was replaced by `WidgetRefreshCoalescer` (leading plus trailing refresh), and protection state skips the rate limit (`NudgeWidgetUpdater.start`). Original note below.
 
 `WidgetRefreshDebouncer.tryAcquire` runs the first call in a window and returns `false` for the rest,
 **scheduling nothing**. Correct for `UsageRepository.logEvent` (rate-limit a hot path; another event will push

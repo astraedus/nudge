@@ -10,7 +10,6 @@ import com.astraedus.nudge.data.repository.BlockRuleRepository
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.engine.CoverageFacts
-import com.astraedus.nudge.domain.lock.RuleWeakening
 import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import com.astraedus.nudge.domain.packages.PackageFacts
@@ -455,153 +454,128 @@ class UnifiedAppConfigViewModel @Inject constructor(
     fun save() {
         viewModelScope.launch {
             val state = _uiState.value
-            val newDefault = buildDefaultRule(state)
-            val old = existingDefaultRule
-
-            // A save only needs the challenge when it weakens an EXISTING rule. Creating a fresh
-            // rule (no prior rule) is strengthening, so it saves freely even under Strict Mode.
-            val defaultWeakens = old != null && RuleWeakening.isWeakening(old, newDefault)
-            // The scheduled override is a rule in its own right (spec 5.6): shortening its
-            // first-unlock window, changing its kind, or turning the override off opens time that
-            // was blocked. Judged against the row the save will actually write.
-            val newScheduled = buildScheduledRule(state)
-            val oldScheduled = existingScheduledRule
-            val scheduledWeakens = oldScheduled != null && RuleWeakening.isWeakening(
-                oldScheduled,
-                newScheduled ?: oldScheduled.copy(enabled = false)
-            )
-            val weakens = defaultWeakens || scheduledWeakens
-            if (weakens) {
+            val new = buildRuleSet(state)
+            // Judged against the very rows the save will write. A save with nothing stored before is
+            // creation, so it goes through freely even under Strict Mode.
+            if (appSaveWeakens(existingRules(), new, state.isBrowser)) {
                 strictModeGate.run(prompt = text(R.string.config_challenge_weaken)) {
-                    performSave(state, newDefault)
+                    performSave(state, new)
                 }
             } else {
-                performSave(state, newDefault)
+                performSave(state, new)
             }
         }
     }
 
-    private suspend fun performSave(state: UnifiedAppConfigState, newDefault: BlockRule) {
-        // 1. Clean slate: delete all direct rules for this package
+    /** The rules this app has on disk, as of the load or the last save. */
+    private fun existingRules() = AppRuleSet(
+        default = existingDefaultRule,
+        scheduled = existingScheduledRule,
+        features = existingDefaultFeatureRules,
+        scheduledFeatures = existingScheduledFeatureRules
+    )
+
+    /** Every rule [save] would persist for [state]: one construction for the write and the gate. */
+    private fun buildRuleSet(state: UnifiedAppConfigState): AppRuleSet {
+        val scheduled = buildScheduledRule(state)
+        return AppRuleSet(
+            default = buildDefaultRule(state),
+            scheduled = scheduled,
+            features = buildFeatureRules(
+                state, state.featureOverrides, schedule = null, existing = existingDefaultFeatureRules
+            ),
+            scheduledFeatures = if (scheduled == null) {
+                emptyMap()
+            } else {
+                buildFeatureRules(
+                    state, state.scheduledFeatureOverrides, scheduled, existingScheduledFeatureRules
+                )
+            }
+        )
+    }
+
+    /**
+     * The feature rules for [overrides], by feature key; an INHERIT override writes no rule.
+     *
+     * @param schedule the scheduled override that owns them, or null for the always-on ones. The
+     *   window is read off that one rule, so a feature override can never be in a different window
+     *   from the rule that owns it (first-unlock included).
+     * @param existing the rows these replace, for the arming stamp: a save deletes and re-adds them,
+     *   and without it every save re-armed the override and ended a running window.
+     */
+    private fun buildFeatureRules(
+        state: UnifiedAppConfigState,
+        overrides: Map<String, FeatureOverride>,
+        schedule: BlockRule?,
+        existing: Map<String, BlockRule>
+    ): Map<String, BlockRule> {
+        val rules = mutableMapOf<String, BlockRule>()
+        for ((featureKey, override) in overrides) {
+            val mode = override.mode.toBlockMode() ?: continue
+            val candidate = BlockRule(
+                packageName = packageName,
+                mode = mode.name,
+                delaySeconds = override.delaySeconds,
+                enabled = state.enabled,
+                inAppFeatures = featureKey,
+                autoKickAfter = if (override.autoKickEnabled) override.autoKickAfter else null,
+                autoKickCooldownSeconds = DurationInput.resolveCooldownSeconds(
+                    override.autoKickCooldownMinutesText,
+                    override.originalAutoKickCooldownSeconds
+                ),
+                showCounter = state.showCounter,
+                scheduleDays = schedule?.scheduleDays,
+                scheduleStartMinute = schedule?.scheduleStartMinute,
+                scheduleEndMinute = schedule?.scheduleEndMinute,
+                firstUnlockMinutes = schedule?.firstUnlockMinutes,
+                // The engine reads tabVanish off the rule that DECIDED the block. A feature
+                // override rule for a vanishable feature can be the deciding rule, so it must
+                // carry the same tabVanish value as every other rule for this package. Otherwise
+                // whether the cover shows would depend on which rule happened to win, a coin
+                // flip from the user's point of view.
+                tabVanish = state.tabVanish,
+                // Same reasoning (#110): the deciding rule's value is the one handed to the
+                // grant, so it must not depend on which of this app's rules happened to win.
+                keepPassOnShortTrips = state.effectiveKeepPassOnShortTrips
+            )
+            rules[featureKey] = candidate.copy(
+                armedAt = RuleArming.carriedArmedAt(existing[featureKey], candidate)
+            )
+        }
+        return rules
+    }
+
+    private suspend fun performSave(state: UnifiedAppConfigState, new: AppRuleSet) {
+        // Clean slate: every direct rule for this package goes, then the new set is written. The
+        // snapshots are kept in sync so a second save in the same session compares correctly.
         blockRuleRepository.deleteDirectRulesForPackage(packageName)
 
-        // 2. Create app-level default rule
-        val defaultId = blockRuleRepository.addRule(newDefault)
-        // Keep the snapshot in sync so a second save in the same session compares correctly. Read
-        // it back rather than reusing the built row: the repository is what stamped `armedAt`, and
-        // a stale NEVER_ARMED here would re-arm on the next save (review nit).
-        existingDefaultRule = blockRuleRepository.getRule(defaultId) ?: newDefault
-
-        // 3. Create feature override rules (non-INHERIT only)
-        val writtenDefaultFeatureRules = mutableMapOf<String, BlockRule>()
-        for ((featureKey, override) in state.featureOverrides) {
-            if (override.mode == FeatureMode.INHERIT) continue
-            val ruleMode = override.mode.toBlockMode()?.name ?: continue
-            val candidate = BlockRule(
-                    packageName = packageName,
-                    mode = ruleMode,
-                    delaySeconds = override.delaySeconds,
-                    enabled = state.enabled,
-                    inAppFeatures = featureKey,
-                    autoKickAfter = if (override.autoKickEnabled) override.autoKickAfter else null,
-                    autoKickCooldownSeconds = DurationInput.resolveCooldownSeconds(
-                        override.autoKickCooldownMinutesText,
-                        override.originalAutoKickCooldownSeconds
-                    ),
-                    showCounter = state.showCounter,
-                    // The engine reads tabVanish off the rule that DECIDED the block. A feature
-                    // override rule for a vanishable feature can be the deciding rule, so it must
-                    // carry the same tabVanish value as every other rule for this package -- else
-                    // whether the cover shows would depend on which rule happened to win, a coin
-                    // flip from the user's point of view.
-                    tabVanish = state.tabVanish,
-                    // Same reasoning (#110): the deciding rule's value is the one handed to the
-                    // grant, so it must not depend on which of this app's rules happened to win.
-                    keepPassOnShortTrips = state.effectiveKeepPassOnShortTrips
-            )
-            val id = blockRuleRepository.addRule(
-                candidate.copy(
-                    armedAt = RuleArming.carriedArmedAt(
-                        existingDefaultFeatureRules[featureKey],
-                        candidate
-                    )
-                )
-            )
-            writtenDefaultFeatureRules[featureKey] =
-                blockRuleRepository.getRule(id) ?: candidate
-        }
-        existingDefaultFeatureRules = writtenDefaultFeatureRules
-
-        // 4. Create scheduled override rules
-        val scheduledRule = buildScheduledRule(state)
-        if (scheduledRule != null) {
-            // Scheduled app-level rule. tabVanish carries here too -- same reasoning as the
-            // feature override rules above: this rule can be the one that decides a HARD_BLOCK
-            // during the scheduled window, so it needs the same flag as every other rule for
-            // this package. followingSteer does NOT go here: it belongs on the app-level
-            // DEFAULT rule only (see buildDefaultRule), never on a scheduled rule.
-            val scheduledId = blockRuleRepository.addRule(scheduledRule)
-            // Read back for the real stamp, for the same reason as the default rule above.
-            existingScheduledRule = blockRuleRepository.getRule(scheduledId) ?: scheduledRule
-
-            // Scheduled feature override rules
-            val writtenScheduledFeatureRules = mutableMapOf<String, BlockRule>()
-            for ((featureKey, override) in state.scheduledFeatureOverrides) {
-                if (override.mode == FeatureMode.INHERIT) continue
-                val ruleMode = override.mode.toBlockMode()?.name ?: continue
-                val candidate = BlockRule(
-                    packageName = packageName,
-                    mode = ruleMode,
-                    delaySeconds = override.delaySeconds,
-                    enabled = state.enabled,
-                    inAppFeatures = featureKey,
-                    autoKickAfter = if (override.autoKickEnabled) override.autoKickAfter else null,
-                    autoKickCooldownSeconds = DurationInput.resolveCooldownSeconds(
-                        override.autoKickCooldownMinutesText,
-                        override.originalAutoKickCooldownSeconds
-                    ),
-                    showCounter = state.showCounter,
-                    // The schedule is the parent rule's, read off the one construction, so a
-                    // feature override can never be in a different window from the rule that
-                    // owns it (first-unlock included).
-                    scheduleDays = scheduledRule.scheduleDays,
-                    scheduleStartMinute = scheduledRule.scheduleStartMinute,
-                    scheduleEndMinute = scheduledRule.scheduleEndMinute,
-                    firstUnlockMinutes = scheduledRule.firstUnlockMinutes,
-                    // The override carries the schedule's window, so it carries its stamp too.
-                    // Without it, `performSave`'s delete and re-add re-armed the override on every
-                    // save, and a free save ended the window for the feature it blocks (review
-                    // blocker 2).
-                    // Same reasoning as every other rule persisted here: tabVanish must be
-                    // uniform across all of this package's rules, since the engine reads it
-                    // off whichever rule decides the block.
-                    tabVanish = state.tabVanish,
-                    keepPassOnShortTrips = state.effectiveKeepPassOnShortTrips
-                )
-                val id = blockRuleRepository.addRule(
-                    candidate.copy(
-                        armedAt = RuleArming.carriedArmedAt(
-                            existingScheduledFeatureRules[featureKey],
-                            candidate
-                        )
-                    )
-                )
-                writtenScheduledFeatureRules[featureKey] =
-                    blockRuleRepository.getRule(id) ?: candidate
-            }
-            existingScheduledFeatureRules = writtenScheduledFeatureRules
-        }
+        existingDefaultRule = new.default?.let { addAndReadBack(it) }
+        existingDefaultFeatureRules = new.features.mapValues { (_, rule) -> addAndReadBack(rule) }
+        // tabVanish is on the scheduled rows too, because one of them can decide a HARD_BLOCK in
+        // its window. followingSteer is NOT: it belongs on the app-level default rule only.
+        existingScheduledRule = new.scheduled?.let { addAndReadBack(it) }
+        existingScheduledFeatureRules =
+            new.scheduledFeatures.mapValues { (_, rule) -> addAndReadBack(rule) }
 
         _uiState.value = state.copy(isSaved = true)
     }
+
+    /**
+     * Writes [rule] and returns the stored row. Read back rather than reused: the repository is what
+     * stamps `armedAt`, and a stale NEVER_ARMED here would re-arm on the next save.
+     */
+    private suspend fun addAndReadBack(rule: BlockRule): BlockRule =
+        blockRuleRepository.getRule(blockRuleRepository.addRule(rule)) ?: rule
 
     // ═══ Delete ═══
 
     fun deleteAllRules() {
         viewModelScope.launch {
             // Deleting an existing rule weakens protection; gate it under Strict Mode.
-            // (No existing rule = nothing to weaken; delete proceeds freely.)
-            if (existingDefaultRule != null) {
+            // (No existing rule = nothing to weaken; delete proceeds freely.) Any of them counts: an
+            // imported backup can leave an app with only a Reels rule and no app-level one.
+            if (existingRules().all.isNotEmpty()) {
                 strictModeGate.run(prompt = text(R.string.config_challenge_delete)) {
                     performDelete()
                 }
@@ -614,6 +588,9 @@ class UnifiedAppConfigViewModel @Inject constructor(
     private suspend fun performDelete() {
         blockRuleRepository.deleteDirectRulesForPackage(packageName)
         existingDefaultRule = null
+        existingScheduledRule = null
+        existingDefaultFeatureRules = emptyMap()
+        existingScheduledFeatureRules = emptyMap()
         _uiState.value = _uiState.value.copy(isSaved = true)
     }
 

@@ -4,6 +4,7 @@ import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.RuleTarget
 import com.astraedus.nudge.domain.model.ScheduleWindows
+import com.astraedus.nudge.domain.usage.SurfaceKey
 import java.util.BitSet
 
 /**
@@ -60,7 +61,7 @@ object RuleWeakening {
      *  - autoKickAfterMinutes raised, or removed when one existed (more session time before the kick)
      *  - autoKickCooldownSeconds lowered (less time locked out after a kick)
      *  - web enforcement softened: the mode a rule's websites block with (webBlockMode, falling
-     *    back to mode) lowered, or the domains removed entirely, when web blocking was configured
+     *    back to mode) lowered, or any configured website dropped from the list (#242)
      *  - tabVanish true -> false: it removes the Reels-tab cover, i.e. it removes enforcement, so
      *    turning it off is weakening exactly like softening the mode is. `followingSteer` is
      *    deliberately NOT a dimension here -- it is a steer, not a block, so flipping it either way
@@ -262,11 +263,14 @@ object RuleWeakening {
     /**
      * True when [new] enforces less on the web than [old] did. Only bites when [old] actually had
      * web blocking configured — adding domains, or having none either way, is never weakening.
-     * Removing the domains counts: it turns website enforcement off entirely.
+     * Dropping ANY website counts, not only emptying the list: each one is a block of its own, so
+     * swapping one site for another opens the first (#242). Compared as the keys rule matching
+     * normalises to, so reordering the list or writing `www.` is not a change.
      */
     private fun isWebEnforcementWeakened(old: BlockRule, new: BlockRule): Boolean {
         val oldStrength = webStrength(old) ?: return false
         val newStrength = webStrength(new) ?: return true
+        if ((SurfaceKey.webKeys(old.webDomains) - SurfaceKey.webKeys(new.webDomains)).isNotEmpty()) return true
         return newStrength < oldStrength
     }
 
