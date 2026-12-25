@@ -12,9 +12,6 @@ import com.astraedus.nudge.domain.usage.ForegroundSpanTracker
 import com.astraedus.nudge.domain.usage.HourlyUsageAccumulator
 import com.astraedus.nudge.domain.usage.UsageEventKind
 import com.astraedus.nudge.domain.usage.WeeklyUsage
-import dagger.hilt.android.qualifiers.ApplicationContext
-import javax.inject.Inject
-import javax.inject.Singleton
 import com.astraedus.nudge.util.hasUsageAccess
 
 /**
@@ -43,12 +40,21 @@ import com.astraedus.nudge.util.hasUsageAccess
  * (Play vitals group 30d5ab9b, 1.34.1 / vc89). The public reads below are for SCREENS and go through
  * [readOr], which turns any RuntimeException into the read's empty result. The one enforcement
  * read, [readPerAppSessionStats], deliberately does not: see its KDoc.
+ *
+ * **The home screen and System UI are not screen time (#253).** They are how you get around the
+ * phone, not something you use on it, so [notApps] is left out of every total and list a screen
+ * shows ([getWeeklyUsage], [getHourlyScreenTime]). They are still fed to the tracker, because going
+ * home is what ends an app's span. The per-app reads are untouched: they answer for one named
+ * package, and a daily limit must count what it always counted.
+ *
+ * Provided by `RepositoryModule`, which supplies [notApps] from the device.
  */
-@Singleton
-class ScreenTimeProvider @Inject constructor(
-    @ApplicationContext private val context: Context,
+class ScreenTimeProvider(
+    private val context: Context,
     private val timeTracker: TimeTracker,
-    rootLogger: NudgeLog = NudgeLog.NoOp
+    rootLogger: NudgeLog = NudgeLog.NoOp,
+    /** Home screens and System UI on this phone, resolved on each read: the launcher can change. */
+    val notApps: () -> Set<String> = { emptySet() }
 ) {
     private val log: NudgeLog = rootLogger.tagged("ScreenTimeProvider")
 
@@ -173,7 +179,7 @@ class ScreenTimeProvider @Inject constructor(
             val accumulator = DailyUsageAccumulator(dayStarts + windowEndMs)
             feed(events, accumulator.eventSink)
 
-            WeeklyUsage(dayStarts, accumulator.finish(windowEndMs = windowEndMs, nowMs = now))
+            WeeklyUsage(dayStarts, accumulator.finish(windowEndMs = windowEndMs, nowMs = now)).without(notApps())
         }
     }
 
@@ -223,8 +229,12 @@ class ScreenTimeProvider @Inject constructor(
                 ?: return HourlyUsageAccumulator.empty()
 
             val accumulator = HourlyUsageAccumulator(dayStartMs, effectiveEnd)
+            // The whole device leaves out the home screen and System UI, as the day's total does,
+            // so the hours add up to the number above them.
+            val left = if (packageName == null) notApps() else emptySet()
             val tracker = ForegroundSpanTracker { pkg, startMs, endMs ->
-                if (packageName == null || pkg == packageName) accumulator.add(startMs, endMs)
+                val counts = if (packageName == null) pkg !in left else pkg == packageName
+                if (counts) accumulator.add(startMs, endMs)
             }
             feed(events, tracker)
             tracker.finish(nowMs = now, extendOpenSpanToNow = dayEndMs >= now)

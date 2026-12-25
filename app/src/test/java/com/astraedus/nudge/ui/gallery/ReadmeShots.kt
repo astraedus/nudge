@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
@@ -117,7 +119,9 @@ class ReadmeShots {
             onCancel = {},
             ruleName = "Evenings",
             appLabel = GalleryFixtures.BLOCKED_LABEL,
-            subtitlePool = listOf(GalleryFixtures.delaySubtitle())
+            subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
+            // Most of the way through a breath in, when the colour has opened out.
+            clock = { _, _ -> remember { mutableLongStateOf(10_000L) } }
         )
     }
 

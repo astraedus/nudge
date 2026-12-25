@@ -1089,8 +1089,8 @@
     <string name="overlay_allowed_app_open">Открыть %1$s</string>
 
     <!-- ===== Block screens: breathing ===== -->
-    <string name="overlay_breathe_in">Вдох...</string>
-    <string name="overlay_breathe_out">Выдох...</string>
+    <string name="overlay_breathe_in">Вдох</string>
+    <string name="overlay_breathe_out">Выдох</string>
     <string name="overlay_breathing_remaining">Осталось %1$d с</string>
 
     <!-- ===== Block screens: mirror ===== -->
@@ -1567,4 +1567,10 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Долгая история</string>
     <string name="whats_new_1_39_history_detail">Экранное время и блокировки за месяц, полгода или год. В «Статистике».</string>
+    <string name="whats_new_1_40_breathing_title">Новый экран дыхания</string>
+    <string name="whats_new_1_40_breathing_detail">На вдохе цвет заполняет весь экран, на выдохе отступает.</string>
+    <string name="whats_new_1_40_screen_time_title">Экранное время считает приложения</string>
+    <string name="whats_new_1_40_screen_time_detail">Главный экран и системный интерфейс больше не учитываются.</string>
+    <string name="whats_new_1_40_schedules_title">Строгий режим защищает расписания</string>
+    <string name="whats_new_1_40_schedules_detail">Чтобы сократить расписание приложения или группы, теперь нужен код.</string>
 </resources>

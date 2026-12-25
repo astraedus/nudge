@@ -1,0 +1,3 @@
+• New breathing screen. Colour fills the whole screen as you breathe in and drains as you breathe out, and the wait now lasts exactly as long as you set.
+• Screen time no longer counts your home screen or System UI.
+• Strict Mode now asks for the code before you shorten an app's or group's schedule, turn off a Shorts or Reels block, or remove a website from a rule.

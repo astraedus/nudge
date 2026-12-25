@@ -18,6 +18,7 @@ Fix for [#8](https://github.com/astraedus/nudge/issues/8): the delay could be by
 - **Defensive grant** — `onTimerComplete()` only calls `passthroughManager.grant()` when `lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)`. A countdown that somehow completed while backgrounded finishes without opening the app.
 - **Exactly-once completion** — `onComplete()` sits after the countdown loop *inside* the `repeatOnLifecycle` block, so once the count has reached zero a pause/resume cycle would fall straight through the loop and fire it again. Both composables guard it with an `AtomicBoolean.compareAndSet`. Not reachable today (`onTimerComplete` always `finish()`es, so the activity never returns to RESUMED after completing) — but `onComplete` **grants passthrough**, and this path must not depend on an invariant that lives in another file.
 - `BreathingContent` additionally accumulates elapsed time **per visible segment** (`advanceBreathingElapsed`/`breathingProgress`/`isBreathingComplete`, pure + unit-tested in `BreathingElapsedTest`) instead of measuring `now - startTime` from one timestamp — otherwise wall-clock time spent away from the overlay would still count toward completion. The accumulator clamps at zero so a backwards clock jump cannot rewind progress.
+- **The breathing screen's clock (1.40.0, #213)** is frame-based: `rememberBreathingClock` adds each visible frame to that accumulator, so the wait ends on its exact second (it used to be checked once per 4 s phase, which made a 5 s wait take 8 s). `BreathPacer` (pure, `BreathPacerTest`) fits whole breaths of about 8 s into the wait, so it always ends on an out-breath, and turns elapsed time into breath size, phase and seconds left. `BreathingBloom` draws them. The composable takes a `clock` so screenshot tests can pin a moment.
 - **Known cosmetic**: rotation recreates the activity, and countdown state is `remember` (not `rememberSaveable`), so the timer restarts at full length. Errs toward *more* delay, never less.
 - **Device-verified** (Pixel 3, 15s DELAY rule on Keep): Home mid-count → wait past the would-be expiry → return shows a fresh full delay with no passthrough grant in logcat; Home → immediate return shows 15/15, not a continued count; rotation mid-count keeps `BlockOverlayActivity` resumed.
 
@@ -569,7 +570,7 @@ which of them try the camera:
 | HARD_BLOCK + nuke | `NukeBlockContent` | yes | a block that keeps you out like any other |
 | DELAY | `DelayContent` | yes | also the kicked-out re-entry (the auto-kick cooldown is launched as DELAY, "Auto-kick cooldown"), the web cooldown and a delay schedule window |
 | HOLD | `HoldContent` | yes | every screen the overlay shows; the hold face keeps its own fill |
-| BREATHING | `BreathingContent` | yes | the circles are translucent containers and stay visible over the scrim |
+| BREATHING | `BreathingContent` | yes | the bloom is translucent and stays visible over the scrim |
 | MIRROR | `MirrorContent` | no | its body already IS the camera; a second backdrop would open it twice |
 | NONE | none | no | never rendered |
 

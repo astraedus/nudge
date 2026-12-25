@@ -8,8 +8,8 @@ import java.util.BitSet
  * A rule's schedule as the set of minutes of one week it is active in: bit
  * `(dayIso - 1) * 1440 + minuteOfDay`, Monday 00:00 = bit 0.
  *
- * Strict Mode needs "is the new window a SUPERSET of the old one?" for an All apps rule (a shorter
- * window is fewer minutes of blocking), and two schedules can only be compared that way once both
+ * Strict Mode needs "is the new window a SUPERSET of the old one?" for every rule (a shorter window
+ * is fewer minutes of blocking), and two schedules can only be compared that way once both
  * are spelled out minute by minute: "Mon-Fri 22:00-06:00" and "every day 23:00-05:00" overlap in a
  * shape no field-by-field comparison gets right.
  *

@@ -38,7 +38,7 @@ class UsageHistoryRepositoryTest {
     fun `finished days are stored once and today is never stored`() = runTest {
         val dao = FakeDao()
         val platform = Platform(mapOf(0 to 50L, 1 to 10L, 2 to 20L, 3 to 30L))
-        val repo = UsageHistoryRepository(dao, timeTracker, platform.read)
+        val repo = UsageHistoryRepository(dao, timeTracker, readWeek = platform.read)
 
         assertEquals(2, repo.archiveFinishedDays())
 
@@ -51,7 +51,7 @@ class UsageHistoryRepositoryTest {
     fun `once yesterday is stored the platform is not read again`() = runTest {
         val dao = FakeDao()
         val platform = Platform(mapOf(1 to 10L, 2 to 20L, 3 to 30L))
-        val repo = UsageHistoryRepository(dao, timeTracker, platform.read)
+        val repo = UsageHistoryRepository(dao, timeTracker, readWeek = platform.read)
 
         repo.archiveFinishedDays()
         assertEquals(0, repo.archiveFinishedDays())
@@ -64,7 +64,7 @@ class UsageHistoryRepositoryTest {
         val dao = FakeDao()
         dao.insertIfAbsent(listOf(DailyAppUsage(daysAgo(3), "a", 30L)))
         // The platform now reports less for day 3 than was stored: the stored value must stand.
-        val repo = UsageHistoryRepository(dao, timeTracker, Platform(mapOf(1 to 10L, 2 to 20L, 3 to 1L)).read)
+        val repo = UsageHistoryRepository(dao, timeTracker, readWeek = Platform(mapOf(1 to 10L, 2 to 20L, 3 to 1L)).read)
 
         assertEquals(2, repo.archiveFinishedDays())
 
@@ -76,7 +76,7 @@ class UsageHistoryRepositoryTest {
     fun `without usage access nothing is written`() = runTest {
         val dao = FakeDao()
 
-        assertEquals(0, UsageHistoryRepository(dao, timeTracker, Platform(emptyMap()).read).archiveFinishedDays())
+        assertEquals(0, UsageHistoryRepository(dao, timeTracker, readWeek = Platform(emptyMap()).read).archiveFinishedDays())
         assertEquals(0, dao.rows.size)
     }
 
@@ -84,10 +84,20 @@ class UsageHistoryRepositoryTest {
     fun `reading back gives stored days plus the live week including today`() = runTest {
         val dao = FakeDao()
         dao.insertIfAbsent(listOf(DailyAppUsage(daysAgo(40), "a", 400L), DailyAppUsage(daysAgo(1), "a", 9L)))
-        val repo = UsageHistoryRepository(dao, timeTracker, Platform(mapOf(0 to 50L, 1 to 10L)).read)
+        val repo = UsageHistoryRepository(dao, timeTracker, readWeek = Platform(mapOf(0 to 50L, 1 to 10L)).read)
 
         val byDay = repo.since(daysAgo(100)).associate { it.dayStartMs to it.ms }
 
         assertEquals(mapOf(daysAgo(40) to 400L, daysAgo(1) to 10L, today to 50L), byDay)
+    }
+
+    /** #253: days stored by 1.39 still hold the launcher; History must not show it. */
+    @Test
+    fun `stored days are read back without the home screen`() = runTest {
+        val dao = FakeDao()
+        dao.insertIfAbsent(listOf(DailyAppUsage(daysAgo(40), "a", 400L), DailyAppUsage(daysAgo(40), "launcher", 900L)))
+        val repo = UsageHistoryRepository(dao, timeTracker, { setOf("launcher") }, Platform(emptyMap()).read)
+
+        assertEquals(listOf("a"), repo.since(daysAgo(100)).map { it.packageName })
     }
 }

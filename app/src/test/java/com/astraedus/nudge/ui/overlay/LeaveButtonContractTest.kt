@@ -61,7 +61,7 @@ class LeaveButtonContractTest {
         mapOf(
             "DelayContent" to "CircularProgressIndicator(",
             "HoldContent" to "HoldTarget(",
-            "BreathingContent" to "LinearProgressIndicator(",
+            "BreathingContent" to "BreathingBloom(",
             // The camera feed is the visual; the countdown number sits over it, above the exits.
             "MirrorContent" to "FrontCameraPreview("
         ).forEach { (body, visual) ->

@@ -421,10 +421,10 @@ class GroupFormTest {
     }
 
     @Test
-    fun `group schedule edits stay free under Strict Mode, windows included`() {
+    fun `removing a group's window takes the challenge, adding one is free`() {
         val members = setOf("a")
         val removed = GroupRuleForm.from(threeWindows).withoutWindow(1).toRule(threeWindows)
-        assertFalse(weakens(members, members, threeWindows, removed))
+        assertTrue(weakens(members, members, threeWindows, removed))
         val added = GroupRuleForm.from(threeWindows).withWindowAdded().toRule(threeWindows)
         assertFalse(weakens(members, members, threeWindows, added))
     }

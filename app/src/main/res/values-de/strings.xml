@@ -977,8 +977,8 @@
     <string name="overlay_allowed_apps_heading">Erlaubte App öffnen</string>
     <string name="overlay_allowed_app_open">%1$s öffnen</string>
     <!-- ===== Block screens: breathing ===== -->
-    <string name="overlay_breathe_in">Einatmen …</string>
-    <string name="overlay_breathe_out">Ausatmen …</string>
+    <string name="overlay_breathe_in">Einatmen</string>
+    <string name="overlay_breathe_out">Ausatmen</string>
     <string name="overlay_breathing_remaining">noch %1$d s</string>
     <!-- ===== Block screens: mirror ===== -->
     <string name="overlay_mirror_still_want_it">Willst du das immer noch?</string>
@@ -1393,4 +1393,10 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Längerer Verlauf</string>
     <string name="whats_new_1_39_history_detail">Bildschirmzeit und Blockierungen über bis zu ein Jahr. In der Nutzungsstatistik.</string>
+    <string name="whats_new_1_40_breathing_title">Neuer Atembildschirm</string>
+    <string name="whats_new_1_40_breathing_detail">Beim Einatmen füllt Farbe den ganzen Bildschirm, beim Ausatmen zieht sie sich zurück.</string>
+    <string name="whats_new_1_40_screen_time_title">Bildschirmzeit zählt deine Apps</string>
+    <string name="whats_new_1_40_screen_time_detail">Startbildschirm und System-UI zählen nicht mehr mit.</string>
+    <string name="whats_new_1_40_schedules_title">Strenger Modus schützt Zeitpläne</string>
+    <string name="whats_new_1_40_schedules_detail">Den Zeitplan einer App oder Gruppe zu kürzen, verlangt jetzt den Code.</string>
 </resources>

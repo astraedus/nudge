@@ -1075,8 +1075,8 @@
     <string name="overlay_allowed_apps_heading">Відкрий дозволений застосунок</string>
     <string name="overlay_allowed_app_open">Відкрити %1$s</string>
 
-    <string name="overlay_breathe_in">Вдих…</string>
-    <string name="overlay_breathe_out">Видих…</string>
+    <string name="overlay_breathe_in">Вдих</string>
+    <string name="overlay_breathe_out">Видих</string>
     <string name="overlay_breathing_remaining">Лишилося %1$d с</string>
 
     <string name="overlay_mirror_still_want_it">Досі хочеш?</string>
@@ -1556,4 +1556,10 @@
     <string name="history_month_year">%1$s %2$d</string>
     <string name="whats_new_1_39_history_title">Довша історія</string>
     <string name="whats_new_1_39_history_detail">Екранний час і блокування за місяць, пів року або рік. У «Статистиці використання».</string>
+    <string name="whats_new_1_40_breathing_title">Новий екран дихання</string>
+    <string name="whats_new_1_40_breathing_detail">На вдиху колір заповнює весь екран, на видиху відступає.</string>
+    <string name="whats_new_1_40_screen_time_title">Екранний час рахує застосунки</string>
+    <string name="whats_new_1_40_screen_time_detail">Головний екран і системний інтерфейс більше не враховуються.</string>
+    <string name="whats_new_1_40_schedules_title">Суворий режим захищає розклади</string>
+    <string name="whats_new_1_40_schedules_detail">Щоб скоротити розклад застосунку або групи, тепер потрібен код.</string>
 </resources>

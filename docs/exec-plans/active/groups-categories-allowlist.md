@@ -748,7 +748,7 @@ the ViewModels, as today.
 
 Note for reviewers: `RuleWeakening` doesn't treat *days-and-times* edits as weakening today
 (shortening a window is free). This spec doesn't change that. It is out of scope, so follow-up F6
-(raise it separately).
+(raise it separately). **Reversed in 1.40.0 (#242): it now asks for the code.**
 
 ### 5.7 Performance: one snapshot, no per-event database reads
 
@@ -1187,4 +1187,4 @@ owner's direction), and allowed apps don't override other rules (section 1, "Pre
   starts mid-sitting.
 - **F5:** whole-app rules on browsers set directly on the browser's App config (today they're
   web-only).
-- **F6:** treat shortening a days-and-times window as weakening under Strict Mode.
+- **F6:** treat shortening a days-and-times window as weakening under Strict Mode. **Done in 1.40.0 (#242).**

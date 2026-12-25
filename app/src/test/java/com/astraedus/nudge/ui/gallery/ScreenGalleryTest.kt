@@ -12,6 +12,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import com.astraedus.nudge.ui.guide.TourScreen
 import com.astraedus.nudge.ui.whatsnew.WhatsNew
 import com.astraedus.nudge.ui.whatsnew.WhatsNewBody
 import com.astraedus.nudge.ui.components.rule.WhenSection
+import com.astraedus.nudge.ui.overlay.BreathingContent
 import com.astraedus.nudge.ui.overlay.DelayContent
 import com.astraedus.nudge.ui.overlay.HardBlockContent
 import com.astraedus.nudge.ui.redirect.RedirectAppBubble
@@ -120,6 +123,39 @@ class ScreenGalleryTest {
             redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
         )
     }
+
+    // The breathing screen (#213) at three fixed moments of a 15 s wait (breaths of 7.5 s).
+
+    @Test
+    fun blockOverlay_breathing_start_light() = snapshot(dark = false) { breathingAt(0L) }
+
+    @Test
+    fun blockOverlay_breathing_halfIn_dark() = snapshot(dark = true) { breathingAt(1_900L) }
+
+    @Test
+    fun blockOverlay_breathing_full_dark() = snapshot(dark = true) { breathingAt(3_700L) }
+
+    @Composable
+    private fun breathingAt(elapsedMs: Long) = BreathingContent(
+        delaySeconds = 15,
+        onComplete = {},
+        onCancel = {},
+        ruleName = "Evenings",
+        appLabel = GalleryFixtures.BLOCKED_LABEL,
+        dailyTimeRemainingMs = GalleryFixtures.DELAY_REMAINING_TODAY_MS,
+        dailyLimitMinutes = GalleryFixtures.DELAY_DAILY_LIMIT_MINUTES,
+        todayUsage = GalleryFixtures.todayUsageLine(),
+        subtitlePool = listOf(GalleryFixtures.delaySubtitle()),
+        clock = { _, _ -> remember { mutableLongStateOf(elapsedMs) } },
+        redirect = { RedirectAppBubble(target = null, onLaunch = {}, onEdit = {}) }
+    )
+
+    /** At its tightest: a 360dp phone at 1.3x text with every optional line showing. */
+    @Test
+    fun blockOverlay_breathing_everything_360dp() = snapshot(
+        dark = false,
+        deviceConfig = phone360
+    ) { breathingAt(3_700L) }
 
     /**
      * The DELAY screen with its "You've used Instagram for 1h 12m today" line (#202) beside the

@@ -1010,8 +1010,8 @@
     <string name="overlay_allowed_apps_heading">Abrir um app permitido</string>
     <string name="overlay_allowed_app_open">Abrir %1$s</string>
     <!-- ===== Block screens: breathing ===== -->
-    <string name="overlay_breathe_in">Inspire...</string>
-    <string name="overlay_breathe_out">Expire...</string>
+    <string name="overlay_breathe_in">Inspire</string>
+    <string name="overlay_breathe_out">Expire</string>
     <string name="overlay_breathing_remaining">%1$ds restantes</string>
     <!-- ===== Block screens: mirror ===== -->
     <string name="overlay_mirror_still_want_it">Ainda quer?</string>
@@ -1448,4 +1448,10 @@
     <string name="history_month_year">%1$s de %2$d</string>
     <string name="whats_new_1_39_history_title">Histórico mais longo</string>
     <string name="whats_new_1_39_history_detail">Tempo de tela e bloqueios em um mês, 6 meses ou um ano. Em Estatísticas de uso.</string>
+    <string name="whats_new_1_40_breathing_title">Nova tela de respiração</string>
+    <string name="whats_new_1_40_breathing_detail">A cor enche a tela inteira quando você inspira e recua quando você expira.</string>
+    <string name="whats_new_1_40_screen_time_title">O tempo de tela conta seus apps</string>
+    <string name="whats_new_1_40_screen_time_detail">A tela inicial e a interface do sistema não entram mais na conta.</string>
+    <string name="whats_new_1_40_schedules_title">O modo rígido cobre os horários</string>
+    <string name="whats_new_1_40_schedules_detail">Encurtar o horário de um app ou grupo agora pede o código.</string>
 </resources>

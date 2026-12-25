@@ -771,7 +771,7 @@ class RuleWeakeningTest {
         assertFalse(RuleWeakening.isWeakening(allApps(), allApps()))
     }
 
-    // ── All apps window (All apps rules ONLY; app and group rules keep F6) ──
+    // ── All apps window (app and group rules follow the same axis, below) ──
 
     @Test
     fun `All the time to scheduled is weakening`() {
@@ -862,40 +862,58 @@ class RuleWeakeningTest {
     }
 
     @Test
-    fun `a group rule's window edits stay free with several windows too (F6)`() {
+    fun `a group rule's extra windows are judged like an All apps rule's`() {
         val two = aGroupRule(1).copy(scheduleDays = "1,2,3,4,5", scheduleStartMinute = 540, scheduleEndMinute = 960, extraScheduleWindows = "6,7|600|720")
-        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = null)))
-        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6|600|601")))
+        assertTrue(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = null)))
+        assertTrue(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6|600|601")))
+        assertFalse(RuleWeakening.isWeakening(two, two.copy(extraScheduleWindows = "6,7|600|780")))
+        assertFalse(RuleWeakening.isWeakening(two.copy(extraScheduleWindows = null), two))
     }
 
     @Test
     fun `extra windows keep the schedule kind days-and-times`() {
-        // A rule with extra windows is still DAYS_TIMES: adding or dropping one is no kind change.
+        // A rule with extra windows is still DAYS_TIMES: adding one is no kind change.
         val days = rule(scheduleDays = "1", scheduleStartMinute = 540, scheduleEndMinute = 600)
         val withExtras = days.copy(extraScheduleWindows = "2|540|600")
         assertFalse(RuleWeakening.isWeakening(days, withExtras))
-        assertFalse(RuleWeakening.isWeakening(withExtras, days))
+        // Dropping it loses Tuesday's minutes, so it is weakening as a shorter window, not as a kind.
+        assertTrue(RuleWeakening.isWeakening(withExtras, days))
         // Days-and-times (with extras) -> first-unlock is a kind change, as it is with one window.
         assertTrue(RuleWeakening.isWeakening(withExtras, withExtras.copy(firstUnlockMinutes = 30)))
     }
 
+    /** #242: until 1.40.0 these edits were free (F6), so dropping today from a rule switched it off. */
     @Test
-    fun `a group or app rule's window edits stay free (F6)`() {
-        assertFalse(RuleWeakening.isWeakening(aGroupRule(1), aGroupRule(1).copy(scheduleStartMinute = 540, scheduleEndMinute = 600)))
-        assertFalse(RuleWeakening.isWeakening(aGroupRule(1).copy(scheduleDays = "1,2,3"), aGroupRule(1).copy(scheduleDays = "1")))
-        assertFalse(
-            RuleWeakening.isWeakening(
-                example,
-                example.copy(scheduleDays = "1", scheduleStartMinute = 540, scheduleEndMinute = 600)
+    fun `shortening a group or app rule's schedule is weakening`() {
+        listOf(aGroupRule(1), example).forEach { always ->
+            val hours = always.copy(scheduleDays = "1,2,3", scheduleStartMinute = 540, scheduleEndMinute = 1020)
+            assertTrue("all the time to some hours", RuleWeakening.isWeakening(always, hours))
+            assertTrue("a day dropped", RuleWeakening.isWeakening(hours, hours.copy(scheduleDays = "1,2")))
+            assertTrue("starts later", RuleWeakening.isWeakening(hours, hours.copy(scheduleStartMinute = 600)))
+            assertTrue("ends earlier", RuleWeakening.isWeakening(hours, hours.copy(scheduleEndMinute = 960)))
+            assertTrue(
+                "moved to other hours",
+                RuleWeakening.isWeakening(hours, hours.copy(scheduleStartMinute = 1080, scheduleEndMinute = 1260))
             )
-        )
+        }
+    }
+
+    @Test
+    fun `lengthening a group or app rule's schedule, or leaving it alone, is free`() {
+        listOf(aGroupRule(1), example).forEach { always ->
+            val hours = always.copy(scheduleDays = "1,2,3", scheduleStartMinute = 540, scheduleEndMinute = 1020)
+            assertFalse(RuleWeakening.isWeakening(hours, hours))
+            assertFalse(RuleWeakening.isWeakening(hours, hours.copy(scheduleDays = "3,2,1,4")))
+            assertFalse(RuleWeakening.isWeakening(hours, hours.copy(scheduleStartMinute = 480, scheduleEndMinute = 1080)))
+            assertFalse(RuleWeakening.isWeakening(hours, always))
+        }
     }
 
     // ── first-unlock schedule (spec 5.6) ──
     //
     // Two axes in one: within the first-unlock kind a SHORTER window is weakening, and any change
     // of schedule kind (first-unlock / days-and-times / all the time) is weakening in either
-    // direction. Edits where neither side is a first-unlock rule stay free (F6).
+    // direction. Edits where neither side is a first-unlock rule are the window axis above.
 
     @Test
     fun `a longer first-unlock window is not weakening`() {
@@ -968,16 +986,6 @@ class RuleWeakeningTest {
     }
 
     @Test
-    fun `a days edit on a days-and-times rule stays free`() {
-        assertFalse(
-            RuleWeakening.isWeakening(
-                rule(scheduleDays = "1,2,3,4,5"),
-                rule(scheduleDays = "1,2")
-            )
-        )
-    }
-
-    @Test
     fun `a first-unlock window to all the time is weakening under the literal schedule-kind reading`() {
         assertTrue(
             RuleWeakening.isWeakening(
@@ -1002,16 +1010,6 @@ class RuleWeakeningTest {
         val old = rule(firstUnlockMinutes = 15)
         val new = rule(scheduleStartMinute = 540, scheduleEndMinute = 600)
         assertTrue(RuleWeakening.isWeakening(old, new))
-    }
-
-    @Test
-    fun `a days and times edit on a non first-unlock rule stays free`() {
-        assertFalse(
-            RuleWeakening.isWeakening(
-                rule(scheduleStartMinute = 540, scheduleEndMinute = 1020),
-                rule(scheduleStartMinute = 600, scheduleEndMinute = 1020)
-            )
-        )
     }
 
     /**

@@ -124,34 +124,7 @@ internal class DevicePackages(
     fun refreshLauncherPackagesIfStale(now: Long) {
         if (now - lastLauncherResolveTime < LAUNCHER_REFRESH_MS) return
         lastLauncherResolveTime = now
-        launcherPackages = resolveLauncherPackages()
-    }
-
-    /**
-     * Ask PackageManager which packages can act as the home screen: the CURRENT default first (the
-     * one Home actually goes to), plus every installed home-capable app so switching launchers is
-     * covered between refreshes. `QUERY_ALL_PACKAGES` in the manifest makes the query complete on
-     * API 30+.
-     *
-     * Fails soft to an empty set — an unresolvable launcher means "we cannot tell when the user goes
-     * home", which is exactly how this service behaved before, not a licence to guess.
-     */
-    private fun resolveLauncherPackages(): Set<String> = try {
-        val packageManager = context.packageManager
-        val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-        val candidates = mutableListOf<String?>()
-        candidates += packageManager
-            .resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            ?.activityInfo?.packageName
-        packageManager
-            .queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            .mapTo(candidates) { it.activityInfo?.packageName }
-        NudgeAccessibilityService.sanitizeLauncherPackages(candidates, context.packageName).also {
-            log.d("launcher packages resolved packages=$it")
-        }
-    } catch (e: Exception) {
-        log.w("failed to resolve launcher packages", e)
-        emptySet()
+        launcherPackages = homeScreenPackages(context, log)
     }
 
     private companion object {
@@ -165,4 +138,36 @@ internal class DevicePackages(
          */
         const val LAUNCHER_REFRESH_MS = 5 * 60_000L
     }
+}
+
+/** Android's own shell: the notification shade, quick settings, the lock screen. */
+internal const val SYSTEM_UI_PACKAGE = "com.android.systemui"
+
+/**
+ * Ask PackageManager which packages can act as the home screen: the CURRENT default first (the one
+ * Home actually goes to), plus every installed home-capable app so switching launchers is covered
+ * between refreshes. `QUERY_ALL_PACKAGES` in the manifest makes the query complete on API 30+.
+ *
+ * Two readers, one answer: the accessibility service ("did the user go home?", [DevicePackages])
+ * and Screen Time, which leaves the home screen out (#253).
+ *
+ * Fails soft to an empty set: an unresolvable launcher means "we cannot tell when the user goes
+ * home", which is exactly how the service behaved before, not a licence to guess.
+ */
+internal fun homeScreenPackages(context: Context, log: NudgeLog): Set<String> = try {
+    val packageManager = context.packageManager
+    val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    val candidates = mutableListOf<String?>()
+    candidates += packageManager
+        .resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        ?.activityInfo?.packageName
+    packageManager
+        .queryIntentActivities(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        .mapTo(candidates) { it.activityInfo?.packageName }
+    NudgeAccessibilityService.sanitizeLauncherPackages(candidates, context.packageName).also {
+        log.d("launcher packages resolved packages=$it")
+    }
+} catch (e: Exception) {
+    log.w("failed to resolve launcher packages", e)
+    emptySet()
 }
