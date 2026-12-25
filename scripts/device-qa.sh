@@ -309,6 +309,8 @@ LOCK_HELD=0
 # being locked out by itself: `~/bin/device-lock.sh` keys a holder on owner+pid, and every
 # agent in one Claude session shares the pid.
 RUNNING_ALL=0
+DEVICE_LOCK_BIN="${DEVICE_LOCK_BIN:-${HOME}/bin/device-lock.sh}"  # overridable for the lock tests
+QA_RERUN_ARGS=""
 LOCK_OWNER="${QA_LOCK_OWNER:-device-qa-${RUN_TS}}"
 LOGCAT_PID=""
 SAMPLER_PID=""
@@ -343,7 +345,7 @@ cleanup() {
   fi
   youtube_pip_restore
   if [[ "$LOCK_HELD" -eq 1 ]]; then
-    "${HOME}/bin/device-lock.sh" release pixel --owner "$LOCK_OWNER" >/dev/null 2>&1 &&
+    "$DEVICE_LOCK_BIN" release pixel --owner "$LOCK_OWNER" >/dev/null 2>&1 &&
       info "Device lock released."
   fi
   [[ "${LEFT_DEBUG_ON_BENCH:-0}" -eq 1 ]] && debug_left_on_bench_message >&2
@@ -353,11 +355,36 @@ trap cleanup EXIT INT TERM
 
 # ─── Device access ────────────────────────────────────────────────────────────
 take_lock() {
-  local out status
-  out="$("${HOME}/bin/device-lock.sh" acquire pixel --owner "$LOCK_OWNER" --ttl 3600 2>&1)"
+  local out status holder st=""
+  out="$("$DEVICE_LOCK_BIN" acquire pixel --owner "$LOCK_OWNER" --ttl 3600 2>&1)"
   status=$?
   if [[ $status -ne 0 ]]; then
-    die "device lock held by another agent: ${out}"
+    # The lock keys a holder on owner+pid, and every agent in one Claude session shares the pid, so
+    # a lock this SAME session took earlier under another label (a manual `acquire` before the run)
+    # refuses us as "held". That cost two release units a run each (2026-12). `status` marks the
+    # record "[this session]" only when the recorded holder pid IS our own Claude-session anchor
+    # pid: the lock's own proof of identity. Then adopt the holder's owner and re-acquire
+    # (re-entrant, and never released by us). Anything else (a different session, a dead or
+    # unreadable record, no marker) keeps the refusal. Fail-safe: no proof, no adoption.
+    # Residual risk: a sibling agent of this session also shares the pid and cannot be told apart.
+    st="$("$DEVICE_LOCK_BIN" status pixel 2>&1)"
+    holder=""
+    if [[ "$st" == *"[this session]"* && "$st" =~ owner=([^[:space:]]+) ]]; then
+      holder="${BASH_REMATCH[1]}"
+    fi
+    if [[ -n "$holder" && "$holder" != "$LOCK_OWNER" ]]; then
+      info "Device lock is held by this session as '${holder}'; adopting that owner."
+      LOCK_OWNER="$holder"
+      out="$("$DEVICE_LOCK_BIN" acquire pixel --owner "$LOCK_OWNER" --ttl 3600 2>&1)"
+      status=$?
+    fi
+  fi
+  if [[ $status -ne 0 ]]; then
+    local hint=""
+    if [[ "$st" =~ owner=([^[:space:]]+) ]]; then
+      hint=$'\n'"If that holder is yours, rerun: QA_LOCK_OWNER=${BASH_REMATCH[1]} scripts/device-qa.sh ${QA_RERUN_ARGS:-}"
+    fi
+    die "device lock held by another agent: ${out}${hint}"
   fi
   info "Device lock: ${out}"
   # Only release what we actually took. An `inherited` or `re-entrant` lock belongs to the
@@ -4399,6 +4426,7 @@ target_cases() { # all | group1 ... group6
 main() {
   local target="${1:-all}"
   QA_TARGET="$target"
+  QA_RERUN_ARGS="$(printf '%q ' "$@")"; QA_RERUN_ARGS="${QA_RERUN_ARGS% }"
   case "$target" in
     -h|--help|help) usage; exit 0 ;;
     list) printf '%s\n' "${ALL_CASES[@]}"; exit 0 ;;
