@@ -4,6 +4,11 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.40.1] - 2026-12-26
+
+### Fixed
+- **Nuke's "Save as profile" and custom-length boxes could close the app as they opened** on some phones, or when the phone was turned with the box open. The box now waits until it is on screen before putting the cursor in the field.
+
 ## [1.40.0] - 2026-12-25
 
 ### Changed

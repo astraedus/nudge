@@ -1,0 +1,1 @@
+• Fixed: on some phones, Nuke's "Save as profile" and custom-length boxes could close the app as they opened, or when the phone was turned.
