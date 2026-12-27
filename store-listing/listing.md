@@ -73,7 +73,7 @@ PERMISSIONS EXPLAINED
   - Overlay Permission: Shows the block/delay screen on top of other apps
   - Usage Stats: Tracks daily app usage for time budgets
 
-That's it. No internet. No camera. No contacts. No location. No storage beyond local preferences.
+That's it. No internet. The camera only for things you switch on or tap. No contacts. No location. No storage beyond local preferences.
 
 
 Stop doomscrolling. Start living.

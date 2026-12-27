@@ -81,6 +81,7 @@ Nudge is open source, requests zero internet permissions, and keeps all your dat
 - **App groups** -- Create a "Social Media" group, configure once, apply to all.
 - **Redirect apps** -- Pick up to four apps you would rather be using (a to-do list, Wikipedia). They sit as bubbles on every block screen, one tap away.
 - **Usage line** -- The countdown screens say how long you have used the app today ("You've used Instagram for 1h 12m today").
+- **Trust me, bro** -- Need a blocked app for something real? Pick the apps, say what it's for and for how long (up to 3 days), and they open without a wait. Nudge reminds you why you're there, your rules come back by themselves when the time is up, and Receipts keeps what each session was for, your notes and an optional photo.
 - **Daily two-minute pass** -- A once-a-day "Use for 2 minutes" button on a block screen, for the moment you really need the app. It never appears while Strict Mode is on.
 
 ### In-app feature blocking
@@ -174,7 +175,7 @@ Nudge requires three permissions. Here's exactly what each does and why:
 | **Display Over Other Apps** | Shows the block/delay overlay on top of blocked apps | Nothing. It's a display permission. |
 | **Usage Stats** | Tracks your daily screen time per app for time budgets | App usage durations. Stored locally in a Room database on your device. |
 
-No internet permission. No contacts. No location. No storage. The camera is used only if you turn on Mirror mode or the block-screen camera, and only as a live preview: nothing is recorded or saved.
+No internet permission. No contacts. No location. No storage. The camera is used only for things you turn on or tap: scanning a Nuke code, Mirror mode and the block-screen camera (live preview only, nothing recorded or saved), and a photo when a timed session ends, which stays in Nudge's private storage until you delete it.
 
 **Banking and UPI apps.** Some banking and payment apps refuse to open while any accessibility service is turned on, whichever app it belongs to. If one of yours does, turn Nudge off in Android Settings → Accessibility before you pay, then turn it back on. Blocking stops while it is off.
 

@@ -15,6 +15,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.service.AwarenessOverlayWindow
 import com.astraedus.nudge.service.WebDomainDetector
@@ -93,7 +94,8 @@ class AllAppsBrowserCaptureReplayTest {
             contentFilter = mockk<ContentFilter>(),
             nukeEnforcement = NukeEnforcement.NEVER,
             essentialPackages = FakeEssentialPackages(),
-            packageFacts = FakePackageFacts(launchable = launchable)
+            packageFacts = FakePackageFacts(launchable = launchable),
+            trustAccess = TrustAccess.NONE
         )
     }
 

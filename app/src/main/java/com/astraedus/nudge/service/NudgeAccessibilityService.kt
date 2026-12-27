@@ -53,11 +53,16 @@ import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.R
 import com.astraedus.nudge.ui.overlay.BlockOverlayActivity
 import com.astraedus.nudge.ui.overlay.PipEscapeActivity
+import com.astraedus.nudge.ui.overlay.TrustDoneActivity
+import com.astraedus.nudge.ui.overlay.TrustReminderActivity
 import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.domain.windows.FloatingVerdict
 import com.astraedus.nudge.util.CrashSafeScope
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.domain.model.BlockRuleData
+import com.astraedus.nudge.data.repository.TrustSessionRepository
+import com.astraedus.nudge.domain.trust.TrustLift
+import com.astraedus.nudge.domain.trust.TrustSession
 import com.astraedus.nudge.domain.usage.DailyBudget
 import com.astraedus.nudge.domain.usage.LimitScope
 import com.astraedus.nudge.domain.usage.SurfaceKey
@@ -108,6 +113,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         fun firstUnlockStateCache(): FirstUnlockStateCache
         fun nukeTimerCheckpoint(): NukeTimerCheckpoint
         fun surfaceTimeRecorder(): SurfaceTimeRecorder
+        fun trustSessionRepository(): TrustSessionRepository
     }
 
     /**
@@ -595,11 +601,44 @@ class NudgeAccessibilityService : AccessibilityService() {
             pipOnlyPackages = { pip.pipOnlyPackages },
             isBlockOverlayActive = { isOverlayActive },
             isPipExplainerActive = { PipEscapeActivity.isActive },
-            isKeyguardLocked = ::isKeyguardLockedNow
+            isKeyguardLocked = ::isKeyguardLockedNow,
+            trustedAppInFront = { trustSessions.inSessionApp }
         )
     }
 
     @Volatile private var phoneNudgeEnabledCached = false
+
+    /**
+     * The timed session the caches below were last built for ("Trust me, bro", #261), or null. Only
+     * the counter cache, the surface recorder and the grant check read it; whether an app is let in
+     * is asked of `TrustSessionRepository` by the evaluation itself, against the clock.
+     * docs/architecture/trust-sessions.md.
+     */
+    @Volatile private var trustSessionCached: TrustSession? = null
+
+    /** When a running session reminds, and when its time is up. See [TrustSessionController]. */
+    private val trustSessions: TrustSessionController by lazy {
+        val sessions = entryPoint.trustSessionRepository()
+        TrustSessionController(
+            scheduler = HandlerScheduler(),
+            clock = { android.os.SystemClock.elapsedRealtime() },
+            now = sessions::now,
+            isNuked = ::isNukedNow,
+            canInterrupt = { globalEnabledCached && phoneNudge.canInterrupt() },
+            showReminder = { showTrustScreen(TrustReminderActivity.intent(this, it.id)) },
+            // Writing the end down is what ends it: [onTrustSessionChanged] follows from the row.
+            onTimeUp = { serviceScope.launch { sessions.settle() } },
+            log = log
+        )
+    }
+
+    private fun showTrustScreen(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (t: Throwable) {
+            log.e("session screen launch failed", t)
+        }
+    }
 
     /**
      * Nuke Mode, cached for the synchronous hot path exactly like [strictModeEnabledCached]:
@@ -757,6 +796,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                 hideAllOverlays()
                 // The whole-phone session banks its screen-on time and stops its clock (#123).
                 phoneNudge.onScreenOff()
+                trustSessions.onScreenOff()
                 // A running Nuke timer banks its time too (#184), so a later hard power-off
                 // loses only what came after this.
                 serviceScope.launch { nukeTimerCheckpoint.checkpoint() }
@@ -810,13 +850,17 @@ class NudgeAccessibilityService : AccessibilityService() {
                         // not "using the phone", and resuming here was a real bug (#136 review).
                         val locked = isKeyguardLockedNow()
                         log.d("phone nudge screen on locked=$locked")
-                        if (!locked) phoneNudge.onUnlocked()
+                        if (!locked) {
+                            phoneNudge.onUnlocked()
+                            trustSessions.onScreenOn()
+                        }
                         // The boundary timer ran on uptime while the screen was off (#169).
                         boundaryWatch.onScreenOn()
                     }
                     Intent.ACTION_USER_PRESENT -> {
                         log.i("phone nudge unlock")
                         phoneNudge.onUnlocked()
+                        trustSessions.onScreenOn()
                         // A boundary crossed behind the lock screen is re-checked now (#169).
                         boundaryWatch.onUnlocked()
                         logFirstUnlockEvidence(source = "user_present")
@@ -861,8 +905,8 @@ class NudgeAccessibilityService : AccessibilityService() {
      */
     private val surfaceTime by lazy { entryPoint.surfaceTimeRecorder() }
 
-    /** [recordedSurfacesFor]'s answer for the last rule list it saw, by identity. */
-    private var recordedSurfacesCache: Pair<List<BlockRuleData>, Set<String>>? = null
+    /** [recordedSurfaces]' answer for the last rule list and timed session it saw, by identity. */
+    private var recordedSurfacesCache: Triple<List<BlockRuleData>, TrustSession?, Set<String>>? = null
 
     /**
      * The surfaces some enabled rule names (`LimitScope.recordedSurfaces`), worked out once per rule
@@ -870,8 +914,12 @@ class NudgeAccessibilityService : AccessibilityService() {
      */
     private fun recordedSurfaces(): Set<String> {
         val rules = entryPoint.ruleSnapshotSource().snapshot.value?.ruleData ?: return emptySet()
-        recordedSurfacesCache?.let { (cachedFor, keys) -> if (cachedFor === rules) return keys }
-        return LimitScope.recordedSurfaces(rules).also { recordedSurfacesCache = rules to it }
+        val session = trustSessionCached
+        recordedSurfacesCache?.let { (cachedFor, during, keys) ->
+            if (cachedFor === rules && during === session) return keys
+        }
+        return LimitScope.recordedSurfaces(TrustLift.recordedRules(rules, session))
+            .also { recordedSurfacesCache = Triple(rules, session, it) }
     }
 
     /**
@@ -944,6 +992,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                     else -> return
                 }
                 boundaryWatch.onClockChanged(reason)
+                trustSessions.onClockChanged()
             }
         }
     }
@@ -1013,7 +1062,10 @@ class NudgeAccessibilityService : AccessibilityService() {
     private fun grantAliveFor(packageName: String): Boolean {
         if (isNukedNow(packageName)) return false
         return passthroughEarned(packageName, entryPoint.passthroughManager()) ||
-            entryPoint.emergencyPassManager().isPassActive(packageName)
+            entryPoint.emergencyPassManager().isPassActive(packageName) ||
+            trustSessionCached?.let {
+                it.covers(packageName) && it.isRunning(entryPoint.trustSessionRepository().now())
+            } == true
     }
 
     /**
@@ -1412,6 +1464,11 @@ class NudgeAccessibilityService : AccessibilityService() {
             }
         }
 
+        // Timed sessions (#261): one starting, or ending because its time ran out or the user said so.
+        serviceScope.launch {
+            entryPoint.trustSessionRepository().open.collect { onTrustSessionChanged(it) }
+        }
+
         // Issue #19: which apps we have already explained the picture-in-picture escape for. Cached
         // off-main so the check is synchronous on the event path.
         serviceScope.launch {
@@ -1508,6 +1565,68 @@ class NudgeAccessibilityService : AccessibilityService() {
             log.i("nuke started over the app in front package=$front")
             lastEvalTime = 0L
             evaluateForegroundPackage(front)
+        }
+    }
+
+    /**
+     * The timed session that has not been ended is now [open], or there is none (#261).
+     *
+     * STARTING one drops what would still act on its apps: an open 2-minute pass (its expiry sends
+     * the user home), grayscale, and the kick and reminder thresholds in the counter cache.
+     *
+     * ENDING one puts the rules back over its apps straight away, the one in front included. What was
+     * earned or counted during it goes with it: a session is not a completed delay, and minutes inside
+     * it must not trip an auto-kick a moment later. When its time ran out over one of its apps, the
+     * "Done?" screen comes up instead of the block; leaving it goes home, and the app then opens
+     * through its rules like any other day.
+     */
+    private suspend fun onTrustSessionChanged(open: TrustSession?) {
+        val sessions = entryPoint.trustSessionRepository()
+        if (open != null && open.isOverdue(sessions.now())) {
+            // Its time ran out with nothing alive to notice. The write brings us back here.
+            sessions.settle()
+            return
+        }
+        val previous = trustSessionCached
+        if (previous == null && open == null) return
+        trustSessionCached = open
+        log.i("trust session running=${open?.id} was=${previous?.id}")
+        counterCache.forceRefresh { loadCounterCacheEntries() }
+
+        val over = previous?.packages.orEmpty().filterNot { open?.covers(it) == true }.toSet()
+        withContext(Dispatchers.Main) {
+            trustSessions.setSession(open)
+            if (open != null) {
+                if (open.packages.any { entryPoint.emergencyPassManager().isPassActive(it) }) {
+                    entryPoint.emergencyPassManager().cancelAll()
+                }
+                if (grayscaleActiveForPackage?.let { open.covers(it) } == true) {
+                    entryPoint.grayscaleManager().disableGrayscale()
+                    grayscaleActiveForPackage = null
+                }
+            }
+            if (over.isNotEmpty()) {
+                over.forEach { entryPoint.interactionTracker().resetSession(it) }
+                val passthrough = entryPoint.passthroughManager()
+                if (over.any { passthrough.shouldSkipForegroundEvaluation(it) }) passthrough.clear()
+            }
+        }
+        val ranOut = previous?.takeIf { it.isOverdue(sessions.now()) }
+        readFrontThenOnMain("trust_session") { front ->
+            when {
+                front == packageName -> Unit
+                front !in over -> trustSessions.onFrontRead(front)
+                !globalEnabledCached -> Unit
+                ranOut != null && !isNukedNow(front) && phoneNudge.canInterrupt() -> {
+                    log.i("session over the app in front package=$front")
+                    showTrustScreen(TrustDoneActivity.intent(this, ranOut.id, fromNudge = false))
+                }
+                else -> {
+                    log.i("session ended, re-evaluating package=$front")
+                    lastEvalTime = 0L
+                    evaluateForegroundPackage(front)
+                }
+            }
         }
     }
 
@@ -1841,7 +1960,7 @@ class NudgeAccessibilityService : AccessibilityService() {
      * Feed the ONE classification to everything that consumes it, once per event, above every early
      * return.
      *
-     * There are exactly four consumers and they must never disagree:
+     * There are exactly five consumers and they must never disagree:
      *
      *  - [PassthroughManager] owns *is the user still in a sitting with app X* (issue #28).
      *    Everything it does is inside that class deliberately: the grant and the sitting that owns
@@ -1860,6 +1979,8 @@ class NudgeAccessibilityService : AccessibilityService() {
      *  - [BounceCheckIn] owns *which apps did the user open since they last hit a wall* (the
      *    "Bro. wtf." check-in, docs/architecture/bounce-check-in.md). A pure observer: it changes
      *    nothing about enforcement, and it is exhaustive over [ForegroundSignal] too.
+     *  - [TrustSessionController] owns *is the user in one of the timed session's apps*, for that
+     *    session's reminders (#261). An observer too.
      *
      * This method used to be called `applySitting`, which was accurate when the sitting was the only
      * consumer. A name that describes one of two consumers is how the next person adds the third
@@ -1879,6 +2000,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         // same reason as the other three, so no early return below can starve it. A no-op unless
         // the feature is on AND a wall has armed a streak.
         bounceCheckIn.onForegroundSignal(signal)
+        // The fifth: how long the user has been in a timed session's apps (#261). A no-op without one.
+        trustSessions.onSignal(signal)
 
         // The phone nudge's session normally starts on unlock, but a device with no keyguard never
         // sends ACTION_USER_PRESENT, and a dead process misses the broadcast. The first real app
@@ -3327,7 +3450,8 @@ class NudgeAccessibilityService : AccessibilityService() {
                 entryPoint.installedAppsRepository().getInstalledApps().associate { it.packageName to it.category }
             },
             readEssentials = { essentials.current() },
-            readBrowsers = { essentials.browsers() }
+            readBrowsers = { essentials.browsers() },
+            session = trustSessionCached
         )
     }
 
@@ -3372,6 +3496,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         teardown.step("unregister_time_change_receiver") { unregisterReceiver(timeChangeReceiver) }
         teardown.step("cancel_schedule_boundary_watch") { boundaryWatch.cancel() }
         teardown.step("phone_nudge_stop") { phoneNudge.stop() }
+        teardown.step("trust_session_stop") { trustSessions.stop() }
         teardown.step("unregister_camera_callback") { phoneNudge.unregisterCameraCallback() }
         teardown.step("clear_sitting_reaction") { entryPoint.passthroughManager().setSittingReaction(null) }
         teardown.step("clear_hand_back_reaction") { entryPoint.passthroughManager().setHandBackReaction(null) }

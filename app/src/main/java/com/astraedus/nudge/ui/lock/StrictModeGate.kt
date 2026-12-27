@@ -36,13 +36,19 @@ class StrictModeGate(
      * challenge (difficulty from prefs), stashes [action], and surfaces [challenge] for the screen.
      *
      * @param prompt short description of what is being unlocked, shown in the dialog.
+     * @param lengthOf the code's length from the difficulty the user set. Only a timed session asks
+     *   for a shorter one ([StrictModeChallenge.sessionLength]).
      */
-    suspend fun run(prompt: UiText, action: suspend () -> Unit) {
+    suspend fun run(
+        prompt: UiText,
+        lengthOf: (Int) -> Int = { it },
+        action: suspend () -> Unit
+    ) {
         if (!preferences.isStrictModeEnabled.first()) {
             action()
             return
         }
-        val length = preferences.strictModeChallengeLength.first()
+        val length = lengthOf(preferences.strictModeChallengeLength.first())
         pendingAction = action
         _challenge.value = ChallengeState(
             target = StrictModeChallenge.generate(length),

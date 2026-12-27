@@ -23,9 +23,10 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 
 /**
- * The front camera, mirrored like a selfie, full-bleed. The ONE place Nudge talks to CameraX for a
- * picture: the MIRROR block's camera body and the "camera on block screens" backdrop
- * ([CameraBackdrop]) both draw this, so they open and close the camera by the same rules.
+ * The front camera, mirrored like a selfie, full-bleed. The ONE place Nudge draws the camera on
+ * a block screen: the MIRROR block's camera body and the "camera on block screens" backdrop
+ * ([CameraBackdrop]) both draw this, so they open and close the camera by the same rules. The only
+ * code that keeps a picture is `ui/trust/TakePhoto`, for a timed session's receipt.
  *
  * It binds to its OWN lifecycle owner that follows the screen's but is only RESUMED while [open]
  * ([mirrorCameraLifecycleState]). So the camera closes the moment [open] goes false, the user walks

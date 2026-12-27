@@ -14,6 +14,7 @@ import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.BlockRuleRepository
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.ScreenTimeProvider
+import com.astraedus.nudge.data.repository.TrustSessionRepository
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.data.repository.toRuleData
 import com.astraedus.nudge.di.IoDispatcher
@@ -30,6 +31,8 @@ import com.astraedus.nudge.ui.text.resolve
 import com.astraedus.nudge.ui.nuke.NukeGate
 import com.astraedus.nudge.ui.nuke.NukeUnlockState
 import com.astraedus.nudge.ui.lock.StrictModeGate
+import com.astraedus.nudge.ui.trust.TrustHome
+import com.astraedus.nudge.ui.trust.runningWithTimeLeft
 import com.astraedus.nudge.ui.screens.stats.AppInterventionStat
 import com.astraedus.nudge.ui.screens.stats.InsightsCalculator
 import com.astraedus.nudge.ui.screens.stats.StatsViewModel.Companion.formatDayTotal
@@ -132,6 +135,7 @@ class HomeViewModel @Inject constructor(
     private val essentialApps: EssentialApps,
     private val scheduleEvaluator: ScheduleEvaluator,
     private val nukeClock: NukeClock,
+    private val trustSessions: TrustSessionRepository,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
 
@@ -181,6 +185,16 @@ class HomeViewModel @Inject constructor(
     ) { state, essentials -> NukeSummary.from(state, essentials) }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), NukeSummary())
+
+    /** The timed session card (#261). Its own flow, like [nukeSummary]; it ticks only while one runs. */
+    val trust: StateFlow<TrustHome> =
+        combine(trustSessions.runningWithTimeLeft(), trustSessions.unanswered) { running, over ->
+            when {
+                running != null -> TrustHome.Running(running.session.reason, running.leftMs)
+                over != null -> TrustHome.Unanswered(over.id, over.reason)
+                else -> TrustHome.Idle
+            }
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrustHome.Idle)
 
     /**
      * The lock card (spec 3.8): the All apps rule blocking right now, or null. Its OWN flow, like

@@ -5,6 +5,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
@@ -131,6 +132,17 @@ object GuideContent {
                 GuidePoint(null, R.string.guide_daily_pass_button),
                 GuidePoint(null, R.string.guide_daily_pass_one_a_day),
                 GuidePoint(null, R.string.guide_daily_pass_turn_off)
+            )
+        ),
+        GuideTopic(
+            Icons.Outlined.Handshake,
+            R.string.guide_topic_trust,
+            listOf(
+                GuidePoint(null, R.string.guide_trust_start),
+                GuidePoint(null, R.string.guide_trust_open),
+                GuidePoint(null, R.string.guide_trust_remind),
+                GuidePoint(R.string.guide_trust_receipts_lead, R.string.guide_trust_receipts),
+                GuidePoint(null, R.string.guide_trust_limits)
             )
         ),
         GuideTopic(

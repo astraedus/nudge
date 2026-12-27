@@ -11,6 +11,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeRuleDatabase
 import com.astraedus.nudge.testing.FakeUsageRepository
@@ -59,7 +60,8 @@ class FollowingSteerEnabledTest {
             contentFilter = mockk<ContentFilter>(),
             nukeEnforcement = NukeEnforcement.NEVER,
             essentialPackages = FakeEssentialPackages(),
-            packageFacts = FakePackageFacts()
+            packageFacts = FakePackageFacts(),
+            trustAccess = TrustAccess.NONE
         )
     }
 

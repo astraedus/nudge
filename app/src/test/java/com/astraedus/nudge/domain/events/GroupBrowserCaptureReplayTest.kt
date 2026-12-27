@@ -30,6 +30,7 @@ import org.junit.Test
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
 import com.astraedus.nudge.domain.engine.CoverageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 
 /**
  * L2: the device-captured Chrome session (`chrome-open-and-browse.jsonl`: open Chrome, load
@@ -104,7 +105,8 @@ class GroupBrowserCaptureReplayTest {
         contentFilter = mockk<ContentFilter>(),
         nukeEnforcement = NukeEnforcement.NEVER,
         essentialPackages = FakeEssentialPackages(),
-        packageFacts = FakePackageFacts()
+        packageFacts = FakePackageFacts(),
+        trustAccess = TrustAccess.NONE
     )
 
     private val detector = WebDomainDetector()

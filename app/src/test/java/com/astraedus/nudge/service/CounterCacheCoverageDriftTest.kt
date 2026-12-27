@@ -19,6 +19,8 @@ import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
+import com.astraedus.nudge.domain.trust.TrustSession
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.testing.FIXED_EPOCH_MS
 import com.astraedus.nudge.testing.FakeNudgePreferences
@@ -117,11 +119,38 @@ class CounterCacheCoverageDriftTest {
         )
     )
 
-    private suspend fun cacheFor(snapshot: RuleSnapshot) = CounterCacheCoverage.load(
+    /** #261: the clock keeps running for a session's app (its tick re-asks the rules); the kicks do not. */
+    @Test
+    fun `a timed session takes the kicks and the reminder off its apps and nobody else's`() = runTest {
+        val snapshot = snapshotOf(
+            listOf(instagram, reddit).mapIndexed { i, pkg ->
+                aBlockRule(id = i + 1L, packageName = pkg, dailyLimitMinutes = 30)
+                    .copy(autoKickAfter = 20, autoKickAfterMinutes = 10, remindAfterMinutes = 5)
+            }
+        )
+        val before = cacheFor(snapshot)
+        val during = cacheFor(snapshot, session = aTrustSession(instagram))
+
+        assertEquals(before.keys, during.keys)
+        assertEquals(before[reddit], during[reddit])
+        assertEquals(
+            before.getValue(instagram)
+                .copy(autoKickAfter = null, autoKickAfterMinutes = null, remindAfterMinutes = null),
+            during[instagram]
+        )
+    }
+
+    private fun aTrustSession(packageName: String) = TrustSession(
+        id = 1, reason = "Post", packages = listOf(packageName), startedAtMs = FIXED_EPOCH_MS, plannedMs = 60_000L,
+        remindEveryMinutes = 25, openFeatures = false, startedElapsedMs = 0L, bootCount = 1
+    )
+
+    private suspend fun cacheFor(snapshot: RuleSnapshot, session: TrustSession? = null) = CounterCacheCoverage.load(
         snapshot = snapshot,
         readLaunchable = { launchable },
         readEssentials = { essentials },
-        readBrowsers = { browsers }
+        readBrowsers = { browsers },
+        session = session
     )
 
     private fun evaluatorFor(snapshot: RuleSnapshot): EvaluateBlockUseCase {
@@ -143,7 +172,8 @@ class CounterCacheCoverageDriftTest {
             contentFilter = mockk<ContentFilter>(),
             nukeEnforcement = NukeEnforcement.NEVER,
             essentialPackages = FakeEssentialPackages(essentials).apply { this.browsers = this@CounterCacheCoverageDriftTest.browsers },
-            packageFacts = FakePackageFacts(launchable = launchable.keys, categories = launchable)
+            packageFacts = FakePackageFacts(launchable = launchable.keys, categories = launchable),
+            trustAccess = TrustAccess.NONE
         )
     }
 

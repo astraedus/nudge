@@ -3,9 +3,11 @@ package com.astraedus.nudge.di
 import com.astraedus.nudge.data.repository.FirstUnlockStateCache
 import com.astraedus.nudge.data.repository.RuleSnapshotSource
 import com.astraedus.nudge.data.repository.RuleSnapshots
+import com.astraedus.nudge.data.repository.TrustSessionRepository
 import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import com.astraedus.nudge.domain.packages.PackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.service.AndroidPackageFacts
 import com.astraedus.nudge.service.EssentialApps
 import dagger.Binds
@@ -37,4 +39,8 @@ abstract class EngineModule {
      */
     @Binds
     abstract fun bindFirstUnlockState(impl: FirstUnlockStateCache): FirstUnlockState
+
+    /** Timed sessions (#261): which app a running session lets through. */
+    @Binds
+    abstract fun bindTrustAccess(impl: TrustSessionRepository): TrustAccess
 }

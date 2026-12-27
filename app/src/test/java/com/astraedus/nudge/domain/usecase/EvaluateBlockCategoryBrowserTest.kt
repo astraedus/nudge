@@ -16,6 +16,7 @@ import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.AppCategory
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeUsageRepository
 import com.astraedus.nudge.testing.aBlockRule
@@ -68,7 +69,8 @@ class EvaluateBlockCategoryBrowserTest {
         packageFacts = FakePackageFacts(
             launchable = setOf(instagram, chrome),
             categories = mapOf(instagram to AppCategory.SOCIAL, chrome to AppCategory.SOCIAL)
-        )
+        ),
+        trustAccess = TrustAccess.NONE
     )
 
     @Test

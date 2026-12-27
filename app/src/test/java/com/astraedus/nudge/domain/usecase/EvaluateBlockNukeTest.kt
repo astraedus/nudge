@@ -14,6 +14,7 @@ import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeRuleDatabase
 import com.astraedus.nudge.testing.FakeScreenTime
@@ -55,7 +56,8 @@ class EvaluateBlockNukeTest {
             NukePolicy.isNuked(pkg, state, emptySet())
         },
         essentialPackages = FakeEssentialPackages(),
-        packageFacts = FakePackageFacts()
+        packageFacts = FakePackageFacts(),
+        trustAccess = TrustAccess.NONE
     )
 
     private val on = NukeState(active = true, packages = setOf(nuked), keyHash = "k")

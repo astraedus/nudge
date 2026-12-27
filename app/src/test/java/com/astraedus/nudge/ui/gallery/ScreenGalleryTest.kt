@@ -49,6 +49,14 @@ import com.astraedus.nudge.ui.screens.home.HomeContent
 import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationFields
 import com.astraedus.nudge.ui.screens.nuke.NukeStatusCard
 import com.astraedus.nudge.ui.theme.NudgeTheme
+import androidx.compose.ui.graphics.asImageBitmap
+import com.astraedus.nudge.domain.lock.StrictModeChallenge
+import com.astraedus.nudge.ui.trust.ReceiptPhotoFrame
+import com.astraedus.nudge.ui.trust.ReceiptsContent
+import com.astraedus.nudge.ui.trust.TrustDoneContent
+import com.astraedus.nudge.ui.trust.TrustReminderSheet
+import com.astraedus.nudge.ui.trust.TrustRunningState
+import com.astraedus.nudge.ui.trust.TrustStartContent
 import org.junit.Rule
 import org.junit.Test
 
@@ -306,6 +314,82 @@ class ScreenGalleryTest {
             onNavigateToAppDetail = {},
             onNavigateToNuke = {},
             onOpenAllAppsRule = {}
+        )
+    }
+
+    // Timed sessions, "Trust me, bro" (#261).
+
+    @Composable
+    private fun trustStart(running: TrustRunningState? = null) = TrustStartContent(
+        state = GalleryFixtures.trustStart(),
+        reason = GalleryFixtures.TRUST_REASON,
+        running = running,
+        codeLength = StrictModeChallenge.sessionLength(24),
+        onNavigateBack = {},
+        onOpenReceipts = {},
+        onReasonChange = {},
+        onLengthChange = {},
+        onRemindChange = {},
+        onOpenFeaturesChange = {},
+        onAddApps = {},
+        onRemoveApp = {},
+        onStart = {},
+        onEnd = {}
+    )
+
+    @Test
+    fun trust_start_light() = snapshot(dark = false) { trustStart() }
+
+    @Test
+    fun trust_start_360dp() = snapshot(dark = true, deviceConfig = phone360) { trustStart() }
+
+    @Test
+    fun trust_running_light() = snapshot(dark = false) { trustStart(GalleryFixtures.trustRunning()) }
+
+    @Composable
+    private fun trustReminder() = TrustReminderSheet(
+        reason = GalleryFixtures.TRUST_REASON,
+        leftMs = GalleryFixtures.TRUST_LEFT_MS,
+        notes = GalleryFixtures.trustNotes,
+        note = "",
+        onNoteChange = {},
+        onKeepGoing = {},
+        onDone = {}
+    )
+
+    @Test
+    fun trust_reminder_light() = snapshot(dark = false) { trustReminder() }
+
+    @Test
+    fun trust_reminder_dark() = snapshot(dark = true) { trustReminder() }
+
+    @Composable
+    private fun trustDone() = TrustDoneContent(
+        state = GalleryFixtures.trustDone(),
+        note = "",
+        onNoteChange = {},
+        onAddNote = {},
+        onTakePhoto = {},
+        onRemovePhoto = {},
+        onSave = {},
+        onNeedLonger = {}
+    )
+
+    @Test
+    fun trust_done_light() = snapshot(dark = false) { trustDone() }
+
+    @Test
+    fun trust_done_360dp() = snapshot(dark = true, deviceConfig = phone360) { trustDone() }
+
+    @Test
+    fun trust_receipts_light() = snapshot(dark = false) {
+        ReceiptsContent(
+            receipts = GalleryFixtures.receipts(),
+            onNavigateBack = {},
+            onRemovePhoto = {},
+            onDelete = {},
+            whenText = { if (it.isLong) "12 \u2013 14 December" else "Today, 2:15 PM" },
+            photo = { ReceiptPhotoFrame(GalleryFixtures.receiptPhoto().asImageBitmap()) }
         )
     }
 

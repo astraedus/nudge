@@ -6,6 +6,7 @@ import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.domain.nuke.NukeKey
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.service.EssentialApps
+import com.astraedus.nudge.testing.noTrustSessions
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeNukeClock
@@ -75,6 +76,7 @@ class NukeCountParityTest {
             essentialApps = essentials,
             scheduleEvaluator = com.astraedus.nudge.domain.engine.ScheduleEvaluator(com.astraedus.nudge.domain.engine.FirstUnlockState.NONE),
             nukeClock = FakeNukeClock(),
+            trustSessions = noTrustSessions(dispatcher),
             ioDispatcher = dispatcher
         )
     }

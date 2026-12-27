@@ -28,6 +28,16 @@ import com.astraedus.nudge.ui.screens.apps.buildManageAppsSections
 import com.astraedus.nudge.ui.screens.home.HomeCharts
 import com.astraedus.nudge.ui.screens.home.HomeUiState
 import com.astraedus.nudge.ui.screens.home.NukeSummary
+import com.astraedus.nudge.data.repository.TrustReceipt
+import com.astraedus.nudge.domain.trust.TrustSession
+import com.astraedus.nudge.ui.trust.TrustApp
+import com.astraedus.nudge.ui.trust.TrustDoneState
+import com.astraedus.nudge.ui.trust.TrustReceiptItem
+import com.astraedus.nudge.ui.trust.TrustRunningState
+import com.astraedus.nudge.ui.trust.TrustStartState
+import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.drawable.toBitmap
 import com.astraedus.nudge.ui.screens.home.TopBlockedApp
 import com.astraedus.nudge.ui.screens.nuke.NukeUiState
 import com.astraedus.nudge.ui.screens.stats.charts.DayData
@@ -208,6 +218,61 @@ internal object GalleryFixtures {
         app("org.tasks", "Tasks", AppCategory.PRODUCTIVITY, 0xFF6750A4),
         app("com.android.chrome", "Chrome", AppCategory.PRODUCTIVITY, 0xFF4285F4)
     )
+
+    private fun trustApp(app: AppInfo) = TrustApp(app.packageName, app.appName, app.icon?.toBitmap(96, 96)?.asImageBitmap())
+
+    private fun trustApps() = listOf(
+        app("com.twitter.android", "Twitter", AppCategory.SOCIAL, 0xFF1D9BF0),
+        app(BLOCKED_PACKAGE, BLOCKED_LABEL, AppCategory.SOCIAL, 0xFFE1306C)
+    ).map(::trustApp)
+
+    const val TRUST_REASON = "Message people about the meetup"
+    val trustNotes = listOf("Wrote to 12 people", "Posted the photos from Saturday")
+    const val TRUST_LEFT_MS = 35 * MINUTE_MS
+
+    /** The "Trust me, bro" form filled in, with a Reels block to keep (#261). */
+    fun trustStart() = TrustStartState(isLoading = false, apps = trustApps(), features = setOf("REELS"))
+
+    fun trustRunning() = TrustRunningState(1L, TRUST_REASON, TRUST_LEFT_MS, trustApps(), trustNotes)
+
+    private fun trustSession(id: Long, plannedMs: Long, usedMs: Long, reason: String = TRUST_REASON) = TrustSession(
+        id = id,
+        reason = reason,
+        packages = trustApps().map { it.packageName },
+        startedAtMs = 0L,
+        plannedMs = plannedMs,
+        remindEveryMinutes = 25,
+        openFeatures = false,
+        startedElapsedMs = 0L,
+        bootCount = 1,
+        endedAtMs = plannedMs,
+        usedMs = usedMs,
+        closed = true
+    )
+
+    fun trustDone() = TrustDoneState(
+        session = trustSession(1, HOUR_MS, 41 * MINUTE_MS),
+        apps = trustApps(),
+        notes = trustNotes,
+        offerPhoto = true,
+        photo = null
+    )
+
+    fun receipts(): List<TrustReceiptItem> = listOf(
+        TrustReceiptItem(TrustReceipt(trustSession(2, HOUR_MS, 41 * MINUTE_MS), trustNotes), trustApps()),
+        TrustReceiptItem(
+            TrustReceipt(
+                trustSession(1, 72 * HOUR_MS, 320 * MINUTE_MS, "Keep up with the conference")
+                    .copy(photo = "1.jpg"),
+                listOf("Met the people from the Tuesday talk")
+            ),
+            trustApps()
+        )
+    )
+
+    /** Stands in for a stored photo: a flat picture, 4:3. */
+    fun receiptPhoto(): Bitmap = Bitmap.createBitmap(400, 300, Bitmap.Config.ARGB_8888)
+        .apply { eraseColor(0xFF8AA399.toInt()) }
 
     /** A flat brand-coloured tile standing in for a launcher icon; null = no icon at all. */
     private fun app(pkg: String, name: String, category: AppCategory, color: Long?): AppInfo {

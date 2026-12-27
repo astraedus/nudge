@@ -582,6 +582,9 @@ fun SettingsScreen(
             // does not gate it in either direction.
             BlockScreenCameraRow(preferences)
 
+            // Only whether a photo is offered, so not a protection setting either.
+            ReceiptPhotosRow(preferences)
+
             // The same picker as the block screen's bubble, findable without being blocked first.
             RedirectAppSettingsRow(redirectAppViewModel.controller)
 

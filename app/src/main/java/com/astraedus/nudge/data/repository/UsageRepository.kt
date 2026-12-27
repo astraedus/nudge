@@ -8,6 +8,7 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.db.entity.UsageEventKey
 import com.astraedus.nudge.data.export.HistoryMerge
 import com.astraedus.nudge.domain.engine.TimeTracker
+import com.astraedus.nudge.domain.trust.TimeWindow
 import com.astraedus.nudge.domain.usage.UsageProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -90,6 +91,34 @@ class UsageRepository @Inject constructor(
             .readPerAppSessionStats(todayStart, now)[packageName]
             ?.totalMs
             ?: 0L
+    }
+
+    /**
+     * [getDailyForegroundTimeMs] without the time inside [outside]: what a daily limit counts on a
+     * day the app was opened by a timed session (#261). Same read, same failure rule.
+     */
+    fun getDailyForegroundTimeMsOutside(packageName: String, outside: List<TimeWindow>): Long {
+        var total = 0L
+        screenTimeProvider.readSpans(timeTracker.startOfToday(), System.currentTimeMillis()) { pkg, startMs, endMs ->
+            if (pkg == packageName) {
+                total += (endMs - startMs - outside.sumOf { it.overlapMs(startMs, endMs) }).coerceAtLeast(0L)
+            }
+        }
+        return total
+    }
+
+    /**
+     * Time in [packages] between two moments, or null without usage access. Reads on to now rather
+     * than stopping at [endMs]: a span still open at [endMs] has no closing event before it.
+     */
+    fun getForegroundMsBetween(packages: Set<String>, startMs: Long, endMs: Long): Long? {
+        if (!screenTimeProvider.hasPermission()) return null
+        val window = TimeWindow(startMs, endMs)
+        var total = 0L
+        screenTimeProvider.readSpans(startMs, System.currentTimeMillis()) { pkg, spanStart, spanEnd ->
+            if (pkg in packages) total += window.overlapMs(spanStart, spanEnd)
+        }
+        return total
     }
 
     fun getEventsSince(since: Long): Flow<List<UsageEvent>> =

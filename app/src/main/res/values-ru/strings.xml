@@ -1580,4 +1580,86 @@
     <string name="whats_new_1_40_screen_time_detail">Главный экран и системный интерфейс больше не учитываются.</string>
     <string name="whats_new_1_40_schedules_title">Строгий режим защищает расписания</string>
     <string name="whats_new_1_40_schedules_detail">Чтобы сократить расписание приложения или группы, теперь нужен код.</string>
+
+    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
+    <string name="trust_title">Поверь мне, бро</string>
+    <string name="home_trust_subtitle">Открой приложения на время, если есть причина</string>
+    <string name="trust_apps_label">Мне нужны</string>
+    <string name="trust_add_apps">Добавить приложения</string>
+    <string name="trust_remove_app">Убрать %1$s</string>
+    <string name="trust_nuke_note">Nuke всё равно блокирует: %1$s</string>
+    <string name="trust_reason_label">Для чего?</string>
+    <string name="trust_length_label">На сколько</string>
+    <string name="trust_length_bound">До 3 дней</string>
+    <plurals name="trust_code_note">
+        <item quantity="one">Строгий режим попросит код из %1$d символа</item>
+        <item quantity="few">Строгий режим попросит код из %1$d символов</item>
+        <item quantity="many">Строгий режим попросит код из %1$d символов</item>
+        <item quantity="other">Строгий режим попросит код из %1$d символа</item>
+    </plurals>
+    <string name="trust_remind_label">Напоминать, зачем я здесь, каждые</string>
+    <string name="trust_remind_long">Ты увидишь причину, когда откроешь одно из этих приложений.</string>
+    <string name="trust_features_title">Открыть и %1$s</string>
+    <string name="trust_features_subtitle">Если выключено, блокировка остаётся: %1$s</string>
+    <string name="trust_challenge_prompt">Открыть эти приложения на время</string>
+    <string name="trust_left">Осталось %1$s</string>
+    <string name="trust_apps_open">Сейчас открыты</string>
+    <string name="trust_here_to">Зачем ты здесь</string>
+    <string name="trust_so_far">Уже сделано</string>
+    <string name="trust_note_hint">Добавить заметку (по желанию)</string>
+    <string name="trust_keep_going">Продолжить</string>
+    <string name="trust_im_done">Всё, хватит</string>
+    <string name="trust_done_title">Готово?</string>
+    <plurals name="trust_times_up">
+        <item quantity="one">Время вышло. Снова под блокировкой: %1$s.</item>
+        <item quantity="few">Время вышло. Снова под блокировкой: %1$s.</item>
+        <item quantity="many">Время вышло. Снова под блокировкой: %1$s.</item>
+        <item quantity="other">Время вышло. Снова под блокировкой: %1$s.</item>
+    </plurals>
+    <plurals name="trust_blocked_again">
+        <item quantity="one">Снова под блокировкой: %1$s.</item>
+        <item quantity="few">Снова под блокировкой: %1$s.</item>
+        <item quantity="many">Снова под блокировкой: %1$s.</item>
+        <item quantity="other">Снова под блокировкой: %1$s.</item>
+    </plurals>
+    <string name="trust_got_done">Что получилось сделать</string>
+    <string name="trust_add_another">Добавить ещё</string>
+    <string name="trust_photo_label">Добавить фото</string>
+    <string name="trust_photo_label_taken">Фото</string>
+    <string name="trust_photo_title">Сделай селфи</string>
+    <string name="trust_photo_subtitle">Или сними стол, или то, что получилось. Фото останется на этом телефоне.</string>
+    <string name="trust_photo_remove">Удалить фото</string>
+    <string name="trust_need_longer">Мне нужно ещё время</string>
+    <string name="trust_camera_take">Сделать фото</string>
+    <string name="trust_camera_switch">Сменить камеру</string>
+    <string name="trust_camera_failed">Камера не открылась.</string>
+    <string name="trust_camera_off">Камера для Nudge выключена.</string>
+    <string name="receipts_title">Пруфы</string>
+    <string name="receipts_empty">Пока пусто. Закончившиеся сеансы появятся здесь.</string>
+    <string name="receipts_today_at">Сегодня, %1$s</string>
+    <string name="receipts_yesterday_at">Вчера, %1$s</string>
+    <string name="receipts_used_of">Использовано %1$s из %2$s</string>
+    <string name="receipts_used_over">Использовано %1$s за %2$s</string>
+    <string name="receipts_photo_description">Фото из этого сеанса</string>
+    <string name="receipts_menu_description">Ещё</string>
+    <string name="receipts_delete">Удалить</string>
+    <string name="receipts_delete_title">Удалить этот пруф?</string>
+    <string name="receipts_delete_body">Заметки и фото тоже удалятся.</string>
+    <string name="settings_receipt_photos_title">Фото в пруфах</string>
+    <string name="settings_receipt_photos_subtitle">Предлагать фото в конце сеанса. Фото остаются на этом телефоне.</string>
+
+    <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
+    <string name="guide_topic_trust">Открыть приложения на время</string>
+    <string name="guide_trust_start">Заблокированное приложение нужно по делу? Нажми «Поверь мне, бро» на главном экране Nudge, выбери приложения и напиши, для чего.</string>
+    <string name="guide_trust_open">Пока время не вышло, они открываются без ожидания и не тратят дневной лимит. Потом правила возвращаются сами.</string>
+    <string name="guide_trust_remind">Время от времени Nudge напоминает, зачем ты здесь. Если сеанс от 8 часов, то только при открытии приложения.</string>
+    <string name="guide_trust_receipts_lead">Пруфы</string>
+    <string name="guide_trust_receipts">Для чего был каждый сеанс, твои заметки и фото, если ты его сделаешь. Всё остаётся на этом телефоне, и это можно удалить.</string>
+    <string name="guide_trust_limits">Приложения из списка Nuke остаются закрытыми, пока Nuke включён. Строгий режим сначала попросит код.</string>
+
+    <!-- ===================== What's new in 1.41 ===================== -->
+    <string name="whats_new_1_41_trust_title">Поверь мне, бро</string>
+    <string name="whats_new_1_41_trust_detail">Нужно заблокированное приложение? Открой его на время с главного экрана. Потом оно закроется само.</string>
+    <string name="whats_new_1_41_receipts_title">Пруфы</string>
+    <string name="whats_new_1_41_receipts_detail">Смотри, для чего был каждый сеанс и что получилось, с фото, если хочешь.</string>
 </resources>

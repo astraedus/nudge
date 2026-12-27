@@ -16,6 +16,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.domain.usage.DailyBudget
 import com.astraedus.nudge.domain.usage.SurfaceKey
 import com.astraedus.nudge.service.InAppDetector
@@ -99,7 +100,8 @@ class EvaluateBlockSurfaceLimitTest {
             contentFilter = mockk<ContentFilter>(),
             nukeEnforcement = NukeEnforcement.NEVER,
             essentialPackages = FakeEssentialPackages().apply { browsers = setOf(chrome) },
-            packageFacts = FakePackageFacts()
+            packageFacts = FakePackageFacts(),
+            trustAccess = TrustAccess.NONE
         )
     }
 

@@ -26,8 +26,11 @@
         tools:ignore="QueryAllPackagesPermission" />
 
     <!-- QR / barcode scanning (ui/qr/, docs/architecture/qr.md). Requested at runtime only when the
-         scanner opens. The feature is NOT required: a camera-less device must still install
-         Nudge, it just cannot scan (the scan contract returns null on such a device). -->
+         scanner opens, or when the user turns on something else that uses the camera: the Mirror
+         block, the camera behind block screens (both preview only), or the photo on a timed
+         session's receipt (one tap, one picture, kept in Nudge's private storage). The feature is
+         NOT required: a camera-less device must still install Nudge, it just cannot scan (the scan
+         contract returns null on such a device). -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature
         android:name="android.hardware.camera.any"
@@ -115,6 +118,36 @@
             android:resizeableActivity="false"
             android:supportsPictureInPicture="false"
             android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.Nudge.Overlay"
+            tools:ignore="DiscouragedApi,NonResizeableActivity" />
+
+        <!-- Timed sessions (#261): "You're here to ...", a sheet over the app. Translucent, so not
+             Theme.Nudge.Overlay, but the same rules about shrinking and turning apply. -->
+        <activity
+            android:name=".ui.overlay.TrustReminderActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:resizeableActivity="false"
+            android:supportsPictureInPicture="false"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:theme="@style/Theme.Nudge.Sheet"
+            tools:ignore="DiscouragedApi,NonResizeableActivity" />
+
+        <!-- Timed sessions (#261): "Done?", at the end. singleTask: it asks for the camera, and that
+             dialog opens in this activity's task. -->
+        <activity
+            android:name=".ui.overlay.TrustDoneActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:resizeableActivity="false"
+            android:supportsPictureInPicture="false"
+            android:taskAffinity=""
+            android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:theme="@style/Theme.Nudge.Overlay"
             tools:ignore="DiscouragedApi,NonResizeableActivity" />

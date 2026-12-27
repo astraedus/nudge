@@ -5,4 +5,11 @@
         <item name="android:windowIsTranslucent">false</item>
         <item name="android:windowBackground">@color/overlay_window</item>
     </style>
+    <!-- A sheet over the app in front: nothing of its own behind it, so the app stays visible. -->
+    <style name="Theme.Nudge.Sheet" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
 </resources>

@@ -106,28 +106,41 @@ class ScreenTimeProvider(
      * whole limit. K022 changes what screens show, not what enforcement decides.
      */
     fun readPerAppSessionStats(rangeStartMs: Long, rangeEndMs: Long): Map<String, SessionStats> {
+        val perApp = mutableMapOf<String, SessionStats>()
+        val read = readSpans(rangeStartMs, rangeEndMs) { pkg, startMs, endMs ->
+            val existing = perApp[pkg] ?: SessionStats(0L, 0)
+            perApp[pkg] = SessionStats(
+                totalMs = existing.totalMs + (endMs - startMs),
+                sessionCount = existing.sessionCount + 1
+            )
+        }
+        return if (read) perApp else emptyMap()
+    }
+
+    /**
+     * Every foreground span between [rangeStartMs] and [rangeEndMs], in order, for a caller that
+     * adds them up its own way (a daily limit that leaves out a timed session, #261). An enforcement
+     * read, with [readPerAppSessionStats]' failure rule: false without usage access or for an empty
+     * range, any other failure is thrown.
+     */
+    fun readSpans(
+        rangeStartMs: Long,
+        rangeEndMs: Long,
+        onSpan: (packageName: String, startMs: Long, endMs: Long) -> Unit
+    ): Boolean {
         return try {
-            val usm = usageStatsManager ?: return emptyMap()
+            val usm = usageStatsManager ?: return false
             val now = System.currentTimeMillis()
             val effectiveEnd = rangeEndMs.coerceAtMost(now)
-            if (rangeStartMs >= effectiveEnd) return emptyMap()
+            if (rangeStartMs >= effectiveEnd) return false
 
-            val events = usm.queryEvents(rangeStartMs, effectiveEnd) ?: return emptyMap()
-            val perApp = mutableMapOf<String, SessionStats>()
-
-            val tracker = ForegroundSpanTracker { pkg, startMs, endMs ->
-                val existing = perApp[pkg] ?: SessionStats(0L, 0)
-                perApp[pkg] = SessionStats(
-                    totalMs = existing.totalMs + (endMs - startMs),
-                    sessionCount = existing.sessionCount + 1
-                )
-            }
+            val events = usm.queryEvents(rangeStartMs, effectiveEnd) ?: return false
+            val tracker = ForegroundSpanTracker(onSpan = onSpan)
             feed(events, tracker)
             tracker.finish(nowMs = now, extendOpenSpanToNow = rangeEndMs >= now)
-
-            perApp
+            true
         } catch (_: SecurityException) {
-            emptyMap()
+            false
         }
     }
 

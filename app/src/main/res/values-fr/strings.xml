@@ -1511,4 +1511,83 @@
     <string name="whats_new_1_40_screen_time_detail">L’écran d’accueil et l’interface système ne comptent plus.</string>
     <string name="whats_new_1_40_schedules_title">Le mode strict couvre les horaires</string>
     <string name="whats_new_1_40_schedules_detail">Raccourcir l’horaire d’une appli ou d’un groupe demande maintenant le code.</string>
+
+    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
+    <string name="trust_title">Crois-moi, frérot</string>
+    <string name="home_trust_subtitle">Ouvre des apps un moment, avec une raison</string>
+    <string name="trust_apps_label">Laisse-moi utiliser</string>
+    <string name="trust_add_apps">Ajouter des apps</string>
+    <string name="trust_remove_app">Retirer %1$s</string>
+    <string name="trust_nuke_note">Nuke bloque toujours : %1$s</string>
+    <string name="trust_reason_label">C’est pour quoi ?</string>
+    <string name="trust_length_label">Pendant combien de temps</string>
+    <string name="trust_length_bound">Jusqu’à 3 jours</string>
+    <plurals name="trust_code_note">
+        <item quantity="one">Le mode strict demande un code de %1$d caractère</item>
+        <item quantity="many">Le mode strict demande un code de %1$d caractères</item>
+        <item quantity="other">Le mode strict demande un code de %1$d caractères</item>
+    </plurals>
+    <string name="trust_remind_label">Me rappeler pourquoi toutes les</string>
+    <string name="trust_remind_long">Tu verras la raison en ouvrant une de ces apps.</string>
+    <string name="trust_features_title">Ouvrir aussi %1$s</string>
+    <string name="trust_features_subtitle">Désactivé, le blocage reste actif : %1$s</string>
+    <string name="trust_challenge_prompt">Ouvrir ces apps un moment</string>
+    <string name="trust_left">Reste %1$s</string>
+    <string name="trust_apps_open">Ouvertes maintenant</string>
+    <string name="trust_here_to">Tu es là pour</string>
+    <string name="trust_so_far">Jusqu’ici</string>
+    <string name="trust_note_hint">Ajouter une note (facultatif)</string>
+    <string name="trust_keep_going">Continuer</string>
+    <string name="trust_im_done">J’ai fini</string>
+    <string name="trust_done_title">C’est fait ?</string>
+    <plurals name="trust_times_up">
+        <item quantity="one">C’est l’heure. Blocage rétabli : %1$s.</item>
+        <item quantity="many">C’est l’heure. Blocage rétabli : %1$s.</item>
+        <item quantity="other">C’est l’heure. Blocage rétabli : %1$s.</item>
+    </plurals>
+    <plurals name="trust_blocked_again">
+        <item quantity="one">Blocage rétabli : %1$s.</item>
+        <item quantity="many">Blocage rétabli : %1$s.</item>
+        <item quantity="other">Blocage rétabli : %1$s.</item>
+    </plurals>
+    <string name="trust_got_done">Ce que tu as fait</string>
+    <string name="trust_add_another">Ajouter autre chose</string>
+    <string name="trust_photo_label">Ajouter une photo</string>
+    <string name="trust_photo_label_taken">Photo</string>
+    <string name="trust_photo_title">Prends un selfie</string>
+    <string name="trust_photo_subtitle">Ou ton bureau, ou ce que tu as fait. Elle reste sur ce téléphone.</string>
+    <string name="trust_photo_remove">Supprimer la photo</string>
+    <string name="trust_need_longer">J’ai besoin de plus de temps</string>
+    <string name="trust_camera_take">Prendre la photo</string>
+    <string name="trust_camera_switch">Changer de caméra</string>
+    <string name="trust_camera_failed">L’appareil photo ne s’est pas ouvert.</string>
+    <string name="trust_camera_off">La caméra est désactivée pour Nudge.</string>
+    <string name="receipts_title">Preuves</string>
+    <string name="receipts_empty">Rien pour l’instant. Chaque session terminée apparaîtra ici.</string>
+    <string name="receipts_today_at">Aujourd’hui, %1$s</string>
+    <string name="receipts_yesterday_at">Hier, %1$s</string>
+    <string name="receipts_used_of">%1$s utilisées sur %2$s</string>
+    <string name="receipts_used_over">%1$s utilisées en %2$s</string>
+    <string name="receipts_photo_description">Photo de cette session</string>
+    <string name="receipts_menu_description">Plus d’options</string>
+    <string name="receipts_delete">Supprimer</string>
+    <string name="receipts_delete_title">Supprimer cette preuve ?</string>
+    <string name="receipts_delete_body">Ses notes et sa photo sont supprimées aussi.</string>
+    <string name="settings_receipt_photos_title">Photos dans les preuves</string>
+    <string name="settings_receipt_photos_subtitle">Proposer une photo à la fin d’une session. Les photos restent sur ce téléphone.</string>
+
+    <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
+    <string name="guide_topic_trust">Ouvrir des apps un moment</string>
+    <string name="guide_trust_start">Besoin d’une app bloquée pour une vraie raison ? Touche « Crois-moi, frérot » sur l’accueil de Nudge, choisis les apps et dis pourquoi.</string>
+    <string name="guide_trust_open">Jusqu’à la fin, elles s’ouvrent sans attente et n’entament pas la limite du jour. Ensuite, tes règles reviennent toutes seules.</string>
+    <string name="guide_trust_remind">De temps en temps, Nudge te rappelle pourquoi tu es là. À partir de 8 heures, seulement quand tu ouvres une des apps.</string>
+    <string name="guide_trust_receipts_lead">Preuves</string>
+    <string name="guide_trust_receipts">La raison de chaque session, tes notes et une photo si tu en as pris une. Tout reste sur ce téléphone et tu peux tout supprimer.</string>
+    <string name="guide_trust_limits">Les apps de ta liste Nuke restent bloquées tant que Nuke est actif. Le mode strict demande d’abord un code.</string>
+
+    <!-- ===================== What's new in 1.41 ===================== -->
+    <string name="whats_new_1_41_trust_title">Crois-moi, frérot</string>
+    <string name="whats_new_1_41_trust_detail">Besoin d’une app bloquée ? Ouvre-la un moment depuis l’accueil. Le blocage revient tout seul.</string>
+    <string name="whats_new_1_41_receipts_title">Preuves</string>
+    <string name="whats_new_1_41_receipts_detail">Revois la raison de chaque session et ce que tu as fait, avec une photo si tu veux.</string>
 </resources>

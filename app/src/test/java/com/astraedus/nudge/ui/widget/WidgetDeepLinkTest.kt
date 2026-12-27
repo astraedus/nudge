@@ -28,6 +28,7 @@ class WidgetDeepLinkTest {
             WidgetDeepLink.ROUTE_INTERVENTIONS,
             WidgetDeepLink.routeFor(WidgetDeepLink.ROUTE_INTERVENTIONS)
         )
+        assertEquals(WidgetDeepLink.ROUTE_TRUST, WidgetDeepLink.routeFor(WidgetDeepLink.ROUTE_TRUST))
         assertEquals(
             WidgetDeepLink.ROUTE_SETTINGS,
             WidgetDeepLink.routeFor(WidgetDeepLink.ROUTE_SETTINGS)
