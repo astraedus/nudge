@@ -93,6 +93,11 @@ class TimeRemainingHandler(
                 // The entry says a limit exists for this app somewhere; the budget says whether one
                 // applies to what is on screen now, and how much of it is left.
                 val budget = budgets.budgetFor(packageName)
+                // A limit that should have fired and did not used to leave nothing to read.
+                logger.d(
+                    "limit clock package=$packageName limitMinutes=${budget?.limitMinutes} " +
+                        "remainingMs=${budget?.remainingMs}"
+                )
                 if (drawsReadout) {
                     withContext(Dispatchers.Main) {
                         timeRemainingOverlayManager.updateTimeRemaining(budget?.remainingMs, budget?.limitMinutes)

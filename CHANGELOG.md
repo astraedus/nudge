@@ -11,6 +11,9 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 - **A reminder of why you're there.** Every 25 minutes spent in those apps (you choose how often) a sheet shows your reason, the time left and what you have noted so far. A session of 8 hours or more shows it when you open one of the apps instead.
 - **Receipts.** When a session ends Nudge asks "Done?": add notes and, if you like, a photo. Receipts lists every session with its reason, the time you used, your notes and the photo. Photos are kept in Nudge's private storage, are never in the backup file, and can be deleted one by one; Settings → "Photos on receipts" turns the offer off.
 
+### Fixed
+- **A daily limit could now and then miss that it was used up while you stayed in the app.** Nudge sometimes left the time you were spending right then out of today's total, so the limit looked unspent. "Time remaining", the time-based auto-kick and today's numbers in Usage Stats read the same total and are fixed with it.
+
 ## [1.40.1] - 2026-12-26
 
 ### Fixed

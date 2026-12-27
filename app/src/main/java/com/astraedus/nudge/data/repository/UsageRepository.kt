@@ -85,10 +85,8 @@ class UsageRepository @Inject constructor(
      * its own meaning (see that KDoc).
      */
     override fun getDailyForegroundTimeMs(packageName: String): Long {
-        val todayStart = timeTracker.startOfToday()
-        val now = System.currentTimeMillis()
         return screenTimeProvider
-            .readPerAppSessionStats(todayStart, now)[packageName]
+            .readPerAppSessionStats(timeTracker.startOfToday())[packageName]
             ?.totalMs
             ?: 0L
     }
@@ -99,7 +97,7 @@ class UsageRepository @Inject constructor(
      */
     fun getDailyForegroundTimeMsOutside(packageName: String, outside: List<TimeWindow>): Long {
         var total = 0L
-        screenTimeProvider.readSpans(timeTracker.startOfToday(), System.currentTimeMillis()) { pkg, startMs, endMs ->
+        screenTimeProvider.readSpans(timeTracker.startOfToday()) { pkg, startMs, endMs ->
             if (pkg == packageName) {
                 total += (endMs - startMs - outside.sumOf { it.overlapMs(startMs, endMs) }).coerceAtLeast(0L)
             }
@@ -115,7 +113,7 @@ class UsageRepository @Inject constructor(
         if (!screenTimeProvider.hasPermission()) return null
         val window = TimeWindow(startMs, endMs)
         var total = 0L
-        screenTimeProvider.readSpans(startMs, System.currentTimeMillis()) { pkg, spanStart, spanEnd ->
+        screenTimeProvider.readSpans(startMs) { pkg, spanStart, spanEnd ->
             if (pkg in packages) total += window.overlapMs(spanStart, spanEnd)
         }
         return total

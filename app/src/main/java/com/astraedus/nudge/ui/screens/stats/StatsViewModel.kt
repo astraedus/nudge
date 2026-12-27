@@ -153,7 +153,7 @@ class StatsViewModel @Inject constructor(
             polled(isLive = date == LocalDate.now(), dispatcher = ioDispatcher) {
                 val dayStartMs = date.toEpochMs()
                 val dayEndMs = if (date == LocalDate.now()) {
-                    System.currentTimeMillis()
+                    ScreenTimeProvider.UNTIL_NOW
                 } else {
                     timeTracker.startOfDayDaysBefore(dayStartMs, -1)
                 }
