@@ -14,6 +14,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -50,6 +51,7 @@ class TrustSessionViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val id = MutableStateFlow<Long?>(null)
+    private var photoJob: Job? = null
 
     /** What is typed and not added yet. */
     var note by mutableStateOf("")
@@ -97,6 +99,8 @@ class TrustSessionViewModel @Inject constructor(
 
     private fun finishWith(then: () -> Unit, work: suspend (Long) -> Unit) {
         viewModelScope.launch {
+            // A photo taken a moment ago is still being written, and leaving ends this scope.
+            photoJob?.join()
             id.value?.let { work(it) }
             note = ""
             then()
@@ -105,7 +109,7 @@ class TrustSessionViewModel @Inject constructor(
 
     fun setPhoto(jpeg: ByteArray) {
         val current = id.value ?: return
-        viewModelScope.launch { sessions.setPhoto(current, jpeg) }
+        photoJob = viewModelScope.launch { sessions.setPhoto(current, jpeg) }
     }
 
     fun removePhoto() {

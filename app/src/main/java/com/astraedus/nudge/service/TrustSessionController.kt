@@ -106,7 +106,8 @@ internal class TrustSessionController(
         }
         val running = session
         // Right after the start the reason was only just typed, so opening the first app says nothing.
-        if (opened && mayShow && running != null &&
+        // Nor when its time ran out with the screen off: "Done?" is what is due then.
+        if (opened && mayShow && running != null && running.remainingMs(now()) > 0 &&
             running.elapsedMs(now()) >= QUIET_AFTER_START_MS && canInterrupt()
         ) {
             show(running, "opened")

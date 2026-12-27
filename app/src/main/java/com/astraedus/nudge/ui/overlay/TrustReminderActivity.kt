@@ -3,6 +3,7 @@ package com.astraedus.nudge.ui.overlay
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.os.PowerManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -13,7 +14,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.astraedus.nudge.ui.theme.NudgeTheme
 import com.astraedus.nudge.ui.trust.RunningTrust
 import com.astraedus.nudge.ui.trust.TrustReminderSheet
@@ -28,7 +31,8 @@ import dagger.hilt.android.AndroidEntryPoint
  * app stays visible behind it; that is also why "Done?" is its own, opaque, activity.
  *
  * The session can run out while the sheet is up. The service then sees Nudge in front and leaves it
- * alone, so this screen moves on to "Done?" by itself.
+ * alone, so this screen moves on to "Done?" by itself. Only while it is on screen: left with Home it
+ * closes, or it would bring "Done?" up later over whatever the user is doing by then.
  */
 @AndroidEntryPoint
 class TrustReminderActivity : ComponentActivity() {
@@ -45,7 +49,9 @@ class TrustReminderActivity : ComponentActivity() {
                 var shown by remember { mutableStateOf<RunningTrust?>(null) }
                 val notes by viewModel.notes.collectAsStateWithLifecycle()
                 LaunchedEffect(Unit) {
-                    viewModel.running.collect { current -> if (current == null) openDone() else shown = current }
+                    repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        viewModel.running.collect { current -> if (current == null) openDone() else shown = current }
+                    }
                 }
                 BackHandler { keepGoing() }
                 shown?.let { current ->
@@ -67,6 +73,14 @@ class TrustReminderActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         viewModel.show(sessionId)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // The screen going off keeps the sheet for the unlock.
+        if (!isChangingConfigurations && !isFinishing && getSystemService(PowerManager::class.java).isInteractive) {
+            keepGoing()
+        }
     }
 
     private fun keepGoing() = viewModel.saveNote(then = ::finish)

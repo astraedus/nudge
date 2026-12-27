@@ -25,8 +25,12 @@ class TrustPhotos internal constructor(private val folder: () -> File) {
         val dir = folder().apply { mkdirs() }
         val name = "$sessionId-${System.currentTimeMillis()}.jpg"
         val partial = File(dir, "$name.part")
-        partial.writeBytes(jpeg)
-        check(partial.renameTo(File(dir, name))) { "photo could not be stored" }
+        try {
+            partial.writeBytes(jpeg)
+            check(partial.renameTo(File(dir, name))) { "photo could not be stored" }
+        } finally {
+            partial.delete()
+        }
         name
     }
 

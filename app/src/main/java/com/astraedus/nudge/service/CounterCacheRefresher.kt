@@ -2,6 +2,8 @@ package com.astraedus.nudge.service
 
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.domain.web.WebSessionKey
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Per-package snapshot of everything the accessibility hot path needs to know about a rule WITHOUT
@@ -83,6 +85,9 @@ class CounterCacheRefresher(
     @Volatile
     private var lastRefreshTime: Long = 0L
 
+    /** One load at a time, or a slow periodic one could overwrite what a forced one just learned. */
+    private val refreshing = Mutex()
+
     /**
      * True when this package is TRACKED at all (counter, time-remaining overlay, time-kick, or a
      * daily limit). Use this for "should I keep foreground state for this app"; use
@@ -112,16 +117,22 @@ class CounterCacheRefresher(
         loadEnabledPackages: suspend () -> Map<String, CounterCacheEntry>
     ): Boolean {
         if ((now - lastRefreshTime) < refreshIntervalMs) return false
-        lastRefreshTime = now
-        enabledPackages = loadEnabledPackages()
-        return true
+        return refreshing.withLock {
+            // Asked again: a forced refresh may have just finished.
+            if ((now - lastRefreshTime) < refreshIntervalMs) return@withLock false
+            lastRefreshTime = now
+            enabledPackages = loadEnabledPackages()
+            true
+        }
     }
 
     suspend fun forceRefresh(
         loadEnabledPackages: suspend () -> Map<String, CounterCacheEntry>
     ) {
-        lastRefreshTime = System.currentTimeMillis()
-        enabledPackages = loadEnabledPackages()
+        refreshing.withLock {
+            lastRefreshTime = System.currentTimeMillis()
+            enabledPackages = loadEnabledPackages()
+        }
     }
 
     companion object {

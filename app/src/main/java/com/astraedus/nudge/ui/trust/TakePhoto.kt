@@ -52,6 +52,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.astraedus.nudge.R
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Takes the photo for a receipt: a full-screen preview, a shutter, and a switch between the two
@@ -96,7 +97,14 @@ internal fun TakePhoto(onTaken: (ByteArray) -> Unit, onFailed: () -> Unit, onClo
             .build()
     }
     val encoder = remember { Executors.newSingleThreadExecutor() }
-    DisposableEffect(Unit) { onDispose { encoder.shutdown() } }
+    // Closed while the picture was still being taken: it is dropped, not kept.
+    val closed = remember { AtomicBoolean(false) }
+    DisposableEffect(Unit) {
+        onDispose {
+            closed.set(true)
+            encoder.shutdown()
+        }
+    }
 
     DisposableEffect(owner, front) {
         val preview = Preview.Builder().build()
@@ -137,10 +145,10 @@ internal fun TakePhoto(onTaken: (ByteArray) -> Unit, onFailed: () -> Unit, onClo
                 val jpeg = runCatching {
                     image.use { ReceiptJpeg.encode(it.toBitmap(), it.imageInfo.rotationDegrees, mirror) }
                 }.getOrNull()
-                main.execute { if (jpeg != null) currentOnTaken(jpeg) else currentOnFailed() }
+                main.execute { if (closed.get()) Unit else if (jpeg != null) currentOnTaken(jpeg) else currentOnFailed() }
             }
 
-            override fun onError(exception: ImageCaptureException) = main.execute { currentOnFailed() }
+            override fun onError(exception: ImageCaptureException) = main.execute { if (!closed.get()) currentOnFailed() }
         })
     }
 

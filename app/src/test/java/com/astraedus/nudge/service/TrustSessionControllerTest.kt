@@ -69,6 +69,19 @@ class TrustSessionControllerTest {
     }
 
     @Test
+    fun `a long session that ran out with the screen off only says that it is over`() {
+        controller.setSession(session(plannedMs = 24 * HOUR))
+        open(TWITTER)
+        shown.clear()
+        controller.onScreenOff()
+        clock.advanceBy(25 * HOUR)
+        controller.onScreenOn()
+        scheduler.elapse()
+        assertEquals(emptyList<Long>(), shown)
+        assertEquals(listOf(1L), timeUp)
+    }
+
+    @Test
     fun `time elsewhere is not counted and shows nothing`() {
         controller.setSession(session(plannedMs = 3 * HOUR))
         open(TWITTER)
