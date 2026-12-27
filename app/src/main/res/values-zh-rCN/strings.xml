@@ -1,3 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    </resources>
+    <string name="accessibility_service_description">Nudge 会监控哪个应用正在前台运行，以此应用你的屏蔽规则。任何数据都不会离开你的设备。</string>
+    <string name="notification_channel_description">当 Nudge 正在监控应用时显示</string>
+    <string name="use_reminder_channel_name">使用提示</string>
+    <string name="use_reminder_channel_description">当某个规则要求时，在应用的设定时间后提醒你</string>
+    <string name="protection_alert_channel_name">后台保护</string>
+    <string name="protection_alert_channel_description">当障碍失效时提醒</string>
+    <string name="notification_channel_name">Nudge监控器</string>
+    <string name="protection_alert_accessibility_title">Nudge已经停止阻挡</string>
+    <string name="protection_alert_accessibility_body">Nudge 的无障碍权限已关闭，所以应用无法被阻止。点击以开启无障碍权限。</string>
+</resources>
