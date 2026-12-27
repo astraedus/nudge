@@ -3,6 +3,9 @@
 Known issues, in-progress work and future ideas. Moved out of `CLAUDE.md` so it is not loaded every session.
 Entries marked `[x]` shipped, the version is noted so the history stays readable. Cross-check `CHANGELOG.md`.
 
+## [ ] A daily limit can fire one tick late (2026-12-28)
+`ForegroundClock` ticks every 30 s and `TimeRemainingHandler.updateIntervalMs` is also 30 s, so a tick that comes a few milliseconds early is skipped and the block lands up to 60 s after the limit instead of 30. Read from the code, and it fits a late block in the 2026-12-21 gate; not measured. Not the cause of the missed block fixed in 1.41.0 (`UsageUntilNowTest`). To look at one: Settings debug logging, then the `limit clock` lines.
+
 ## [ ] Phone nudge: verify the timer launch on an API 34 device (2026-11-01)
 The pause is launched from a `Handler` in the accessibility service, and that is proven on Android 16
 (`spike: startActivity returned without throwing`, activity foregrounded). Android 14 tightened

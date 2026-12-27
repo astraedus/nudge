@@ -54,7 +54,8 @@ class ScreenTimeProvider(
     private val timeTracker: TimeTracker,
     rootLogger: NudgeLog = NudgeLog.NoOp,
     /** Home screens and System UI on this phone, resolved on each read: the launcher can change. */
-    val notApps: () -> Set<String> = { emptySet() }
+    val notApps: () -> Set<String> = { emptySet() },
+    private val clock: () -> Long = System::currentTimeMillis
 ) {
     private val log: NudgeLog = rootLogger.tagged("ScreenTimeProvider")
 
@@ -105,7 +106,7 @@ class ScreenTimeProvider(
      * "nothing used today": decisions made on a false number, and a "time left" line showing the
      * whole limit. K022 changes what screens show, not what enforcement decides.
      */
-    fun readPerAppSessionStats(rangeStartMs: Long, rangeEndMs: Long): Map<String, SessionStats> {
+    fun readPerAppSessionStats(rangeStartMs: Long, rangeEndMs: Long = UNTIL_NOW): Map<String, SessionStats> {
         val perApp = mutableMapOf<String, SessionStats>()
         val read = readSpans(rangeStartMs, rangeEndMs) { pkg, startMs, endMs ->
             val existing = perApp[pkg] ?: SessionStats(0L, 0)
@@ -122,15 +123,21 @@ class ScreenTimeProvider(
      * adds them up its own way (a daily limit that leaves out a timed session, #261). An enforcement
      * read, with [readPerAppSessionStats]' failure rule: false without usage access or for an empty
      * range, any other failure is thrown.
+     *
+     * The app in front has no end yet, and counts only when the range reaches the present. "Until
+     * now" is therefore [UNTIL_NOW], never the caller's own `System.currentTimeMillis()`: this
+     * method reads the clock again, and when a millisecond passed in between, the caller's "now" was
+     * already the past and the whole sitting the user was in was left out. A spent daily limit then
+     * read as unspent, now and then.
      */
     fun readSpans(
         rangeStartMs: Long,
-        rangeEndMs: Long,
+        rangeEndMs: Long = UNTIL_NOW,
         onSpan: (packageName: String, startMs: Long, endMs: Long) -> Unit
     ): Boolean {
         return try {
             val usm = usageStatsManager ?: return false
-            val now = System.currentTimeMillis()
+            val now = clock()
             val effectiveEnd = rangeEndMs.coerceAtMost(now)
             if (rangeStartMs >= effectiveEnd) return false
 
@@ -183,7 +190,7 @@ class ScreenTimeProvider(
 
         return readOr("weekly usage", { WeeklyUsage.empty(dayStarts) }) {
             val usm = usageStatsManager ?: return WeeklyUsage.empty(dayStarts)
-            val now = System.currentTimeMillis()
+            val now = clock()
             val effectiveEnd = windowEndMs.coerceAtMost(now)
             if (windowStartMs >= effectiveEnd) return WeeklyUsage.empty(dayStarts)
 
@@ -234,7 +241,7 @@ class ScreenTimeProvider(
     ): List<Long> {
         return readOr("hourly screen time", { HourlyUsageAccumulator.empty() }) {
             val usm = usageStatsManager ?: return HourlyUsageAccumulator.empty()
-            val now = System.currentTimeMillis()
+            val now = clock()
             val effectiveEnd = dayEndMs.coerceAtMost(now)
             if (dayStartMs >= effectiveEnd) return HourlyUsageAccumulator.empty()
 
@@ -325,5 +332,8 @@ class ScreenTimeProvider(
          * into [WeeklyUsage] by the bar the user tapped. Pinned by `WeeklyUsageTest`.
          */
         const val WEEK_DAYS = TimeTracker.WEEK_DAYS
+
+        /** A range that runs up to the moment it is read, the app in front included. See [readSpans]. */
+        const val UNTIL_NOW = Long.MAX_VALUE
     }
 }

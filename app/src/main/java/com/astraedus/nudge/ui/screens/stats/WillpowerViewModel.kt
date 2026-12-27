@@ -81,7 +81,7 @@ class WillpowerViewModel @Inject constructor(
 
         val rangeStartMs = calculator.rangeStartMs(now, zone, range)
         val avgSessionMsByPackage = withContext(ioDispatcher) {
-            screenTimeProvider.getPerAppSessionStats(rangeStartMs, now)
+            screenTimeProvider.getPerAppSessionStats(rangeStartMs, ScreenTimeProvider.UNTIL_NOW)
         }.mapNotNull { (pkg, stats) -> stats.averageMs?.let { pkg to it } }.toMap()
 
         val timeReclaimed = calculator.estimateTimeReclaimed(insights.apps, avgSessionMsByPackage)
