@@ -233,7 +233,7 @@ The AccessibilityService **prominent disclosure** dialog is a Play policy gate t
 rejected on, read `docs/play-store.md` before touching onboarding or the Settings permission flow.
 Listing assets live in `store-listing/`.
 Store text source = `fastlane/metadata/android/en-US/*.txt` (F-Droid reads the same files).
-Push: `gplay metadata push --package dev.astraedus.nudge --dir fastlane/metadata/android --locales en-US --dry-run`, then `--confirm`; verify with `gplay metadata pull` + diff (a trailing-newline-only diff is normal).
+**The live en-US title and short description are newer than the repo's** ("Nudge - ADHD App Blocker"), so never push the repo folder as it is: `gplay metadata pull --package dev.astraedus.nudge --dir <tmp>`, copy in only the files you changed, then `gplay metadata push --package dev.astraedus.nudge --dir <tmp> --locales <all>` with `--dry-run`, then `--confirm`; verify with `gplay metadata pull` + diff (a trailing-newline-only diff is normal).
 
 ## Backlog
 
