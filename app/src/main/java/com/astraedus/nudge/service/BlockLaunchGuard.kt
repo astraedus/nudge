@@ -178,6 +178,9 @@ class BlockLaunchGuard @Inject constructor() {
      * [packageName] is the package the user is sitting IN, the browser for a web block, because
      * that is whose window is about to resurface underneath the finishing overlay, and whose
      * re-entry must not be read as a fresh arrival.
+     *
+     * Also armed when a timed session's "Done?" screen is about to cover [packageName] (#261), for
+     * the same reason: that app is on its way out, and its trailing events are not an arrival.
      */
     fun onWalkAwayStarted(packageName: String) {
         if (packageName.isBlank()) return

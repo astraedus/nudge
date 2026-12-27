@@ -49,6 +49,8 @@ the "Rules" list below, so a change to one of those is a feature change and need
   enforces nothing) and loses only the kick and reminder thresholds.
 - The time-up screen is skipped in a call, a map or with the camera open (`PhoneNudgeController
   .canInterrupt`): the rules then apply as usual and Home offers "Done?" instead.
+- "Done?" arms the block guard's walk-away window for the app it covers (`onWalkAwayStarted`). The rules
+  are back by then, and that app's trailing window event put its block over "Done?" on the bench Pixel.
 - Deleting a receipt deletes its notes and its photo file.
 
 ## Photo

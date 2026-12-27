@@ -1619,6 +1619,9 @@ class NudgeAccessibilityService : AccessibilityService() {
                 !globalEnabledCached -> Unit
                 ranOut != null && !isNukedNow(front) && phoneNudge.canInterrupt() -> {
                     log.i("session over the app in front package=$front")
+                    // The rules are back, and the app's own window events keep coming until our
+                    // screen covers it: one of them used to put a block over "Done?" 150 ms in.
+                    entryPoint.blockLaunchGuard().onWalkAwayStarted(front)
                     showTrustScreen(TrustDoneActivity.intent(this, ranOut.id, fromNudge = false))
                 }
                 else -> {

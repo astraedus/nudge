@@ -47,15 +47,21 @@ object TrustCopy {
 
     /**
      * "41 min used of 1 h", or over several days "5 h 20 min used over 3 days". Just the length when the
-     * time used is not known (no usage access).
+     * time used is not known (no usage access). To the nearest minute: [NukeTimerCopy.timeLeft] rounds up,
+     * which is right for a countdown and wrong for what somebody did.
      */
     fun used(session: TrustSession): UiText {
         val planned = NukeTimerCopy.timeLeft(session.plannedMs)
-        val used = session.usedMs?.let(NukeTimerCopy::timeLeft) ?: return planned
+        val used = session.usedMs?.let(::usedTime) ?: return planned
         val lastedMs = (session.endedAtMs ?: session.startedAtMs) - session.startedAtMs
         if (session.plannedMs <= DAY_MS || lastedMs <= DAY_MS) return text(R.string.receipts_used_of, used, planned)
         val days = ((lastedMs + DAY_MS - 1) / DAY_MS).toInt()
         return text(R.string.receipts_used_over, used, plural(R.plurals.duration_days, days))
+    }
+
+    private fun usedTime(ms: Long): UiText {
+        val minutes = (ms + MINUTE_MS / 2) / MINUTE_MS
+        return if (minutes == 0L) text(R.string.duration_min, 0) else NukeTimerCopy.timeLeft(minutes * MINUTE_MS)
     }
 
     /** The Home card for each thing a session can be: none, running, over but not answered. */
