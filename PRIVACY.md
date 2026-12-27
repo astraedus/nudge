@@ -15,6 +15,7 @@ Nudge stores the following data **locally on your device only**, using Room (SQL
 - **Block rules** -- which apps you've configured to block and how (hard block, delay, hold, breathing exercise, mirror)
 - **App groups** -- groups you've created (e.g. "Social Media") and their members
 - **Usage events** -- timestamps of when blocked apps were opened, how long you used them, and whether you walked away or continued
+- **Timed sessions ("Trust me, bro")** -- the apps, the reason you typed, how long you used them, your notes, and a photo if you took one. You can delete any of them in Receipts
 - **Preferences** -- your settings (delay duration, theme, etc.)
 
 ## Accessibility Service
@@ -47,11 +48,12 @@ For foreground detection, Nudge receives the **package name** of the active app.
 
 ## Camera
 
-Nudge asks for the camera for three features, and only when you use them: scanning the QR/barcode key for Nuke Mode, the **Mirror** block mode, which shows your front camera's live preview during the wait before a blocked app opens, and the **Show the camera on block screens** setting (off unless you turn it on), which shows that same preview behind every block screen.
+Nudge asks for the camera for four features, and only when you use them: scanning the QR/barcode key for Nuke Mode, the **Mirror** block mode, which shows your front camera's live preview during the wait before a blocked app opens, the **Show the camera on block screens** setting (off unless you turn it on), which shows that same preview behind every block screen, and the photo you can add when a timed session ("Trust me, bro") ends.
 
-- The preview goes straight from the camera to your screen. It is **never recorded, saved, photographed or analysed**, and no frame is kept after the screen closes.
-- The camera is open only while a Mirror countdown or a block screen with the camera setting on is on screen. It closes when the countdown or the block ends, when you leave, or when the screen goes to the background.
-- Saying no to the camera is fine: Mirror then shows the normal countdown instead, and block screens stay plain.
+- **A session photo is the only picture Nudge ever keeps**, and only when you press the shutter. It is saved in Nudge's own private storage on this phone: not in your gallery, not in the backup file, and no other app can open it. It is used for nothing but your Receipts list, without the time or camera details a photo usually carries. You can delete it there at any time, turn the offer off in Settings, and uninstalling Nudge deletes every one.
+- For Mirror and block screens, the preview goes straight from the camera to your screen. It is **never recorded, saved, photographed or analysed**, and no frame is kept after the screen closes. The scanner reads the code on your phone and keeps no picture either.
+- The camera is open only while the scanner, a Mirror countdown, a block screen with the camera setting on, or the session photo screen is showing. It closes when that ends, when you leave, or when the screen goes to the background.
+- Saying no to the camera is fine: Mirror then shows the normal countdown instead, block screens stay plain, and a session ends without a photo.
 - With no internet permission, no image could leave your device in any case.
 
 ## What Nudge does NOT do

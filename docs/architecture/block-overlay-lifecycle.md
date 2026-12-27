@@ -496,8 +496,8 @@ legible over any face or room.
   binds the `Preview` use case to a `GatedLifecycleOwner` (the same class `PauseWhile` uses) held at
   that state: RESUMED only while the block body is RESUMED and `open` holds (for MIRROR: the
   countdown is running or the screen is asking), CREATED otherwise, never above the parent. The camera itself is
-  `FrontCameraPreview` (`ui/overlay/FrontCameraPreview.kt`), the one composable that talks to CameraX
-  for a picture; MIRROR and the camera backdrop below both draw it.
+  `FrontCameraPreview` (`ui/overlay/FrontCameraPreview.kt`), the one composable that draws the camera
+  on a block screen; MIRROR and the camera backdrop below both draw it.
 
 ### The fallback rule: the camera is a picture, never a gate
 

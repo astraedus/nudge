@@ -28,6 +28,8 @@ import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.EssentialPackages
 import com.astraedus.nudge.domain.packages.PackageFacts
 import com.astraedus.nudge.domain.text.UiText
+import com.astraedus.nudge.domain.trust.TrustAccess
+import com.astraedus.nudge.domain.trust.TrustLift
 import com.astraedus.nudge.domain.usage.DailyBudget
 import com.astraedus.nudge.domain.usage.LimitScope
 import com.astraedus.nudge.domain.usage.SurfaceTime
@@ -67,7 +69,12 @@ class EvaluateBlockUseCase @Inject constructor(
      */
     private val essentialPackages: EssentialPackages,
     /** Launchable or not, per package: what an All apps rule covers (spec 4.1). Cached per package. */
-    private val packageFacts: PackageFacts
+    private val packageFacts: PackageFacts,
+    /**
+     * Timed sessions (#261). No default, like Nuke: every construction site says whether one can be
+     * running, because a defaulted "none" here would leave the apps blocked in the middle of one.
+     */
+    private val trustAccess: TrustAccess
 ) {
 
     /**
@@ -86,7 +93,8 @@ class EvaluateBlockUseCase @Inject constructor(
         contentFilter: ContentFilter,
         nukeEnforcement: NukeEnforcement,
         essentialPackages: EssentialPackages,
-        packageFacts: PackageFacts
+        packageFacts: PackageFacts,
+        trustAccess: TrustAccess
     ) : this(
         ruleSnapshots = RepositoryRuleSnapshots(blockRuleRepository),
         usageRepository = usageRepository,
@@ -98,7 +106,8 @@ class EvaluateBlockUseCase @Inject constructor(
         contentFilter = contentFilter,
         nukeEnforcement = nukeEnforcement,
         essentialPackages = essentialPackages,
-        packageFacts = packageFacts
+        packageFacts = packageFacts,
+        trustAccess = trustAccess
     )
 
     /**
@@ -279,10 +288,24 @@ class EvaluateBlockUseCase @Inject constructor(
         // one thing that makes such a limit websites-only (LimitScope case 2).
         val isBrowser = rules.any { it.packageName == packageName && it.dailyLimitMinutes != null } &&
             packageName in essentialPackages.browsers()
-        return ruleEvaluator.resolveRulesForPackage(packageName, rules, snapshot.membership, facts) { rule ->
+        val active = ruleEvaluator.resolveRulesForPackage(packageName, rules, snapshot.membership, facts) { rule ->
             LimitScope.of(rule, packageName, snapshot.ruleData) { it == packageName && isBrowser }
         }
+        // A timed session's app (#261): the whole-app part of its rules is off until time is up. Every
+        // app-level question comes through here, so there is one place a session joins evaluation.
+        // Callers have already asked about Nuke, which no session lifts.
+        return if (active.isEmpty()) active else TrustLift.lift(active, trustAccess.grantFor(packageName))
     }
+
+    /** The parts of [packageName] ("REELS") a rule acts on: what "Open Reels too" would open. */
+    suspend fun blockedFeaturesIn(packageName: String): Set<String> = TrustLift.featuresIn(
+        ruleSnapshots.current().let { snapshot ->
+            val facts = coverageFacts(packageName, snapshot.ruleData, snapshot.membership)
+            ruleEvaluator.resolveRulesForPackage(packageName, snapshot.ruleData, snapshot.membership, facts) { rule ->
+                LimitScope.of(rule, packageName, snapshot.ruleData) { false }
+            }
+        }
+    )
 
     /**
      * The device facts coverage of [packageName] needs, read only when a rule can consult them: a
@@ -391,7 +414,13 @@ class EvaluateBlockUseCase @Inject constructor(
                 return@mapNotNull null
             }
             val webMode = WebBlockMode.resolve(rule.mode, rule.webBlockMode)
-            if (webMode == BlockMode.NONE) null else Triple(rule, data, webMode)
+            // The website half of a rule on a timed session's app opens with the app (#261): needing
+            // Twitter for an hour means twitter.com too.
+            when {
+                webMode == BlockMode.NONE -> null
+                rule.packageName?.let { trustAccess.grantFor(it) } != null -> null
+                else -> Triple(rule, data, webMode)
+            }
         }
         if (matching.isEmpty()) return emptyList()
         val browsers = if (matching.any { it.first.dailyLimitMinutes != null && it.first.packageName != null }) {
@@ -511,7 +540,15 @@ class EvaluateBlockUseCase @Inject constructor(
         private val surfaceMsBySet = HashMap<Set<String>, Long>()
 
         private suspend fun appMs(packageName: String): Long = appMsByPackage.getOrPut(packageName) {
-            withContext(Dispatchers.IO) { usageRepository.getDailyForegroundTimeMs(packageName) }
+            // Time in a timed session does not count towards the limit (#261).
+            val sessions = trustAccess.windowsToday(packageName)
+            withContext(Dispatchers.IO) {
+                if (sessions.isEmpty()) {
+                    usageRepository.getDailyForegroundTimeMs(packageName)
+                } else {
+                    usageRepository.getDailyForegroundTimeMsOutside(packageName, sessions)
+                }
+            }
         }
 
         private suspend fun surfaceMs(surfaces: Set<String>): Long =

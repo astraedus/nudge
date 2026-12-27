@@ -103,6 +103,9 @@ The MIRROR block mode reuses this CAMERA permission and `CameraPermissionFlow.af
 editor prompt (`ui/components/rule/MirrorCameraAccess.kt`); it binds only a `Preview` use case and
 adds no permission. See "MIRROR" in `block-overlay-lifecycle.md`.
 
+A timed session's photo (`ui/trust/TakePhoto`, `docs/architecture/trust-sessions.md`) asks for the
+same permission from the "Done?" screen when "Add a photo" is tapped, and is the one place that binds `ImageCapture` and keeps a picture.
+
 ## Manifest and build gates
 
 - `QrScanActivity` is registered, `exported="false"`, portrait (Android 16 ignores the lock on

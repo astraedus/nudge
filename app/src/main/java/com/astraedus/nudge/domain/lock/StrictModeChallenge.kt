@@ -21,6 +21,12 @@ object StrictModeChallenge {
      */
     const val CHARSET = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
+    /**
+     * The code a timed session asks for (#261): three quarters of the usual length, because the
+     * rules come back by themselves. 12/24/48 becomes 9/18/36.
+     */
+    fun sessionLength(length: Int): Int = (length * 3 + 3) / 4
+
     /** Characters per display group (e.g. "k7Qm2-vX9pL"). */
     private const val GROUP_SIZE = 5
 

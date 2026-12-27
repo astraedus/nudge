@@ -4,6 +4,13 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.41.0] - 2026-12-28
+
+### Added
+- **"Trust me, bro": open blocked apps for a while, for a reason** ([#261](https://github.com/astraedus/nudge/issues/261)). From the card on Home, pick the apps, type what it's for and choose how long: 30 minutes, 1 hour, 2 hours or any length up to 3 days. Until then those apps open without a wait or a block, and the time does not use up their daily limits (it still counts as screen time). Then the rules come back by themselves, also if you are still in the app. Blocks on parts of an app, like Reels, stay on unless you switch them off for the session. Apps on a running Nuke stay blocked, and Strict Mode asks for a code first, at three quarters of the usual length.
+- **A reminder of why you're there.** Every 25 minutes spent in those apps (you choose how often) a sheet shows your reason, the time left and what you have noted so far. A session of 8 hours or more shows it when you open one of the apps instead.
+- **Receipts.** When a session ends Nudge asks "Done?": add notes and, if you like, a photo. Receipts lists every session with its reason, the time you used, your notes and the photo. Photos are kept in Nudge's private storage, are never in the backup file, and can be deleted one by one; Settings → "Photos on receipts" turns the offer off.
+
 ## [1.40.1] - 2026-12-26
 
 ### Fixed

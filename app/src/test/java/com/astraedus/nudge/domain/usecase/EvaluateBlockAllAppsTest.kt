@@ -22,6 +22,7 @@ import com.astraedus.nudge.domain.nuke.NukePolicy
 import com.astraedus.nudge.domain.nuke.NukeState
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeUsageRepository
 import com.astraedus.nudge.testing.aBlockRule
@@ -85,7 +86,8 @@ class EvaluateBlockAllAppsTest {
         contentFilter = mockk<ContentFilter>(),
         nukeEnforcement = nuke,
         essentialPackages = device.essentialPackages,
-        packageFacts = device.packageFacts
+        packageFacts = device.packageFacts,
+        trustAccess = TrustAccess.NONE
     )
 
     private fun fixed(

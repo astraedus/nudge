@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.nuke
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -310,7 +311,14 @@ fun NukeTimerPicker(choiceMinutes: Int, contentColor: Color, onPick: (Int) -> Un
  * disabled ([NukeCustomDuration.minutesOrNull]).
  */
 @Composable
-fun NukeCustomDurationDialog(choiceMinutes: Int, onSet: (Int) -> Unit, onDismiss: () -> Unit) {
+fun NukeCustomDurationDialog(
+    choiceMinutes: Int,
+    onSet: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    @StringRes titleRes: Int = NukeTimerCopy.PICKER_LABEL,
+    @StringRes boundRes: Int = NukeCustomDuration.BOUND_TEXT,
+    maxMinutes: Int = NukeTimer.MAX_CHOICE_MINUTES
+) {
     val (startHours, startMinutes) = NukeCustomDuration.fieldsFor(choiceMinutes)
     // The current hours start selected, so typing replaces them.
     var hours by rememberSaveable(stateSaver = TextFieldValue.Saver) {
@@ -319,11 +327,11 @@ fun NukeCustomDurationDialog(choiceMinutes: Int, onSet: (Int) -> Unit, onDismiss
     var minutes by rememberSaveable(stateSaver = TextFieldValue.Saver) {
         mutableStateOf(TextFieldValue(startMinutes, selection = TextRange(startMinutes.length)))
     }
-    val length = NukeCustomDuration.minutesOrNull(hours.text, minutes.text)
+    val length = NukeCustomDuration.minutesOrNull(hours.text, minutes.text, maxMinutes)
     val set: () -> Unit = { length?.let(onSet) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(NukeTimerCopy.PICKER_LABEL)) },
+        title = { Text(stringResource(titleRes)) },
         text = {
             NukeCustomDurationFields(
                 hours = hours,
@@ -331,7 +339,8 @@ fun NukeCustomDurationDialog(choiceMinutes: Int, onSet: (Int) -> Unit, onDismiss
                 onHoursChange = { hours = it.copy(text = NukeCustomDuration.sanitizeHours(it.text)) },
                 onMinutesChange = { minutes = it.copy(text = NukeCustomDuration.sanitizeMinutes(it.text)) },
                 onDone = set,
-                hoursModifier = Modifier.focusOnShow()
+                hoursModifier = Modifier.focusOnShow(),
+                boundRes = boundRes
             )
         },
         confirmButton = {
@@ -351,14 +360,15 @@ fun NukeCustomDurationFields(
     onHoursChange: (TextFieldValue) -> Unit,
     onMinutesChange: (TextFieldValue) -> Unit,
     onDone: () -> Unit = {},
-    hoursModifier: Modifier = Modifier
+    hoursModifier: Modifier = Modifier,
+    @StringRes boundRes: Int = NukeCustomDuration.BOUND_TEXT
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
         OutlinedTextField(
             value = hours,
             onValueChange = onHoursChange,
             label = { Text(stringResource(R.string.nuke_custom_hours)) },
-            supportingText = { Text(stringResource(NukeCustomDuration.BOUND_TEXT)) },
+            supportingText = { Text(stringResource(boundRes)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
             singleLine = true,
             modifier = Modifier.weight(1f).then(hoursModifier)

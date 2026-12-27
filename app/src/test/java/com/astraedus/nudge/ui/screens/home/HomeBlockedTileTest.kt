@@ -7,6 +7,7 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
 import com.astraedus.nudge.data.repository.ScreenTimeProvider
 import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.domain.usage.WeeklyUsage
+import com.astraedus.nudge.testing.noTrustSessions
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeNukeClock
@@ -110,6 +111,7 @@ class HomeBlockedTileTest {
         essentialApps = mockk(relaxed = true),
         scheduleEvaluator = com.astraedus.nudge.domain.engine.ScheduleEvaluator(com.astraedus.nudge.domain.engine.FirstUnlockState.NONE),
         nukeClock = FakeNukeClock(),
+        trustSessions = noTrustSessions(dispatcher),
         ioDispatcher = dispatcher
     )
 

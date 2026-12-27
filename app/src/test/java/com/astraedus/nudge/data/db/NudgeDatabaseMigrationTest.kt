@@ -362,6 +362,41 @@ class NudgeDatabaseMigrationTest {
         assert(create.contains("PRIMARY KEY(`dayStart`, `packageName`)")) { create }
     }
 
+    /** Timed sessions (#261): two new tables and an index, nothing that existed is touched. */
+    @Test
+    fun `MIGRATION_19_20 creates the timed session tables and touches nothing else`() {
+        val db = RecordingDatabase()
+
+        NudgeDatabase.MIGRATION_19_20.migrate(db.proxy)
+
+        assertEquals(
+            listOf(
+                NudgeDatabase.CREATE_TRUST_SESSIONS,
+                NudgeDatabase.CREATE_TRUST_NOTES,
+                NudgeDatabase.INDEX_TRUST_NOTES
+            ),
+            db.sql
+        )
+        // Room compares each column's type and nullability with the entity on the first open after an
+        // upgrade and throws on any difference, so the SQL is checked against the entity's own fields.
+        val nullable = mapOf(
+            com.astraedus.nudge.data.db.entity.TrustSessionRow::class.java to
+                setOf("bootCount", "endedAtMs", "usedMs", "photo"),
+            com.astraedus.nudge.data.db.entity.TrustNoteRow::class.java to emptySet()
+        )
+        val sqlFor = nullable.keys.zip(listOf(NudgeDatabase.CREATE_TRUST_SESSIONS, NudgeDatabase.CREATE_TRUST_NOTES))
+        sqlFor.forEach { (entity, create) ->
+            val fields = entity.declaredFields.filter { !java.lang.reflect.Modifier.isStatic(it.modifiers) }
+            assertEquals("every column and no other", fields.size, Regex("`\\w+` (INTEGER|TEXT)").findAll(create).count())
+            fields.forEach { field ->
+                val type = if (field.type == String::class.java) "TEXT" else "INTEGER"
+                val definition = Regex("`${field.name}` $type[^,)]*").find(create)?.value
+                    ?: error("${field.name} is not a $type column in $create")
+                assertEquals(field.name, field.name !in nullable.getValue(entity), definition.contains("NOT NULL"))
+            }
+        }
+    }
+
     @Test
     fun `all migrations registered from version 1 to current`() {
         val allMigrations = listOf(
@@ -382,7 +417,8 @@ class NudgeDatabaseMigrationTest {
             NudgeDatabase.MIGRATION_15_16,
             NudgeDatabase.MIGRATION_16_17,
             NudgeDatabase.MIGRATION_17_18,
-            NudgeDatabase.MIGRATION_18_19
+            NudgeDatabase.MIGRATION_18_19,
+            NudgeDatabase.MIGRATION_19_20
         )
 
         // Read from production, not hand-typed: a hand-kept constant here is exactly the

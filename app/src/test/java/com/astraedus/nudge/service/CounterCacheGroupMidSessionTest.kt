@@ -16,6 +16,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.testing.FIXED_EPOCH_MS
 import com.astraedus.nudge.testing.FakeNudgePreferences
@@ -105,7 +106,8 @@ class CounterCacheGroupMidSessionTest {
         contentFilter = mockk<ContentFilter>(),
         nukeEnforcement = NukeEnforcement.NEVER,
         essentialPackages = FakeEssentialPackages(),
-        packageFacts = FakePackageFacts()
+        packageFacts = FakePackageFacts(),
+        trustAccess = TrustAccess.NONE
     )
 
     @Test

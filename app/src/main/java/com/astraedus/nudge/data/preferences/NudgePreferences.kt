@@ -99,6 +99,7 @@ class NudgePreferences internal constructor(
         val EMERGENCY_PASS_ENABLED = booleanPreferencesKey("emergency_pass_enabled")
         val EMERGENCY_PASS_USAGE = stringPreferencesKey("emergency_pass_usage")
         val BOUNCE_CHECK_IN_ENABLED = booleanPreferencesKey("bounce_check_in_enabled")
+        val RECEIPT_PHOTOS = booleanPreferencesKey("receipt_photos")
         val CAMERA_ON_BLOCK_SCREENS = booleanPreferencesKey("camera_on_block_screens")
         val ASK_BEFORE_OPENING = booleanPreferencesKey("ask_before_opening")
         val PHONE_NUDGE_ENABLED = booleanPreferencesKey("phone_nudge_enabled")
@@ -437,6 +438,19 @@ class NudgePreferences internal constructor(
 
     suspend fun setCameraOnBlockScreens(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.CAMERA_ON_BLOCK_SCREENS] = enabled }
+    }
+
+    /**
+     * "Photos on receipts" (#261): on by default. Off, the end of a timed session does not offer a
+     * photo; photos already taken stay until they are deleted. Not in the backup file, like the
+     * receipts themselves.
+     */
+    val receiptPhotos: Flow<Boolean> = dataStore.data
+        .map { prefs -> prefs[Keys.RECEIPT_PHOTOS] ?: true }
+        .distinctUntilChanged()
+
+    suspend fun setReceiptPhotos(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.RECEIPT_PHOTOS] = enabled }
     }
 
     /**

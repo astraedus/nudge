@@ -32,6 +32,9 @@ object WidgetDeepLink {
     const val ROUTE_INTERVENTIONS = "interventions"
     const val ROUTE_SETTINGS = "settings"
 
+    /** Not a widget's: "I need longer" on the end screen of a timed session (#261). */
+    const val ROUTE_TRUST = "trust"
+
     /** Prefix of the one parameterised route. Must match `Screen.AppDetail.createRoute`. */
     const val APP_DETAIL_PREFIX = "app_detail/"
 
@@ -40,7 +43,8 @@ object WidgetDeepLink {
         ROUTE_STATS,
         ROUTE_WILLPOWER,
         ROUTE_INTERVENTIONS,
-        ROUTE_SETTINGS
+        ROUTE_SETTINGS,
+        ROUTE_TRUST
     )
 
     /**

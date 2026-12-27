@@ -15,6 +15,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeScreenTime
 import com.astraedus.nudge.testing.FakeUsageRepository
@@ -103,7 +104,8 @@ class EvaluateSpentBudgetTest {
             contentFilter = mockk<ContentFilter>(),
             nukeEnforcement = nuke,
             essentialPackages = FakeEssentialPackages().apply { browsers = setOf(chrome) },
-            packageFacts = FakePackageFacts()
+            packageFacts = FakePackageFacts(),
+            trustAccess = TrustAccess.NONE
         )
     }
 

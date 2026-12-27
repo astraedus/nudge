@@ -18,6 +18,7 @@ import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeEnforcement
 import com.astraedus.nudge.domain.packages.FakeEssentialPackages
 import com.astraedus.nudge.domain.packages.FakePackageFacts
+import com.astraedus.nudge.domain.trust.TrustAccess
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeUsageRepository
 import com.astraedus.nudge.testing.aBlockRule
@@ -80,7 +81,8 @@ class EvaluateBlockGroupRulesTest {
         contentFilter = mockk<ContentFilter>(),
         nukeEnforcement = NukeEnforcement.NEVER,
         essentialPackages = FakeEssentialPackages(),
-        packageFacts = FakePackageFacts()
+        packageFacts = FakePackageFacts(),
+        trustAccess = TrustAccess.NONE
     )
 
     private fun BlockDecision.block(): BlockDecision.Block {

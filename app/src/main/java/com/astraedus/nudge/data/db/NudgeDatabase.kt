@@ -9,11 +9,14 @@ import com.astraedus.nudge.data.db.dao.BlockRuleDao
 import com.astraedus.nudge.data.db.dao.DailyAppUsageDao
 import com.astraedus.nudge.data.db.entity.DailyAppUsage
 import com.astraedus.nudge.data.db.dao.SurfaceUsageDao
+import com.astraedus.nudge.data.db.dao.TrustSessionDao
 import com.astraedus.nudge.data.db.dao.UsageEventDao
 import com.astraedus.nudge.data.db.entity.AppGroup
 import com.astraedus.nudge.data.db.entity.AppGroupMember
 import com.astraedus.nudge.data.db.entity.BlockRule
 import com.astraedus.nudge.data.db.entity.SurfaceUsageDay
+import com.astraedus.nudge.data.db.entity.TrustNoteRow
+import com.astraedus.nudge.data.db.entity.TrustSessionRow
 import com.astraedus.nudge.data.db.entity.UsageEvent
 
 /**
@@ -32,7 +35,7 @@ import com.astraedus.nudge.data.db.entity.UsageEvent
  * keeps passing forever after a bump nobody remembered to make twice. One constant, two readers, and
  * the compiler holds them together.
  */
-internal const val NUDGE_DB_VERSION = 19
+internal const val NUDGE_DB_VERSION = 20
 
 @Database(
     entities = [
@@ -41,7 +44,9 @@ internal const val NUDGE_DB_VERSION = 19
         AppGroupMember::class,
         UsageEvent::class,
         SurfaceUsageDay::class,
-        DailyAppUsage::class
+        DailyAppUsage::class,
+        TrustSessionRow::class,
+        TrustNoteRow::class
     ],
     version = NUDGE_DB_VERSION,
     exportSchema = false
@@ -52,6 +57,7 @@ abstract class NudgeDatabase : RoomDatabase() {
     abstract fun usageEventDao(): UsageEventDao
     abstract fun surfaceUsageDao(): SurfaceUsageDao
     abstract fun dailyAppUsageDao(): DailyAppUsageDao
+    abstract fun trustSessionDao(): TrustSessionDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -297,6 +303,35 @@ abstract class NudgeDatabase : RoomDatabase() {
                 db.execSQL(CREATE_DAILY_APP_USAGE)
             }
         }
+
+        /**
+         * Timed sessions (#261), backing [com.astraedus.nudge.data.db.entity.TrustSessionRow] and
+         * [com.astraedus.nudge.data.db.entity.TrustNoteRow]. New tables and an index, so no
+         * existing row is read or rewritten.
+         */
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(CREATE_TRUST_SESSIONS)
+                db.execSQL(CREATE_TRUST_NOTES)
+                db.execSQL(INDEX_TRUST_NOTES)
+            }
+        }
+
+        internal const val CREATE_TRUST_SESSIONS =
+            "CREATE TABLE IF NOT EXISTS `trust_sessions` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `reason` TEXT NOT NULL, " +
+                "`packages` TEXT NOT NULL, `startedAtMs` INTEGER NOT NULL, `plannedMs` INTEGER NOT NULL, " +
+                "`remindEveryMinutes` INTEGER NOT NULL, `openFeatures` INTEGER NOT NULL, " +
+                "`startedElapsedMs` INTEGER NOT NULL, `bootCount` INTEGER, `endedAtMs` INTEGER, " +
+                "`usedMs` INTEGER, `closed` INTEGER NOT NULL, `photo` TEXT)"
+
+        internal const val CREATE_TRUST_NOTES =
+            "CREATE TABLE IF NOT EXISTS `trust_notes` (" +
+                "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `sessionId` INTEGER NOT NULL, " +
+                "`atMs` INTEGER NOT NULL, `text` TEXT NOT NULL)"
+
+        internal const val INDEX_TRUST_NOTES =
+            "CREATE INDEX IF NOT EXISTS `index_trust_notes_sessionId` ON `trust_notes` (`sessionId`)"
 
         internal const val CREATE_DAILY_APP_USAGE =
             "CREATE TABLE IF NOT EXISTS `daily_app_usage` (" +

@@ -46,6 +46,10 @@ import com.astraedus.nudge.ui.screens.stats.UsageHistoryScreen
 import com.astraedus.nudge.ui.screens.stats.UsageHistoryViewModel
 import com.astraedus.nudge.ui.screens.stats.WillpowerScreen
 import com.astraedus.nudge.ui.screens.stats.WillpowerViewModel
+import com.astraedus.nudge.ui.trust.ReceiptsScreen
+import com.astraedus.nudge.ui.trust.ReceiptsViewModel
+import com.astraedus.nudge.ui.trust.TrustStartScreen
+import com.astraedus.nudge.ui.trust.TrustStartViewModel
 import kotlinx.coroutines.launch
 
 sealed class Screen(val route: String) {
@@ -72,6 +76,12 @@ sealed class Screen(val route: String) {
         fun createRoute(packageName: String) = "app_detail/$packageName"
     }
     data object Nuke : Screen("nuke")
+
+    /** "Trust me, bro": start a timed session, or see the one running. Same as `WidgetDeepLink.ROUTE_TRUST`. */
+    data object Trust : Screen("trust")
+
+    /** The sessions so far. */
+    data object Receipts : Screen("receipts")
 
     /** The year recap: opened from Home around New Year and from Usage Stats at any time. */
     data object Recap : Screen("recap")
@@ -179,6 +189,7 @@ fun NudgeNavGraph(
                     navController.navigate(Screen.AppDetail.createRoute(pkg))
                 },
                 onNavigateToNuke = { navController.navigate(Screen.Nuke.route) },
+                onNavigateToTrust = { navController.navigate(Screen.Trust.route) },
                 onOpenAllAppsRule = { ruleId ->
                     navController.navigate(Screen.AllAppsEditor.createRoute(ruleId))
                 },
@@ -219,6 +230,23 @@ fun NudgeNavGraph(
         composable(Screen.Nuke.route) {
             val viewModel: NukeViewModel = hiltViewModel()
             NukeScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.Trust.route) {
+            val viewModel: TrustStartViewModel = hiltViewModel()
+            TrustStartScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onOpenReceipts = { navController.navigate(Screen.Receipts.route) { launchSingleTop = true } }
+            )
+        }
+
+        composable(Screen.Receipts.route) {
+            val viewModel: ReceiptsViewModel = hiltViewModel()
+            ReceiptsScreen(
                 viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() }
             )

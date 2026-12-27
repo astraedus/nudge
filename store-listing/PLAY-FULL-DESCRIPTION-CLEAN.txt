@@ -14,6 +14,7 @@ WHAT NUDGE CAN DO
 • Nuke mode: a separate list of apps that do not open at all until you scan a code you keep somewhere inconvenient. You can lock the code away for a set time, up to 7 days.
 • Strict Mode: anything that weakens your protection (turning Nudge off, deleting a rule, shortening a delay) needs a random unlock code first.
 • Mirror mode: the wait shows your own face on the front camera instead of a block screen. Never recorded or saved.
+• Trust me, bro: need a blocked app for something real? Say what for and how long, up to 3 days. It opens without a wait, then blocks again by itself.
 • Redirect apps: put up to four apps you would rather use, like a to-do list or Wikipedia, on every block screen, one tap away.
 • A line on the countdown screen: "You've used Instagram for 1h 12m today".
 • Optional phone nudge and usage reminders: a pause after a long stretch on your phone.

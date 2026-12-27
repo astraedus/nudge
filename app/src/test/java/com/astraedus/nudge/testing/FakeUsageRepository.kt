@@ -34,14 +34,26 @@ fun FakeUsageRepository(
     val provider = mockk<ScreenTimeProvider> {
         // The enforcement read (K022): UsageRepository reads the strict variant, never the screens' one.
         every { readPerAppSessionStats(any(), any()) } answers { screenTime.read() }
+        every { readSpans(any(), any(), any()) } answers {
+            val onSpan = thirdArg<(String, Long, Long) -> Unit>()
+            screenTime.spans.forEach { onSpan(it.packageName, it.startMs, it.endMs) }
+            true
+        }
+        every { hasPermission() } returns true
     }
     return UsageRepository(mockk<Context>(), events, TimeTracker(), provider)
 }
+
+/** One stretch of an app in the foreground. */
+data class FakeSpan(val packageName: String, val startMs: Long, val endMs: Long)
 
 /** Today's per-app foreground time, as `ScreenTimeProvider` would report it from UsageStats. */
 class FakeScreenTime {
     /** Package to milliseconds in the foreground today. Unlisted packages read as 0. */
     val todayMs: MutableMap<String, Long> = mutableMapOf()
+
+    /** The same day span by span, for the reads that add it up themselves (timed sessions, #261). */
+    val spans: MutableList<FakeSpan> = mutableListOf()
 
     /**
      * How many times anything asked for screen time. For a "must not even read usage" check, which

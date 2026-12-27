@@ -9,6 +9,7 @@ import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.RuleTarget
 import com.astraedus.nudge.domain.model.WebBlockMode
 import com.astraedus.nudge.domain.packages.AppCategory
+import com.astraedus.nudge.domain.trust.TrustSession
 
 /**
  * The device facts group and All apps coverage read beyond the rule tables, whole, as a screen has
@@ -88,12 +89,18 @@ object CounterCacheCoverage {
      * The whole cache for [snapshot]: per-app entries for every package a rule covers, plus the
      * website entries, merged strictest-wins. The device lists are read through the three readers,
      * and only when [needs] says a rule can consult them.
+     *
+     * [session] is the timed session running now, if any (#261): its apps keep their counter and
+     * their daily-limit clock (whose tick re-asks the rules, so a lifted limit enforces nothing),
+     * and lose what acts on its own: both auto-kicks and the usage reminder. The websites a rule on
+     * one of those apps brings along are lifted with it.
      */
     suspend fun load(
         snapshot: RuleSnapshot,
         readLaunchable: suspend () -> Map<String, AppCategory>,
         readEssentials: suspend () -> Set<String>,
-        readBrowsers: suspend () -> Set<String>
+        readBrowsers: suspend () -> Set<String>,
+        session: TrustSession? = null
     ): Map<String, CounterCacheEntry> {
         val needs = needs(snapshot)
         val device = CounterCacheDevice(
@@ -101,7 +108,18 @@ object CounterCacheCoverage {
             essentials = if (needs.essentials) readEssentials() else emptySet(),
             browsers = if (needs.launchable) readBrowsers() else emptySet()
         )
-        return CounterCacheRefresher.mergeEntries(appEntries(snapshot, device) + webEntries(snapshot.enabledRules))
+        val webRules = snapshot.enabledRules.filterNot { rule ->
+            rule.packageName?.let { session?.covers(it) } == true
+        }
+        val entries = CounterCacheRefresher.mergeEntries(appEntries(snapshot, device) + webEntries(webRules))
+        if (session == null) return entries
+        return entries.mapValues { (pkg, entry) ->
+            if (session.covers(pkg)) {
+                entry.copy(autoKickAfter = null, autoKickAfterMinutes = null, remindAfterMinutes = null)
+            } else {
+                entry
+            }
+        }
     }
 
     /**

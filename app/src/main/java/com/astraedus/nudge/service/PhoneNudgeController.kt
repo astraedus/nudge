@@ -30,14 +30,16 @@ internal class PhoneNudgeController(
     private val pipOnlyPackages: () -> Set<String>,
     private val isBlockOverlayActive: () -> Boolean,
     private val isPipExplainerActive: () -> Boolean,
-    private val isKeyguardLocked: () -> Boolean
+    private val isKeyguardLocked: () -> Boolean,
+    /** An app of a running timed session is in front: that session has reminders of its own (#261). */
+    private val trustedAppInFront: () -> Boolean
 ) {
 
     private val handler: Handler by lazy { Handler(Looper.getMainLooper()) }
     private val timerFired: Runnable by lazy {
         Runnable {
             log.d("phone nudge timer fired")
-            session.onTimerFired(canInterrupt = canInterrupt())
+            session.onTimerFired(canInterrupt = canInterrupt() && !trustedAppInFront())
         }
     }
     private val session: PhoneNudge by lazy {
@@ -95,10 +97,11 @@ internal class PhoneNudgeController(
     }
 
     /**
-     * The platform facts the pause policy needs (#136 review). Called only when the timer fires, so
-     * the binder reads (audio mode, keyguard, package category) stay off the event path.
+     * The platform facts the pause policy needs (#136 review). Called only when a timer fires, so
+     * the binder reads (audio mode, keyguard, package category) stay off the event path. Also what a timed
+     * session's reminder asks (#261): the same moments are bad ones for both.
      */
-    private fun canInterrupt(): Boolean {
+    fun canInterrupt(): Boolean {
         val audio =
             context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
         val inCall = audio.mode == android.media.AudioManager.MODE_IN_CALL ||

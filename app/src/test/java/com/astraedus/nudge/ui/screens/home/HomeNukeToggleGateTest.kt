@@ -6,6 +6,7 @@ import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.domain.nuke.NukeKey
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukeTimer
+import com.astraedus.nudge.testing.noTrustSessions
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeNukeClock
@@ -66,6 +67,7 @@ class HomeNukeToggleGateTest {
             essentialApps = mockk(relaxed = true),
             scheduleEvaluator = com.astraedus.nudge.domain.engine.ScheduleEvaluator(com.astraedus.nudge.domain.engine.FirstUnlockState.NONE),
             nukeClock = clock,
+            trustSessions = noTrustSessions(dispatcher),
             ioDispatcher = dispatcher
         )
     }

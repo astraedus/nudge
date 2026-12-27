@@ -59,6 +59,8 @@ import com.astraedus.nudge.ui.components.qaTag
 import com.astraedus.nudge.ui.nuke.NukeUnlockHost
 import com.astraedus.nudge.ui.screens.stats.charts.BlockedTrendChart
 import com.astraedus.nudge.ui.screens.stats.charts.WeeklyBarChart
+import com.astraedus.nudge.ui.overlay.TrustDoneActivity
+import com.astraedus.nudge.ui.trust.TrustHome
 import com.astraedus.nudge.ui.testtags.UiTags
 import com.astraedus.nudge.ui.text.asString
 
@@ -73,12 +75,15 @@ fun HomeScreen(
     onNavigateToInterventions: () -> Unit = {},
     onNavigateToAppDetail: (String) -> Unit = {},
     onNavigateToNuke: () -> Unit = {},
+    onNavigateToTrust: () -> Unit = {},
     onOpenAllAppsRule: (Long) -> Unit = {},
     onOpenRecap: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val challenge by viewModel.challenge.collectAsStateWithLifecycle()
     val nukeSummary by viewModel.nukeSummary.collectAsStateWithLifecycle()
+    val trust by viewModel.trust.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val lockCard by viewModel.lockCard.collectAsStateWithLifecycle()
     val nukeUnlock by viewModel.nukeUnlock.collectAsStateWithLifecycle()
 
@@ -109,6 +114,15 @@ fun HomeScreen(
         onNavigateToInterventions = onNavigateToInterventions,
         onNavigateToAppDetail = onNavigateToAppDetail,
         onNavigateToNuke = onNavigateToNuke,
+        trust = trust,
+        onOpenTrust = {
+            val over = trust as? TrustHome.Unanswered
+            if (over == null) {
+                onNavigateToTrust()
+            } else {
+                context.startActivity(TrustDoneActivity.intent(context, over.sessionId, fromNudge = true))
+            }
+        },
         onOpenAllAppsRule = onOpenAllAppsRule,
         recapYear = remember { RecapSeason.yearOnHome(System.currentTimeMillis(), ZoneId.systemDefault()) },
         onOpenRecap = onOpenRecap
@@ -136,6 +150,8 @@ fun HomeContent(
     onOpenAllAppsRule: (Long) -> Unit,
     /** The year to offer a recap for, or null out of season ([RecapSeason]). */
     recapYear: Int? = null,
+    trust: TrustHome = TrustHome.Idle,
+    onOpenTrust: () -> Unit = {},
     onOpenRecap: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -214,6 +230,8 @@ fun HomeContent(
                 summary = nukeSummary,
                 onClick = onNavigateToNuke
             )
+
+            TrustCard(state = trust, onClick = onOpenTrust)
 
             lockCard?.let { card ->
                 LockCardTile(card = card, onClick = { onOpenAllAppsRule(card.ruleId) })
