@@ -1018,4 +1018,31 @@ class BlockLaunchGuardReplayTest {
             guard.claimConfrontation(blocked, key)
         )
     }
+
+    /**
+     * A timed session runs out over YouTube (#261): "Done?" is started, and 148 ms later YouTube's
+     * own trailing event put its block screen on top (bench Pixel, 2026-12-28 00:21:54).
+     */
+    @Test
+    fun `the app a session ended over cannot put its block on top of Done`() {
+        event(A11yEventType.WINDOW_STATE_CHANGED, blocked, "com.instagram.MainActivity")
+        assertEquals(
+            "counterfactual: unarmed, the trailing event launches the block",
+            BlockLaunchGate.Decision.LAUNCH,
+            guard.decide(blocked, delayKey(blocked))
+        )
+
+        guard.onWalkAwayStarted(blocked)
+        clock += 148
+        event(A11yEventType.WINDOW_CONTENT_CHANGED, blocked)
+        assertEquals(BlockLaunchGate.Decision.DROP_WALK_AWAY_IN_FLIGHT, guard.decide(blocked, delayKey(blocked)))
+
+        event(A11yEventType.WINDOW_STATE_CHANGED, nudge, "com.astraedus.nudge.ui.overlay.TrustDoneActivity")
+        clock += 5_000
+        assertEquals(BlockLaunchGate.Decision.DROP_FOREGROUND_MOVED, guard.decide(blocked, delayKey(blocked)))
+
+        event(A11yEventType.WINDOW_STATE_CHANGED, launcher)
+        event(A11yEventType.WINDOW_STATE_CHANGED, blocked, "com.instagram.MainActivity")
+        assertEquals("opened again, it is blocked", BlockLaunchGate.Decision.LAUNCH, guard.decide(blocked, delayKey(blocked)))
+    }
 }

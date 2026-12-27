@@ -57,6 +57,8 @@ class TrustCopyTest {
         assertEquals("5 h 20 min used over 3 days", en(TrustCopy.used(session(72 * HOUR, 72 * HOUR, 320 * MIN))))
         assertEquals("ended on its first day", "20 min used of 3 days", en(TrustCopy.used(session(72 * HOUR, HOUR, 20 * MIN))))
         assertEquals("1 h", en(TrustCopy.used(session(HOUR, HOUR, null))))
+        assertEquals("nearest minute", "2 min used of 3 min", en(TrustCopy.used(session(3 * MIN, 3 * MIN, 120_315))))
+        assertEquals("never opened", "0 min used of 1 h", en(TrustCopy.used(session(HOUR, HOUR, 0))))
     }
 
     @Test
