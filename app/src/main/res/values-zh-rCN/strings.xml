@@ -9,4 +9,11 @@
     <string name="notification_channel_name">Nudge监控器</string>
     <string name="protection_alert_accessibility_title">Nudge已经停止阻挡</string>
     <string name="protection_alert_accessibility_body">Nudge 的无障碍权限已关闭，所以应用无法被阻止。点击以开启无障碍权限。</string>
+    <string name="protection_alert_crashed_title">Nudge已经停止阻挡</string>
+    <string name="protection_alert_crashed_body">您的手机关闭了 Nudge。它仍显示为已开启，因此阻止功能不会自行重新启动——请在无障碍设置中关闭并重新开启 Nudge，或重启手机。点击查看操作步骤。</string>
+    <string name="protection_alert_service_title">你的手机总是停止 Nudge</string>
+    <string name="protection_alert_service_body">Nudge 在后台被关闭，所以阻止可能不太可靠。点击查看它的状态。</string>
+    <string name="protection_alert_blocked_title">Nudge无法自行重启</string>
+    <string name="protection_alert_blocked_body">你的手机正在阻止 Nudge 自行重启，所以阻止可能不太可靠。打开 Nudge 会让它再次启动。开启“在其他应用上显示”可以帮助它自行重启。点击查看操作步骤。</string>
+    <string name="widget_today_label">Nudge:今日</string>
 </resources>
