@@ -1,0 +1,1 @@
+• Fixed: Phone nudge no longer counts the time your screen saver ran while charging as time on your phone.
