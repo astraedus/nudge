@@ -1,5 +1,6 @@
 package com.astraedus.nudge.ui.screens.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -46,6 +47,16 @@ class OverrideSettingsViewModel @Inject constructor(
         }
     }
 }
+
+/** What the code dialog says. A null title is the dialog's own, "Strict Mode locked". */
+internal data class UnlockDialogCopy(@StringRes val titleRes: Int?, @StringRes val promptRes: Int?)
+
+/**
+ * Turning Override back on takes the code with Strict Mode off too, and "Strict Mode locked" would then
+ * be untrue: the title says what the code is for instead.
+ */
+internal fun unlockDialogCopy(strictModeEnabled: Boolean, @StringRes promptRes: Int) =
+    if (strictModeEnabled) UnlockDialogCopy(null, promptRes) else UnlockDialogCopy(promptRes, null)
 
 @Composable
 internal fun OverrideRow(enabled: Boolean, onChange: (Boolean) -> Unit) {

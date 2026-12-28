@@ -157,9 +157,11 @@ fun SettingsScreen(
     BackupDialogs(backupViewModel)
 
     pendingUnlock?.let { pending ->
+        val copy = unlockDialogCopy(strictModeEnabled, pending.promptRes)
         ChallengeDialog(
             target = pending.target,
-            prompt = stringResource(pending.promptRes),
+            title = copy.titleRes?.let { stringResource(it) },
+            prompt = copy.promptRes?.let { stringResource(it) },
             onUnlock = {
                 pendingUnlock = null
                 pending.onUnlock()
