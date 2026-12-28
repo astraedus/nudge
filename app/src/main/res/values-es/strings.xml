@@ -1636,6 +1636,6 @@
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">«Confía en mí, bro» ahora es «Excepción»</string>
     <string name="whats_new_1_42_override_detail">Está al final del inicio. Mantén pulsado el botón 30 segundos para empezar.</string>
-    <string name="whats_new_1_42_switch_title">Desactiva la excepción</string>
+    <string name="whats_new_1_42_switch_title">Puedes desactivar la excepción</string>
     <string name="whats_new_1_42_switch_detail">¿La usas por costumbre? Desactívala en Ajustes. Para volver a activarla se pide un código.</string>
 </resources>

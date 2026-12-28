@@ -1600,6 +1600,6 @@
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">« Crois-moi, frérot » devient « Exception »</string>
     <string name="whats_new_1_42_override_detail">Tu la trouves en bas de l’accueil. Maintiens le bouton 30 secondes pour commencer.</string>
-    <string name="whats_new_1_42_switch_title">Désactive l’exception</string>
+    <string name="whats_new_1_42_switch_title">Tu peux désactiver l’exception</string>
     <string name="whats_new_1_42_switch_detail">Tu t’en sers par habitude ? Désactive-la dans les paramètres. Il faut un code pour la réactiver.</string>
 </resources>

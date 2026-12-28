@@ -1550,6 +1550,6 @@
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">\"Confia em mim, mano\" agora é \"Exceção\"</string>
     <string name="whats_new_1_42_override_detail">Fica no fim da tela inicial. Segure o botão por 30 segundos para começar.</string>
-    <string name="whats_new_1_42_switch_title">Desative a exceção</string>
+    <string name="whats_new_1_42_switch_title">Você pode desativar a exceção</string>
     <string name="whats_new_1_42_switch_detail">Está usando por hábito? Desative nas Configurações. Reativar pede um código.</string>
 </resources>

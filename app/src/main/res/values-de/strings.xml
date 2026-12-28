@@ -1492,6 +1492,6 @@
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">„Vertrau mir, Bro“ heißt jetzt „Ausnahme“</string>
     <string name="whats_new_1_42_override_detail">Du findest sie unten auf dem Startbildschirm. Zum Starten die Taste 30 Sekunden halten.</string>
-    <string name="whats_new_1_42_switch_title">Ausnahme ausschalten</string>
+    <string name="whats_new_1_42_switch_title">Du kannst die Ausnahme ausschalten</string>
     <string name="whats_new_1_42_switch_detail">Nutzt du sie aus Gewohnheit? Schalte sie in den Einstellungen aus. Wiedereinschalten verlangt einen Code.</string>
 </resources>

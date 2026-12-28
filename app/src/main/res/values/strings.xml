@@ -2399,6 +2399,6 @@
     <string name="whats_new_1_42_override_title">\"Trust me, bro\" is now Override</string>
     <!-- "Trust me, bro" was the old name of Override. Use the old name this language had in 1.41. -->
     <string name="whats_new_1_42_override_detail">It\'s at the bottom of Home. Hold the button for 30 seconds to start.</string>
-    <string name="whats_new_1_42_switch_title">Turn Override off</string>
+    <string name="whats_new_1_42_switch_title">You can turn Override off</string>
     <string name="whats_new_1_42_switch_detail">Using it out of habit? Switch it off in Settings. Turning it back on asks for a code.</string>
 </resources>
