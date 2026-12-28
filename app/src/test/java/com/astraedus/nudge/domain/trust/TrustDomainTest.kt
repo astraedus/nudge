@@ -1,6 +1,6 @@
 package com.astraedus.nudge.domain.trust
 
-import com.astraedus.nudge.domain.lock.StrictModeChallenge
+import com.astraedus.nudge.domain.hold.HoldProgress
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.nuke.NukeClockReading
 import com.astraedus.nudge.testing.TestClock
@@ -140,8 +140,16 @@ class TrustRequestTest {
     }
 
     @Test
-    fun `the code is three quarters of the usual length`() {
-        assertEquals(listOf(9, 18, 36), listOf(12, 24, 48).map(StrictModeChallenge::sessionLength))
+    fun `starting takes a 30 second hold, and letting go starts it over`() {
+        assertEquals(30_000L, TrustLimits.HOLD_TO_START_MS)
+        val hold = HoldProgress(TrustLimits.HOLD_TO_START_MS)
+        hold.press(0)
+        assertFalse(hold.advance(29_999))
+        hold.release()
+        hold.press(40_000)
+        assertFalse(hold.advance(69_999))
+        assertTrue(hold.advance(70_000))
+        assertFalse("it starts one session, not one per frame", hold.advance(70_016))
     }
 }
 

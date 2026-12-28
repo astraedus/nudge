@@ -916,6 +916,7 @@
     <string name="settings_unlock_prompt_content_filter">Выключить блокировку сайтов</string>
     <string name="settings_unlock_prompt_strict_keywords">Выключить строгую проверку слов</string>
     <string name="settings_unlock_prompt_ask">Выключить «Спрашивать перед открытием»</string>
+    <string name="settings_unlock_prompt_override">Включить исключение</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Проверки</string>
@@ -1581,9 +1582,19 @@
     <string name="whats_new_1_40_schedules_title">Строгий режим защищает расписания</string>
     <string name="whats_new_1_40_schedules_detail">Чтобы сократить расписание приложения или группы, теперь нужен код.</string>
 
-    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
-    <string name="trust_title">Поверь мне, бро</string>
+    <!-- ===================== Timed sessions: "Override" (ui/trust, #261) ===================== -->
+    <string name="trust_title">Исключение</string>
     <string name="home_trust_subtitle">Открой приложения на время, если есть причина</string>
+    <plurals name="trust_hold_start">
+        <item quantity="one">Удерживай %1$d секунду</item>
+        <item quantity="few">Удерживай %1$d секунды</item>
+        <item quantity="many">Удерживай %1$d секунд</item>
+        <item quantity="other">Удерживай %1$d секунды</item>
+    </plurals>
+    <string name="trust_hold_keep">Не отпускай · %1$d с</string>
+    <string name="trust_habit_note">Исключение нужно для случаев, когда без приложения действительно не обойтись. Если включаешь его по привычке, эту функцию можно отключить в настройках.</string>
+    <string name="trust_open_settings">Открыть настройки</string>
+    <string name="trust_switched_off">Исключение отключено. Включить его снова можно в настройках.</string>
     <string name="trust_apps_label">Мне нужны</string>
     <string name="trust_add_apps">Добавить приложения</string>
     <string name="trust_remove_app">Убрать %1$s</string>
@@ -1591,17 +1602,10 @@
     <string name="trust_reason_label">Для чего?</string>
     <string name="trust_length_label">На сколько</string>
     <string name="trust_length_bound">До 3 дней</string>
-    <plurals name="trust_code_note">
-        <item quantity="one">Строгий режим попросит код из %1$d символа</item>
-        <item quantity="few">Строгий режим попросит код из %1$d символов</item>
-        <item quantity="many">Строгий режим попросит код из %1$d символов</item>
-        <item quantity="other">Строгий режим попросит код из %1$d символа</item>
-    </plurals>
     <string name="trust_remind_label">Напоминать, зачем я здесь, каждые</string>
     <string name="trust_remind_long">Ты увидишь причину, когда откроешь одно из этих приложений.</string>
     <string name="trust_features_title">Открыть и %1$s</string>
     <string name="trust_features_subtitle">Если выключено, блокировка остаётся: %1$s</string>
-    <string name="trust_challenge_prompt">Открыть эти приложения на время</string>
     <string name="trust_left">Осталось %1$s</string>
     <string name="trust_apps_open">Сейчас открыты</string>
     <string name="trust_here_to">Зачем ты здесь</string>
@@ -1647,19 +1651,27 @@
     <string name="receipts_delete_body">Заметки и фото тоже удалятся.</string>
     <string name="settings_receipt_photos_title">Фото в пруфах</string>
     <string name="settings_receipt_photos_subtitle">Предлагать фото в конце сеанса. Фото остаются на этом телефоне.</string>
+    <string name="settings_override_desc">Открывай заблокированные приложения на время, если есть причина. Чтобы включить снова, понадобится код.</string>
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Открыть приложения на время</string>
-    <string name="guide_trust_start">Заблокированное приложение нужно по делу? Нажми «Поверь мне, бро» на главном экране Nudge, выбери приложения и напиши, для чего.</string>
+    <string name="guide_trust_start">Заблокированное приложение нужно по делу? Нажми «Исключение» внизу главного экрана, выбери приложения, напиши, для чего, и удерживай кнопку 30 секунд.</string>
     <string name="guide_trust_open">Пока время не вышло, они открываются без ожидания и не тратят дневной лимит. Потом правила возвращаются сами.</string>
     <string name="guide_trust_remind">Время от времени Nudge напоминает, зачем ты здесь. Если сеанс от 8 часов, то только при открытии приложения.</string>
     <string name="guide_trust_receipts_lead">Пруфы</string>
     <string name="guide_trust_receipts">Для чего был каждый сеанс, твои заметки и фото, если ты его сделаешь. Всё остаётся на этом телефоне, и это можно удалить.</string>
-    <string name="guide_trust_limits">Приложения из списка Nuke остаются закрытыми, пока Nuke включён. Строгий режим сначала попросит код.</string>
+    <string name="guide_trust_limits">Приложения из списка Nuke остаются закрытыми, пока Nuke включён.</string>
+    <string name="guide_trust_turn_off">Включаешь его по привычке? Отключи его: Настройки → Запасной выход. Чтобы включить снова, понадобится код.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
-    <string name="whats_new_1_41_trust_title">Поверь мне, бро</string>
-    <string name="whats_new_1_41_trust_detail">Нужно заблокированное приложение? Открой его на время с главного экрана. Потом оно закроется само.</string>
+    <string name="whats_new_1_41_trust_title">Исключение</string>
+    <string name="whats_new_1_41_trust_detail">Нужно заблокированное приложение? Открой его на время. Потом оно закроется само.</string>
     <string name="whats_new_1_41_receipts_title">Пруфы</string>
     <string name="whats_new_1_41_receipts_detail">Смотри, для чего был каждый сеанс и что получилось, с фото, если хочешь.</string>
+
+    <!-- ===================== What's new in 1.42 ===================== -->
+    <string name="whats_new_1_42_override_title">«Поверь мне, бро» теперь «Исключение»</string>
+    <string name="whats_new_1_42_override_detail">Оно внизу главного экрана. Удерживай кнопку 30 секунд, чтобы начать.</string>
+    <string name="whats_new_1_42_switch_title">Исключение можно отключить</string>
+    <string name="whats_new_1_42_switch_detail">Включаешь его по привычке? Отключи в настройках. Чтобы включить снова, понадобится код.</string>
 </resources>

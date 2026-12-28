@@ -188,13 +188,18 @@ class HomeViewModel @Inject constructor(
 
     /** The timed session card (#261). Its own flow, like [nukeSummary]; it ticks only while one runs. */
     val trust: StateFlow<TrustHome> =
-        combine(trustSessions.runningWithTimeLeft(), trustSessions.unanswered) { running, over ->
+        combine(
+            trustSessions.runningWithTimeLeft(),
+            trustSessions.unanswered,
+            nudgePreferences.overrideEnabled
+        ) { running, over, enabled ->
             when {
                 running != null -> TrustHome.Running(running.session.reason, running.leftMs)
                 over != null -> TrustHome.Unanswered(over.id, over.reason)
-                else -> TrustHome.Idle
+                enabled -> TrustHome.Idle
+                else -> TrustHome.Off
             }
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrustHome.Idle)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrustHome.Off)
 
     /**
      * The lock card (spec 3.8): the All apps rule blocking right now, or null. Its OWN flow, like

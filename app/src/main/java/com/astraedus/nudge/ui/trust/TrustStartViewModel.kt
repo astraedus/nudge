@@ -6,20 +6,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.TrustSessionRepository
 import com.astraedus.nudge.di.IoDispatcher
-import com.astraedus.nudge.domain.lock.ChallengeState
-import com.astraedus.nudge.domain.lock.StrictModeChallenge
 import com.astraedus.nudge.domain.nuke.NukePolicy
-import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.trust.TrustLimits
 import com.astraedus.nudge.domain.trust.TrustRequest
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.service.EssentialApps
-import com.astraedus.nudge.ui.lock.StrictModeGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -28,7 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -66,9 +60,9 @@ data class TrustRunningState(
 )
 
 /**
- * "Trust me, bro" (#261): pick the apps, say what for and for how long. Starting a session loosens
- * rules, so Strict Mode asks for its code first, at three quarters of the usual length
- * ([StrictModeChallenge.sessionLength]) because the rules come back by themselves.
+ * Override (#261): pick the apps, say what for and for how long, then hold the button for
+ * [TrustLimits.HOLD_TO_START_MS]. The hold is the whole price, with Strict Mode on too: the rules come
+ * back by themselves. Who would rather not have this at all turns it off in Settings ([enabled]).
  *
  * Opens on the apps of the last session, which is also what "I need longer" relies on.
  */
@@ -89,14 +83,9 @@ class TrustStartViewModel @Inject constructor(
     var reason by mutableStateOf("")
         private set
 
-    private val gate = StrictModeGate(preferences)
-    val challenge: StateFlow<ChallengeState?> = gate.challenge
-
-    /** How many characters Strict Mode will ask for, or null while it is off. */
-    val codeLength: StateFlow<Int?> =
-        combine(preferences.isStrictModeEnabled, preferences.strictModeChallengeLength) { on, length ->
-            if (on) StrictModeChallenge.sessionLength(length) else null
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    /** The switch in Settings; null until it has been read. "I need longer" can open this page while off. */
+    val enabled: StateFlow<Boolean?> =
+        preferences.overrideEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val running: StateFlow<TrustRunningState?> = sessions.runningWithTimeLeft().flatMapLatest { current ->
@@ -159,6 +148,7 @@ class TrustStartViewModel @Inject constructor(
         }
     }
 
+    /** The button was held to the end. */
     fun start() {
         val form = _state.value
         val request = TrustRequest.of(
@@ -169,16 +159,9 @@ class TrustStartViewModel @Inject constructor(
             openFeatures = form.openFeatures
         ) ?: return
         viewModelScope.launch {
-            gate.run(text(R.string.trust_challenge_prompt), StrictModeChallenge::sessionLength) {
-                sessions.start(request)
-                reason = ""
-            }
+            if (!preferences.overrideEnabled.first()) return@launch
+            sessions.start(request)
+            reason = ""
         }
     }
-
-    fun verifyChallenge(input: String) {
-        viewModelScope.launch { gate.verifyAndRun(input) }
-    }
-
-    fun cancelChallenge() = gate.cancel()
 }

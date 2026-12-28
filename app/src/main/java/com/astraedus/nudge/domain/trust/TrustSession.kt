@@ -6,7 +6,7 @@ import com.astraedus.nudge.domain.nuke.NukeClockReading
 data class TrustNow(val wallMs: Long, val clock: NukeClockReading)
 
 /**
- * One timed session ("Trust me, bro", #261): the user said which apps they need, what for and for how
+ * One timed session ("Override" on screen, #261): the user said which apps they need, what for and for how
  * long, and Nudge lets those apps open until the time is up. It LOOSENS rules for a while and then
  * they apply again by themselves; it never blocks anything.
  *
@@ -86,6 +86,9 @@ object TrustLimits {
     const val MIN_LENGTH_MINUTES = 1
     /** Three days, the longest a session can be. */
     const val MAX_LENGTH_MINUTES = 3 * 24 * 60
+
+    /** How long the start button is held, without letting go. The same with Strict Mode on or off. */
+    const val HOLD_TO_START_MS = 30_000L
 
     val REMIND_CHOICES_MINUTES: List<Int> = listOf(10, 25)
     const val DEFAULT_REMIND_MINUTES = 25

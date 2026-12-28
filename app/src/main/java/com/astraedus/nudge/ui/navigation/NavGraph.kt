@@ -77,7 +77,7 @@ sealed class Screen(val route: String) {
     }
     data object Nuke : Screen("nuke")
 
-    /** "Trust me, bro": start a timed session, or see the one running. Same as `WidgetDeepLink.ROUTE_TRUST`. */
+    /** Override: start a timed session, or see the one running. Same as `WidgetDeepLink.ROUTE_TRUST`. */
     data object Trust : Screen("trust")
 
     /** The sessions so far. */
@@ -240,7 +240,8 @@ fun NudgeNavGraph(
             TrustStartScreen(
                 viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() },
-                onOpenReceipts = { navController.navigate(Screen.Receipts.route) { launchSingleTop = true } }
+                onOpenReceipts = { navController.navigate(Screen.Receipts.route) { launchSingleTop = true } },
+                onOpenSettings = { navController.navigate(Screen.Settings.route) { launchSingleTop = true } }
             )
         }
 
@@ -390,6 +391,9 @@ fun NudgeNavGraph(
                 },
                 onNavigateToGuide = {
                     navController.navigate(Screen.Guide.route) { launchSingleTop = true }
+                },
+                onNavigateToReceipts = {
+                    navController.navigate(Screen.Receipts.route) { launchSingleTop = true }
                 }
             )
         }

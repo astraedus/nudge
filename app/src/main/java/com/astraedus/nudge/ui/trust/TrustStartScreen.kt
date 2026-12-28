@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -51,7 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,29 +57,23 @@ import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.trust.TrustLimits
 import com.astraedus.nudge.ui.components.AppPicker
 import com.astraedus.nudge.ui.components.CustomTimeDialog
-import com.astraedus.nudge.ui.components.StrictModeChallengeHost
 import com.astraedus.nudge.ui.overlay.TrustDoneActivity
 import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationDialog
 import com.astraedus.nudge.ui.text.asString
 
-/** "Trust me, bro": starts a timed session, or shows the one that is running (#261). */
+/** Override: starts a timed session, or shows the one that is running (#261). */
 @Composable
 fun TrustStartScreen(
     viewModel: TrustStartViewModel,
     onNavigateBack: () -> Unit,
-    onOpenReceipts: () -> Unit
+    onOpenReceipts: () -> Unit,
+    onOpenSettings: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
-    val challenge by viewModel.challenge.collectAsStateWithLifecycle()
-    val codeLength by viewModel.codeLength.collectAsStateWithLifecycle()
+    val enabled by viewModel.enabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    StrictModeChallengeHost(
-        challenge = challenge,
-        onVerify = viewModel::verifyChallenge,
-        onCancel = viewModel::cancelChallenge
-    )
     if (state.showPicker) {
         AppPicker(
             apps = state.pickerApps,
@@ -95,9 +87,10 @@ fun TrustStartScreen(
         state = state,
         reason = viewModel.reason,
         running = running,
-        codeLength = codeLength,
+        enabled = enabled,
         onNavigateBack = onNavigateBack,
         onOpenReceipts = onOpenReceipts,
+        onOpenSettings = onOpenSettings,
         onReasonChange = viewModel::editReason,
         onLengthChange = viewModel::setLength,
         onRemindChange = viewModel::setRemind,
@@ -115,9 +108,11 @@ fun TrustStartContent(
     state: TrustStartState,
     reason: String,
     running: TrustRunningState?,
-    codeLength: Int?,
+    /** The switch in Settings, or null while it is being read. */
+    enabled: Boolean?,
     onNavigateBack: () -> Unit,
     onOpenReceipts: () -> Unit,
+    onOpenSettings: () -> Unit,
     onReasonChange: (String) -> Unit,
     onLengthChange: (Int) -> Unit,
     onRemindChange: (Int) -> Unit,
@@ -143,11 +138,13 @@ fun TrustStartContent(
         },
         bottomBar = {
             if (running == null) {
-                StartBar(
-                    codeLength = codeLength,
-                    enabled = state.apps.isNotEmpty() && reason.isNotBlank(),
-                    onStart = onStart
-                )
+                if (enabled == true) {
+                    HoldToStartButton(
+                        enabled = state.apps.isNotEmpty() && reason.isNotBlank(),
+                        onHeld = onStart,
+                        modifier = Modifier.imePadding().navigationBarsPadding().padding(16.dp)
+                    )
+                }
             } else {
                 Button(
                     onClick = { onEnd(running.sessionId) },
@@ -163,7 +160,9 @@ fun TrustStartContent(
             .padding(horizontal = 16.dp)
         if (running != null) {
             RunningSession(running, modifier)
-        } else if (!state.isLoading) {
+        } else if (enabled == false) {
+            SwitchedOff(onOpenSettings, modifier)
+        } else if (enabled == true && !state.isLoading) {
             StartForm(
                 state = state,
                 reason = reason,
@@ -173,6 +172,7 @@ fun TrustStartContent(
                 onOpenFeaturesChange = onOpenFeaturesChange,
                 onAddApps = onAddApps,
                 onRemoveApp = onRemoveApp,
+                onOpenSettings = onOpenSettings,
                 modifier = modifier
             )
         }
@@ -180,23 +180,18 @@ fun TrustStartContent(
 }
 
 @Composable
-private fun StartBar(codeLength: Int?, enabled: Boolean, onStart: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().imePadding().navigationBarsPadding().padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (codeLength != null) {
-            Text(
-                pluralStringResource(R.plurals.trust_code_note, codeLength, codeLength),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(12.dp))
-        }
-        Button(onClick = onStart, enabled = enabled, modifier = Modifier.fillMaxWidth().height(BUTTON_HEIGHT)) {
-            Text(stringResource(R.string.trust_title))
-        }
+private fun SwitchedOff(onOpenSettings: () -> Unit, modifier: Modifier) {
+    Column(modifier) {
+        Spacer(Modifier.height(8.dp))
+        Hint(stringResource(R.string.trust_switched_off))
+        OpenSettingsButton(onOpenSettings)
+    }
+}
+
+@Composable
+private fun OpenSettingsButton(onClick: () -> Unit) {
+    TextButton(onClick = onClick, contentPadding = PaddingValues(0.dp)) {
+        Text(stringResource(R.string.trust_open_settings))
     }
 }
 
@@ -211,6 +206,7 @@ private fun StartForm(
     onOpenFeaturesChange: (Boolean) -> Unit,
     onAddApps: () -> Unit,
     onRemoveApp: (String) -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier
 ) {
     var customLength by rememberSaveable { mutableStateOf(false) }
@@ -281,6 +277,10 @@ private fun StartForm(
                 Switch(checked = state.openFeatures, onCheckedChange = null)
             }
         }
+
+        Spacer(Modifier.height(24.dp))
+        Hint(stringResource(R.string.trust_habit_note))
+        OpenSettingsButton(onOpenSettings)
         Spacer(Modifier.height(16.dp))
     }
 

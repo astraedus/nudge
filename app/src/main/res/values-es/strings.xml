@@ -920,6 +920,7 @@
     <string name="settings_unlock_prompt_content_filter">Desactivar el bloqueo de sitios web</string>
     <string name="settings_unlock_prompt_strict_keywords">Desactivar la coincidencia estricta de palabras clave</string>
     <string name="settings_unlock_prompt_ask">Desactivar «Preguntar antes de abrir»</string>
+    <string name="settings_unlock_prompt_override">Activar la excepción</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Avisos</string>
@@ -1548,9 +1549,18 @@
     <string name="whats_new_1_40_schedules_title">El modo estricto cubre los horarios</string>
     <string name="whats_new_1_40_schedules_detail">Acortar el horario de una app o un grupo ahora pide el código.</string>
 
-    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
-    <string name="trust_title">Confía en mí, bro</string>
+    <!-- ===================== Timed sessions: "Override" (ui/trust, #261) ===================== -->
+    <string name="trust_title">Excepción</string>
     <string name="home_trust_subtitle">Abre apps un rato, con un motivo</string>
+    <plurals name="trust_hold_start">
+        <item quantity="one">Mantén pulsado %1$d segundo</item>
+        <item quantity="many">Mantén pulsado %1$d segundos</item>
+        <item quantity="other">Mantén pulsado %1$d segundos</item>
+    </plurals>
+    <string name="trust_hold_keep">Sigue pulsando · %1$d s</string>
+    <string name="trust_habit_note">La excepción es para cuando de verdad necesitas una app. Si la usas por costumbre, puedes desactivarla en Ajustes.</string>
+    <string name="trust_open_settings">Abrir Ajustes</string>
+    <string name="trust_switched_off">La excepción está desactivada. Puedes volver a activarla en Ajustes.</string>
     <string name="trust_apps_label">Déjame usar</string>
     <string name="trust_add_apps">Añadir apps</string>
     <string name="trust_remove_app">Quitar %1$s</string>
@@ -1558,16 +1568,10 @@
     <string name="trust_reason_label">¿Para qué?</string>
     <string name="trust_length_label">Durante cuánto tiempo</string>
     <string name="trust_length_bound">Hasta 3 días</string>
-    <plurals name="trust_code_note">
-        <item quantity="one">El modo estricto pide un código de %1$d carácter</item>
-        <item quantity="many">El modo estricto pide un código de %1$d caracteres</item>
-        <item quantity="other">El modo estricto pide un código de %1$d caracteres</item>
-    </plurals>
     <string name="trust_remind_label">Recordarme el motivo cada</string>
     <string name="trust_remind_long">Verás el motivo al abrir una de estas apps.</string>
     <string name="trust_features_title">Abrir también %1$s</string>
     <string name="trust_features_subtitle">Si está desactivado, sigue bloqueado: %1$s</string>
-    <string name="trust_challenge_prompt">Abrir estas apps un rato</string>
     <string name="trust_left">Quedan %1$s</string>
     <string name="trust_apps_open">Abiertas ahora</string>
     <string name="trust_here_to">Estás aquí para</string>
@@ -1611,19 +1615,27 @@
     <string name="receipts_delete_body">También se eliminan sus notas y su foto.</string>
     <string name="settings_receipt_photos_title">Fotos en las pruebas</string>
     <string name="settings_receipt_photos_subtitle">Ofrecer una foto al terminar una sesión. Las fotos se quedan en este teléfono.</string>
+    <string name="settings_override_desc">Abre apps bloqueadas un rato, con un motivo. Para volver a activarla se pide un código.</string>
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Abrir apps un rato</string>
-    <string name="guide_trust_start">¿Necesitas una app bloqueada para algo de verdad? Toca «Confía en mí, bro» en el inicio de Nudge, elige las apps y di para qué.</string>
+    <string name="guide_trust_start">¿Necesitas una app bloqueada para algo de verdad? Toca «Excepción» al final del inicio, elige las apps, di para qué y mantén pulsado el botón 30 segundos.</string>
     <string name="guide_trust_open">Hasta que acabe el tiempo se abren sin espera y no gastan el límite diario. Después, tus reglas vuelven solas.</string>
     <string name="guide_trust_remind">De vez en cuando, Nudge te recuerda el motivo. A partir de 8 horas, solo cuando abres una de las apps.</string>
     <string name="guide_trust_receipts_lead">Pruebas</string>
     <string name="guide_trust_receipts">Para qué fue cada sesión, tus notas y una foto si la hiciste. Todo se queda en este teléfono y puedes eliminarlo.</string>
-    <string name="guide_trust_limits">Las apps de tu lista Nuke siguen bloqueadas mientras Nuke está activo. El modo estricto pide antes un código.</string>
+    <string name="guide_trust_limits">Las apps de tu lista Nuke siguen bloqueadas mientras Nuke está activo.</string>
+    <string name="guide_trust_turn_off">¿La usas por costumbre? Desactívala en Ajustes → Vía de escape. Para volver a activarla se pide un código.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
-    <string name="whats_new_1_41_trust_title">Confía en mí, bro</string>
-    <string name="whats_new_1_41_trust_detail">¿Necesitas una app bloqueada? Ábrela un rato desde el inicio. Luego se vuelve a bloquear sola.</string>
+    <string name="whats_new_1_41_trust_title">Excepción</string>
+    <string name="whats_new_1_41_trust_detail">¿Necesitas una app bloqueada? Ábrela un rato. Luego se vuelve a bloquear sola.</string>
     <string name="whats_new_1_41_receipts_title">Pruebas</string>
     <string name="whats_new_1_41_receipts_detail">Mira para qué fue cada sesión y qué hiciste, con una foto si quieres.</string>
+
+    <!-- ===================== What's new in 1.42 ===================== -->
+    <string name="whats_new_1_42_override_title">«Confía en mí, bro» ahora es «Excepción»</string>
+    <string name="whats_new_1_42_override_detail">Está al final del inicio. Mantén pulsado el botón 30 segundos para empezar.</string>
+    <string name="whats_new_1_42_switch_title">Puedes desactivar la excepción</string>
+    <string name="whats_new_1_42_switch_detail">¿La usas por costumbre? Desactívala en Ajustes. Para volver a activarla se pide un código.</string>
 </resources>

@@ -49,7 +49,7 @@ class GuideContentTest {
         "Add another time",
         "After first unlock",
         "Daily 2-minute pass",
-        "Trust me, bro",
+        "Override",
         "Receipts",
         "Lock my settings",
         "Redirect apps",

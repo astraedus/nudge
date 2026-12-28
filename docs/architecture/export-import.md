@@ -112,7 +112,7 @@ The `surface_usage` table (DB 16->17: time per day on an in-app feature or a web
 
 `daily_app_usage` (DB 18->19) is history a chart reads, so by the rule above it belongs in the export. It is not there yet: 1.39.0 shipped the table and the History screen first. Until it is added, a device move keeps block history and starts screen-time history again from the days the new phone's Android still holds. When adding it: an optional top-level key, envelope still version 1, merge by (dayStart, packageName) with insert-if-absent, as the importer does for `history`.
 
-`trust_sessions` and `trust_notes` (DB 19->20), the receipt photos and the `receiptPhotos` switch are left out on purpose (Anti, 2026-12-27): receipts are personal notes and pictures that stay on the phone they were made on, and a running session must not be importable, or a hand-edited file would be a way past the rules.
+`trust_sessions` and `trust_notes` (DB 19->20), the receipt photos and the `receiptPhotos` and `overrideEnabled` switches are left out on purpose (Anti, 2026-12-27): receipts are personal notes and pictures that stay on the phone they were made on, and a running session must not be importable, or a hand-edited file would be a way past the rules. The same goes for `overrideEnabled`: turning Override back on takes a code, so an import must not do it for free.
 
 ### App SETTINGS ride in the same file (optional `settings` key, still version 1)
 

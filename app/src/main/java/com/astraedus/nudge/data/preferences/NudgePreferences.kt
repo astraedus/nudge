@@ -100,6 +100,7 @@ class NudgePreferences internal constructor(
         val EMERGENCY_PASS_USAGE = stringPreferencesKey("emergency_pass_usage")
         val BOUNCE_CHECK_IN_ENABLED = booleanPreferencesKey("bounce_check_in_enabled")
         val RECEIPT_PHOTOS = booleanPreferencesKey("receipt_photos")
+        val OVERRIDE_ENABLED = booleanPreferencesKey("override_enabled")
         val CAMERA_ON_BLOCK_SCREENS = booleanPreferencesKey("camera_on_block_screens")
         val ASK_BEFORE_OPENING = booleanPreferencesKey("ask_before_opening")
         val PHONE_NUDGE_ENABLED = booleanPreferencesKey("phone_nudge_enabled")
@@ -451,6 +452,20 @@ class NudgePreferences internal constructor(
 
     suspend fun setReceiptPhotos(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.RECEIPT_PHOTOS] = enabled }
+    }
+
+    /**
+     * "Override" (`docs/architecture/trust-sessions.md`): on by default. Off, no timed session can be
+     * started. Turning it back on always takes the code, Strict Mode or not
+     * ([com.astraedus.nudge.domain.lock.LockedToggle.OVERRIDE]). Not in the backup file, so an import
+     * can not turn it on without one.
+     */
+    val overrideEnabled: Flow<Boolean> = dataStore.data
+        .map { prefs -> prefs[Keys.OVERRIDE_ENABLED] ?: true }
+        .distinctUntilChanged()
+
+    suspend fun setOverrideEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.OVERRIDE_ENABLED] = enabled }
     }
 
     /**

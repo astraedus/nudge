@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Handshake
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -26,23 +26,24 @@ import com.astraedus.nudge.ui.text.asString
 import com.astraedus.nudge.ui.trust.TrustCopy
 import com.astraedus.nudge.ui.trust.TrustHome
 
-/** The dashboard's way into a timed session (#261), drawn like [NukeCard] beside it. */
+/**
+ * A timed session that is running or waiting for its "Done?" (#261). Only then: starting one is the
+ * plain row at the bottom of Home, because an offer up here would be an invitation.
+ */
 @Composable
-fun TrustCard(state: TrustHome, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun TrustCard(state: TrustHome.Live, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val (title, subtitle) = TrustCopy.homeCard(state)
-    val live = state != TrustHome.Idle
-    val container = if (live) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    val content = if (live) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val content = MaterialTheme.colorScheme.onPrimaryContainer
     Card(
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = container)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(
-                Icons.Outlined.Handshake,
+                Icons.Outlined.LockOpen,
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = if (live) content else MaterialTheme.colorScheme.primary
+                tint = content
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {

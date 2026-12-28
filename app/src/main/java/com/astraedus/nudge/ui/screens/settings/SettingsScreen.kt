@@ -113,8 +113,10 @@ fun SettingsScreen(
     onNavigateToGrayscaleGuide: () -> Unit = {},
     onNavigateToMessagesEditor: () -> Unit = {},
     onNavigateToGuide: () -> Unit = {},
+    onNavigateToReceipts: () -> Unit = {},
     backupViewModel: BackupViewModel = hiltViewModel(),
-    redirectAppViewModel: RedirectAppSettingsViewModel = hiltViewModel()
+    redirectAppViewModel: RedirectAppSettingsViewModel = hiltViewModel(),
+    overrideViewModel: OverrideSettingsViewModel = hiltViewModel()
 ) {
     val context = LocalContext.current
     // See rememberPermissionStates: these three used to be `remember { mutableStateOf(x) }` —
@@ -135,6 +137,7 @@ fun SettingsScreen(
         initialValue = StrictModeChallenge.DEFAULT_LENGTH
     )
     val emergencyPassEnabled by preferences.emergencyPassEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val overrideEnabled by overrideViewModel.enabled.collectAsStateWithLifecycle()
     val askBeforeOpening by preferences.askBeforeOpening.collectAsStateWithLifecycle(initialValue = true)
     val coroutineScope = rememberCoroutineScope()
     var versionTapCount by rememberSaveable { mutableIntStateOf(0) }
@@ -525,6 +528,15 @@ fun SettingsScreen(
                 modifier = Modifier.clickable { onEmergencyPassChange(!emergencyPassEnabled) }
             )
 
+            // Turning it back on takes the code even without Strict Mode (SettingsWeakening).
+            overrideEnabled?.let { on ->
+                OverrideRow(enabled = on) { enable ->
+                    applyLockedToggle(LockedToggle.OVERRIDE, enable) { overrideViewModel.setEnabled(enable) }
+                }
+                // Only whether a photo is offered, so not a protection setting.
+                if (on) ReceiptPhotosRow(preferences) else ReceiptsRow(onNavigateToReceipts)
+            }
+
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
             Text(
@@ -581,9 +593,6 @@ fun SettingsScreen(
             // Not a protection setting (only a picture behind the block screen), so Strict Mode
             // does not gate it in either direction.
             BlockScreenCameraRow(preferences)
-
-            // Only whether a photo is offered, so not a protection setting either.
-            ReceiptPhotosRow(preferences)
 
             // The same picker as the block screen's bubble, findable without being blocked first.
             RedirectAppSettingsRow(redirectAppViewModel.controller)
@@ -826,6 +835,7 @@ private fun unlockPrompt(toggle: LockedToggle): Int = when (toggle) {
     LockedToggle.CONTENT_FILTER -> R.string.settings_unlock_prompt_content_filter
     LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS -> R.string.settings_unlock_prompt_strict_keywords
     LockedToggle.ASK_BEFORE_OPENING -> R.string.settings_unlock_prompt_ask
+    LockedToggle.OVERRIDE -> R.string.settings_unlock_prompt_override
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

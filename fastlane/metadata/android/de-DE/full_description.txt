@@ -14,7 +14,7 @@ WAS NUDGE KANN
 • Nuke-Modus: eine eigene Liste von Apps, die sich überhaupt nicht öffnen, bis du einen Code scannst, den du an einem unpraktischen Ort aufbewahrst. Du kannst den Code für eine feste Zeit sperren, bis zu 7 Tage.
 • Strenger Modus: Alles, was deinen Schutz schwächt (Nudge ausschalten, eine Regel löschen, eine Wartezeit verkürzen), braucht zuerst einen zufälligen Entsperrcode.
 • Spiegelmodus: Während der Wartezeit siehst du über die Frontkamera dein eigenes Gesicht statt eines Block-Bildschirms. Es wird nie aufgenommen oder gespeichert.
-• Vertrau mir, Bro: Du brauchst eine blockierte App wirklich? Sag, wofür und wie lange, bis zu 3 Tage. Sie öffnet sich ohne Warten und ist danach von selbst wieder blockiert.
+• Ausnahme: Du brauchst eine blockierte App wirklich? Sag, wofür und wie lange, bis zu 3 Tage. Sie öffnet sich ohne Warten und ist danach von selbst wieder blockiert.
 • Alternativ-Apps: Leg bis zu vier Apps, die du lieber nutzen würdest, etwa eine To-do-Liste oder Wikipedia, auf jeden Block-Bildschirm, nur einen Tipp entfernt.
 • Eine Zeile auf dem Countdown-Bildschirm: „Du hast Instagram heute 1 Std. 12 Min. genutzt“.
 • Optionale Handy-Pause und Nutzungserinnerungen: eine Pause, nachdem du lange am Handy warst.

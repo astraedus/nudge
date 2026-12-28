@@ -826,6 +826,7 @@
     <string name="settings_unlock_prompt_content_filter">Website-Blockierung ausschalten</string>
     <string name="settings_unlock_prompt_strict_keywords">Strengen Stichwortabgleich ausschalten</string>
     <string name="settings_unlock_prompt_ask">„Vor dem Öffnen fragen“ ausschalten</string>
+    <string name="settings_unlock_prompt_override">Ausnahme einschalten</string>
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Check-ins</string>
     <!-- ===== Settings: Personalize section ===== -->
@@ -1407,9 +1408,17 @@
     <string name="whats_new_1_40_schedules_title">Strenger Modus schützt Zeitpläne</string>
     <string name="whats_new_1_40_schedules_detail">Den Zeitplan einer App oder Gruppe zu kürzen, verlangt jetzt den Code.</string>
 
-    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
-    <string name="trust_title">Vertrau mir, Bro</string>
+    <!-- ===================== Timed sessions: "Override" (ui/trust, #261) ===================== -->
+    <string name="trust_title">Ausnahme</string>
     <string name="home_trust_subtitle">Apps eine Weile öffnen, mit Grund</string>
+    <plurals name="trust_hold_start">
+        <item quantity="one">Zum Starten %1$d Sekunde halten</item>
+        <item quantity="other">Zum Starten %1$d Sekunden halten</item>
+    </plurals>
+    <string name="trust_hold_keep">Weiter halten · %1$d s</string>
+    <string name="trust_habit_note">Die Ausnahme ist für den Fall, dass du eine App wirklich brauchst. Nutzt du sie aus Gewohnheit, kannst du sie in den Einstellungen ausschalten.</string>
+    <string name="trust_open_settings">Einstellungen öffnen</string>
+    <string name="trust_switched_off">Die Ausnahme ist aus. In den Einstellungen kannst du sie wieder einschalten.</string>
     <string name="trust_apps_label">Ich brauche</string>
     <string name="trust_add_apps">Apps hinzufügen</string>
     <string name="trust_remove_app">%1$s entfernen</string>
@@ -1417,15 +1426,10 @@
     <string name="trust_reason_label">Wofür?</string>
     <string name="trust_length_label">Wie lange</string>
     <string name="trust_length_bound">Bis zu 3 Tage</string>
-    <plurals name="trust_code_note">
-        <item quantity="one">Der strenge Modus verlangt einen Code mit %1$d Zeichen</item>
-        <item quantity="other">Der strenge Modus verlangt einen Code mit %1$d Zeichen</item>
-    </plurals>
     <string name="trust_remind_label">Erinnere mich an den Grund alle</string>
     <string name="trust_remind_long">Du siehst den Grund, wenn du eine dieser Apps öffnest.</string>
     <string name="trust_features_title">Auch %1$s öffnen</string>
     <string name="trust_features_subtitle">Aus: %1$s bleibt blockiert</string>
-    <string name="trust_challenge_prompt">Diese Apps eine Weile öffnen</string>
     <string name="trust_left">Noch %1$s</string>
     <string name="trust_apps_open">Jetzt offen</string>
     <string name="trust_here_to">Dafür bist du hier</string>
@@ -1467,19 +1471,27 @@
     <string name="receipts_delete_body">Notizen und Foto werden mitgelöscht.</string>
     <string name="settings_receipt_photos_title">Fotos auf Belegen</string>
     <string name="settings_receipt_photos_subtitle">Am Ende einer Sitzung ein Foto anbieten. Fotos bleiben auf diesem Handy.</string>
+    <string name="settings_override_desc">Blockierte Apps eine Weile öffnen, mit Grund. Wieder einschalten geht nur mit einem Code.</string>
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Apps eine Weile öffnen</string>
-    <string name="guide_trust_start">Du brauchst eine blockierte App wirklich? Tippe auf dem Startbildschirm von Nudge auf „Vertrau mir, Bro“, wähle die Apps und sag, wofür.</string>
+    <string name="guide_trust_start">Du brauchst eine blockierte App wirklich? Tippe unten auf dem Startbildschirm auf „Ausnahme“, wähle die Apps, sag, wofür, und halte die Taste 30 Sekunden.</string>
     <string name="guide_trust_open">Bis die Zeit um ist, öffnen sie ohne Warten und verbrauchen kein Tageslimit. Danach gelten deine Regeln von selbst wieder.</string>
     <string name="guide_trust_remind">Zwischendurch erinnert dich Nudge an den Grund. Ab 8 Stunden nur, wenn du eine der Apps öffnest.</string>
     <string name="guide_trust_receipts_lead">Belege</string>
     <string name="guide_trust_receipts">Wofür jede Sitzung war, deine Notizen und ein Foto, wenn du eins gemacht hast. Alles bleibt auf diesem Handy, und du kannst es löschen.</string>
-    <string name="guide_trust_limits">Apps auf deiner Nuke-Liste bleiben blockiert, solange Nuke an ist. Der strenge Modus verlangt zuerst einen Code.</string>
+    <string name="guide_trust_limits">Apps auf deiner Nuke-Liste bleiben blockiert, solange Nuke an ist.</string>
+    <string name="guide_trust_turn_off">Nutzt du sie aus Gewohnheit? Schalte sie unter Einstellungen → Notausgang aus. Wiedereinschalten verlangt einen Code.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
-    <string name="whats_new_1_41_trust_title">Vertrau mir, Bro</string>
+    <string name="whats_new_1_41_trust_title">Ausnahme</string>
     <string name="whats_new_1_41_trust_detail">Du brauchst eine blockierte App wirklich? Öffne sie eine Weile. Danach ist sie von selbst wieder blockiert.</string>
     <string name="whats_new_1_41_receipts_title">Belege</string>
     <string name="whats_new_1_41_receipts_detail">Sieh, wofür jede Sitzung war und was du geschafft hast, auf Wunsch mit Foto.</string>
+
+    <!-- ===================== What's new in 1.42 ===================== -->
+    <string name="whats_new_1_42_override_title">„Vertrau mir, Bro“ heißt jetzt „Ausnahme“</string>
+    <string name="whats_new_1_42_override_detail">Du findest sie unten auf dem Startbildschirm. Zum Starten die Taste 30 Sekunden halten.</string>
+    <string name="whats_new_1_42_switch_title">Du kannst die Ausnahme ausschalten</string>
+    <string name="whats_new_1_42_switch_detail">Nutzt du sie aus Gewohnheit? Schalte sie in den Einstellungen aus. Wiedereinschalten verlangt einen Code.</string>
 </resources>

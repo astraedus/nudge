@@ -5,10 +5,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.Handshake
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.MeetingRoom
 import androidx.compose.material.icons.outlined.MoreTime
 import androidx.compose.material.icons.outlined.PowerSettingsNew
@@ -135,14 +135,15 @@ object GuideContent {
             )
         ),
         GuideTopic(
-            Icons.Outlined.Handshake,
+            Icons.Outlined.LockOpen,
             R.string.guide_topic_trust,
             listOf(
                 GuidePoint(null, R.string.guide_trust_start),
                 GuidePoint(null, R.string.guide_trust_open),
                 GuidePoint(null, R.string.guide_trust_remind),
                 GuidePoint(R.string.guide_trust_receipts_lead, R.string.guide_trust_receipts),
-                GuidePoint(null, R.string.guide_trust_limits)
+                GuidePoint(null, R.string.guide_trust_limits),
+                GuidePoint(null, R.string.guide_trust_turn_off)
             )
         ),
         GuideTopic(

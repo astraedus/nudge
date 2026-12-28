@@ -857,6 +857,7 @@
     <string name="settings_unlock_prompt_content_filter">Desativar o bloqueio de sites</string>
     <string name="settings_unlock_prompt_strict_keywords">Desativar o filtro rígido de palavras-chave</string>
     <string name="settings_unlock_prompt_ask">Desativar \"Perguntar antes de abrir\"</string>
+    <string name="settings_unlock_prompt_override">Ativar a exceção</string>
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Check-ins</string>
     <!-- ===== Settings: Personalize section ===== -->
@@ -1462,9 +1463,18 @@
     <string name="whats_new_1_40_schedules_title">O modo rígido cobre os horários</string>
     <string name="whats_new_1_40_schedules_detail">Encurtar o horário de um app ou grupo agora pede o código.</string>
 
-    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
-    <string name="trust_title">Confia em mim, mano</string>
+    <!-- ===================== Timed sessions: "Override" (ui/trust, #261) ===================== -->
+    <string name="trust_title">Exceção</string>
     <string name="home_trust_subtitle">Abra apps por um tempo, com um motivo</string>
+    <plurals name="trust_hold_start">
+        <item quantity="one">Segure por %1$d segundo para começar</item>
+        <item quantity="many">Segure por %1$d segundos para começar</item>
+        <item quantity="other">Segure por %1$d segundos para começar</item>
+    </plurals>
+    <string name="trust_hold_keep">Continue segurando · %1$d s</string>
+    <string name="trust_habit_note">A exceção é para quando você precisa mesmo de um app. Se você a usa por hábito, pode desativá-la nas Configurações.</string>
+    <string name="trust_open_settings">Abrir Configurações</string>
+    <string name="trust_switched_off">A exceção está desativada. Você pode reativá-la nas Configurações.</string>
     <string name="trust_apps_label">Me deixa usar</string>
     <string name="trust_add_apps">Adicionar apps</string>
     <string name="trust_remove_app">Remover %1$s</string>
@@ -1472,16 +1482,10 @@
     <string name="trust_reason_label">Para quê?</string>
     <string name="trust_length_label">Por quanto tempo</string>
     <string name="trust_length_bound">Até 3 dias</string>
-    <plurals name="trust_code_note">
-        <item quantity="one">O Modo rígido pede um código de %1$d caractere</item>
-        <item quantity="many">O Modo rígido pede um código de %1$d caracteres</item>
-        <item quantity="other">O Modo rígido pede um código de %1$d caracteres</item>
-    </plurals>
     <string name="trust_remind_label">Me lembrar do motivo a cada</string>
     <string name="trust_remind_long">Você verá o motivo ao abrir um destes apps.</string>
     <string name="trust_features_title">Abrir %1$s também</string>
     <string name="trust_features_subtitle">Desativado, o bloqueio continua: %1$s</string>
-    <string name="trust_challenge_prompt">Abrir estes apps por um tempo</string>
     <string name="trust_left">Faltam %1$s</string>
     <string name="trust_apps_open">Abertos agora</string>
     <string name="trust_here_to">Você está aqui para</string>
@@ -1525,19 +1529,27 @@
     <string name="receipts_delete_body">As notas e a foto também são excluídas.</string>
     <string name="settings_receipt_photos_title">Fotos nas provas</string>
     <string name="settings_receipt_photos_subtitle">Oferecer uma foto quando uma sessão terminar. As fotos ficam neste celular.</string>
+    <string name="settings_override_desc">Abra apps bloqueados por um tempo, com um motivo. Para reativar, é preciso digitar um código.</string>
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Abrir apps por um tempo</string>
-    <string name="guide_trust_start">Precisa de um app bloqueado para algo de verdade? Toque em \"Confia em mim, mano\" no início do Nudge, escolha os apps e diga para quê.</string>
+    <string name="guide_trust_start">Precisa de um app bloqueado para algo de verdade? Toque em \"Exceção\" no fim da tela inicial, escolha os apps, diga para quê e segure o botão por 30 segundos.</string>
     <string name="guide_trust_open">Até o tempo acabar, eles abrem sem espera e não gastam o limite diário. Depois, suas regras voltam sozinhas.</string>
     <string name="guide_trust_remind">De vez em quando, o Nudge lembra você do motivo. A partir de 8 horas, só quando você abre um dos apps.</string>
     <string name="guide_trust_receipts_lead">Provas</string>
     <string name="guide_trust_receipts">Para que foi cada sessão, suas notas e uma foto, se você tirou. Tudo fica neste celular e você pode excluir.</string>
-    <string name="guide_trust_limits">Os apps da sua lista do Nuke continuam bloqueados enquanto o Nuke está ligado. O Modo rígido pede um código antes.</string>
+    <string name="guide_trust_limits">Os apps da sua lista do Nuke continuam bloqueados enquanto o Nuke está ligado.</string>
+    <string name="guide_trust_turn_off">Está usando por hábito? Desative em Configurações → Saída de emergência. Reativar pede um código.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
-    <string name="whats_new_1_41_trust_title">Confia em mim, mano</string>
-    <string name="whats_new_1_41_trust_detail">Precisa de um app bloqueado? Abra por um tempo pela tela inicial. Depois ele se bloqueia sozinho.</string>
+    <string name="whats_new_1_41_trust_title">Exceção</string>
+    <string name="whats_new_1_41_trust_detail">Precisa de um app bloqueado? Abra por um tempo. Depois ele se bloqueia sozinho.</string>
     <string name="whats_new_1_41_receipts_title">Provas</string>
     <string name="whats_new_1_41_receipts_detail">Veja para que foi cada sessão e o que você fez, com uma foto se quiser.</string>
+
+    <!-- ===================== What's new in 1.42 ===================== -->
+    <string name="whats_new_1_42_override_title">\"Confia em mim, mano\" agora é \"Exceção\"</string>
+    <string name="whats_new_1_42_override_detail">Fica no fim da tela inicial. Segure o botão por 30 segundos para começar.</string>
+    <string name="whats_new_1_42_switch_title">Você pode desativar a exceção</string>
+    <string name="whats_new_1_42_switch_detail">Está usando por hábito? Desative nas Configurações. Reativar pede um código.</string>
 </resources>
