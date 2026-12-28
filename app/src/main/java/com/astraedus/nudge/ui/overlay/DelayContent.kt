@@ -103,15 +103,10 @@ internal fun DelayBody(
     val title = remember { titlePool.random() }
     val subtitle = remember { subtitlePool.random() }
     val remainingSeconds = countdown.remainingSeconds
-    val delaySeconds = countdown.totalSeconds
 
-    val progress by animateFloatAsState(
-        // The question closes the ring: an empty one would read as something still to wait for.
-        targetValue = when {
-            countdown.asking -> 1f
-            delaySeconds > 0 -> remainingSeconds.toFloat() / delaySeconds.toFloat()
-            else -> 0f
-        },
+    // The question closes the ring: an empty one would read as something still to wait for.
+    val closing by animateFloatAsState(
+        targetValue = if (countdown.asking) 1f else 0f,
         animationSpec = tween(durationMillis = 900),
         label = "countdown_progress"
     )
@@ -169,7 +164,8 @@ internal fun DelayBody(
                 modifier = Modifier.size(180.dp)
             ) {
                 CircularProgressIndicator(
-                    progress = { progress },
+                    // The countdown's own clock, read while drawing: it empties evenly, not in steps.
+                    progress = { if (countdown.asking) closing else countdown.fractionLeft },
                     modifier = Modifier.size(180.dp),
                     strokeWidth = 8.dp,
                     color = MaterialTheme.colorScheme.primary,

@@ -485,7 +485,9 @@ legible over any face or room.
 ### Shape
 
 - `rememberBlockCountdown` (`ui/overlay/OverlayCountdown.kt`) is the countdown DELAY and MIRROR
-  share. It holds the #8 invariant (ticks only inside `repeatOnLifecycle(RESUMED)`, state remembered
+  share. It runs on the frame clock: `BlockCountdown.advance` adds each visible frame, the number
+  (`remainingSeconds`) and the ring (`fractionLeft`) are both read from that one total, so the ring
+  empties evenly instead of in one step per second (`BlockCountdownTest`). It holds the #8 invariant (ticks only inside `repeatOnLifecycle(RESUMED)`, state remembered
   outside it) and the exactly-once completion `AtomicBoolean`. `DelayContent` is now
   `rememberBlockCountdown` + `DelayBody`; `MirrorContent` makes ONE countdown and hands it to
   whichever body it shows.
