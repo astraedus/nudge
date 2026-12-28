@@ -1,3 +1,4 @@
 • "Trust me, bro" is now called Override. It's at the bottom of Home.
 • To start it, hold the button for 30 seconds. No code to type.
 • Using it out of habit? You can turn it off in Settings. Turning it back on asks for a code.
+• Fixed: Phone nudge no longer counts the time your screen saver ran while charging as time on your phone.
