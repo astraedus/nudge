@@ -114,7 +114,7 @@ private fun ResizeDialogWindowForKeyboard() {
  * Full-screen-style modal that gates a weakening action behind typing a random unlock string.
  *
  * @param target the raw challenge string (no dashes); shown grouped via [StrictModeChallenge.forDisplay].
- * @param prompt short description of what is being unlocked.
+ * @param prompt short description of what is being unlocked, or null when [title] already says it.
  * @param onUnlock invoked with the typed input once it exactly matches [target].
  * @param onCancel invoked when the user backs out ("I changed my mind"), or dismisses.
  */
@@ -122,7 +122,7 @@ private fun ResizeDialogWindowForKeyboard() {
 @Composable
 fun ChallengeDialog(
     target: String,
-    prompt: String,
+    prompt: String?,
     onUnlock: (String) -> Unit,
     onCancel: () -> Unit,
     /** Nuke Mode reuses this dialog for its 64-character emergency code under its own title. */
@@ -154,12 +154,14 @@ fun ChallengeDialog(
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState())
             ) {
-                Text(
-                    prompt,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(Modifier.height(12.dp))
+                if (prompt != null) {
+                    Text(
+                        prompt,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
                 Text(
                     // Dashes are display-only grouping; input is dash-insensitive (typing
                     // with OR without the dashes both pass), so we must NOT claim "exactly".
