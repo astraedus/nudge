@@ -14,7 +14,7 @@ CE QUE NUDGE PEUT FAIRE
 • Mode Nuke : une liste à part d’apps qui ne s’ouvrent pas du tout tant que tu n’as pas scanné un code rangé dans un endroit peu pratique. Tu peux verrouiller le code pour une durée fixe, jusqu’à 7 jours.
 • Mode strict : tout ce qui affaiblit ta protection (désactiver Nudge, supprimer une règle, raccourcir un délai) demande d’abord un code de déverrouillage aléatoire.
 • Mode miroir : pendant l’attente, la caméra frontale affiche ton visage au lieu d’un écran de blocage. Rien n’est jamais enregistré ni sauvegardé.
-• Crois-moi, frérot : besoin d’une app bloquée pour une vraie raison ? Dis pourquoi et pour combien de temps, jusqu’à 3 jours. Elle s’ouvre sans attente, puis le blocage revient tout seul.
+• Exception : besoin d’une app bloquée pour une vraie raison ? Dis pourquoi et pour combien de temps, jusqu’à 3 jours. Elle s’ouvre sans attente, puis le blocage revient tout seul.
 • Apps alternatives : place jusqu’à quatre apps que tu préfères utiliser, comme une liste de tâches ou Wikipedia, sur chaque écran de blocage, accessibles en un seul appui.
 • Une ligne sur l’écran du compte à rebours : « Tu as utilisé Instagram pendant 1 h 12 min aujourd’hui ».
 • Pause téléphone et rappels d’utilisation, en option : une pause après un long moment passé sur ton téléphone.

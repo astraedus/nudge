@@ -64,9 +64,8 @@ object TrustCopy {
         return if (minutes == 0L) text(R.string.duration_min, 0) else NukeTimerCopy.timeLeft(minutes * MINUTE_MS)
     }
 
-    /** The Home card for each thing a session can be: none, running, over but not answered. */
-    fun homeCard(state: TrustHome): Pair<UiText, UiText> = when (state) {
-        TrustHome.Idle -> text(R.string.trust_title) to text(R.string.home_trust_subtitle)
+    /** The Home card for a session that is running, or over but not answered. */
+    fun homeCard(state: TrustHome.Live): Pair<UiText, UiText> = when (state) {
         is TrustHome.Running -> raw(state.reason) to left(state.leftMs)
         is TrustHome.Unanswered -> text(R.string.trust_done_title) to raw(state.reason)
     }
@@ -75,11 +74,18 @@ object TrustCopy {
     private const val DAY_MS = 24 * 60 * MINUTE_MS
 }
 
-/** What the Home card has to say about timed sessions. */
+/** What Home has to say about timed sessions. */
 sealed interface TrustHome {
+    /** Switched off in Settings, or not read yet: Home shows nothing. */
+    data object Off : TrustHome
+
+    /** Nothing running: only the plain row at the bottom of Home. */
     data object Idle : TrustHome
-    data class Running(val reason: String, val leftMs: Long) : TrustHome
-    data class Unanswered(val sessionId: Long, val reason: String) : TrustHome
+
+    /** Something the user is in the middle of: the card near the top. */
+    sealed interface Live : TrustHome
+    data class Running(val reason: String, val leftMs: Long) : Live
+    data class Unanswered(val sessionId: Long, val reason: String) : Live
 }
 
 /** One line of the Receipts list, with its apps ready to draw. */

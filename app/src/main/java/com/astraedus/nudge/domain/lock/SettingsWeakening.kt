@@ -19,7 +19,10 @@ enum class LockedToggle {
     CONTENT_FILTER_STRICT_KEYWORDS,
 
     /** "Ask before opening": a block's wait ends in a choice instead of the app opening by itself. */
-    ASK_BEFORE_OPENING
+    ASK_BEFORE_OPENING,
+
+    /** "Override": blocked apps can be opened for a while by holding a button. */
+    OVERRIDE
 }
 
 /**
@@ -34,6 +37,9 @@ enum class LockedToggle {
  *   filter (or its strict keyword matching) OFF weakens; turning it on is free.
  * - [LockedToggle.ASK_BEFORE_OPENING]: turning it OFF weakens, because every wait then lets the user
  *   in without a decision; turning it on is free.
+ * - [LockedToggle.OVERRIDE]: turning it ON weakens and takes the code **even while Strict Mode is off**.
+ *   Somebody who turned it off did so because they were using it out of habit, and a switch they can
+ *   flip straight back would not stop that. Turning it off is free.
  *
  * The pass toggle is deliberately **not frozen** while Strict Mode is on (v1.10.0). Freezing it was
  * the old design and it also hid the pass from the overlays outright; now a user who opted into the
@@ -44,7 +50,7 @@ object SettingsWeakening {
 
     /** True when flipping [toggle] to [enable] must pass the unlock challenge first. */
     fun requiresUnlock(toggle: LockedToggle, enable: Boolean, strictModeEnabled: Boolean): Boolean =
-        strictModeEnabled && isWeakening(toggle, enable)
+        isWeakening(toggle, enable) && (strictModeEnabled || toggle == LockedToggle.OVERRIDE)
 
     /**
      * True when moving the logical day start from [currentMinute] to [newMinute] must pass the
@@ -90,6 +96,7 @@ object SettingsWeakening {
         LockedToggle.CONTENT_FILTER,
         LockedToggle.CONTENT_FILTER_STRICT_KEYWORDS,
         LockedToggle.ASK_BEFORE_OPENING -> !enable
-        LockedToggle.EMERGENCY_PASS -> enable
+        LockedToggle.EMERGENCY_PASS,
+        LockedToggle.OVERRIDE -> enable
     }
 }

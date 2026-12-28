@@ -609,7 +609,7 @@ class NudgeAccessibilityService : AccessibilityService() {
     @Volatile private var phoneNudgeEnabledCached = false
 
     /**
-     * The timed session the caches below were last built for ("Trust me, bro", #261), or null. Only
+     * The timed session the caches below were last built for ("Override" on screen, #261), or null. Only
      * the counter cache, the surface recorder and the grant check read it; whether an app is let in
      * is asked of `TrustSessionRepository` by the evaluation itself, against the clock.
      * docs/architecture/trust-sessions.md.

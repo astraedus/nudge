@@ -1380,6 +1380,8 @@
     <string name="settings_unlock_prompt_content_filter">Turn off website blocking</string>
     <string name="settings_unlock_prompt_strict_keywords">Turn off strict keyword matching</string>
     <string name="settings_unlock_prompt_ask">Turn off \"Ask before opening\"</string>
+    <!-- Override: see trust_title. -->
+    <string name="settings_unlock_prompt_override">Turn on Override</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <!-- Section header: optional notifications that check in on the user. -->
@@ -2259,11 +2261,24 @@
     <!-- Read aloud for a chart: %1$s its title, %2$s the number shown above it. -->
     <string name="history_chart_description" translatable="false">%1$s: %2$s</string>
 
-    <!-- ===================== Timed sessions: "Trust me, bro" (ui/trust, #261) ===================== -->
-    <!-- The name of the feature, the start screen's title and its button: you open blocked apps for a while on your word. Casual, a bit cheeky: use the slang a friend would. -->
-    <string name="trust_title">Trust me, bro</string>
-    <!-- Under the name on the Home screen card. -->
+    <!-- ===================== Timed sessions: "Override" (ui/trust, #261) ===================== -->
+    <!-- The name of the feature and its screen's title: you override your own blocks for a while, for a reason. Plain and short, a noun; not slang. -->
+    <string name="trust_title">Override</string>
+    <!-- Under the name, in the last row of the Home screen. -->
     <string name="home_trust_subtitle">Open apps for a while, with a reason</string>
+    <!-- The start button. You press it and keep your finger there; %1$d is how many seconds (30). -->
+    <plurals name="trust_hold_start">
+        <item quantity="one">Hold for %1$d second to start</item>
+        <item quantity="other">Hold for %1$d seconds to start</item>
+    </plurals>
+    <!-- On the same button while it is held. %1$d counts down the seconds that are left; "s" is short for seconds. -->
+    <string name="trust_hold_keep">Keep holding · %1$d s</string>
+    <!-- At the end of the form. Friendly, not a scolding. Override: see trust_title. -->
+    <string name="trust_habit_note">Override is for when you really need an app. If you\'re using it out of habit, you can turn it off in Settings.</string>
+    <!-- Button under trust_habit_note and trust_switched_off. -->
+    <string name="trust_open_settings">Open Settings</string>
+    <!-- Shown instead of the form while the feature is switched off in Settings. -->
+    <string name="trust_switched_off">Override is off. You can turn it back on in Settings.</string>
     <!-- Heading over the apps you pick; the apps follow as chips. -->
     <string name="trust_apps_label">Let me use</string>
     <string name="trust_add_apps">Add apps</string>
@@ -2276,11 +2291,6 @@
     <string name="trust_length_label">For how long</string>
     <!-- The longest length you can type in. -->
     <string name="trust_length_bound">Up to 3 days</string>
-    <!-- Over the start button when Strict Mode is on. %1$d is 9, 18 or 36. -->
-    <plurals name="trust_code_note">
-        <item quantity="one">Strict Mode asks for a code of %1$d character</item>
-        <item quantity="other">Strict Mode asks for a code of %1$d characters</item>
-    </plurals>
     <!-- Heading over the choices 10 min, 25 min, Custom: how often a reminder of your reason shows. -->
     <string name="trust_remind_label">Remind me why every</string>
     <!-- Instead of those choices when the length is 8 hours or more. -->
@@ -2289,8 +2299,6 @@
     <string name="trust_features_title">Open %1$s too</string>
     <!-- Under that switch. %1$s as above. -->
     <string name="trust_features_subtitle">Off keeps your %1$s block on</string>
-    <!-- Title of the dialog that asks for the Strict Mode code before a session starts. -->
-    <string name="trust_challenge_prompt">Open these apps for a while</string>
     <!-- Time left in the session. %1$s is a length, e.g. "35 min" or "2 days 3 h". -->
     <string name="trust_left">%1$s left</string>
     <!-- Heading over the apps that are open during the session. -->
@@ -2361,24 +2369,36 @@
     <!-- Settings row title (a switch). Receipts: see receipts_title. -->
     <string name="settings_receipt_photos_title">Photos on receipts</string>
     <string name="settings_receipt_photos_subtitle">Offer a photo when a timed session ends. Photos stay on this phone.</string>
+    <!-- Settings, under the Override switch (its title is trust_title). -->
+    <string name="settings_override_desc">Open blocked apps for a while, with a reason. Turning it back on asks for a code.</string>
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <!-- Topic title in Settings > How Nudge works. -->
     <string name="guide_topic_trust">Opening apps for a while</string>
-    <!-- "Trust me, bro" is trust_title: use the same words. -->
-    <string name="guide_trust_start">Need a blocked app for something real? Tap \"Trust me, bro\" on the Home screen, pick the apps and say what it\'s for.</string>
+    <!-- "Override" is trust_title: use the same words. -->
+    <string name="guide_trust_start">Need a blocked app for something real? Tap \"Override\" at the bottom of Home, pick the apps, say what it\'s for, and hold the button for 30 seconds.</string>
     <string name="guide_trust_open">Until the time is up they open without a wait, and don\'t use up a daily limit. Then your rules come back by themselves.</string>
     <string name="guide_trust_remind">Nudge reminds you why you\'re there now and then. For 8 hours or more, it does so when you open one of the apps.</string>
     <!-- The name of the screen: same words as receipts_title. -->
     <string name="guide_trust_receipts_lead">Receipts</string>
     <string name="guide_trust_receipts">What each session was for, your notes, and a photo if you took one. It all stays on this phone and you can delete it.</string>
-    <string name="guide_trust_limits">Apps on your Nuke list stay blocked while Nuke is on. Strict Mode asks for a code first.</string>
+    <string name="guide_trust_limits">Apps on your Nuke list stay blocked while Nuke is on.</string>
+    <!-- The part after the arrow is the Settings section name: same words as settings_section_escape_hatch. -->
+    <string name="guide_trust_turn_off">Using it out of habit? Turn it off in Settings → Escape Hatch. Turning it back on asks for a code.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
     <!-- Same words as trust_title. -->
-    <string name="whats_new_1_41_trust_title">Trust me, bro</string>
-    <string name="whats_new_1_41_trust_detail">Need a blocked app for real? Open it for a while from Home, then it blocks again.</string>
+    <string name="whats_new_1_41_trust_title">Override</string>
+    <string name="whats_new_1_41_trust_detail">Need a blocked app for real? Open it for a while, then it blocks again.</string>
     <!-- Same words as receipts_title. -->
     <string name="whats_new_1_41_receipts_title">Receipts</string>
     <string name="whats_new_1_41_receipts_detail">See what each session was for and what you got done, with a photo if you like.</string>
+
+    <!-- ===================== What's new in 1.42 ===================== -->
+    <!-- Override: see trust_title. -->
+    <string name="whats_new_1_42_override_title">\"Trust me, bro\" is now Override</string>
+    <!-- "Trust me, bro" was the old name of Override. Use the old name this language had in 1.41. -->
+    <string name="whats_new_1_42_override_detail">It\'s at the bottom of Home. Hold the button for 30 seconds to start.</string>
+    <string name="whats_new_1_42_switch_title">Turn Override off</string>
+    <string name="whats_new_1_42_switch_detail">Using it out of habit? Switch it off in Settings. Turning it back on asks for a code.</string>
 </resources>

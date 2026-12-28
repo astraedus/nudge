@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
@@ -150,7 +151,7 @@ fun HomeContent(
     onOpenAllAppsRule: (Long) -> Unit,
     /** The year to offer a recap for, or null out of season ([RecapSeason]). */
     recapYear: Int? = null,
-    trust: TrustHome = TrustHome.Idle,
+    trust: TrustHome = TrustHome.Off,
     onOpenTrust: () -> Unit = {},
     onOpenRecap: () -> Unit = {}
 ) {
@@ -231,7 +232,7 @@ fun HomeContent(
                 onClick = onNavigateToNuke
             )
 
-            TrustCard(state = trust, onClick = onOpenTrust)
+            if (trust is TrustHome.Live) TrustCard(state = trust, onClick = onOpenTrust)
 
             lockCard?.let { card ->
                 LockCardTile(card = card, onClick = { onOpenAllAppsRule(card.ruleId) })
@@ -327,6 +328,16 @@ fun HomeContent(
                 subtitle = stringResource(R.string.home_nav_settings_subtitle),
                 onClick = onNavigateToSettings
             )
+
+            // Last on purpose: findable when it is needed, never the first thing Home offers.
+            if (trust == TrustHome.Idle) {
+                NavCard(
+                    icon = Icons.Outlined.LockOpen,
+                    title = stringResource(R.string.trust_title),
+                    subtitle = stringResource(R.string.home_trust_subtitle),
+                    onClick = onOpenTrust
+                )
+            }
 
             Spacer(Modifier.height(16.dp))
         }

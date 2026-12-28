@@ -50,10 +50,10 @@ import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationFields
 import com.astraedus.nudge.ui.screens.nuke.NukeStatusCard
 import com.astraedus.nudge.ui.theme.NudgeTheme
 import androidx.compose.ui.graphics.asImageBitmap
-import com.astraedus.nudge.domain.lock.StrictModeChallenge
 import com.astraedus.nudge.ui.trust.ReceiptPhotoFrame
 import com.astraedus.nudge.ui.trust.ReceiptsContent
 import com.astraedus.nudge.ui.trust.TrustDoneContent
+import com.astraedus.nudge.ui.trust.TrustHome
 import com.astraedus.nudge.ui.trust.TrustReminderSheet
 import com.astraedus.nudge.ui.trust.TrustRunningState
 import com.astraedus.nudge.ui.trust.TrustStartContent
@@ -313,20 +313,22 @@ class ScreenGalleryTest {
             onNavigateToInterventions = {},
             onNavigateToAppDetail = {},
             onNavigateToNuke = {},
-            onOpenAllAppsRule = {}
+            onOpenAllAppsRule = {},
+            trust = TrustHome.Idle
         )
     }
 
-    // Timed sessions, "Trust me, bro" (#261).
+    // Timed sessions, "Override" (#261).
 
     @Composable
-    private fun trustStart(running: TrustRunningState? = null) = TrustStartContent(
+    private fun trustStart(running: TrustRunningState? = null, enabled: Boolean = true) = TrustStartContent(
         state = GalleryFixtures.trustStart(),
         reason = GalleryFixtures.TRUST_REASON,
         running = running,
-        codeLength = StrictModeChallenge.sessionLength(24),
+        enabled = enabled,
         onNavigateBack = {},
         onOpenReceipts = {},
+        onOpenSettings = {},
         onReasonChange = {},
         onLengthChange = {},
         onRemindChange = {},
@@ -342,6 +344,9 @@ class ScreenGalleryTest {
 
     @Test
     fun trust_start_360dp() = snapshot(dark = true, deviceConfig = phone360) { trustStart() }
+
+    @Test
+    fun trust_switchedOff_light() = snapshot(dark = false) { trustStart(enabled = false) }
 
     @Test
     fun trust_running_light() = snapshot(dark = false) { trustStart(GalleryFixtures.trustRunning()) }

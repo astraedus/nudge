@@ -78,11 +78,27 @@ class SettingsWeakeningTest {
         }
     }
 
-    // --- Strict Mode OFF: nothing is ever gated ---
+    // --- Override: back on always takes the code (Anti, 2026-12-28) ---
 
     @Test
-    fun `strict mode off gates nothing in either direction for any toggle`() {
-        for (toggle in LockedToggle.entries) {
+    fun `turning Override back on takes the code, with Strict Mode on or off`() {
+        for (strict in listOf(true, false)) {
+            assertTrue(SettingsWeakening.requiresUnlock(LockedToggle.OVERRIDE, enable = true, strictModeEnabled = strict))
+        }
+    }
+
+    @Test
+    fun `turning Override off is free, with Strict Mode on or off`() {
+        for (strict in listOf(true, false)) {
+            assertFalse(SettingsWeakening.requiresUnlock(LockedToggle.OVERRIDE, enable = false, strictModeEnabled = strict))
+        }
+    }
+
+    // --- Strict Mode OFF: nothing else is ever gated ---
+
+    @Test
+    fun `strict mode off gates nothing in either direction for any toggle but Override`() {
+        for (toggle in LockedToggle.entries - LockedToggle.OVERRIDE) {
             for (enable in listOf(true, false)) {
                 assertFalse(
                     "$toggle enable=$enable must be free while strict mode is off",

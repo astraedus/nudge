@@ -6,7 +6,7 @@ import androidx.room.PrimaryKey
 import com.astraedus.nudge.domain.trust.TrustSession
 
 /**
- * One timed session ("Trust me, bro", #261): the running one ([endedAtMs] null, at most one) and
+ * One timed session ("Override" on screen, #261): the running one ([endedAtMs] null, at most one) and
  * every past one, which is what the Receipts screen lists. See
  * [com.astraedus.nudge.domain.trust.TrustSession] for the fields.
  *

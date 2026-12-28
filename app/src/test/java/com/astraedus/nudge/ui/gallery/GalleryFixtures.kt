@@ -230,7 +230,7 @@ internal object GalleryFixtures {
     val trustNotes = listOf("Wrote to 12 people", "Posted the photos from Saturday")
     const val TRUST_LEFT_MS = 35 * MINUTE_MS
 
-    /** The "Trust me, bro" form filled in, with a Reels block to keep (#261). */
+    /** The Override form filled in, with a Reels block to keep (#261). */
     fun trustStart() = TrustStartState(isLoading = false, apps = trustApps(), features = setOf("REELS"))
 
     fun trustRunning() = TrustRunningState(1L, TRUST_REASON, TRUST_LEFT_MS, trustApps(), trustNotes)

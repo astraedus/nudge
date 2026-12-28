@@ -81,7 +81,7 @@ Nudge is open source, requests zero internet permissions, and keeps all your dat
 - **App groups** -- Create a "Social Media" group, configure once, apply to all.
 - **Redirect apps** -- Pick up to four apps you would rather be using (a to-do list, Wikipedia). They sit as bubbles on every block screen, one tap away.
 - **Usage line** -- The countdown screens say how long you have used the app today ("You've used Instagram for 1h 12m today").
-- **Trust me, bro** -- Need a blocked app for something real? Pick the apps, say what it's for and for how long (up to 3 days), and they open without a wait. Nudge reminds you why you're there, your rules come back by themselves when the time is up, and Receipts keeps what each session was for, your notes and an optional photo.
+- **Override** -- Need a blocked app for something real? Pick the apps, say what it's for and for how long (up to 3 days), hold the button for 30 seconds, and they open without a wait. Nudge reminds you why you're there, your rules come back by themselves when the time is up, and Receipts keeps what each session was for, your notes and an optional photo. Using it out of habit? Turn it off in Settings; turning it back on takes a code.
 - **Daily two-minute pass** -- A once-a-day "Use for 2 minutes" button on a block screen, for the moment you really need the app. It never appears while Strict Mode is on.
 
 ### In-app feature blocking

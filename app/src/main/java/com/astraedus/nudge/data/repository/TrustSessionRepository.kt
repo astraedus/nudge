@@ -33,7 +33,7 @@ import javax.inject.Singleton
 data class TrustReceipt(val session: TrustSession, val notes: List<String>)
 
 /**
- * Timed sessions ("Trust me, bro", #261): starting, ending and looking back at them, and the answer
+ * Timed sessions ("Override" on screen, #261): starting, ending and looking back at them, and the answer
  * block evaluation asks for ([TrustAccess]).
  *
  * The newest sessions are held in memory ([newest]), like the rule tables in [RuleSnapshotSource], so

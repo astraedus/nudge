@@ -1,4 +1,8 @@
-# Timed sessions: "Trust me, bro" and Receipts (#261, 1.41.0)
+# Timed sessions: "Override" and Receipts (#261, 1.41.0; reworked in 1.42.0)
+
+On screen this is **Override**. It shipped as "Trust me, bro" in 1.41.0 and was renamed because that
+was too informal (Anti, 2026-12-28). The code, the tables, the string keys and the route still say
+`trust`; renaming tables and keys would be a migration for nothing.
 
 "I need these apps for a real reason: let me in for a while, then block again by yourself." The user
 picks apps, types a reason and a length (up to 3 days). It LOOSENS rules for a while. It is not a
@@ -12,7 +16,15 @@ the "Rules" list below, so a change to one of those is a feature change and need
   stay on, unless "Open Reels too" is switched on for the session.
 - Time in the session uses up no daily limit. It still counts as screen time.
 - **Nuke always wins.** A nuked app stays shut and is never reminded about.
-- Strict Mode asks for a code first, at three quarters of the usual length (12/24/48 -> 9/18/36).
+- **Starting takes a 30 second hold** (`TrustLimits.HOLD_TO_START_MS`), the same with Strict Mode on or
+  off. Letting go starts it over. It replaced a typed code in 1.42.0.
+- **It is not advertised.** While nothing runs, Home has a plain row at the very bottom, under Settings.
+  The card near the top is only for a session that is running or waiting for "Done?". An offer at the
+  top would invite people to use it.
+- **It can be switched off** (Settings, Escape Hatch; on by default, `NudgePreferences.overrideEnabled`).
+  Off is free, ends a running session, and takes the row off Home. **Back on always takes the full code,
+  Strict Mode or not** (`LockedToggle.OVERRIDE`). The form says so to people who use it out of habit.
+  Not in the backup file. While off, Settings shows a "Receipts" row, so old photos can still be deleted.
 - Under 8 hours: a reminder every 25 minutes (adjustable) of time spent IN the apps. From 8 hours up:
   no timer; the reason shows when one of the apps is opened (first time, or after 2 minutes away).
 - When the time is up the rules come back by themselves, over the app in front too.
@@ -33,6 +45,8 @@ the "Rules" list below, so a change to one of those is a feature change and need
 | `ui/overlay/TrustReminderActivity` | the sheet over the app; translucent, launched by the service like the phone nudge |
 | `ui/overlay/TrustDoneActivity` | "Done?"; opaque so the app under it stops. **Opening it ends a running session.** `singleTask`, for the camera permission dialog |
 | `ui/trust/` | start screen, Receipts, the photo, the words (`TrustCopy`) |
+| `ui/trust/HoldToStartButton` | the 30 second hold, on `HoldProgress` like the HOLD block mode. Keeps the screen on while held (a still finger does not reset the screen timeout); a screen reader's click starts the same hold |
+| `ui/screens/settings/OverrideSettings` | the switch and what turning it off does |
 
 ## Invariants
 
@@ -65,5 +79,6 @@ PRIVACY.md and the README say so. Mirror and the block-screen camera stay previe
 `TrustSessionClockTest` (clock changes, reboot), `TrustLiftTest`, `TrustReminderTest`,
 `TrustRequestTest`, `TrustSessionRepositoryTest`, `EvaluateBlockTrustTest` (through the real use case,
 Nuke included), `TrustSessionControllerTest` (L3, real controller over a fake scheduler),
-`CounterCacheCoverageDriftTest`, `TrustCopyTest`, the 19->20 case in `NudgeDatabaseMigrationTest`, and the
+`CounterCacheCoverageDriftTest`, `TrustCopyTest`, `OverrideSwitchTest` (the switch through the real Home, start and Settings view
+models), `SettingsWeakeningTest`, the 19->20 case in `NudgeDatabaseMigrationTest`, and the
 `trust_*` goldens.
