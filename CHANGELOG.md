@@ -4,6 +4,9 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- **Phone nudge counted a screen saver as time on the phone** ([#253](https://github.com/astraedus/nudge/issues/253)). With "screen saver while charging" on, the session kept running all night, so the morning pause could say "426 minutes". A screen saver now ends the session the way the screen going off does.
+
 ## [1.41.0] - 2026-12-28
 
 ### Added

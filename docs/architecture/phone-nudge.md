@@ -17,7 +17,7 @@ All of it lives in `domain/nudge/PhoneNudge.kt`, pure Kotlin.
 
 | Term | Meaning |
 |---|---|
-| **Session** | Starts at an unlock. Ends when the screen goes off for longer than the grace window, or when Nudge is switched off. |
+| **Session** | Starts at an unlock. Ends when the screen goes off (or a screen saver starts) for longer than the grace window, or when Nudge is switched off. |
 | **Grace** | `GRACE_MS` = 2 min, the same window `SittingTracker` uses. A quick blank resumes the session; a longer one starts a fresh one at the next unlock. The gap runs from the first screen-off: a wake on the lock screen that goes dark again does not restart it. |
 | **Counted time** | Every unlocked screen-on minute, across every app. |
 | **Threshold** | `thresholdMinutes` (default 20, 5..180). One pause per threshold of counted time. |
@@ -50,6 +50,7 @@ facts are logged on the deferral line, so a stuck fact is visible in a user's de
 | Feed | Site | Why there |
 |---|---|---|
 | Screen off | `screenOffReceiver` (existing) | Runtime-registered; also banks the session clock. |
+| Screen saver | `dreamReceiver` | `ACTION_DREAMING_STARTED` ends the screen-on time like a screen-off; `ACTION_DREAMING_STOPPED` onto an awake, unlocked screen resumes or starts the session (onto the lock screen the unlock does). Needed because the platform counts a screen saver as interactive (`PowerManagerInternal.isInteractive` = AWAKE or DREAMING): a screen saver that starts from an awake screen sends no `ACTION_SCREEN_OFF`, and the clock ran through a night on the charger (#253, "426 minutes"). While a screen saver shows, a keyguard-down screen-on and the app-window fallback are ignored (`PhoneNudge.onScreenOn`); only the unlock (`onUnlocked`, which also clears a missed stop) or the stop restart the clock. |
 | Unlock / screen on | `unlockReceiver` (new) | `ACTION_USER_PRESENT`, and `ACTION_SCREEN_ON` only when the keyguard is not up. A locked screen never starts or resumes a session. Shared with the first-unlock anchor (spec 5.3): the stamp moves on `USER_PRESENT` only, and both app-window fallbacks ask `FirstUnlockWindow.isPastKeyguard`. |
 | First app window | `applyForegroundSignal` | Falls back for a dead process or a phone with no keyguard. Gated by the feature switch and only asks the keyguard when there is no session. |
 | Timer | `phoneNudgeHandler` | Re-armed by the state machine, cancelled on screen off and in teardown. |
@@ -73,6 +74,7 @@ Nudge off stops the session as well as the blocks.
 |---|---|
 | Process death | The session is forgotten. No pause until the next unlock. |
 | Screen off inside the grace | Session continues; the blank does not count. |
+| Screen saver (charging, docked, or started by hand) | Same as a screen-off: its time never counts, and longer than the grace it starts a fresh session (#253). Phone nudge only: the sitting, timed sessions and the Nuke checkpoint still listen to `ACTION_SCREEN_OFF` alone. |
 | Screen off beyond the grace | A fresh session starts at the next unlock, whatever stopped the clock. |
 | Call, navigation (incl. PiP), car mode, camera, own UI | Deferred 30 s, retried, not counted as shown. |
 | Block overlay up at the timer | Deferred, and the escalation does not advance. |

@@ -831,6 +831,27 @@ class NudgeAccessibilityService : AccessibilityService() {
     }
 
     /**
+     * A screen saver starting and ending, for the phone nudge (#253). The platform counts a screen
+     * saver as interactive, so a saver that starts from an awake screen sends no `ACTION_SCREEN_OFF`
+     * and [screenOffReceiver] never hears that the user stopped; the phone nudge's clock ran through
+     * a night on the charger and the morning pause said "426 minutes". Both broadcasts are
+     * registered-only (API 17), like the screen-off one.
+     *
+     * Phone nudge only. The sitting, the timed sessions and the Nuke checkpoint still hang on the
+     * screen-off broadcast; see `docs/architecture/phone-nudge.md`.
+     */
+    private val dreamReceiver by lazy {
+        object : android.content.BroadcastReceiver() {
+            override fun onReceive(context: android.content.Context?, intent: Intent?) {
+                when (intent?.action) {
+                    Intent.ACTION_DREAMING_STARTED -> phoneNudge.onDreamingStarted()
+                    Intent.ACTION_DREAMING_STOPPED -> phoneNudge.onDreamingStopped()
+                }
+            }
+        }
+    }
+
+    /**
      * Unlock and screen-on, for the phone nudge (#123/#136) AND the first-unlock anchor (spec 5.3).
      * Both are runtime-only broadcasts on API 26+, so they live beside [screenOffReceiver] and not in
      * the manifest.
@@ -851,7 +872,8 @@ class NudgeAccessibilityService : AccessibilityService() {
                         val locked = isKeyguardLockedNow()
                         log.d("phone nudge screen on locked=$locked")
                         if (!locked) {
-                            phoneNudge.onUnlocked()
+                            // Not an unlock: ignored by the phone nudge while a screen saver shows.
+                            phoneNudge.onScreenOn()
                             trustSessions.onScreenOn()
                         }
                         // The boundary timer ran on uptime while the screen was off (#169).
@@ -1322,6 +1344,18 @@ class NudgeAccessibilityService : AccessibilityService() {
             )
         } catch (e: Exception) {
             log.w("failed to register unlock receiver", e)
+        }
+        try {
+            registerReceiver(
+                dreamReceiver,
+                android.content.IntentFilter().apply {
+                    addAction(Intent.ACTION_DREAMING_STARTED)
+                    addAction(Intent.ACTION_DREAMING_STOPPED)
+                }
+            )
+        } catch (e: Exception) {
+            // Degrades to the old behaviour: the phone nudge's session ends at screen-off only.
+            log.w("failed to register dream receiver", e)
         }
         try {
             registerReceiver(
@@ -2015,7 +2049,8 @@ class NudgeAccessibilityService : AccessibilityService() {
             !phoneNudge.isActive &&
             isPastKeyguardNow()
         ) {
-            phoneNudge.onUnlocked()
+            // A screen saver's own window is not the user: onScreenOn ignores it while one shows.
+            phoneNudge.onScreenOn()
         }
     }
 
@@ -3495,6 +3530,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         teardown.step("unregister_ime_observer") { devicePackages.stopObservingKeyboardSettings() }
         teardown.step("unregister_screen_off_receiver") { unregisterReceiver(screenOffReceiver) }
         teardown.step("unregister_unlock_receiver") { unregisterReceiver(unlockReceiver) }
+        teardown.step("unregister_dream_receiver") { unregisterReceiver(dreamReceiver) }
         teardown.step("unregister_shutdown_receiver") { unregisterReceiver(shutdownReceiver) }
         teardown.step("unregister_time_change_receiver") { unregisterReceiver(timeChangeReceiver) }
         teardown.step("cancel_schedule_boundary_watch") { boundaryWatch.cancel() }
