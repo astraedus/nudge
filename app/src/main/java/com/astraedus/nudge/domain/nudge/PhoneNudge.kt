@@ -5,7 +5,9 @@ package com.astraedus.nudge.domain.nudge
  *
  * One SESSION runs from the first unlock until the screen goes off for longer than [GRACE_MS]. Every
  * unlocked screen-on minute counts, across every app, because the failure this exists for is
- * drifting between apps that no per-app rule ever sees.
+ * drifting between apps that no per-app rule ever sees. A screen saver is the screen going off for
+ * this purpose ([onDreamingStarted]): the platform counts a screen saver as interactive, so it sends
+ * no screen-off when one starts, and the clock used to run through a night on the charger (#253).
  *
  * A pause is due one [Config.thresholdMinutes] after the LAST pause (not on a fixed grid), which is
  * what stops a lowered threshold firing a catch-up burst. [onTimerFired] is given the interruption
@@ -54,6 +56,12 @@ class PhoneNudge(
     private var pausesShown: Int = 0
     private var lastPauseAtMs: Long = 0L
 
+    /**
+     * A screen saver is showing. A device fact, not session state, so [reset] keeps it. While it is
+     * true only [onUnlocked] (the keyguard dismissed) and [onDreamingStopped] can start the clock.
+     */
+    private var dreaming: Boolean = false
+
     /** True while a session is being tracked. For tests and logs. */
     val isActive: Boolean @Synchronized get() = sessionStartMs != null
 
@@ -69,9 +77,51 @@ class PhoneNudge(
         }
     }
 
-    /** The device was unlocked. Starts a session, or resumes one after a brief blank. */
+    /**
+     * The device was unlocked (the keyguard was dismissed). Starts a session, or resumes one after a
+     * brief blank. Nobody dismisses the keyguard over a screen saver, so this also clears [dreaming]:
+     * a missed dreaming-stopped can never leave the feature silent.
+     */
     @Synchronized
     fun onUnlocked() {
+        dreaming = false
+        startOrResumeLocked()
+    }
+
+    /**
+     * The screen is on with the keyguard down, seen from a screen-on or from an app window rather
+     * than from an unlock. While a screen saver is showing that is the screen saver, not the user, so
+     * it is ignored (#253).
+     */
+    @Synchronized
+    fun onScreenOn() {
+        if (dreaming) return
+        startOrResumeLocked()
+    }
+
+    /**
+     * A screen saver started. Ends the screen-on time exactly like [onScreenOff]: the user stopped
+     * using the phone, whatever the platform calls the screen's state (#253).
+     */
+    @Synchronized
+    fun onDreamingStarted() {
+        dreaming = true
+        onScreenOff()
+    }
+
+    /**
+     * The screen saver ended. [awakeAndUnlocked] is true when it ended onto an unlocked, awake
+     * screen (no keyguard, or one not locked yet), which is the user back on the phone: that resumes
+     * the session inside the grace window or starts a fresh one. Onto the lock screen, the unlock
+     * does that later.
+     */
+    @Synchronized
+    fun onDreamingStopped(awakeAndUnlocked: Boolean) {
+        dreaming = false
+        if (awakeAndUnlocked) startOrResumeLocked()
+    }
+
+    private fun startOrResumeLocked() {
         if (!config.enabled) return
         val now = clock()
         when {

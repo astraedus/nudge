@@ -17,8 +17,8 @@ import com.astraedus.nudge.ui.overlay.PhoneNudgeActivity
  * A Handler, not an alarm or WorkManager: the pause only matters while the screen is on, and a
  * Handler dies with the process, which is the same failure direction the bounce check-in takes.
  *
- * The accessibility service owns one of these and tells it about screen-off, unlock and "Nudge was
- * switched off"; what the service knows that this class cannot read for itself comes in as the
+ * The accessibility service owns one of these and tells it about screen-off, unlock, a screen saver
+ * starting or ending, and "Nudge was switched off"; what the service knows that this class cannot read for itself comes in as the
  * constructor's lambdas.
  */
 internal class PhoneNudgeController(
@@ -65,6 +65,27 @@ internal class PhoneNudgeController(
     fun onScreenOff() = session.onScreenOff()
 
     fun onUnlocked() = session.onUnlocked()
+
+    /** A screen-on with the keyguard down, or an app window: ignored while a screen saver shows. */
+    fun onScreenOn() = session.onScreenOn()
+
+    /** A screen saver started: the screen-on time ends here, as at a screen-off (#253). */
+    fun onDreamingStarted() {
+        log.d("phone nudge dreaming started")
+        session.onDreamingStarted()
+    }
+
+    /**
+     * The screen saver ended. Onto an awake, unlocked screen the user is back; onto the lock screen
+     * the unlock carries on from there, as for a locked screen-on.
+     */
+    fun onDreamingStopped() {
+        val interactive =
+            (context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isInteractive
+        val locked = isKeyguardLocked()
+        log.d("phone nudge dreaming stopped interactive=$interactive locked=$locked")
+        session.onDreamingStopped(awakeAndUnlocked = interactive && !locked)
+    }
 
     fun reset() = session.reset()
 

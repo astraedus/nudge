@@ -247,6 +247,111 @@ class PhoneNudgeTest {
         assertEquals(PhoneNudge.Pause(20, 5), pauses.last())
     }
 
+    // ── screen saver (#253) ──
+
+    /**
+     * #253, Pixel 10 Pro / Android 17, "screen saver while charging" on: the screen saver started
+     * from an awake screen, so no screen-off came, the clock ran all night, every timer deferred
+     * (locked) and the morning unlock showed "426 minutes". The screen saver is the user stopping.
+     */
+    @Test
+    fun `a night of screen saver is not time on the phone`() {
+        ready(PhoneNudge.Config(enabled = true, thresholdMinutes = 20))
+        minutes(3)
+        phoneNudge.onDreamingStarted()
+        assertEquals("the clock stops with the screen saver", null, scheduledMs)
+
+        minutes(426)
+        phoneNudge.onDreamingStopped(awakeAndUnlocked = false)
+        phoneNudge.onUnlocked()
+        minutes(1)
+        fire()
+
+        assertTrue("no pause for the night: ${pauses}", pauses.isEmpty())
+        assertEquals("a fresh sitting: a full threshold from the unlock", 19 * 60_000L, scheduledMs)
+    }
+
+    @Test
+    fun `a short screen saver inside the grace resumes the sitting without counting it`() {
+        ready()
+        minutes(10)
+        phoneNudge.onDreamingStarted()
+        minutes(1)
+        phoneNudge.onDreamingStopped(awakeAndUnlocked = true)
+
+        minutes(9)
+        fire()
+        assertTrue("the screen saver's minute is not counted", pauses.isEmpty())
+        assertEquals(1 * 60_000L, scheduledMs)
+        minutes(1)
+        fire()
+        assertEquals(listOf(PhoneNudge.Pause(minutes = 20, seconds = 5)), pauses)
+    }
+
+    @Test
+    fun `a long screen saver ending onto an unlocked screen starts a fresh sitting`() {
+        ready()
+        minutes(15)
+        phoneNudge.onDreamingStarted()
+        minutes(30)
+        phoneNudge.onDreamingStopped(awakeAndUnlocked = true)
+
+        assertTrue(phoneNudge.isActive)
+        minutes(10)
+        fire()
+        assertTrue("the old fifteen minutes must not carry over", pauses.isEmpty())
+    }
+
+    @Test
+    fun `a screen saver ending onto the lock screen waits for the unlock`() {
+        ready()
+        minutes(10)
+        phoneNudge.onDreamingStarted()
+        minutes(1)
+        phoneNudge.onDreamingStopped(awakeAndUnlocked = false)
+        assertEquals("the lock screen is not phone time", null, scheduledMs)
+
+        phoneNudge.onUnlocked()
+        minutes(10)
+        fire()
+        assertEquals(listOf(PhoneNudge.Pause(minutes = 20, seconds = 5)), pauses)
+    }
+
+    /**
+     * A screen-on with the keyguard down, or the screen saver's own window reaching the app-window
+     * fallback, while the screen saver shows: that is the screen saver, not the user. Covers the
+     * order the bench Pixel 3 / Android 12 reports (screen-off first, then the screen saver).
+     */
+    @Test
+    fun `a screen-on while the screen saver shows does not restart the clock`() {
+        ready()
+        minutes(3)
+        phoneNudge.onScreenOff()
+        phoneNudge.onDreamingStarted()
+        phoneNudge.onScreenOn()
+        assertEquals("still stopped", null, scheduledMs)
+
+        minutes(426)
+        phoneNudge.onUnlocked()
+        minutes(1)
+        fire()
+        assertTrue("no pause for the night: ${pauses}", pauses.isEmpty())
+    }
+
+    @Test
+    fun `an unlock ends a screen saver whose end was missed`() {
+        ready()
+        minutes(5)
+        phoneNudge.onDreamingStarted()
+        minutes(1)
+        phoneNudge.onUnlocked()
+        minutes(1)
+        phoneNudge.onScreenOff()
+        phoneNudge.onScreenOn()
+
+        assertEquals("screen-on resumes again once the user is back", 14 * 60_000L, scheduledMs)
+    }
+
     // ── anchoring ──
 
     @Test
