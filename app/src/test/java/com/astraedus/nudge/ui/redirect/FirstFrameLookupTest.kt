@@ -10,6 +10,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
@@ -150,18 +151,23 @@ class FirstFrameLookupTest {
         assertEquals(listOf(wikipedia.packageName, todo.packageName), saves.last())
     }
 
+    /**
+     * One thread, as in the app (the scope is the main thread's), so the tap's save starts first. On
+     * a pool the reopen could take the lock before it and read the list from before the tap. The save
+     * suspends, so without the lock the reopen would run in the middle of it.
+     */
     @Test
     fun `a reopened picker ticks what the last tap saved`() {
         var stored = emptyList<String>()
         val repository = mockk<RedirectAppRepository>()
-        coEvery { repository.save(any(), any()) } answers {
-            Thread.sleep(50)
+        coEvery { repository.save(any(), any()) } coAnswers {
+            delay(50)
             firstArg<List<String>>().also { stored = it }
         }
         coEvery { repository.current(any()) } returns emptyList()
         coEvery { repository.selection() } answers { stored }
         coEvery { repository.candidates(any()) } returns listOf(wikipedia, todo)
-        val controller = RedirectAppController(repository, CoroutineScope(SupervisorJob() + Dispatchers.IO))
+        val controller = RedirectAppController(repository, CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1)))
 
         controller.toggle(wikipedia.packageName)
         controller.dismissPicker()
