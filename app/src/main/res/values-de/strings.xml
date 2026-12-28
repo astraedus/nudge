@@ -827,6 +827,7 @@
     <string name="settings_unlock_prompt_strict_keywords">Strengen Stichwortabgleich ausschalten</string>
     <string name="settings_unlock_prompt_ask">„Vor dem Öffnen fragen“ ausschalten</string>
     <string name="settings_unlock_prompt_override">Ausnahme einschalten</string>
+    <string name="settings_unlock_prompt_override_start">Ausnahme leichter starten</string>
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Check-ins</string>
     <!-- ===== Settings: Personalize section ===== -->
@@ -1264,6 +1265,11 @@
     <string name="home_nuke_description">%1$s. %2$s.</string>
     <string name="home_lock_headline">Blockiert: %1$s</string>
     <string name="home_turn_off_blocking_prompt">Alle Blockierungen ausschalten</string>
+    <string name="home_power_on">An</string>
+    <string name="home_power_off">Aus</string>
+    <string name="home_power_sheet_title">Nudge ist an</string>
+    <string name="home_power_turn_off_title">Nudge ausschalten</string>
+    <string name="home_power_turn_off_subtitle">Bis du es wieder einschaltest</string>
     <!-- ============================ Usage stats ============================ -->
     <string name="stats_less_than_a_minute">&lt; 1 Min.</string>
     <string name="stats_last_7_days">Letzte 7 Tage</string>
@@ -1416,6 +1422,9 @@
         <item quantity="other">Zum Starten %1$d Sekunden halten</item>
     </plurals>
     <string name="trust_hold_keep">Weiter halten · %1$d s</string>
+    <string name="trust_start_now">Starten</string>
+    <string name="trust_start_how_label">So startet sie</string>
+    <string name="trust_start_instant">Sofort</string>
     <string name="trust_habit_note">Die Ausnahme ist für den Fall, dass du eine App wirklich brauchst. Nutzt du sie aus Gewohnheit, kannst du sie in den Einstellungen ausschalten.</string>
     <string name="trust_open_settings">Einstellungen öffnen</string>
     <string name="trust_switched_off">Die Ausnahme ist aus. In den Einstellungen kannst du sie wieder einschalten.</string>
@@ -1475,12 +1484,12 @@
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Apps eine Weile öffnen</string>
-    <string name="guide_trust_start">Du brauchst eine blockierte App wirklich? Tippe unten auf dem Startbildschirm auf „Ausnahme“, wähle die Apps, sag, wofür, und halte die Taste 30 Sekunden.</string>
-    <string name="guide_trust_open">Bis die Zeit um ist, öffnen sie ohne Warten und verbrauchen kein Tageslimit. Danach gelten deine Regeln von selbst wieder.</string>
+    <string name="guide_trust_start">Du brauchst eine blockierte App wirklich? Tippe oben auf dem Startbildschirm auf den Ein/Aus-Knopf, dann auf „Ausnahme“. Wähle die Apps und sag, wofür.</string>
+    <string name="guide_trust_how">Sie startet nach 30 Sekunden Halten. Du kannst das auf Wartezeit, Atmen oder Sofort ändern. Im Strengen Modus braucht ein leichterer Start den Code.</string>
+    <string name="guide_trust_open">Bis die Zeit um ist, öffnen sie ohne Warten und verbrauchen kein Tageslimit. Apps auf der Nuke-Liste bleiben blockiert. Danach gelten deine Regeln wieder.</string>
     <string name="guide_trust_remind">Zwischendurch erinnert dich Nudge an den Grund. Ab 8 Stunden nur, wenn du eine der Apps öffnest.</string>
     <string name="guide_trust_receipts_lead">Belege</string>
     <string name="guide_trust_receipts">Wofür jede Sitzung war, deine Notizen und ein Foto, wenn du eins gemacht hast. Alles bleibt auf diesem Handy, und du kannst es löschen.</string>
-    <string name="guide_trust_limits">Apps auf deiner Nuke-Liste bleiben blockiert, solange Nuke an ist.</string>
     <string name="guide_trust_turn_off">Nutzt du sie aus Gewohnheit? Schalte sie unter Einstellungen → Notausgang aus. Wiedereinschalten verlangt einen Code.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
@@ -1491,7 +1500,12 @@
 
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">„Vertrau mir, Bro“ heißt jetzt „Ausnahme“</string>
-    <string name="whats_new_1_42_override_detail">Du findest sie unten auf dem Startbildschirm. Zum Starten die Taste 30 Sekunden halten.</string>
+    <string name="whats_new_1_42_override_detail">Zum Starten die Taste 30 Sekunden halten.</string>
     <string name="whats_new_1_42_switch_title">Du kannst die Ausnahme ausschalten</string>
     <string name="whats_new_1_42_switch_detail">Nutzt du sie aus Gewohnheit? Schalte sie in den Einstellungen aus. Wiedereinschalten verlangt einen Code.</string>
+
+    <string name="whats_new_1_43_power_title">Ein Ein/Aus-Knopf auf dem Startbildschirm</string>
+    <string name="whats_new_1_43_power_detail">Tippe darauf für eine Pause, die von selbst endet, oder um Nudge auszuschalten.</string>
+    <string name="whats_new_1_43_start_title">Wähle, wie die Ausnahme startet</string>
+    <string name="whats_new_1_43_start_detail">Halten, Wartezeit, Atmen oder sofort, mit deiner eigenen Sekundenzahl.</string>
 </resources>

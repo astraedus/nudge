@@ -1382,6 +1382,8 @@
     <string name="settings_unlock_prompt_ask">Turn off \"Ask before opening\"</string>
     <!-- Override: see trust_title. -->
     <string name="settings_unlock_prompt_override">Turn on Override</string>
+    <!-- Shown above the code when somebody makes Override (trust_title) easier to start, e.g. fewer seconds. -->
+    <string name="settings_unlock_prompt_override_start">Make Override easier to start</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <!-- Section header: optional notifications that check in on the user. -->
@@ -2056,6 +2058,15 @@
 
     <!-- Shown in the unlock challenge dialog when turning protection off from Home. -->
     <string name="home_turn_off_blocking_prompt">Turn off all blocking</string>
+    <!-- On the power button at the top of Home, next to a power symbol: Nudge is on. Very short. -->
+    <string name="home_power_on">On</string>
+    <!-- The same button while Nudge is off. Very short. -->
+    <string name="home_power_off">Off</string>
+    <!-- Heading of the small sheet the power button opens. Under it: Override, or turn Nudge off. -->
+    <string name="home_power_sheet_title">Nudge is on</string>
+    <string name="home_power_turn_off_title">Turn off Nudge</string>
+    <!-- Under home_power_turn_off_title, read as one sentence with it: "Turn off Nudge" "Until you turn it back on". -->
+    <string name="home_power_turn_off_subtitle">Until you turn it back on</string>
 
     <!-- ============================ Usage stats ============================ -->
 
@@ -2264,7 +2275,7 @@
     <!-- ===================== Timed sessions: "Override" (ui/trust, #261) ===================== -->
     <!-- The name of the feature and its screen's title: you override your own blocks for a while, for a reason. Plain and short, a noun; not slang. -->
     <string name="trust_title">Override</string>
-    <!-- Under the name, in the last row of the Home screen. -->
+    <!-- Under the name, in the sheet the power button on Home opens. -->
     <string name="home_trust_subtitle">Open apps for a while, with a reason</string>
     <!-- The start button. You press it and keep your finger there; %1$d is how many seconds (30). -->
     <plurals name="trust_hold_start">
@@ -2273,6 +2284,12 @@
     </plurals>
     <!-- On the same button while it is held. %1$d counts down the seconds that are left; "s" is short for seconds. -->
     <string name="trust_hold_keep">Keep holding · %1$d s</string>
+    <!-- The start button when no hold is needed. -->
+    <string name="trust_start_now">Start</string>
+    <!-- Label above four choices: Hold, Delay, Breathing, Instant. "It" is the Override session. -->
+    <string name="trust_start_how_label">How it starts</string>
+    <!-- One of the choices under trust_start_how_label: it starts at once, with no wait. -->
+    <string name="trust_start_instant">Instant</string>
     <!-- At the end of the form. Friendly, not a scolding. Override: see trust_title. -->
     <string name="trust_habit_note">Override is for when you really need an app. If you\'re using it out of habit, you can turn it off in Settings.</string>
     <!-- Button under trust_habit_note and trust_switched_off. -->
@@ -2376,13 +2393,15 @@
     <!-- Topic title in Settings > How Nudge works. -->
     <string name="guide_topic_trust">Opening apps for a while</string>
     <!-- "Override" is trust_title: use the same words. -->
-    <string name="guide_trust_start">Need a blocked app for something real? Tap \"Override\" at the bottom of Home, pick the apps, say what it\'s for, and hold the button for 30 seconds.</string>
-    <string name="guide_trust_open">Until the time is up they open without a wait, and don\'t use up a daily limit. Then your rules come back by themselves.</string>
+    <string name="guide_trust_start">Need a blocked app for something real? Tap the power button at the top of Home, then \"Override\". Pick the apps and say what it\'s for.</string>
+    <!-- Delay, breathing and instant are the choices on the Override page (block_mode_delay, block_mode_breathing, trust_start_instant). -->
+    <string name="guide_trust_how">It starts after a 30 second hold. You can change that to a delay, breathing or instant. With Strict Mode on, an easier start asks for the code.</string>
+    <!-- Nuked: on the list of a running Nuke. -->
+    <string name="guide_trust_open">Until the time is up they open without a wait and use up no daily limit. Nuked apps stay blocked. Then your rules come back by themselves.</string>
     <string name="guide_trust_remind">Nudge reminds you why you\'re there now and then. For 8 hours or more, it does so when you open one of the apps.</string>
     <!-- The name of the screen: same words as receipts_title. -->
     <string name="guide_trust_receipts_lead">Receipts</string>
     <string name="guide_trust_receipts">What each session was for, your notes, and a photo if you took one. It all stays on this phone and you can delete it.</string>
-    <string name="guide_trust_limits">Apps on your Nuke list stay blocked while Nuke is on.</string>
     <!-- The part after the arrow is the Settings section name: same words as settings_section_escape_hatch. -->
     <string name="guide_trust_turn_off">Using it out of habit? Turn it off in Settings → Escape Hatch. Turning it back on asks for a code.</string>
 
@@ -2398,7 +2417,14 @@
     <!-- Override: see trust_title. -->
     <string name="whats_new_1_42_override_title">\"Trust me, bro\" is now Override</string>
     <!-- "Trust me, bro" was the old name of Override. Use the old name this language had in 1.41. -->
-    <string name="whats_new_1_42_override_detail">It\'s at the bottom of Home. Hold the button for 30 seconds to start.</string>
+    <string name="whats_new_1_42_override_detail">Hold the button for 30 seconds to start.</string>
     <string name="whats_new_1_42_switch_title">You can turn Override off</string>
     <string name="whats_new_1_42_switch_detail">Using it out of habit? Switch it off in Settings. Turning it back on asks for a code.</string>
+
+    <!-- ===================== What's new in 1.43 ===================== -->
+    <string name="whats_new_1_43_power_title">A power button on Home</string>
+    <string name="whats_new_1_43_power_detail">Tap it for a break that ends by itself, or to turn Nudge off.</string>
+    <!-- Override: see trust_title. The choices below it are block_mode_hold, _delay, _breathing and trust_start_instant. -->
+    <string name="whats_new_1_43_start_title">Choose how Override starts</string>
+    <string name="whats_new_1_43_start_detail">Hold, delay, breathing or instant, with your own number of seconds.</string>
 </resources>

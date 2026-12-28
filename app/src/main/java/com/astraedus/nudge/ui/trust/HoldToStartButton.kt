@@ -46,11 +46,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.hold.HoldProgress
-import com.astraedus.nudge.domain.trust.TrustLimits
 import kotlin.math.ceil
 
 /**
- * Starts an Override: the button is held down for [TrustLimits.HOLD_TO_START_MS] without letting go.
+ * Starts an Override: the button is held down for [seconds] without letting go.
  * Letting go starts it over, and [onHeld] runs once, when the hold is complete.
  *
  * The rules of the gesture are [HoldProgress], the same machine the HOLD block mode runs on. The block
@@ -59,9 +58,8 @@ import kotlin.math.ceil
  * same time, because TalkBack never delivers a held finger; a second click lets go.
  */
 @Composable
-fun HoldToStartButton(enabled: Boolean, onHeld: () -> Unit, modifier: Modifier = Modifier) {
-    val holdMs = TrustLimits.HOLD_TO_START_MS
-    val progress = remember { HoldProgress(holdMs) }
+fun HoldToStartButton(seconds: Int, enabled: Boolean, onHeld: () -> Unit, modifier: Modifier = Modifier) {
+    val progress = remember(seconds) { HoldProgress(seconds * 1000L) }
     var fingerDown by remember { mutableStateOf(false) }
     var accessibilityHold by remember { mutableStateOf(false) }
     var fraction by remember { mutableFloatStateOf(0f) }
@@ -79,7 +77,7 @@ fun HoldToStartButton(enabled: Boolean, onHeld: () -> Unit, modifier: Modifier =
         onDispose { view.keepScreenOn = false }
     }
 
-    LaunchedEffect(holding, lifecycleOwner) {
+    LaunchedEffect(holding, progress, lifecycleOwner) {
         if (!holding || progress.isCompleted) return@LaunchedEffect
         try {
             // Only while on screen; coming back starts the hold over.
@@ -104,7 +102,6 @@ fun HoldToStartButton(enabled: Boolean, onHeld: () -> Unit, modifier: Modifier =
         }
     }
 
-    val seconds = (holdMs / 1000).toInt()
     val openLabel = pluralStringResource(R.plurals.overlay_hold_open_action, seconds, seconds)
     HoldButtonFace(
         text = if (holding) {

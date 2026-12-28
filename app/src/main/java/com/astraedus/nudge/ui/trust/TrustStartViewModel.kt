@@ -6,15 +6,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.astraedus.nudge.R
 import com.astraedus.nudge.data.preferences.NudgePreferences
 import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.TrustSessionRepository
 import com.astraedus.nudge.di.IoDispatcher
+import com.astraedus.nudge.domain.lock.ChallengeState
 import com.astraedus.nudge.domain.nuke.NukePolicy
+import com.astraedus.nudge.domain.text.text
 import com.astraedus.nudge.domain.trust.TrustLimits
 import com.astraedus.nudge.domain.trust.TrustRequest
+import com.astraedus.nudge.domain.trust.TrustStart
 import com.astraedus.nudge.domain.usecase.EvaluateBlockUseCase
 import com.astraedus.nudge.service.EssentialApps
+import com.astraedus.nudge.ui.lock.StrictModeGate
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -60,9 +65,10 @@ data class TrustRunningState(
 )
 
 /**
- * Override (#261): pick the apps, say what for and for how long, then hold the button for
- * [TrustLimits.HOLD_TO_START_MS]. The hold is the whole price, with Strict Mode on too: the rules come
- * back by themselves. Who would rather not have this at all turns it off in Settings ([enabled]).
+ * Override (#261): pick the apps, say what for and for how long, then do what [howToStart] says: a 30
+ * second hold unless the user chose something else on this page. That is the whole price, with Strict
+ * Mode on too: the rules come back by themselves. Strict Mode only guards making the start easier. Who
+ * would rather not have this at all turns it off in Settings ([enabled]).
  *
  * Opens on the apps of the last session, which is also what "I need longer" relies on.
  */
@@ -86,6 +92,17 @@ class TrustStartViewModel @Inject constructor(
     /** The switch in Settings; null until it has been read. "I need longer" can open this page while off. */
     val enabled: StateFlow<Boolean?> =
         preferences.overrideEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** How an Override starts; null until it has been read. */
+    val howToStart: StateFlow<TrustStart?> =
+        preferences.overrideStart.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Whether a finished wait asks before it goes on, as on the block screens. */
+    val askFirst: StateFlow<Boolean> =
+        preferences.askBeforeOpening.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    private val strictModeGate = StrictModeGate(preferences)
+    val challenge: StateFlow<ChallengeState?> = strictModeGate.challenge
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val running: StateFlow<TrustRunningState?> = sessions.runningWithTimeLeft().flatMapLatest { current ->
@@ -148,7 +165,26 @@ class TrustStartViewModel @Inject constructor(
         }
     }
 
-    /** The button was held to the end. */
+    /** Changes how an Override starts, from now on. Something easier needs the code while Strict Mode is on. */
+    fun setHowToStart(start: TrustStart) {
+        viewModelScope.launch {
+            if (TrustStart.isWeakening(preferences.overrideStart.first(), start)) {
+                strictModeGate.run(text(R.string.settings_unlock_prompt_override_start)) {
+                    preferences.setOverrideStart(start)
+                }
+            } else {
+                preferences.setOverrideStart(start)
+            }
+        }
+    }
+
+    fun verifyChallenge(input: String) {
+        viewModelScope.launch { strictModeGate.verifyAndRun(input) }
+    }
+
+    fun cancelChallenge() = strictModeGate.cancel()
+
+    /** The hold or the wait was finished, or Start was tapped when it opens at once. */
     fun start() {
         val form = _state.value
         val request = TrustRequest.of(

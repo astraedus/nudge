@@ -4,6 +4,14 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-29
+
+### Changed
+- **A power button at the top of Home** replaces the on/off switch. While Nudge is on, it opens a small sheet: **Override**, which opens apps for a while and then blocks again by itself, or **Turn off Nudge**, which works as before (Nuke and Strict Mode still ask first). While Nudge is off, one press turns it back on. Override is no longer the last row of Home.
+
+### Added
+- **Choose how Override starts** ([#261](https://github.com/astraedus/nudge/issues/261)). On the Override page: Hold, Delay, Breathing or Instant, with 5, 15, 30 or 60 seconds or your own number up to 300. A 30 second hold stays the default. With Strict Mode on, choosing an easier start asks for the code.
+
 ## [1.42.0] - 2026-12-29
 
 ### Changed

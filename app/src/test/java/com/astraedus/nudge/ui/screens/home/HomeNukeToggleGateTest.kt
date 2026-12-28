@@ -75,7 +75,7 @@ class HomeNukeToggleGateTest {
     @Test
     fun `with Nuke off the switch turns off at once`() = runTest(dispatcher) {
         val vm = viewModel()
-        vm.toggleGlobalEnabled()
+        vm.turnOff()
         assertNull(vm.nukeUnlock.value)
         assertFalse(preferences.isGlobalEnabled.first())
     }
@@ -84,7 +84,7 @@ class HomeNukeToggleGateTest {
     fun `with Nuke on the switch waits for the key`() = runTest(dispatcher) {
         nukeOn()
         val vm = viewModel()
-        vm.toggleGlobalEnabled()
+        vm.turnOff()
         assertNotNull(vm.nukeUnlock.value)
         assertTrue(preferences.isGlobalEnabled.first())
 
@@ -99,11 +99,11 @@ class HomeNukeToggleGateTest {
     fun `with Nuke on the emergency code also works, and cancelling never turns it off`() = runTest(dispatcher) {
         nukeOn()
         val vm = viewModel()
-        vm.toggleGlobalEnabled()
+        vm.turnOff()
         vm.cancelNukeUnlock()
         assertTrue(preferences.isGlobalEnabled.first())
 
-        vm.toggleGlobalEnabled()
+        vm.turnOff()
         vm.useNukeEmergencyCode()
         val code = vm.nukeUnlock.value?.emergencyTarget!!
         vm.verifyNukeEmergency(code)
@@ -118,7 +118,7 @@ class HomeNukeToggleGateTest {
         preferences.armNuke(NukeTimer.start(30, clock.now()))
         val vm = viewModel()
 
-        vm.toggleGlobalEnabled()
+        vm.turnOff()
         vm.onNukeScanned(token)
         assertTrue(preferences.isGlobalEnabled.first())
         assertEquals(NukeTimerCopy.refusal(30 * 60_000L), vm.nukeUnlock.value?.error)
@@ -130,7 +130,7 @@ class HomeNukeToggleGateTest {
         preferences.setGlobalEnabled(true)
         preferences.setNukeActive(false)
         preferences.armNuke(NukeTimer.start(30, clock.now()))
-        vm.toggleGlobalEnabled()
+        vm.turnOff()
         vm.useNukeEmergencyCode()
         vm.verifyNukeEmergency(vm.nukeUnlock.value?.emergencyTarget!!)
         assertFalse("the emergency code ignores the timer", preferences.isGlobalEnabled.first())

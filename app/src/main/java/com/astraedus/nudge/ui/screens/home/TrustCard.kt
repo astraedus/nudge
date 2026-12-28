@@ -27,8 +27,8 @@ import com.astraedus.nudge.ui.trust.TrustCopy
 import com.astraedus.nudge.ui.trust.TrustHome
 
 /**
- * A timed session that is running or waiting for its "Done?" (#261). Only then: starting one is the
- * plain row at the bottom of Home, because an offer up here would be an invitation.
+ * A timed session that is running or waiting for its "Done?" (#261). Only then: starting one is
+ * behind the power button ([PowerSheet]), because an offer up here would be an invitation.
  */
 @Composable
 fun TrustCard(state: TrustHome.Live, onClick: () -> Unit, modifier: Modifier = Modifier) {

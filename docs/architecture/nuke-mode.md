@@ -133,7 +133,7 @@ letting every scan silently return nothing.
 
 ### The master toggle gate
 Every enforcement path sits behind `globalEnabled`, so with Nuke on the master switch is the obvious
-one-tap way around it. `HomeViewModel.toggleGlobalEnabled` routes ON→OFF through `NukeGate` first
+one-tap way around it. `HomeViewModel.turnOff` routes ON→OFF through `NukeGate` first
 (when `masterToggleOffRequiresUnlock`) and then through the existing Strict Mode gate. Turning it ON
 is never gated. Passing the gate turns the master toggle off but leaves Nuke's state as it was, so
 turning Nudge back on resumes Nuke; the global toggle means "behave as if uninstalled", and that

@@ -38,6 +38,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,8 +56,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.astraedus.nudge.R
 import com.astraedus.nudge.domain.trust.TrustLimits
+import com.astraedus.nudge.domain.trust.TrustStart
+import com.astraedus.nudge.domain.trust.TrustStartMode
 import com.astraedus.nudge.ui.components.AppPicker
 import com.astraedus.nudge.ui.components.CustomTimeDialog
+import com.astraedus.nudge.ui.components.StrictModeChallengeHost
+import com.astraedus.nudge.ui.components.rule.WaitTimeChips
 import com.astraedus.nudge.ui.overlay.TrustDoneActivity
 import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationDialog
 import com.astraedus.nudge.ui.text.asString
@@ -72,7 +77,32 @@ fun TrustStartScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val running by viewModel.running.collectAsStateWithLifecycle()
     val enabled by viewModel.enabled.collectAsStateWithLifecycle()
+    val howToStart by viewModel.howToStart.collectAsStateWithLifecycle()
+    val askFirst by viewModel.askFirst.collectAsStateWithLifecycle()
+    val challenge by viewModel.challenge.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    var waiting by remember { mutableStateOf(false) }
+
+    StrictModeChallengeHost(
+        challenge = challenge,
+        onVerify = viewModel::verifyChallenge,
+        onCancel = viewModel::cancelChallenge
+    )
+
+    val wait = howToStart
+    if (waiting && wait != null && running == null) {
+        TrustStartWait(
+            start = wait,
+            reason = viewModel.reason,
+            askFirst = askFirst,
+            onComplete = {
+                waiting = false
+                viewModel.start()
+            },
+            onCancel = { waiting = false }
+        )
+        return
+    }
 
     if (state.showPicker) {
         AppPicker(
@@ -88,6 +118,7 @@ fun TrustStartScreen(
         reason = viewModel.reason,
         running = running,
         enabled = enabled,
+        howToStart = howToStart,
         onNavigateBack = onNavigateBack,
         onOpenReceipts = onOpenReceipts,
         onOpenSettings = onOpenSettings,
@@ -97,7 +128,14 @@ fun TrustStartScreen(
         onOpenFeaturesChange = viewModel::setOpenFeatures,
         onAddApps = viewModel::openPicker,
         onRemoveApp = viewModel::removeApp,
-        onStart = viewModel::start,
+        onHowToStartChange = viewModel::setHowToStart,
+        onStart = {
+            when (howToStart?.mode) {
+                TrustStartMode.DELAY, TrustStartMode.BREATHING -> waiting = true
+                TrustStartMode.HOLD, TrustStartMode.INSTANT -> viewModel.start()
+                null -> Unit
+            }
+        },
         onEnd = { id -> context.startActivity(TrustDoneActivity.intent(context, id, fromNudge = true)) }
     )
 }
@@ -110,6 +148,8 @@ fun TrustStartContent(
     running: TrustRunningState?,
     /** The switch in Settings, or null while it is being read. */
     enabled: Boolean?,
+    /** How it starts, or null while it is being read. */
+    howToStart: TrustStart?,
     onNavigateBack: () -> Unit,
     onOpenReceipts: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -119,6 +159,8 @@ fun TrustStartContent(
     onOpenFeaturesChange: (Boolean) -> Unit,
     onAddApps: () -> Unit,
     onRemoveApp: (String) -> Unit,
+    onHowToStartChange: (TrustStart) -> Unit,
+    /** The hold is done, or Start was tapped. */
     onStart: () -> Unit,
     onEnd: (Long) -> Unit
 ) {
@@ -138,12 +180,18 @@ fun TrustStartContent(
         },
         bottomBar = {
             if (running == null) {
-                if (enabled == true) {
-                    HoldToStartButton(
-                        enabled = state.apps.isNotEmpty() && reason.isNotBlank(),
-                        onHeld = onStart,
-                        modifier = Modifier.imePadding().navigationBarsPadding().padding(16.dp)
-                    )
+                if (enabled == true && howToStart != null) {
+                    val ready = state.apps.isNotEmpty() && reason.isNotBlank()
+                    val buttonModifier = Modifier.imePadding().navigationBarsPadding().padding(16.dp)
+                    if (howToStart.mode == TrustStartMode.HOLD) {
+                        HoldToStartButton(howToStart.seconds, ready, onHeld = onStart, modifier = buttonModifier)
+                    } else {
+                        Button(
+                            onClick = onStart,
+                            enabled = ready,
+                            modifier = buttonModifier.fillMaxWidth().height(BUTTON_HEIGHT)
+                        ) { Text(stringResource(R.string.trust_start_now)) }
+                    }
                 }
             } else {
                 Button(
@@ -162,16 +210,18 @@ fun TrustStartContent(
             RunningSession(running, modifier)
         } else if (enabled == false) {
             SwitchedOff(onOpenSettings, modifier)
-        } else if (enabled == true && !state.isLoading) {
+        } else if (enabled == true && howToStart != null && !state.isLoading) {
             StartForm(
                 state = state,
                 reason = reason,
+                howToStart = howToStart,
                 onReasonChange = onReasonChange,
                 onLengthChange = onLengthChange,
                 onRemindChange = onRemindChange,
                 onOpenFeaturesChange = onOpenFeaturesChange,
                 onAddApps = onAddApps,
                 onRemoveApp = onRemoveApp,
+                onHowToStartChange = onHowToStartChange,
                 onOpenSettings = onOpenSettings,
                 modifier = modifier
             )
@@ -200,12 +250,14 @@ private fun OpenSettingsButton(onClick: () -> Unit) {
 private fun StartForm(
     state: TrustStartState,
     reason: String,
+    howToStart: TrustStart,
     onReasonChange: (String) -> Unit,
     onLengthChange: (Int) -> Unit,
     onRemindChange: (Int) -> Unit,
     onOpenFeaturesChange: (Boolean) -> Unit,
     onAddApps: () -> Unit,
     onRemoveApp: (String) -> Unit,
+    onHowToStartChange: (TrustStart) -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier
 ) {
@@ -276,6 +328,24 @@ private fun StartForm(
                 Spacer(Modifier.width(16.dp))
                 Switch(checked = state.openFeatures, onCheckedChange = null)
             }
+        }
+
+        SectionLabel(stringResource(R.string.trust_start_how_label))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TrustStartMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = mode == howToStart.mode,
+                    onClick = { onHowToStartChange(howToStart.copy(mode = mode)) },
+                    label = { Text(stringResource(mode.labelRes)) }
+                )
+            }
+        }
+        if (howToStart.mode != TrustStartMode.INSTANT) {
+            WaitTimeChips(
+                seconds = howToStart.seconds,
+                onSelect = { onHowToStartChange(howToStart.copy(seconds = it)) },
+                customDialogTitle = stringResource(R.string.component_custom_wait_title)
+            )
         }
 
         Spacer(Modifier.height(24.dp))
@@ -384,5 +454,13 @@ internal fun SectionLabel(text: String, first: Boolean = false) {
 private fun Hint(text: String) {
     Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
+
+private val TrustStartMode.labelRes: Int
+    get() = when (this) {
+        TrustStartMode.HOLD -> R.string.block_mode_hold
+        TrustStartMode.DELAY -> R.string.block_mode_delay
+        TrustStartMode.BREATHING -> R.string.block_mode_breathing
+        TrustStartMode.INSTANT -> R.string.trust_start_instant
+    }
 
 internal val BUTTON_HEIGHT = 52.dp

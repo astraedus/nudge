@@ -917,6 +917,7 @@
     <string name="settings_unlock_prompt_strict_keywords">Выключить строгую проверку слов</string>
     <string name="settings_unlock_prompt_ask">Выключить «Спрашивать перед открытием»</string>
     <string name="settings_unlock_prompt_override">Включить исключение</string>
+    <string name="settings_unlock_prompt_override_start">Упростить запуск исключения</string>
 
     <!-- ===== Settings: Check-ins section ===== -->
     <string name="settings_section_check_ins">Проверки</string>
@@ -1421,6 +1422,11 @@
     <string name="home_nuke_description">%1$s. %2$s.</string>
     <string name="home_lock_headline">Заблокировано: %1$s</string>
     <string name="home_turn_off_blocking_prompt">Выключить всю блокировку</string>
+    <string name="home_power_on">Вкл.</string>
+    <string name="home_power_off">Выкл.</string>
+    <string name="home_power_sheet_title">Nudge включён</string>
+    <string name="home_power_turn_off_title">Выключить Nudge</string>
+    <string name="home_power_turn_off_subtitle">Пока не включишь снова</string>
 
     <!-- ============================ Usage stats ============================ -->
     <string name="stats_less_than_a_minute">&lt; 1 мин</string>
@@ -1592,6 +1598,9 @@
         <item quantity="other">Удерживай %1$d секунды</item>
     </plurals>
     <string name="trust_hold_keep">Не отпускай · %1$d с</string>
+    <string name="trust_start_now">Начать</string>
+    <string name="trust_start_how_label">Как начинается</string>
+    <string name="trust_start_instant">Сразу</string>
     <string name="trust_habit_note">Исключение нужно для случаев, когда без приложения действительно не обойтись. Если включаешь его по привычке, эту функцию можно отключить в настройках.</string>
     <string name="trust_open_settings">Открыть настройки</string>
     <string name="trust_switched_off">Исключение отключено. Включить его снова можно в настройках.</string>
@@ -1655,12 +1664,12 @@
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Открыть приложения на время</string>
-    <string name="guide_trust_start">Заблокированное приложение нужно по делу? Нажми «Исключение» внизу главного экрана, выбери приложения, напиши, для чего, и удерживай кнопку 30 секунд.</string>
-    <string name="guide_trust_open">Пока время не вышло, они открываются без ожидания и не тратят дневной лимит. Потом правила возвращаются сами.</string>
+    <string name="guide_trust_start">Заблокированное приложение нужно по делу? Нажми кнопку питания вверху главного экрана, затем «Исключение». Выбери приложения и напиши, для чего.</string>
+    <string name="guide_trust_how">Начинается после удержания в 30 секунд. Можно выбрать задержку, дыхание или запуск сразу. В строгом режиме для более лёгкого запуска нужен код.</string>
+    <string name="guide_trust_open">Пока время не вышло, они открываются без ожидания и не тратят дневной лимит. Приложения под Nuke остаются закрытыми. Потом правила возвращаются сами.</string>
     <string name="guide_trust_remind">Время от времени Nudge напоминает, зачем ты здесь. Если сеанс от 8 часов, то только при открытии приложения.</string>
     <string name="guide_trust_receipts_lead">Пруфы</string>
     <string name="guide_trust_receipts">Для чего был каждый сеанс, твои заметки и фото, если ты его сделаешь. Всё остаётся на этом телефоне, и это можно удалить.</string>
-    <string name="guide_trust_limits">Приложения из списка Nuke остаются закрытыми, пока Nuke включён.</string>
     <string name="guide_trust_turn_off">Включаешь его по привычке? Отключи его: Настройки → Запасной выход. Чтобы включить снова, понадобится код.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
@@ -1671,7 +1680,12 @@
 
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">«Поверь мне, бро» теперь «Исключение»</string>
-    <string name="whats_new_1_42_override_detail">Оно внизу главного экрана. Удерживай кнопку 30 секунд, чтобы начать.</string>
+    <string name="whats_new_1_42_override_detail">Удерживай кнопку 30 секунд, чтобы начать.</string>
     <string name="whats_new_1_42_switch_title">Исключение можно отключить</string>
     <string name="whats_new_1_42_switch_detail">Включаешь его по привычке? Отключи в настройках. Чтобы включить снова, понадобится код.</string>
+
+    <string name="whats_new_1_43_power_title">Кнопка питания на главном экране</string>
+    <string name="whats_new_1_43_power_detail">Нажми её, чтобы сделать перерыв, который закончится сам, или выключить Nudge.</string>
+    <string name="whats_new_1_43_start_title">Выбери, как начинается исключение</string>
+    <string name="whats_new_1_43_start_detail">Удержание, задержка, дыхание или сразу, и столько секунд, сколько захочешь.</string>
 </resources>
