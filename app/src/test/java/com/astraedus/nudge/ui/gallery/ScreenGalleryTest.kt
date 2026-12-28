@@ -45,7 +45,11 @@ import com.astraedus.nudge.ui.screens.allapps.HowAndWhen
 import com.astraedus.nudge.ui.screens.apps.AppListContent
 import com.astraedus.nudge.ui.screens.groups.BlockingFields
 import com.astraedus.nudge.ui.screens.groups.GroupRuleForm
+import com.astraedus.nudge.domain.trust.TrustStart
+import com.astraedus.nudge.domain.trust.TrustStartMode
 import com.astraedus.nudge.ui.screens.home.HomeContent
+import com.astraedus.nudge.ui.screens.home.PowerButton
+import com.astraedus.nudge.ui.screens.home.PowerSheetBody
 import com.astraedus.nudge.ui.screens.nuke.NukeCustomDurationFields
 import com.astraedus.nudge.ui.screens.nuke.NukeStatusCard
 import com.astraedus.nudge.ui.theme.NudgeTheme
@@ -94,6 +98,9 @@ class ScreenGalleryTest {
         density = Density.XXHIGH,
         fontScale = 1.3f
     )
+
+    /** The Pixel 3, tall enough for the whole Override form. */
+    private val tallPhone = DeviceConfig.PIXEL_3.copy(screenHeight = 3000)
 
     @Test
     fun home_light() = snapshot(dark = false) { home() }
@@ -305,7 +312,7 @@ class ScreenGalleryTest {
             state = GalleryFixtures.home(),
             nukeSummary = GalleryFixtures.nukeSummary(),
             lockCard = null,
-            onToggleGlobalEnabled = {},
+            onPower = {},
             onNavigateToApps = {},
             onNavigateToStats = {},
             onNavigateToSettings = {},
@@ -318,14 +325,34 @@ class ScreenGalleryTest {
         )
     }
 
+    /** The sheet behind the power button, with Override idle and running. */
+    @Test
+    fun home_powerSheet_light() = snapshot(dark = false) { powerSheet(TrustHome.Idle) }
+
+    @Test
+    fun home_powerSheet_running_360dp() = snapshot(dark = true, deviceConfig = phone360) {
+        powerSheet(GalleryFixtures.trustHomeRunning())
+    }
+
+    @Test
+    fun home_powerButton_off_light() = snapshot(dark = false) { Surface { PowerButton(on = false, onClick = {}) } }
+
+    @Composable
+    private fun powerSheet(trust: TrustHome) = Surface { PowerSheetBody(trust, onOverride = {}, onTurnOff = {}) }
+
     // Timed sessions, "Override" (#261).
 
     @Composable
-    private fun trustStart(running: TrustRunningState? = null, enabled: Boolean = true) = TrustStartContent(
+    private fun trustStart(
+        running: TrustRunningState? = null,
+        enabled: Boolean = true,
+        howToStart: TrustStart = TrustStart.DEFAULT
+    ) = TrustStartContent(
         state = GalleryFixtures.trustStart(),
         reason = GalleryFixtures.TRUST_REASON,
         running = running,
         enabled = enabled,
+        howToStart = howToStart,
         onNavigateBack = {},
         onOpenReceipts = {},
         onOpenSettings = {},
@@ -335,6 +362,7 @@ class ScreenGalleryTest {
         onOpenFeaturesChange = {},
         onAddApps = {},
         onRemoveApp = {},
+        onHowToStartChange = {},
         onStart = {},
         onEnd = {}
     )
@@ -344,6 +372,17 @@ class ScreenGalleryTest {
 
     @Test
     fun trust_start_360dp() = snapshot(dark = true, deviceConfig = phone360) { trustStart() }
+
+    /** A chosen delay with its own seconds: a plain Start button instead of the hold. */
+    @Test
+    fun trust_start_delay_light() = snapshot(dark = false, deviceConfig = tallPhone) {
+        trustStart(howToStart = TrustStart(TrustStartMode.DELAY, 45))
+    }
+
+    @Test
+    fun trust_start_instant_dark() = snapshot(dark = true, deviceConfig = tallPhone) {
+        trustStart(howToStart = TrustStart(TrustStartMode.INSTANT, 30))
+    }
 
     @Test
     fun trust_switchedOff_light() = snapshot(dark = false) { trustStart(enabled = false) }

@@ -141,8 +141,8 @@ class TrustRequestTest {
 
     @Test
     fun `starting takes a 30 second hold, and letting go starts it over`() {
-        assertEquals(30_000L, TrustLimits.HOLD_TO_START_MS)
-        val hold = HoldProgress(TrustLimits.HOLD_TO_START_MS)
+        assertEquals(TrustStartMode.HOLD, TrustStart.DEFAULT.mode)
+        val hold = HoldProgress(TrustStart.DEFAULT.seconds * 1000L)
         hold.press(0)
         assertFalse(hold.advance(29_999))
         hold.release()

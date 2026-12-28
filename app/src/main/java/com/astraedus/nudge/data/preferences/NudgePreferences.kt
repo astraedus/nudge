@@ -20,6 +20,7 @@ import com.astraedus.nudge.domain.ContentFilterAllowlist
 import com.astraedus.nudge.domain.ContentFilterBlocklist
 import com.astraedus.nudge.domain.ContentFilterUserList
 import com.astraedus.nudge.domain.health.GlobalEnabledProvider
+import com.astraedus.nudge.domain.trust.TrustStart
 import com.astraedus.nudge.domain.nuke.NukeClockReading
 import com.astraedus.nudge.domain.nuke.NukeKeyKind
 import com.astraedus.nudge.domain.nuke.NukeProfile
@@ -101,6 +102,8 @@ class NudgePreferences internal constructor(
         val BOUNCE_CHECK_IN_ENABLED = booleanPreferencesKey("bounce_check_in_enabled")
         val RECEIPT_PHOTOS = booleanPreferencesKey("receipt_photos")
         val OVERRIDE_ENABLED = booleanPreferencesKey("override_enabled")
+        val OVERRIDE_START_MODE = stringPreferencesKey("override_start_mode")
+        val OVERRIDE_START_SECONDS = intPreferencesKey("override_start_seconds")
         val CAMERA_ON_BLOCK_SCREENS = booleanPreferencesKey("camera_on_block_screens")
         val ASK_BEFORE_OPENING = booleanPreferencesKey("ask_before_opening")
         val PHONE_NUDGE_ENABLED = booleanPreferencesKey("phone_nudge_enabled")
@@ -466,6 +469,21 @@ class NudgePreferences internal constructor(
 
     suspend fun setOverrideEnabled(enabled: Boolean) {
         dataStore.edit { prefs -> prefs[Keys.OVERRIDE_ENABLED] = enabled }
+    }
+
+    /**
+     * What starting an Override takes, a 30 second hold by default. An easier choice is gated by Strict
+     * Mode ([TrustStart.isWeakening]). Not in the backup file either, for the same reason.
+     */
+    val overrideStart: Flow<TrustStart> = dataStore.data
+        .map { prefs -> TrustStart.of(prefs[Keys.OVERRIDE_START_MODE], prefs[Keys.OVERRIDE_START_SECONDS]) }
+        .distinctUntilChanged()
+
+    suspend fun setOverrideStart(start: TrustStart) {
+        dataStore.edit { prefs ->
+            prefs[Keys.OVERRIDE_START_MODE] = start.mode.name
+            prefs[Keys.OVERRIDE_START_SECONDS] = start.seconds
+        }
     }
 
     /**

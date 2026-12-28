@@ -1,0 +1,4 @@
+• New power button at the top of Home. Tap it for Override, a break that ends by itself, or to turn Nudge off.
+• Override (it used to be "Trust me, bro") now starts the way you choose: hold a button, wait, breathe, or start at once, with your own number of seconds.
+• Using Override out of habit? You can turn it off in Settings.
+• Fixed: Phone nudge no longer counts screen saver time while charging.

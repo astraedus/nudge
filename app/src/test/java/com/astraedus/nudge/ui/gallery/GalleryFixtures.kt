@@ -33,6 +33,7 @@ import com.astraedus.nudge.domain.trust.TrustSession
 import com.astraedus.nudge.ui.trust.TrustApp
 import com.astraedus.nudge.ui.trust.TrustDoneState
 import com.astraedus.nudge.ui.trust.TrustReceiptItem
+import com.astraedus.nudge.ui.trust.TrustHome
 import com.astraedus.nudge.ui.trust.TrustRunningState
 import com.astraedus.nudge.ui.trust.TrustStartState
 import android.graphics.Bitmap
@@ -234,6 +235,8 @@ internal object GalleryFixtures {
     fun trustStart() = TrustStartState(isLoading = false, apps = trustApps(), features = setOf("REELS"))
 
     fun trustRunning() = TrustRunningState(1L, TRUST_REASON, TRUST_LEFT_MS, trustApps(), trustNotes)
+
+    fun trustHomeRunning() = TrustHome.Running(TRUST_REASON, TRUST_LEFT_MS)
 
     private fun trustSession(id: Long, plannedMs: Long, usedMs: Long, reason: String = TRUST_REASON) = TrustSession(
         id = id,

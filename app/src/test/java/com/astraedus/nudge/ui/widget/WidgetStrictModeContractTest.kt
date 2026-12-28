@@ -12,7 +12,7 @@ import java.io.File
  * behind Strict Mode's back.**
  *
  * `docs/architecture/strict-mode.md` describes a commitment lock that gates every
- * protection-WEAKENING action behind a typed unlock challenge. `HomeViewModel.toggleGlobalEnabled`
+ * protection-WEAKENING action behind a typed unlock challenge. `HomeViewModel.turnOff`
  * honours it. A widget that called `setGlobalEnabled(false)` on its own would be a ONE-TAP BYPASS of
  * that lock, sitting on the launcher, reachable without unlocking anything — a hole straight through
  * the product's purpose, and not one any value-level unit test would notice, because each individual

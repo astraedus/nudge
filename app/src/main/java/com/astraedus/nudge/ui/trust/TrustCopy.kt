@@ -79,7 +79,7 @@ sealed interface TrustHome {
     /** Switched off in Settings, or not read yet: Home shows nothing. */
     data object Off : TrustHome
 
-    /** Nothing running: only the plain row at the bottom of Home. */
+    /** Nothing running: only the choice behind the power button. */
     data object Idle : TrustHome
 
     /** Something the user is in the middle of: the card near the top. */

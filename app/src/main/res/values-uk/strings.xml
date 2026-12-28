@@ -931,6 +931,7 @@
     <string name="settings_unlock_prompt_strict_keywords">Вимкнути суворий пошук ключових слів</string>
     <string name="settings_unlock_prompt_ask">Вимкнути «Запитувати перед відкриттям»</string>
     <string name="settings_unlock_prompt_override">Увімкнути виняток</string>
+    <string name="settings_unlock_prompt_override_start">Спростити запуск винятку</string>
 
     <string name="settings_section_check_ins">Нагадування</string>
 
@@ -1415,6 +1416,11 @@
     <string name="home_lock_headline">Заблоковано: %1$s</string>
 
     <string name="home_turn_off_blocking_prompt">Вимкнути все блокування</string>
+    <string name="home_power_on">Увімк.</string>
+    <string name="home_power_off">Вимк.</string>
+    <string name="home_power_sheet_title">Nudge увімкнено</string>
+    <string name="home_power_turn_off_title">Вимкнути Nudge</string>
+    <string name="home_power_turn_off_subtitle">Доки не ввімкнеш знову</string>
 
     <string name="stats_less_than_a_minute">&lt; 1 хв</string>
     <string name="stats_last_7_days">Останні 7 днів</string>
@@ -1581,6 +1587,9 @@
         <item quantity="other">Утримуй %1$d секунди</item>
     </plurals>
     <string name="trust_hold_keep">Не відпускай · %1$d с</string>
+    <string name="trust_start_now">Почати</string>
+    <string name="trust_start_how_label">Як починається</string>
+    <string name="trust_start_instant">Одразу</string>
     <string name="trust_habit_note">Виняток потрібен для випадків, коли без застосунку справді не обійтися. Якщо вмикаєш його за звичкою, цю функцію можна вимкнути в налаштуваннях.</string>
     <string name="trust_open_settings">Відкрити налаштування</string>
     <string name="trust_switched_off">Виняток вимкнено. Увімкнути його знову можна в налаштуваннях.</string>
@@ -1644,12 +1653,12 @@
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Відкрити застосунки на час</string>
-    <string name="guide_trust_start">Заблокований застосунок потрібен для справи? Натисни «Виняток» унизу головного екрана, вибери застосунки, напиши, для чого, і утримуй кнопку 30 секунд.</string>
-    <string name="guide_trust_open">Поки час не вийшов, вони відкриваються без очікування й не витрачають денний ліміт. Потім правила повертаються самі.</string>
+    <string name="guide_trust_start">Заблокований застосунок потрібен для справи? Натисни кнопку живлення вгорі головного екрана, потім «Виняток». Вибери застосунки й напиши, для чого.</string>
+    <string name="guide_trust_how">Починається після утримання 30 секунд. Можна вибрати затримку, дихання або запуск одразу. У суворому режимі для легшого запуску потрібен код.</string>
+    <string name="guide_trust_open">Поки час не вийшов, вони відкриваються без очікування й не витрачають денний ліміт. Застосунки під Nuke лишаються закритими. Потім правила повертаються самі.</string>
     <string name="guide_trust_remind">Час від часу Nudge нагадує, навіщо ти тут. Якщо сеанс від 8 годин, то лише коли відкриваєш застосунок.</string>
     <string name="guide_trust_receipts_lead">Пруфи</string>
     <string name="guide_trust_receipts">Для чого був кожен сеанс, твої нотатки й фото, якщо ти його зробиш. Усе лишається на цьому телефоні, і це можна видалити.</string>
-    <string name="guide_trust_limits">Застосунки зі списку Nuke лишаються закритими, поки Nuke увімкнено.</string>
     <string name="guide_trust_turn_off">Вмикаєш його за звичкою? Вимкни його: Налаштування → Запасний вихід. Щоб увімкнути знову, знадобиться код.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
@@ -1660,7 +1669,12 @@
 
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">«Повір мені, бро» тепер «Виняток»</string>
-    <string name="whats_new_1_42_override_detail">Він унизу головного екрана. Утримуй кнопку 30 секунд, щоб почати.</string>
+    <string name="whats_new_1_42_override_detail">Утримуй кнопку 30 секунд, щоб почати.</string>
     <string name="whats_new_1_42_switch_title">Виняток можна вимкнути</string>
     <string name="whats_new_1_42_switch_detail">Вмикаєш його за звичкою? Вимкни в налаштуваннях. Щоб увімкнути знову, знадобиться код.</string>
+
+    <string name="whats_new_1_43_power_title">Кнопка живлення на головному екрані</string>
+    <string name="whats_new_1_43_power_detail">Натисни її, щоб зробити перерву, яка закінчиться сама, або вимкнути Nudge.</string>
+    <string name="whats_new_1_43_start_title">Вибери, як починається виняток</string>
+    <string name="whats_new_1_43_start_detail">Утримання, затримка, дихання або одразу, і стільки секунд, скільки захочеш.</string>
 </resources>

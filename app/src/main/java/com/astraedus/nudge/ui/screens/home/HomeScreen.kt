@@ -24,7 +24,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Block
-import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Shield
@@ -35,12 +34,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -103,11 +104,21 @@ fun HomeScreen(
         onCancel = viewModel::cancelNukeUnlock
     )
 
+    var showPowerSheet by rememberSaveable { mutableStateOf(false) }
+    if (showPowerSheet) {
+        PowerSheet(
+            trust = trust,
+            onOverride = onNavigateToTrust,
+            onTurnOff = viewModel::turnOff,
+            onDismiss = { showPowerSheet = false }
+        )
+    }
+
     HomeContent(
         state = state,
         nukeSummary = nukeSummary,
         lockCard = lockCard,
-        onToggleGlobalEnabled = { viewModel.toggleGlobalEnabled() },
+        onPower = { if (state.isGlobalEnabled) showPowerSheet = true else viewModel.turnOn() },
         onNavigateToApps = onNavigateToApps,
         onNavigateToStats = onNavigateToStats,
         onNavigateToSettings = onNavigateToSettings,
@@ -140,7 +151,8 @@ fun HomeContent(
     state: HomeUiState,
     nukeSummary: NukeSummary,
     lockCard: LockCard?,
-    onToggleGlobalEnabled: () -> Unit,
+    /** The power button: opens [PowerSheet] while blocking is on, turns it back on while it is off. */
+    onPower: () -> Unit,
     onNavigateToApps: () -> Unit,
     onNavigateToStats: () -> Unit,
     onNavigateToSettings: () -> Unit,
@@ -169,10 +181,10 @@ fun HomeContent(
                 },
                 actions = {
                     // TopAppBar leaves only 4dp after its last action; the cards below sit in a
-                    // 16dp gutter, so the extra 12dp lines the switch up with them.
-                    Switch(
-                        checked = state.isGlobalEnabled,
-                        onCheckedChange = { onToggleGlobalEnabled() },
+                    // 16dp gutter, so the extra 12dp lines the button up with them.
+                    PowerButton(
+                        on = state.isGlobalEnabled,
+                        onClick = onPower,
                         modifier = Modifier.padding(end = 12.dp)
                     )
                 },
@@ -328,16 +340,6 @@ fun HomeContent(
                 subtitle = stringResource(R.string.home_nav_settings_subtitle),
                 onClick = onNavigateToSettings
             )
-
-            // Last on purpose: findable when it is needed, never the first thing Home offers.
-            if (trust == TrustHome.Idle) {
-                NavCard(
-                    icon = Icons.Outlined.LockOpen,
-                    title = stringResource(R.string.trust_title),
-                    subtitle = stringResource(R.string.home_trust_subtitle),
-                    onClick = onOpenTrust
-                )
-            }
 
             Spacer(Modifier.height(16.dp))
         }

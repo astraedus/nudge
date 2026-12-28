@@ -87,9 +87,6 @@ object TrustLimits {
     /** Three days, the longest a session can be. */
     const val MAX_LENGTH_MINUTES = 3 * 24 * 60
 
-    /** How long the start button is held, without letting go. The same with Strict Mode on or off. */
-    const val HOLD_TO_START_MS = 30_000L
-
     val REMIND_CHOICES_MINUTES: List<Int> = listOf(10, 25)
     const val DEFAULT_REMIND_MINUTES = 25
     const val MIN_REMIND_MINUTES = 1

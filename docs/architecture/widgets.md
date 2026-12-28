@@ -267,7 +267,7 @@ this class already depends on, so injecting it would be a Dagger cycle. Same pre
 
 ## Strict Mode: the Protection widget must not be a one-tap bypass
 
-`HomeViewModel.toggleGlobalEnabled` runs ON→OFF through `StrictModeGate`; ON is free. A widget that called
+`HomeViewModel.turnOff` runs ON→OFF through `StrictModeGate`; ON is free. A widget that called
 `setGlobalEnabled(false)` itself would be a **one-tap bypass of the commitment lock, sitting on the launcher,
 reachable without unlocking anything** — the exact hole `docs/architecture/strict-mode.md` exists to close, and
 one that no value-level unit test would notice, because every individual line of it looks correct.

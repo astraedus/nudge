@@ -470,24 +470,25 @@ class HomeViewModel @Inject constructor(
         val weeklyTotals: List<Long>
     )
 
-    fun toggleGlobalEnabled() {
+    /** Turning protection on is never gated. */
+    fun turnOn() {
+        viewModelScope.launch { nudgePreferences.setGlobalEnabled(true) }
+    }
+
+    /**
+     * Turns all blocking off, once the locks allow it. Nuke first, then Strict Mode: both guard this
+     * switch, and each is asked only once the one before it has been satisfied.
+     */
+    fun turnOff() {
         viewModelScope.launch {
-            val current = uiState.value.isGlobalEnabled
-            // Turning protection ON is free; only ON -> OFF (weakening) is gated by Strict Mode.
-            if (current) {
-                // Nuke first, then Strict Mode: both locks guard this switch, and each is asked
-                // only once the one before it has been satisfied.
-                val nuke = nudgePreferences.nukeState.first()
-                nukeGate.run(
-                    prompt = text(R.string.home_turn_off_blocking_prompt),
-                    weaken = NukePolicy.masterToggleOffRequiresUnlock(nuke)
-                ) {
-                    strictModeGate.run(prompt = text(R.string.home_turn_off_blocking_prompt)) {
-                        nudgePreferences.setGlobalEnabled(false)
-                    }
+            val nuke = nudgePreferences.nukeState.first()
+            nukeGate.run(
+                prompt = text(R.string.home_turn_off_blocking_prompt),
+                weaken = NukePolicy.masterToggleOffRequiresUnlock(nuke)
+            ) {
+                strictModeGate.run(prompt = text(R.string.home_turn_off_blocking_prompt)) {
+                    nudgePreferences.setGlobalEnabled(false)
                 }
-            } else {
-                nudgePreferences.setGlobalEnabled(true)
             }
         }
     }

@@ -41,7 +41,7 @@ import kotlinx.coroutines.flow.first
  * ## Strict Mode (`docs/architecture/strict-mode.md`)
  *
  * Turning protection ON is free. Turning it OFF while the commitment lock is on must go through the
- * app's typed challenge, exactly as `HomeViewModel.toggleGlobalEnabled` does. A widget that wrote
+ * app's typed challenge, exactly as `HomeViewModel.turnOff` does. A widget that wrote
  * `setGlobalEnabled(false)` itself would be a ONE-TAP BYPASS of that lock, sitting on the home
  * screen, reachable without unlocking anything — the precise hole Strict Mode exists to close.
  *

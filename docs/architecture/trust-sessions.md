@@ -1,4 +1,4 @@
-# Timed sessions: "Override" and Receipts (#261, 1.41.0; reworked in 1.42.0)
+# Timed sessions: "Override" and Receipts (#261, 1.41.0; reworked in 1.42.0 and 1.43.0)
 
 On screen this is **Override**. It shipped as "Trust me, bro" in 1.41.0 and was renamed because that
 was too informal (Anti, 2026-12-28). The code, the tables, the string keys and the route still say
@@ -16,13 +16,19 @@ the "Rules" list below, so a change to one of those is a feature change and need
   stay on, unless "Open Reels too" is switched on for the session.
 - Time in the session uses up no daily limit. It still counts as screen time.
 - **Nuke always wins.** A nuked app stays shut and is never reminded about.
-- **Starting takes a 30 second hold** (`TrustLimits.HOLD_TO_START_MS`), the same with Strict Mode on or
-  off. Letting go starts it over. It replaced a typed code in 1.42.0.
-- **It is not advertised.** While nothing runs, Home has a plain row at the very bottom, under Settings.
-  The card near the top is only for a session that is running or waiting for "Done?". An offer at the
-  top would invite people to use it.
+- **The user chooses how it starts** (Anti, 2026-12-29), on the Override page: Hold, Delay, Breathing or
+  Instant, for 1 to 300 seconds. **A 30 second hold is the default** (`TrustStart.DEFAULT`), and the same
+  start applies with Strict Mode on or off. Letting go of a hold, or leaving the page during a wait,
+  starts it over. With Strict Mode on, choosing something EASIER takes the code (`TrustStart.isWeakening`:
+  fewer seconds, or a softer mode; Hold and Delay count alike, then Breathing, then Instant). Not in the
+  backup file.
+- **It is behind the power button** at the top of Home (Anti, 2026-12-29; `ui/screens/home/PowerButton.kt`),
+  which replaced the on/off switch and the row at the bottom of Home. While Nudge is on, a press opens a
+  sheet with two choices: Override, or turn Nudge off, which still goes through the Nuke and Strict Mode
+  locks (`HomeViewModel.turnOff`). While Nudge is off, a press turns it on at once. The card near the top
+  is only for a session that is running or waiting for "Done?": an offer there would invite people to use it.
 - **It can be switched off** (Settings, Escape Hatch; on by default, `NudgePreferences.overrideEnabled`).
-  Off is free, ends a running session, and takes the row off Home. **Back on always takes the full code,
+  Off is free, ends a running session, and takes the choice out of the power button's sheet. **Back on always takes the full code,
   Strict Mode or not** (`LockedToggle.OVERRIDE`). The form says so to people who use it out of habit.
   Not in the backup file. While off, Settings shows a "Receipts" row, so old photos can still be deleted.
 - Under 8 hours: a reminder every 25 minutes (adjustable) of time spent IN the apps. From 8 hours up:
@@ -45,7 +51,9 @@ the "Rules" list below, so a change to one of those is a feature change and need
 | `ui/overlay/TrustReminderActivity` | the sheet over the app; translucent, launched by the service like the phone nudge |
 | `ui/overlay/TrustDoneActivity` | "Done?"; opaque so the app under it stops. **Opening it ends a running session.** `singleTask`, for the camera permission dialog |
 | `ui/trust/` | start screen, Receipts, the photo, the words (`TrustCopy`) |
-| `ui/trust/HoldToStartButton` | the 30 second hold, on `HoldProgress` like the HOLD block mode. Keeps the screen on while held (a still finger does not reset the screen timeout); a screen reader's click starts the same hold |
+| `domain/trust/TrustStart` | how a session starts (mode and seconds), what counts as easier, the fallback for an unreadable value; stored in `NudgePreferences.overrideStart` |
+| `ui/trust/TrustStartWait` | the Delay and Breathing starts: the block screens' own bodies with the typed reason as the message, in place of the page. "Ask before opening" applies; Back or leaving the app cancels |
+| `ui/trust/HoldToStartButton` | the hold, on `HoldProgress` like the HOLD block mode. Keeps the screen on while held (a still finger does not reset the screen timeout); a screen reader's click starts the same hold |
 | `ui/screens/settings/OverrideSettings` | the switch and what turning it off does |
 
 ## Invariants
@@ -79,6 +87,6 @@ PRIVACY.md and the README say so. Mirror and the block-screen camera stay previe
 `TrustSessionClockTest` (clock changes, reboot), `TrustLiftTest`, `TrustReminderTest`,
 `TrustRequestTest`, `TrustSessionRepositoryTest`, `EvaluateBlockTrustTest` (through the real use case,
 Nuke included), `TrustSessionControllerTest` (L3, real controller over a fake scheduler),
-`CounterCacheCoverageDriftTest`, `TrustCopyTest`, `OverrideSwitchTest` (the switch through the real Home, start and Settings view
+`CounterCacheCoverageDriftTest`, `TrustCopyTest`, `TrustStartTest`, `OverrideSwitchTest` (the switch and the start setting through the real Home, start and Settings view
 models), `SettingsWeakeningTest`, the 19->20 case in `NudgeDatabaseMigrationTest`, and the
-`trust_*` goldens.
+`trust_*` and `home_power*` goldens.

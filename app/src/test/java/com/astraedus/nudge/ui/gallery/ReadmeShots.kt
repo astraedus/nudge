@@ -82,7 +82,7 @@ class ReadmeShots {
             state = GalleryFixtures.home(),
             nukeSummary = GalleryFixtures.nukeSummary(),
             lockCard = null,
-            onToggleGlobalEnabled = {},
+            onPower = {},
             onNavigateToApps = {},
             onNavigateToStats = {},
             onNavigateToSettings = {},

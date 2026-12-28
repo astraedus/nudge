@@ -139,10 +139,10 @@ object GuideContent {
             R.string.guide_topic_trust,
             listOf(
                 GuidePoint(null, R.string.guide_trust_start),
+                GuidePoint(null, R.string.guide_trust_how),
                 GuidePoint(null, R.string.guide_trust_open),
                 GuidePoint(null, R.string.guide_trust_remind),
                 GuidePoint(R.string.guide_trust_receipts_lead, R.string.guide_trust_receipts),
-                GuidePoint(null, R.string.guide_trust_limits),
                 GuidePoint(null, R.string.guide_trust_turn_off)
             )
         ),

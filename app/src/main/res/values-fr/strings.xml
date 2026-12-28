@@ -896,6 +896,7 @@
     <string name="settings_unlock_prompt_strict_keywords">Désactiver les mots-clés stricts</string>
     <string name="settings_unlock_prompt_ask">Désactiver « Demander avant d’ouvrir »</string>
     <string name="settings_unlock_prompt_override">Activer l’exception</string>
+    <string name="settings_unlock_prompt_override_start">Rendre l’exception plus facile à lancer</string>
 
     <string name="settings_section_check_ins">Rappels</string>
 
@@ -1362,6 +1363,11 @@
     <string name="home_lock_headline">Blocage actif : %1$s</string>
 
     <string name="home_turn_off_blocking_prompt">Désactiver tout le blocage</string>
+    <string name="home_power_on">Activé</string>
+    <string name="home_power_off">Désactivé</string>
+    <string name="home_power_sheet_title">Nudge est activé</string>
+    <string name="home_power_turn_off_title">Désactiver Nudge</string>
+    <string name="home_power_turn_off_subtitle">Jusqu’à ce que tu le réactives</string>
 
     <string name="stats_less_than_a_minute">&lt; 1 min</string>
     <string name="stats_last_7_days">7 derniers jours</string>
@@ -1522,6 +1528,9 @@
         <item quantity="other">Maintiens %1$d secondes pour commencer</item>
     </plurals>
     <string name="trust_hold_keep">Continue de maintenir · %1$d s</string>
+    <string name="trust_start_now">Démarrer</string>
+    <string name="trust_start_how_label">Comment elle démarre</string>
+    <string name="trust_start_instant">Immédiat</string>
     <string name="trust_habit_note">L’exception est là pour quand tu as vraiment besoin d’une app. Si tu t’en sers par habitude, tu peux la désactiver dans les paramètres.</string>
     <string name="trust_open_settings">Ouvrir les paramètres</string>
     <string name="trust_switched_off">L’exception est désactivée. Tu peux la réactiver dans les paramètres.</string>
@@ -1583,12 +1592,12 @@
 
     <!-- ===================== Guide topic: opening blocked apps for a while ===================== -->
     <string name="guide_topic_trust">Ouvrir des apps un moment</string>
-    <string name="guide_trust_start">Besoin d’une app bloquée pour une vraie raison ? Touche « Exception » en bas de l’accueil, choisis les apps, dis pourquoi et maintiens le bouton 30 secondes.</string>
-    <string name="guide_trust_open">Jusqu’à la fin, elles s’ouvrent sans attente et n’entament pas la limite du jour. Ensuite, tes règles reviennent toutes seules.</string>
+    <string name="guide_trust_start">Besoin d’une app bloquée pour une vraie raison ? Touche le bouton marche/arrêt en haut de l’accueil, puis « Exception ». Choisis les apps et dis pourquoi.</string>
+    <string name="guide_trust_how">Elle démarre après 30 secondes d’appui. Tu peux choisir un délai, la respiration ou un départ immédiat. En mode strict, un départ plus facile demande le code.</string>
+    <string name="guide_trust_open">Jusqu’à la fin, elles s’ouvrent sans attente et n’entament pas la limite du jour. Les apps sous Nuke restent bloquées. Ensuite, tes règles reviennent toutes seules.</string>
     <string name="guide_trust_remind">De temps en temps, Nudge te rappelle pourquoi tu es là. À partir de 8 heures, seulement quand tu ouvres une des apps.</string>
     <string name="guide_trust_receipts_lead">Preuves</string>
     <string name="guide_trust_receipts">La raison de chaque session, tes notes et une photo si tu en as pris une. Tout reste sur ce téléphone et tu peux tout supprimer.</string>
-    <string name="guide_trust_limits">Les apps de ta liste Nuke restent bloquées tant que Nuke est actif.</string>
     <string name="guide_trust_turn_off">Tu t’en sers par habitude ? Désactive-la dans Paramètres → Issue de secours. Il faut un code pour la réactiver.</string>
 
     <!-- ===================== What's new in 1.41 ===================== -->
@@ -1599,7 +1608,12 @@
 
     <!-- ===================== What's new in 1.42 ===================== -->
     <string name="whats_new_1_42_override_title">« Crois-moi, frérot » devient « Exception »</string>
-    <string name="whats_new_1_42_override_detail">Tu la trouves en bas de l’accueil. Maintiens le bouton 30 secondes pour commencer.</string>
+    <string name="whats_new_1_42_override_detail">Maintiens le bouton 30 secondes pour commencer.</string>
     <string name="whats_new_1_42_switch_title">Tu peux désactiver l’exception</string>
     <string name="whats_new_1_42_switch_detail">Tu t’en sers par habitude ? Désactive-la dans les paramètres. Il faut un code pour la réactiver.</string>
+
+    <string name="whats_new_1_43_power_title">Un bouton marche/arrêt sur l’accueil</string>
+    <string name="whats_new_1_43_power_detail">Touche-le pour une pause qui se termine toute seule, ou pour désactiver Nudge.</string>
+    <string name="whats_new_1_43_start_title">Choisis comment démarre l’exception</string>
+    <string name="whats_new_1_43_start_detail">Maintenir, délai, respiration ou immédiat, avec le nombre de secondes que tu veux.</string>
 </resources>

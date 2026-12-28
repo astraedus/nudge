@@ -6,6 +6,8 @@ import com.astraedus.nudge.domain.engine.FirstUnlockState
 import com.astraedus.nudge.domain.engine.ScheduleEvaluator
 import com.astraedus.nudge.domain.engine.TimeTracker
 import com.astraedus.nudge.domain.trust.TrustRequest
+import com.astraedus.nudge.domain.trust.TrustStart
+import com.astraedus.nudge.domain.trust.TrustStartMode
 import com.astraedus.nudge.testing.FakeInstalledAppsRepository
 import com.astraedus.nudge.testing.FakeNudgePreferences
 import com.astraedus.nudge.testing.FakeNukeClock
@@ -26,6 +28,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -133,5 +136,56 @@ class OverrideSwitchTest {
         assertTrue(home.trust.value is TrustHome.Running)
         settings().setEnabled(false)
         assertTrue(home.trust.value is TrustHome.Unanswered)
+    }
+
+    @Test
+    fun `it starts with a 30 second hold until somebody changes that`() = runTest(dispatcher) {
+        assertEquals(TrustStart(TrustStartMode.HOLD, 30), preferences.overrideStart.first())
+        startScreen().setHowToStart(TrustStart(TrustStartMode.DELAY, 45))
+        assertEquals(TrustStart(TrustStartMode.DELAY, 45), preferences.overrideStart.first())
+    }
+
+    @Test
+    fun `without Strict Mode any start can be chosen at once`() = runTest(dispatcher) {
+        val screen = startScreen()
+        screen.setHowToStart(TrustStart(TrustStartMode.INSTANT, 30))
+        assertNull(screen.challenge.value)
+        assertEquals(TrustStartMode.INSTANT, preferences.overrideStart.first().mode)
+    }
+
+    @Test
+    fun `with Strict Mode an easier start needs the code, a harder one does not`() = runTest(dispatcher) {
+        preferences.setStrictModeEnabled(true)
+        val screen = startScreen()
+        val easier = TrustStart(TrustStartMode.HOLD, 5)
+
+        screen.setHowToStart(easier)
+        assertEquals("nothing changes before the code", TrustStart.DEFAULT, preferences.overrideStart.first())
+        screen.verifyChallenge("wrong")
+        assertEquals(TrustStart.DEFAULT, preferences.overrideStart.first())
+        screen.cancelChallenge()
+        assertNull(screen.challenge.value)
+        assertEquals(TrustStart.DEFAULT, preferences.overrideStart.first())
+
+        screen.setHowToStart(easier)
+        screen.verifyChallenge(screen.challenge.value!!.target)
+        assertEquals(easier, preferences.overrideStart.first())
+
+        val harder = TrustStart(TrustStartMode.DELAY, 60)
+        screen.setHowToStart(harder)
+        assertNull(screen.challenge.value)
+        assertEquals(harder, preferences.overrideStart.first())
+    }
+
+    @Test
+    fun `with Strict Mode turning Nudge off needs the code, turning it on does not`() = runTest(dispatcher) {
+        preferences.setStrictModeEnabled(true)
+        val home = home()
+        home.turnOff()
+        assertTrue(preferences.isGlobalEnabled.first())
+        home.verifyChallenge(home.challenge.value!!.target)
+        assertFalse(preferences.isGlobalEnabled.first())
+        home.turnOn()
+        assertTrue(preferences.isGlobalEnabled.first())
     }
 }
