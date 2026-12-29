@@ -78,6 +78,9 @@ That's it. No internet. The camera only for things you switch on or tap. No cont
 
 Stop doomscrolling. Start living.
 
+## Promo video (en-US)
+https://www.youtube.com/watch?v=oNSkT13WTg8
+
 ## Category
 Productivity
 
