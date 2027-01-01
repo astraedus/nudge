@@ -123,6 +123,7 @@ The app ships in English (`res/values/`), German, French, Spanish, Brazilian Por
 - **Never translated:** log messages, DataStore/Room keys, package names, intent actions, URLs, test tags; anything the accessibility pipeline matches in other apps' UI (Instagram's "Following", tab ids, Settings' "Force stop", everything under `domain/surfaces` and the a11y capture fixtures); `app_name` (the service finds its own row in Settings by that label); the feedback email subject `Nudge feedback` and the diagnostic footer (an inbox filter matches them). "Nudge" stays "Nudge" in every language.
 - Store listing translations: `fastlane/metadata/android/{de-DE,fr-FR,es-ES,pt-BR,ru-RU,uk}/` (title ≤ 30, short ≤ 80, full ≤ 4000; `StringResourcesTest` checks the limits). Release notes stay en-US only.
 - Per-app language (Android 13+ Settings → Apps → Nudge → Language) comes from `generateLocaleConfig` + `res/resources.properties`; there is no in-app language picker.
+- **In-progress languages (Weblate):** only the languages in `shippedLanguages` (`app/build.gradle.kts`, applied as `androidResources.localeFilters`) are built into the app. Any other `values-<lang>/` is a translation in progress: merge Weblate's PRs for it freely (the test still checks its keys and placeholders); it reaches no phone until it is added to `shippedLanguages` + `StringResourcesTest.requiredQuantities`/`listingFolder` + a store listing + `check_strings.py`.
 
 ## Block modes
 

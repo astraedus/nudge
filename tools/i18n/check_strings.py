@@ -187,8 +187,12 @@ def main():
         if not d.startswith('values-') or not os.path.isfile(f'{RES}/{d}/strings.xml'):
             continue
         lang = d.split('-')[1]
-        if lang not in REQUIRED_QUANTITIES:
-            continue  # values-night, values-v31 etc.
+        if lang == 'night' or re.fullmatch(r'v\d+', lang):
+            continue  # configuration qualifiers, not languages
+        # A language outside REQUIRED_QUANTITIES is in progress on Weblate: the build leaves it
+        # out (shippedLanguages / localeFilters in app/build.gradle.kts), so only its keys and
+        # placeholders are checked here, not plural categories or completeness.
+        in_progress = lang not in REQUIRED_QUANTITIES
         entries, errs = load(f'{RES}/{d}/strings.xml')
         errors += errs
         others = [f for f in os.listdir(f'{RES}/{d}') if f.endswith('.xml') and f != 'strings.xml']
@@ -217,6 +221,11 @@ def main():
                 if sorted(placeholders(entry[1])) != sorted(placeholders(src[1])):
                     errors.append(f'{d}: {name}: placeholders {placeholders(entry[1])} '
                                   f'!= English {placeholders(src[1])}')
+            elif in_progress:
+                eng = set(placeholders(src[1].get('other', '')))
+                for q, t in entry[1].items():
+                    if not set(placeholders(t)) <= eng:
+                        errors.append(f'{d}: {name}[{q}]: placeholders not in English {eng}')
             else:
                 errors += implied_quantity_errors(d, name, lang, entry[1], entry[3])
                 need = REQUIRED_QUANTITIES[lang]
@@ -232,7 +241,10 @@ def main():
                     if q in ('other', 'many', 'few') and got != eng:
                         errors.append(f'{d}: {name}[{q}]: placeholders {got} != English {eng}')
         missing = sorted(set(translatable) - set(entries))
-        if missing:
+        if in_progress:
+            warnings.append(f'{d}: in progress, {len(entries)}/{len(translatable)} translated, '
+                            'not built into the app')
+        elif missing:
             msg = f'{d}: {len(missing)} missing: {", ".join(missing[:15])}' + (
                 ' ...' if len(missing) > 15 else '')
             (errors if strict else warnings).append(msg)
