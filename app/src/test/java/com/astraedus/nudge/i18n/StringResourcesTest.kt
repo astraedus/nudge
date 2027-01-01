@@ -76,9 +76,27 @@ class StringResourcesTest {
         files.flatMap { load(it).entries }.associate { it.key to it.value }
     }
 
+    /** Every values-<lang> folder: shipped, or in progress on Weblate. */
+    private val languageDirs: List<File> by lazy {
+        res.listFiles { f: File -> f.isDirectory && f.name.startsWith("values-") }
+            .orEmpty()
+            // Configuration qualifiers, not languages.
+            .filterNot { it.name.removePrefix("values-").let { q -> q.startsWith("night") || q.startsWith("v") && q.drop(1).all(Char::isDigit) } }
+            .sortedBy { it.name }
+    }
+
+    /** The languages that ship (plural rules and a store listing known). */
     private val translationDirs: List<File> by lazy {
-        res.listFiles { f: File -> f.isDirectory && f.name.removePrefix("values-") in requiredQuantities }
-            .orEmpty().sortedBy { it.name }
+        languageDirs.filter { it.name.removePrefix("values-") in requiredQuantities }
+    }
+
+    /** `val shippedLanguages = listOf(...)` in app/build.gradle.kts, the build's localeFilters. */
+    private val shippedLanguages: List<String> by lazy {
+        val gradle = SourceScan.appFile("build.gradle.kts").readText()
+        val list = Regex("""val shippedLanguages = listOf\(([^)]*)\)""").find(gradle)
+        assertTrue("app/build.gradle.kts: val shippedLanguages = listOf(...) not found", list != null)
+        assertTrue("app/build.gradle.kts: localeFilters += shippedLanguages", "localeFilters += shippedLanguages" in gradle)
+        Regex("\"([^\"]+)\"").findAll(list!!.groupValues[1]).map { it.groupValues[1] }.toList()
     }
 
     /** (position, conversion) pairs; `%%` is a literal percent, not a placeholder. */
@@ -92,23 +110,26 @@ class StringResourcesTest {
     }
 
     @Test
-    fun `every shipped language folder is one we know the plural rules and listing of`() {
-        val shipped = res.listFiles { f: File -> f.isDirectory && f.name.startsWith("values-") }
-            .orEmpty().map { it.name.removePrefix("values-") }
-            // Configuration qualifiers, not languages.
-            .filterNot { it.startsWith("night") || it.startsWith("v") && it.drop(1).all(Char::isDigit) }
+    fun `the build ships exactly the languages we know the plural rules and listing of`() {
+        // A values-<lang> folder outside this list is a translation in progress: Weblate commits
+        // it, the build leaves it out (localeFilters), so a 1% language never reaches a phone.
         assertEquals(
-            "A new values-<lang> folder needs its plural categories in requiredQuantities and its " +
-                "store listing folder in listingFolder (and tools/i18n/check_strings.py).",
-            requiredQuantities.keys.sorted(), shipped.sorted(),
+            "shippedLanguages in app/build.gradle.kts must be \"en\" + the requiredQuantities " +
+                "languages. To ship a language add it to both, plus listingFolder, its store listing " +
+                "and tools/i18n/check_strings.py.",
+            (listOf("en") + requiredQuantities.keys).sorted(), shippedLanguages.sorted(),
         )
+        assertEquals("listingFolder", requiredQuantities.keys.sorted(), listingFolder.keys.sorted())
+        requiredQuantities.keys.forEach { lang ->
+            assertTrue("values-$lang/strings.xml missing for a shipped language", File(res, "values-$lang/strings.xml").isFile)
+        }
     }
 
     @Test
     fun `no string-array anywhere and translations live only in strings_xml`() {
         res.walkTopDown().filter { it.isFile && it.extension == "xml" && it.parentFile.name.startsWith("values") }
             .forEach { assertTrue("${it.path}: <string-array> (Weblate cannot edit it)", "<string-array" !in it.readText()) }
-        translationDirs.forEach { dir ->
+        languageDirs.forEach { dir ->
             val names = dir.listFiles().orEmpty().map { it.name }
             assertEquals("${dir.name}: one strings.xml per language (Weblate)", listOf("strings.xml"), names)
         }
@@ -121,7 +142,7 @@ class StringResourcesTest {
 
     @Test
     fun `a translation names only translatable keys the English has, of the same kind`() {
-        translationDirs.forEach { dir ->
+        languageDirs.forEach { dir ->
             load(File(dir, "strings.xml")).forEach { (name, entry) ->
                 val source = default[name]
                 assertTrue("${dir.name}: \"$name\" is not in values/ (deleted or typo'd key)", source != null)
@@ -133,7 +154,7 @@ class StringResourcesTest {
 
     @Test
     fun `a translated string has exactly the English placeholders`() {
-        translationDirs.forEach { dir ->
+        languageDirs.forEach { dir ->
             load(File(dir, "strings.xml")).forEach { (name, entry) ->
                 val source = default[name]
                 if (entry is Str && source is Str) {

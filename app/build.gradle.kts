@@ -17,6 +17,17 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+// The languages Nudge ships, as res/values-<qualifier> names ("en" is res/values). Any other
+// values-<lang> folder is a translation still in progress on Weblate: it stays in the repo,
+// because Weblate commits there, but localeFilters below leaves it out of the APK and out of the
+// Android 13+ language list, so a phone in that language keeps the whole app in English instead
+// of showing 16 translated strings. To ship a language: add it here, its plural categories and
+// listing folder to i18n/StringResourcesTest (which asserts this list), its store listing under
+// fastlane/metadata/android, and its plural rules to tools/i18n/check_strings.py.
+// localeFilters also drops AndroidX's own strings in languages not listed, so those phones see
+// one language instead of English plus a few Material labels.
+val shippedLanguages = listOf("en", "de", "es", "fr", "pt-rBR", "ru", "uk")
+
 android {
     namespace = "com.astraedus.nudge"
     compileSdk = 36
@@ -125,9 +136,10 @@ android {
     // Language), generated from the res/values-* folders and res/resources.properties (default
     // locale). Per the AGP docs it reads the res of this module and of project library modules,
     // not external AARs, so AndroidX's own translations do not widen the list. No in-app picker on
-    // purpose.
+    // purpose. localeFilters (see shippedLanguages above) also narrows that generated list.
     androidResources {
         generateLocaleConfig = true
+        localeFilters += shippedLanguages
     }
 }
 
