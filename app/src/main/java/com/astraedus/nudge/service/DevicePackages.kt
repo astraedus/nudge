@@ -7,6 +7,7 @@ import android.database.ContentObserver
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import com.astraedus.nudge.domain.events.HostWindowAttribution
 import com.astraedus.nudge.domain.logging.NudgeLog
 import com.astraedus.nudge.util.InputMethods
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,15 @@ internal class DevicePackages(
      * treated as home, so nothing is cleared.
      */
     @Volatile var launcherPackages: Set<String> = emptySet()
+        private set
+
+    /**
+     * Which of [HostWindowAttribution]'s target apps (the Gemini shell, issue #277) are installed
+     * and enabled, so the hot path attributes a host window with a set lookup. Read together with
+     * [launcherPackages], on the same throttle; empty until the first read, which keeps every host
+     * window the host's, exactly as before the fix.
+     */
+    @Volatile var installedHostedTargets: Set<String> = emptySet()
         private set
 
     /** Main-thread only: when [launcherPackages] was last read from PackageManager. */
@@ -125,6 +135,21 @@ internal class DevicePackages(
         if (now - lastLauncherResolveTime < LAUNCHER_REFRESH_MS) return
         lastLauncherResolveTime = now
         launcherPackages = homeScreenPackages(context, log)
+        installedHostedTargets = installedEnabled(HostWindowAttribution.HOSTED_APPS.map { it.targetPackage })
+    }
+
+    /** The [packages] that are installed and enabled; a failed read keeps the last answer. */
+    private fun installedEnabled(packages: List<String>): Set<String> = try {
+        packages.filterTo(mutableSetOf()) { pkg ->
+            try {
+                context.packageManager.getApplicationInfo(pkg, 0).enabled
+            } catch (_: PackageManager.NameNotFoundException) {
+                false
+            }
+        }
+    } catch (e: Exception) {
+        log.w("failed to read hosted app packages", e)
+        installedHostedTargets
     }
 
     private companion object {

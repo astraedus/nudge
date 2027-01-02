@@ -34,6 +34,7 @@ import com.astraedus.nudge.domain.block.CooldownGate
 import com.astraedus.nudge.domain.events.A11yEventType
 import com.astraedus.nudge.domain.events.AccessibilityEventRecord
 import com.astraedus.nudge.domain.events.EventClassifier
+import com.astraedus.nudge.domain.events.HostWindowAttribution
 import com.astraedus.nudge.domain.events.ForegroundGeneration
 import com.astraedus.nudge.domain.events.ForegroundSignal
 import com.astraedus.nudge.domain.interaction.SyntheticClickWindow
@@ -193,9 +194,18 @@ class NudgeAccessibilityService : AccessibilityService() {
             imePackages = { devicePackages.inputMethodPackages },
             frameworkPackage = FRAMEWORK_PACKAGE,
             awarenessOverlayClassNames = AwarenessOverlayWindow.CLASS_NAMES,
-            windows = { floatingWindows.snapshot }
+            // Relabelled so a host window attributed to the app it really is (Gemini inside the
+            // Google app, #277) is that app's window in the evidence too.
+            windows = { hostWindows.relabel(floatingWindows.snapshot) }
         )
     }
+
+    /**
+     * Which app a host window really is: the Gemini screen is the Google app's window (issue
+     * [#277](https://github.com/astraedus/nudge/issues/277)). Applied once per event, right after the
+     * conversion below and before classification, so everything downstream reads one package.
+     */
+    private val hostWindows = HostWindowAttribution()
 
     private val lastContentChangedTime = mutableMapOf<String, Long>()
     private val contentChangedDebounceMs = 2000L
@@ -1718,18 +1728,24 @@ class NudgeAccessibilityService : AccessibilityService() {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED && event.packageName == null) {
             floatingWindows.refresh(force = false)
         }
-        val packageName = event.packageName?.toString() ?: return
-
         // ONE conversion, at the top, into pure data. Everything below reads the record rather than
         // the framework object, which is what lets a captured device session replay through the same
-        // classifier and the same sitting model in a JVM test.
-        val record = eventRecordFactory.toRecord(event) ?: return
+        // classifier and the same sitting model in a JVM test. Null when the event carries no
+        // package: there is nothing to classify.
+        val captured = eventRecordFactory.toRecord(event) ?: return
 
         // The trace is FIRST, ahead of every gate below, on purpose: the events this method drops
         // (picture-in-picture, our own package, transient windows, system surfaces) are precisely
         // the ones a report like #5 / #7 / #28 turns out to be about, and a capture that could not
-        // see them would be a capture of our assumptions rather than of the device.
-        eventTrace.record(record)
+        // see them would be a capture of our assumptions rather than of the device. It records the
+        // event exactly as the platform sent it, before the attribution below.
+        eventTrace.record(captured)
+
+        // A host window that is really another app (the Gemini screen inside the Google app, issue
+        // #277) becomes that app here, once, so the rule lookup, the block, its usage row and the
+        // sitting all see the app the person picked. Every other event passes through unchanged.
+        val record = hostWindows.attribute(captured) { it in devicePackages.installedHostedTargets }
+        val packageName = record.packageName
 
         // Issue #19: the picture-in-picture explainer is a Nudge screen standing IN FOR the block
         // overlay — the block has not been abandoned, it has been superseded by the screen telling
@@ -2935,7 +2951,10 @@ class NudgeAccessibilityService : AccessibilityService() {
      * `src/main` reassigns it; `WindowReadStallSeamScopeContractTest` pins the name.
      */
     @Volatile
-    private var activeWindowRead: () -> String? = { rootInActiveWindow?.packageName?.toString() }
+    private var activeWindowRead: () -> String? = {
+        // Attributed like the events (#277), so a re-check of the Gemini screen sees Gemini.
+        rootInActiveWindow?.let { root -> hostWindows.packageOfWindow(root.windowId, root.packageName?.toString()) }
+    }
 
     /** Window events that could have moved the foreground; see [OffMainForegroundRead]. */
     private val foregroundGeneration = ForegroundGeneration()

@@ -79,8 +79,7 @@ class EventDispatchOrderContractTest {
         // ones. Anything else is a branch that can skip the sitting, which is this whole bug family.
         val allowedPreambleReturns = listOf(
             "if (event == null) return",
-            "val packageName = event.packageName?.toString() ?: return",
-            "val record = eventRecordFactory.toRecord(event) ?: return",
+            "val captured = eventRecordFactory.toRecord(event) ?: return",
             "if (PipEscapeActivity.isActive) return"
         )
         val returns = Regex("""\breturn\b""").findAll(preamble).count()
@@ -345,11 +344,30 @@ class EventDispatchOrderContractTest {
      */
     @Test
     fun `the event trace runs before every gate`() {
-        val trace = indexIn(dispatchCode, "eventTrace.record(record)")
+        val trace = indexIn(dispatchCode, "eventTrace.record(captured)")
         val pipGate = indexIn(dispatchCode, "PipEscapeActivity.isActive")
         val classify = indexIn(dispatchCode, "eventClassifier.classify(")
         assertTrue("the trace must precede the PiP-explainer gate", trace < pipGate)
         assertTrue("the trace must precede classification", trace < classify)
+    }
+
+    /**
+     * Issue #277: the Gemini screen is a Google app window, and it is attributed to Gemini ONCE,
+     * between the trace (which keeps the platform's own package) and the classification (which, with
+     * everything after it, must see the attributed one). After the classification it would be too
+     * late: the sitting would already have been told "the Google app".
+     */
+    @Test
+    fun `the host-window attribution sits between the trace and the classification`() {
+        val trace = indexIn(dispatchCode, "eventTrace.record(captured)")
+        val attribute = indexIn(dispatchCode, "hostWindows.attribute(captured)")
+        val classify = indexIn(dispatchCode, "eventClassifier.classify(")
+        assertTrue("the trace records the raw event, before attribution", trace < attribute)
+        assertTrue("attribution must precede classification", attribute < classify)
+        assertTrue(
+            "the dispatch must attribute exactly once",
+            Regex("""hostWindows\.attribute\(""").findAll(dispatchCode).count() == 1
+        )
     }
 
     /**

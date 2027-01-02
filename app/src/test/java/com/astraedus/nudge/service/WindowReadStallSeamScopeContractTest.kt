@@ -70,7 +70,8 @@ class WindowReadStallSeamScopeContractTest {
         )
         assertTrue(
             "the service must keep the `activeWindowRead` field the seam wraps",
-            Regex("""private var activeWindowRead: \(\) -> String\? = \{ rootInActiveWindow\?\.packageName\?\.toString\(\) \}""")
+            // The body reads rootInActiveWindow, attributed like the events since #277.
+            Regex("""private var activeWindowRead: \(\) -> String\? = \{\s*(//[^\n]*\s*)?rootInActiveWindow\?\.let""")
                 .containsMatchIn(service)
         )
         assertTrue(
