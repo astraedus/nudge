@@ -12,6 +12,18 @@ Privacy-first app blocker with delay-to-open (breathing exercises before opening
 - F-Droid MR: https://gitlab.com/fdroid/fdroiddata/-/merge_requests/38398
 - Current version and full release history: see `CHANGELOG.md`
 
+### Issue closure on merge
+
+For every PR to main, including CLI and agent PRs, put `Closes #123` in the **PR body** for each
+issue the change completes. Repeat the keyword for each issue. For partial work or a required
+reporter confirmation, use `Refs #123 - what remains` instead. Write `No issue` for unrelated work.
+For a stack, put closing links on the final PR into main.
+
+Before merging, compare GitHub’s linked closing issues with the work completed. Correct missing
+or unintended links and check the issue states after merge. Avoid closing keywords in commits
+for issues that should stay open. Closure means the change reached main. Verify distribution
+separately before telling anyone which release contains it.
+
 ## Build
 
 ```bash
