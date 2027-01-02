@@ -446,7 +446,8 @@ class ServiceLifecycleContractTest {
         assertTrue(
             "the restart must read the LIVE window - a rebind builds a new service instance, so " +
                 "there is no remembered foreground package to use",
-            text.contains("rootInActiveWindow?.packageName")
+            // The live read; attributed like the events since #277 (the Gemini screen reads as Gemini).
+            text.contains("rootInActiveWindow?.let { root -> hostWindows.packageOfWindow(root.windowId, root.packageName")
         )
     }
 }
