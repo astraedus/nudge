@@ -8,7 +8,8 @@ import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.surfaces.PlatformSurfacesRegistry
 import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.domain.text.text
-import com.astraedus.nudge.domain.apps.featureShortName
+import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.text.raw
 import com.astraedus.nudge.domain.screens.ScreenKey
 
 @Immutable
@@ -29,7 +30,7 @@ data class FeatureInfo(
 ) {
     /** The feature's short name in the user's language ("Reels"), or a screen's readable one (#189). */
     val label: UiText
-        get() = featureShortName(key)
+        get() = InAppFeature.forKey(key)?.let { text(it.shortLabelRes) } ?: raw(displayName)
 }
 
 @Immutable

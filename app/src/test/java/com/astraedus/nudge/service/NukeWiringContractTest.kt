@@ -67,8 +67,10 @@ class NukeWiringContractTest {
         assertEquals("grantLetsThrough is called exactly once", 1, Regex("""grantLetsThrough\(""").findAll(evaluateForeground).count())
         assertTrue(
             "and only when not nuked, on one line",
-            evaluateForeground.contains("if (!nuked && grantLetsThrough(packageName, passthrough)) return")
+            evaluateForeground.contains("if (nuked) EvaluationScope.ALL_RULES else grantLetsThrough(packageName, passthrough, screen)")
         )
+        assertFalse(evaluateForeground.contains("passthroughEarned("))
+        assertFalse(evaluateForeground.contains("shouldSkipFeatureEvaluation("))
     }
 
     @Test

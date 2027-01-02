@@ -81,7 +81,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -2204,18 +2203,24 @@ class NudgeAccessibilityService : AccessibilityService() {
         )
     }
 
+    private enum class EvaluationScope { ALL_RULES, SCREEN_ONLY, HANDLED }
+
     /**
      * The GRANTS: the ways a user gets into an app its rules gate without meeting the block this
      * time -- the daily 2-minute pass, the auto-kick cooldown (which shows its own overlay instead
-     * of the rule's) and a completed delay's passthrough. Returns true when one of them handled this
-     * arrival, i.e. when [evaluateForegroundPackage] must stop here.
+     * of the rule's) and a completed delay's passthrough. A completed app pass can still leave
+     * the screen's own rule to evaluate.
      *
      * Extracted from [evaluateForegroundPackage] so Nuke can skip all of them with one condition
      * rather than a flag threaded through each (docs/architecture/nuke-mode.md): a nuked app has no
      * way in but the key or the emergency code, so none of these may be consulted for it. The order
      * inside is unchanged from when it was inline.
      */
-    private fun grantLetsThrough(packageName: String, passthrough: PassthroughManager): Boolean {
+    private fun grantLetsThrough(
+        packageName: String,
+        passthrough: PassthroughManager,
+        screen: String?
+    ): EvaluationScope {
         // Emergency "2-minute daily pass": while a free window is open for this app, let it through —
         // overriding normal evaluation AND any auto-kick cooldown (placed before the cooldown block so
         // the user gets genuinely free use). The window is per-app; the lockout it recorded is global.
@@ -2226,7 +2231,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             if (counterCache.isCounterEnabled(packageName) && !interactionHandler.isCounterVisible()) {
                 interactionHandler.onAppChanged(packageName)
             }
-            return true
+            return EvaluationScope.HANDLED
         }
 
         val tracker = entryPoint.interactionTracker()
@@ -2273,24 +2278,27 @@ class NudgeAccessibilityService : AccessibilityService() {
                     this@NudgeAccessibilityService.getString(R.string.service_autokick_cooldown_rule)
                 )
             }
-            return true
+            return EvaluationScope.HANDLED
         }
 
         // Show time remaining overlay before passthrough check (awareness overlays always show)
         timeRemainingHandler.showIfNeeded(packageName)
 
         if (passthroughEarned(packageName, passthrough)) {
-            log.d("skip evaluation package=$packageName reason=passthrough")
+            log.d("passthrough earned package=$packageName")
             // Ensure counter is visible post-delay (onAppChanged may not re-fire)
             if (counterCache.isCounterEnabled(packageName) && !interactionHandler.isCounterVisible()) {
                 interactionHandler.onAppChanged(packageName)
             }
             // A pass for the app is not a pass for a screen with a rule of its own (#189), exactly
             // as it is not one for Reels: that screen needs its own wait finished.
-            val screen = screens.ruledOnScreen(packageName)
-            return screen == null || passthrough.shouldSkipFeatureEvaluation(packageName, screen)
+            return if (screen == null || passthrough.shouldSkipFeatureEvaluation(packageName, screen)) {
+                EvaluationScope.HANDLED
+            } else {
+                EvaluationScope.SCREEN_ONLY
+            }
         }
-        return false
+        return EvaluationScope.ALL_RULES
     }
 
     /**
@@ -2379,7 +2387,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         // first step. Everything ABOVE this line (grayscale, the web session, the counter, the
         // clock) still runs for it: this skips the grants, it is not an early return.
         val nuked = isNukedNow(packageName)
-        if (!nuked && grantLetsThrough(packageName, passthrough)) return
+        val scope = if (nuked) EvaluationScope.ALL_RULES else grantLetsThrough(packageName, passthrough, screen)
+        if (scope == EvaluationScope.HANDLED) return
 
         // THE LINE THAT ISSUE #28 WAS: `passthrough.clearIfAppChanged(packageName)` used to sit
         // here, so ANY foreign package reaching this function revoked the user's completed delay.
@@ -2400,7 +2409,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         lastEvalTime = now
         lastEvalScreen = screen
         // With a pass for the app, only the screen's own rule is left to ask about.
-        val includeWholeApp = screen == null || !passthrough.shouldSkipForegroundEvaluation(packageName)
+        val includeWholeApp = scope == EvaluationScope.ALL_RULES
 
         serviceScope.launch {
             val globalEnabled = entryPoint.nudgePreferences().isGlobalEnabled.first()
@@ -2419,7 +2428,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                     includeWholeAppRulesForFeature = includeWholeApp
                 )
                 // A slow rule read must not put the block over a different activity in the same app.
-                if (screen != null && screens.ruledOnScreen(packageName) != screen) return@launch
+                if (!nuked && screen != null && screens.ruledOnScreen(packageName) != screen) return@launch
                 log.d("whole-app decision package=$packageName decision=$decision")
                 handleDecision(decision, packageName)
             }
@@ -3001,7 +3010,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         val exit = ScreenExit(packageName, screenKey, android.os.SystemClock.elapsedRealtime())
         screenExitJob?.cancel()
         screenExitJob = serviceScope.launch(Dispatchers.Main) {
-            while (isActive) {
+            // This is a bounded exit attempt, independent of the recurring usage clocks.
+            repeat((ScreenExit.GIVE_UP_MS / ScreenExit.POLL_MS).toInt() + 1) {
                 delay(ScreenExit.POLL_MS)
                 val step = exit.next(
                     front = guard.foregroundPackage,
@@ -3009,7 +3019,7 @@ class NudgeAccessibilityService : AccessibilityService() {
                     screenOnDisplay = screens.ruledOnScreen(packageName),
                     nowMs = android.os.SystemClock.elapsedRealtime()
                 )
-                if (step == ScreenExit.Step.WAIT) continue
+                if (step == ScreenExit.Step.WAIT) return@repeat
                 log.i("leaving blocked screen package=$packageName step=$step")
                 when (step) {
                     ScreenExit.Step.WAIT -> Unit
