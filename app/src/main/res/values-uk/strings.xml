@@ -1679,7 +1679,7 @@
     <string name="whats_new_1_43_start_detail">Утримання, затримка, дихання або одразу, і стільки секунд, скільки захочеш.</string>
     <string name="config_screen_title">Заблокувати один екран</string>
     <string name="config_screen_subtitle">Решта екранів залишиться доступною</string>
-    <string name="config_screen_steps">Відкрийте %1$s і перейдіть на потрібний екран. Поверніться в Nudge через список нещодавніх застосунків і виберіть екран нижче.</string>
+    <string name="config_screen_steps">Відкрийте %1$s і перейдіть на потрібний екран. Поверніться в Nudge через список нещодавніх застосунків і виберіть екран нижче. Деякі застосунки не повідомляють Nudge про всі екрани.</string>
     <string name="config_screen_open_app">Відкрити %1$s</string>
     <string name="config_screen_seen_title">Нещодавні екрани</string>
     <string name="config_screen_seen_none">Екрани ще не виявлено. Перевірте, чи ввімкнено службу спеціальних можливостей Nudge.</string>

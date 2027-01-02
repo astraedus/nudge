@@ -1510,7 +1510,7 @@
     <string name="whats_new_1_43_start_detail">Halten, Wartezeit, Atmen oder sofort, mit deiner eigenen Sekundenzahl.</string>
     <string name="config_screen_title">Einen Bildschirm sperren</string>
     <string name="config_screen_subtitle">Den Rest der App weiter nutzen</string>
-    <string name="config_screen_steps">Öffne %1$s und gehe zum gewünschten Bildschirm. Wechsle über die App-Übersicht zurück zu Nudge und wähle ihn unten aus.</string>
+    <string name="config_screen_steps">Öffne %1$s und gehe zum gewünschten Bildschirm. Wechsle über die App-Übersicht zurück zu Nudge und wähle ihn unten aus. Manche Apps geben nicht alle Bildschirme zu erkennen.</string>
     <string name="config_screen_open_app">%1$s öffnen</string>
     <string name="config_screen_seen_title">Zuletzt geöffnete Bildschirme</string>
     <string name="config_screen_seen_none">Noch nichts erkannt. Prüfe, ob der Bedienungshilfedienst von Nudge aktiviert ist.</string>

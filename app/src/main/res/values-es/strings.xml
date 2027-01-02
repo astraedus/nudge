@@ -1654,7 +1654,7 @@
     <string name="whats_new_1_43_start_detail">Mantener, espera, respiración o al instante, con los segundos que quieras.</string>
     <string name="config_screen_title">Bloquear una pantalla</string>
     <string name="config_screen_subtitle">Seguir usando el resto de la app</string>
-    <string name="config_screen_steps">Abre %1$s y ve a la pantalla que quieres bloquear. Vuelve a Nudge desde las apps recientes y elígela abajo.</string>
+    <string name="config_screen_steps">Abre %1$s y ve a la pantalla que quieres bloquear. Vuelve a Nudge desde las apps recientes y elígela abajo. Algunas apps no muestran todas sus pantallas a Nudge.</string>
     <string name="config_screen_open_app">Abrir %1$s</string>
     <string name="config_screen_seen_title">Pantallas recientes</string>
     <string name="config_screen_seen_none">Aún no se detectan pantallas. Comprueba que el servicio de accesibilidad de Nudge esté activo.</string>
