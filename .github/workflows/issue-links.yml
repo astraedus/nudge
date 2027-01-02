@@ -1,0 +1,50 @@
+name: Issue links
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+
+permissions:
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: issue-links-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  issue-links:
+    runs-on: ubuntu-latest
+    steps:
+      # Ask GitHub which issues will close. No checkout or execution of PR content.
+      - name: Check the issue disposition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          query='query($owner:String!, $name:String!, $number:Int!) {
+            repository(owner:$owner, name:$name) {
+              pullRequest(number:$number) {
+                body
+                closingIssuesReferences(first: 10) { nodes { number } }
+              }
+            }
+          }'
+          # GitHub can take a moment to index closing keywords after a body edit.
+          for attempt in 1 2 3; do
+            result=$(gh api graphql -f query="$query" -f owner="$GITHUB_REPOSITORY_OWNER" \
+              -f name="${GITHUB_REPOSITORY#*/}" -F number="$PR_NUMBER")
+            if jq -e '
+              .data.repository.pullRequest |
+              (.body | gsub("<!--.*?-->"; ""; "m") | split("\n") | map(gsub("^\\s+|\\s+$"; ""))) as $lines |
+              (.closingIssuesReferences.nodes | length > 0) or
+              any($lines[]; test("^Refs #[1-9][0-9]* +[-–—] +\\S"; "i") or test("^No issue\\.?$"; "i"))
+            ' <<< "$result" >/dev/null; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 5; fi
+          done
+          echo '::error::Edit the PR description. Use "Closes #123" for completed work, "Refs #123 - what remains" for partial work, or "No issue" for unrelated work.'
+          exit 1
