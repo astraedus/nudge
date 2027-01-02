@@ -8,8 +8,8 @@ import com.astraedus.nudge.domain.model.FeatureMode
 import com.astraedus.nudge.domain.surfaces.PlatformSurfacesRegistry
 import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.domain.text.text
-import com.astraedus.nudge.domain.apps.InAppFeature
-import com.astraedus.nudge.domain.text.raw
+import com.astraedus.nudge.domain.apps.featureShortName
+import com.astraedus.nudge.domain.screens.ScreenKey
 
 @Immutable
 data class FeatureOverride(
@@ -27,9 +27,9 @@ data class FeatureInfo(
     /** English, as the logs and stored-rule tests know it; the screen shows [label]. */
     val displayName: String
 ) {
-    /** The feature's short name in the user's language ("Reels"); an unknown key shows as stored. */
+    /** The feature's short name in the user's language ("Reels"), or a screen's readable one (#189). */
     val label: UiText
-        get() = InAppFeature.forKey(key)?.let { text(it.shortLabelRes) } ?: raw(displayName)
+        get() = featureShortName(key)
 }
 
 @Immutable
@@ -141,9 +141,28 @@ data class UnifiedAppConfigState(
     val isLoading: Boolean = true,
     val isSaved: Boolean = false,
     val hasExistingRules: Boolean = false,
-    val showDeleteConfirmation: Boolean = false
+    val showDeleteConfirmation: Boolean = false,
+    /** The "Block one screen" sheet is open and Nudge is noting the app's screens (#189). */
+    val showScreenPicker: Boolean = false
 ) {
     val supportsFeatures: Boolean get() = availableFeatures.isNotEmpty()
+
+    /**
+     * The single screens of this app the user added (#189), always-on or only in the schedule, in
+     * the order they were added. They are feature overrides like Reels; only the key is different.
+     */
+    val screenFeatures: List<FeatureInfo>
+        get() = (featureOverrides.keys + scheduledFeatureOverrides.keys)
+            .mapNotNull { key -> ScreenKey.classOf(key)?.let { FeatureInfo(key, ScreenKey.nameOf(it)) } }
+
+    /** Everything inside the app a rule can target: its known features, then the user's screens. */
+    val hasFeatureRules: Boolean get() = supportsFeatures || screenFeatures.isNotEmpty()
+
+    /**
+     * Whether "Block one screen" is offered. Not for a browser: its own rule is websites-only, and
+     * its pages all live on one screen.
+     */
+    val supportsScreens: Boolean get() = !isBrowser
 
     /**
      * Whether the app itself is gated. False means the app-level rule is [BlockMode.NONE]: the app

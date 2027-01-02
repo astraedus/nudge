@@ -1566,4 +1566,14 @@
     <string name="whats_new_1_43_power_detail">Toque nele para uma pausa que acaba sozinha ou para desativar o Nudge.</string>
     <string name="whats_new_1_43_start_title">Escolha como a exceção começa</string>
     <string name="whats_new_1_43_start_detail">Segurar, espera, respiração ou na hora, com os segundos que você quiser.</string>
+    <string name="config_screen_title">Bloquear uma tela</string>
+    <string name="config_screen_subtitle">Continuar usando o resto do app</string>
+    <string name="config_screen_steps">Abra %1$s e vá até a tela que quer bloquear. Volte ao Nudge pelos apps recentes e escolha a tela abaixo.</string>
+    <string name="config_screen_open_app">Abrir %1$s</string>
+    <string name="config_screen_seen_title">Telas recentes</string>
+    <string name="config_screen_seen_none">Nenhuma tela detectada. Confira se o serviço de acessibilidade do Nudge está ativado.</string>
+    <string name="config_screen_only_one">Se %1$s usa a mesma atividade do Android para todas as páginas, bloquear esta tela vai bloquear o app inteiro.</string>
+    <string name="config_screen_added">Adicionada</string>
+    <string name="config_screen_whole_app_note">Para bloquear só estas telas, desative o bloqueio do app inteiro em %1$s.</string>
+    <string name="config_screen_remove">Remover %1$s</string>
 </resources>

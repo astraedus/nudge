@@ -84,8 +84,29 @@ class UnifiedAppConfigViewModelTest {
             FakeEssentialPackages().apply { this.browsers = browsers },
             FakePackageFacts(),
             prefs,
-            dayStartUseCase()
+            dayStartUseCase(),
+            com.astraedus.nudge.domain.screens.ScreenRecorder()
         )
+    }
+
+    @Test
+    fun `a screen survives save and reload without blocking its whole app`() = runTest {
+        val vm = viewModel()
+        vm.setBlocksWholeApp(false)
+        vm.openScreenPicker()
+        vm.addScreen("example.VideoFeedActivity")
+        val key = "SCREEN:example.VideoFeedActivity"
+        assertFalse(vm.uiState.value.showScreenPicker)
+        assertEquals(FeatureMode.BLOCK, vm.uiState.value.featureOverrides[key]?.mode)
+        vm.setFeatureOverride(key, FeatureOverride(mode = FeatureMode.BREATHING))
+        vm.save()
+        assertEquals("BREATHING", db.rules.single { it.inAppFeatures == key }.mode)
+        val reopened = viewModel(db.rules.toList())
+        assertFalse(reopened.uiState.value.blocksWholeApp)
+        assertEquals("Video Feed", reopened.uiState.value.screenFeatures.single().displayName)
+        reopened.removeScreen(key)
+        reopened.save()
+        assertFalse(db.rules.any { it.inAppFeatures == key })
     }
 
     /** An All apps rule one morning long, for the tests that need one enabled first-unlock rule. */

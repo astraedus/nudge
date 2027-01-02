@@ -98,6 +98,20 @@ class OverlayLifecycle {
         ) : Effect
 
         /**
+         * A SCREEN block's walk-away (#189): leave [screenKey] into the rest of [packageName] with
+         * Back (`ScreenExit` has the why), closing this screen so the app underneath can take the
+         * press. This is the one walk-away whose finish is wanted while resumed: the pop that #26
+         * avoids is how the app comes forward, behind the window armed just before.
+         *
+         * [fallback] is the ordinary departure, for when the service is not there to press Back.
+         */
+        data class LeaveScreen(
+            val packageName: String,
+            val screenKey: String,
+            val fallback: List<Effect>
+        ) : Effect
+
+        /**
          * The user waited the timer out, so the app may be opened: `PassthroughManager.grant(...)`.
          * Emitted ONLY when the overlay is at least STARTED — a countdown that somehow completed
          * while backgrounded must never open the app (issue #8).
@@ -371,13 +385,16 @@ class OverlayLifecycle {
      *   forward still showing the blocked URL it must be blocked at once (fail closed), never let
      *   through for 1.5 seconds. Going home leaves the tab on the URL, which is issue #78: the
      *   browser re-blocks on every launch, forever, under a HARD_BLOCK that never grants a pass.
+     * @param screenKey set when the block is on one screen of the app (#189): the walk-away then
+     *   leaves that screen ([Effect.LeaveScreen]), not the app. A redirect app still wins.
      */
     fun onWalkAwayRequested(
         attributedPackage: String,
         blockMode: String,
         walkAwayPackage: String,
         redirectPackage: String? = null,
-        escapeBrowser: String? = null
+        escapeBrowser: String? = null,
+        screenKey: String? = null
     ): List<Effect> {
         if (walkedAway) return emptyList()
         walkedAway = true
@@ -393,6 +410,15 @@ class OverlayLifecycle {
                 Effect.MarkOverlayInactive,
                 Effect.LeaveBlockedPage(browser, fallback = goHomeTail(walkAwayPackage)),
                 failSafe
+            )
+        }
+
+        if (redirect == null && screenKey != null && walkAwayPackage.isNotBlank()) {
+            return listOf(
+                record,
+                Effect.MarkOverlayInactive,
+                Effect.ArmWalkAwayWindow(walkAwayPackage),
+                Effect.LeaveScreen(walkAwayPackage, screenKey, fallback = listOf(Effect.GoHome, failSafe))
             )
         }
 

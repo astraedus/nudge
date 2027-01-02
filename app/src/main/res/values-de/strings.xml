@@ -1508,4 +1508,14 @@
     <string name="whats_new_1_43_power_detail">Tippe darauf für eine Pause, die von selbst endet, oder um Nudge auszuschalten.</string>
     <string name="whats_new_1_43_start_title">Wähle, wie die Ausnahme startet</string>
     <string name="whats_new_1_43_start_detail">Halten, Wartezeit, Atmen oder sofort, mit deiner eigenen Sekundenzahl.</string>
+    <string name="config_screen_title">Einen Bildschirm sperren</string>
+    <string name="config_screen_subtitle">Den Rest der App weiter nutzen</string>
+    <string name="config_screen_steps">Öffne %1$s und gehe zum gewünschten Bildschirm. Wechsle über die App-Übersicht zurück zu Nudge und wähle ihn unten aus.</string>
+    <string name="config_screen_open_app">%1$s öffnen</string>
+    <string name="config_screen_seen_title">Zuletzt geöffnete Bildschirme</string>
+    <string name="config_screen_seen_none">Noch nichts erkannt. Prüfe, ob der Bedienungshilfedienst von Nudge aktiviert ist.</string>
+    <string name="config_screen_only_one">Wenn %1$s für alle Seiten dieselbe Android-Aktivität nutzt, sperrst du damit die ganze App.</string>
+    <string name="config_screen_added">Hinzugefügt</string>
+    <string name="config_screen_whole_app_note">Um nur diese Bildschirme zu sperren, deaktiviere die Sperre der gesamten App für %1$s.</string>
+    <string name="config_screen_remove">%1$s entfernen</string>
 </resources>
