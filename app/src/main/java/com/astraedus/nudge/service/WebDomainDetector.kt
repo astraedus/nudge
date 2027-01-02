@@ -25,7 +25,7 @@ class WebDomainDetector @Inject constructor() {
         /**
          * Per-package URL-bar view id suffixes (the portion after `<pkg>:id/`),
          * tried in order. Covers Chromium-family, Firefox-family, Samsung
-         * Internet, Edge, Opera, DuckDuckGo, Brave, Kiwi.
+         * Internet, Edge, Opera, DuckDuckGo, Brave, Kiwi, Vanadium.
          */
         val BROWSER_URL_BAR_IDS: Map<String, List<String>> = mapOf(
             // Chromium family
@@ -35,6 +35,8 @@ class WebDomainDetector @Inject constructor() {
             "com.brave.browser" to listOf("url_bar", "omnibox_url_text"),
             "com.microsoft.emmx" to listOf("url_bar", "omnibox_url_text"),
             "com.kiwibrowser.browser" to listOf("url_bar", "omnibox_url_text"),
+            // GrapheneOS's Chromium (#275); the package is `chrome_public_manifest_package` in its args.gn.
+            "app.vanadium.browser" to listOf("url_bar", "omnibox_url_text"),
             // Firefox family. Modern Firefox uses a Jetpack-Compose toolbar whose address
             // bar is exposed as a bare Compose testTag "ADDRESSBAR_URL_BOX" (no pkg prefix);
             // the legacy GeckoView ids are kept after it for older builds.

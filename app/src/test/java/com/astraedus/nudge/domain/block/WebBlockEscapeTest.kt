@@ -24,6 +24,16 @@ import org.junit.Test
  */
 class WebBlockEscapeTest {
 
+    @Test
+    fun `Vanadium uses its own Chromium address bar for website rules`() {
+        val browser = "app.vanadium.browser"
+        assertTrue(WebDomainDetector().isBrowser(browser))
+        assertEquals(
+            listOf("$browser:id/url_bar", "$browser:id/omnibox_url_text"),
+            WebDomainDetector.qualifiedUrlBarViewIdsFor(browser)
+        )
+    }
+
     private companion object {
         const val CHROME = "com.android.chrome"
         const val BRAVE = "com.brave.browser"
