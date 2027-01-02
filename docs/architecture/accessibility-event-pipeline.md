@@ -264,6 +264,32 @@ window sequence replayed, with the counterfactual that the single-list rule pres
 frame), `WindowSnapshotReaderTest` and `WindowEvidenceTest` (which replays #76 through the real `SittingTracker`, with the counterfactual that
 the same stream without window evidence revokes the grant).
 
+## A keyboard is a window; an app can be another app's window ([#277](https://github.com/astraedus/nudge/issues/277))
+
+Two answers that were about the PACKAGE were wrong for the Google app, and together they made the
+Gemini app impossible to block (Nothing Phone 2, Android 16; reproduced on the bench Pixel 3):
+
+1. **An app that also ships a keyboard.** The transient set holds every ENABLED input method's
+   package (#76). The Google app ships Google voice typing, enabled by default on most phones with
+   Google services, so every Google app window was "a keyboard" and no rule on it fired. Now a
+   keyboard-owning package is transient unless the window list positively shows the event's window
+   is an APPLICATION window of that same package (`EventClassifier.isTransient`). The keyboard's own
+   window is `INPUT_METHOD`, so every case #5 and #76 pinned reads as before; no list, or an id the
+   list does not hold, keeps the old transient answer.
+2. **An app that is a shell.** `com.google.android.apps.bard` (Gemini) hands off at once; its screen is
+   the Google app's `...assistant.surfaces.voice.robin.*` activity. `HostWindowAttribution`
+   (`domain/events/`) rewrites such an event's package to Gemini when Gemini is installed
+   (`DevicePackages.installedHostedTargets`, read on the launcher throttle), remembers the window id
+   so the content, scroll and click events in that window follow, and forgets it when the host shows
+   one of its own activities there. It runs once, between the trace (which keeps the platform's
+   package) and the classification, so the sitting, the rule lookup, the block and its usage row all
+   see Gemini. The classifier's window list and the active-window read (`activeWindowRead`) are
+   relabelled by the same object, so typing in Gemini with the keyboard up is not mistaken for a panel
+   drawn with the keyboard, and the re-checks that read the active window agree with the events.
+   Not covered: the floating-window cover still reads the raw list (Gemini is not a freeform app);
+   the Nuke safety floor still lists every enabled keyboard's package, so the Google app itself stays
+   an essential there. Tests: `HostWindowAttributionTest`, `KeyboardOwningAppTest`.
+
 ## A window event that is not about a window: accessibility panes
 
 `TYPE_WINDOW_STATE_CHANGED` carries two different meanings. Usually it is a window (an activity, a

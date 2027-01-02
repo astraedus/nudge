@@ -36,6 +36,9 @@ import com.astraedus.nudge.domain.windows.WindowSnapshot
  *   [#76](https://github.com/astraedus/nudge/issues/76)). A provider rather than a set because the
  *   enabled list changes while the service runs. The per-event `currentImePackage` is kept as well:
  *   it is the one keyboard that is guaranteed to be current even if the enabled-list read failed.
+ *   A package in either is transient only until the window list shows the event came from one of
+ *   its own application windows: some apps also ship a keyboard (the Google app ships voice typing,
+ *   issue [#277](https://github.com/astraedus/nudge/issues/277)), see [isTransient].
  * @param windows the live window list ([WindowSnapshot]), or null when it is unavailable. Also
  *   deliberately has NO default: a forgotten argument would silently turn off the window evidence
  *   that #76 and #71 are fixed by. Null is a legitimate VALUE (no evidence), never an omission.
@@ -66,7 +69,7 @@ class EventClassifier(
     ): ForegroundSignal {
         val pkg = record.packageName
 
-        notOnScreen(pkg, record.className, currentImePackage, pipOnlyPackages)?.let { return it }
+        notOnScreen(record, currentImePackage, pipOnlyPackages)?.let { return it }
 
         // Only a window-bearing event makes any claim about what is in front. A content change, a
         // click or a scroll arrives from whatever is already there — treating one as a foreground
@@ -145,7 +148,7 @@ class EventClassifier(
         pipOnlyPackages: Set<String>
     ): ForegroundSignal {
         val pkg = record.packageName
-        notOnScreen(pkg, record.className, currentImePackage, pipOnlyPackages)?.let { return it }
+        notOnScreen(record, currentImePackage, pipOnlyPackages)?.let { return it }
         if (pkg in launcherPackages) return ForegroundSignal.Home(pkg)
         if (pkg in systemPackages) return ForegroundSignal.SystemSurface(pkg)
         return appWindowUnlessWindowsDisagree(record)
@@ -223,17 +226,19 @@ class EventClassifier(
      * that drifted would reintroduce it on whichever path was edited second.
      */
     private fun notOnScreen(
-        pkg: String,
-        className: String?,
+        record: AccessibilityEventRecord,
         currentImePackage: String?,
         pipOnlyPackages: Set<String>
-    ): ForegroundSignal? = when {
-        // A PiP bubble fires events for an app the user is not looking at, so this outranks even
-        // our own package.
-        pkg in pipOnlyPackages -> ForegroundSignal.PipOnly(pkg)
-        pkg == ownPackageName -> ownUiSignal(pkg, className)
-        isTransient(pkg, currentImePackage) -> ForegroundSignal.Transient(pkg)
-        else -> null
+    ): ForegroundSignal? {
+        val pkg = record.packageName
+        return when {
+            // A PiP bubble fires events for an app the user is not looking at, so this outranks
+            // even our own package.
+            pkg in pipOnlyPackages -> ForegroundSignal.PipOnly(pkg)
+            pkg == ownPackageName -> ownUiSignal(pkg, record.className)
+            isTransient(record, currentImePackage) -> ForegroundSignal.Transient(pkg)
+            else -> null
+        }
     }
 
     /**
@@ -254,8 +259,41 @@ class EventClassifier(
             ForegroundSignal.OwnUi(pkg)
         }
 
-    private fun isTransient(packageName: String, currentImePackage: String?): Boolean =
-        packageName == frameworkPackage ||
-            packageName in imePackages() ||
+    /**
+     * The framework package, and a keyboard's package unless this event positively comes from one
+     * of that package's own APPLICATION windows.
+     *
+     * ## A keyboard is a window, not a package ([#277](https://github.com/astraedus/nudge/issues/277))
+     *
+     * [imePackages] holds every ENABLED input method's package (#76), and some packages are an app
+     * AND a keyboard. The Google app (`com.google.android.googlequicksearchbox`) ships Google voice
+     * typing (`VoiceInputMethodService`), enabled by default on most phones with Google services, so
+     * every window of the Google app, and of the Gemini screen it hosts, classified as a keyboard:
+     * a rule on Google or Gemini never fired. Bench Pixel 3, a Hard Block on Gemini:
+     *
+     * ```
+     * windows changed ... [9223:application:com.google.android.googlequicksearchbox:focused:active]
+     * ignoring transient non-app window package=com.google.android.googlequicksearchbox
+     * ```
+     *
+     * So the package alone no longer decides. What keeps a keyboard's own window transient is the
+     * window list saying it is an application window OF THAT PACKAGE: the keyboard draws in an
+     * `INPUT_METHOD` window, which is never that. Anything short of the proof (no list, an id the list
+     * does not contain, an undefined id, an application window the list resolves to someone else)
+     * keeps the old answer, so every keyboard case #5 and #76 pinned reads exactly as before.
+     */
+    private fun isTransient(record: AccessibilityEventRecord, currentImePackage: String?): Boolean {
+        val packageName = record.packageName
+        if (packageName == frameworkPackage) return true
+        val ownsAKeyboard = packageName in imePackages() ||
             (currentImePackage != null && packageName == currentImePackage)
+        return ownsAKeyboard && !isOwnApplicationWindow(record)
+    }
+
+    /** The event's own window is, per the window list, an application window of its package. */
+    private fun isOwnApplicationWindow(record: AccessibilityEventRecord): Boolean {
+        if (record.windowId == AccessibilityEventRecord.UNDEFINED) return false
+        val window = windows()?.windows?.firstOrNull { it.windowId == record.windowId } ?: return false
+        return window.kind == WindowKind.APPLICATION && window.packageName == record.packageName
+    }
 }
