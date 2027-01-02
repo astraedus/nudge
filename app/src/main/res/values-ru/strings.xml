@@ -1688,4 +1688,14 @@
     <string name="whats_new_1_43_power_detail">Нажми её, чтобы сделать перерыв, который закончится сам, или выключить Nudge.</string>
     <string name="whats_new_1_43_start_title">Выбери, как начинается исключение</string>
     <string name="whats_new_1_43_start_detail">Удержание, задержка, дыхание или сразу, и столько секунд, сколько захочешь.</string>
+    <string name="config_screen_title">Заблокировать один экран</string>
+    <string name="config_screen_subtitle">Остальные экраны останутся доступны</string>
+    <string name="config_screen_steps">Откройте %1$s и перейдите на нужный экран. Вернитесь в Nudge через список недавних приложений и выберите экран ниже.</string>
+    <string name="config_screen_open_app">Открыть %1$s</string>
+    <string name="config_screen_seen_title">Недавние экраны</string>
+    <string name="config_screen_seen_none">Экраны пока не найдены. Проверьте, включена ли служба специальных возможностей Nudge.</string>
+    <string name="config_screen_only_one">Если %1$s использует одну Activity Android для всех страниц, блокировка этого экрана заблокирует всё приложение.</string>
+    <string name="config_screen_added">Добавлено</string>
+    <string name="config_screen_whole_app_note">Чтобы блокировать только эти экраны, отключите блокировку всего приложения %1$s.</string>
+    <string name="config_screen_remove">Убрать %1$s</string>
 </resources>

@@ -265,9 +265,11 @@ class ScheduleBoundaryTriggerPathTest {
         assertTrue("goes through evaluateForegroundPackage", "evaluateForegroundPackage(front)" in recheck)
         assertTrue("never revokes a grant itself", "passthrough" !in recheck && ".clear(" !in recheck)
         val evaluate = SourceScan.bodyOf(code, "private fun evaluateForegroundPackage(packageName: String)")
-        val grant = evaluate.indexOf("grantLetsThrough(packageName, passthrough)")
-        val engine = evaluate.indexOf("evaluateBlockUseCase().invoke(packageName)")
-        assertTrue("the grant gate runs before the engine (decision 2)", grant in 0 until engine)
+        val grant = evaluate.indexOf("grantLetsThrough(packageName, passthrough, screen)")
+        val stop = evaluate.indexOf("if (scope == EvaluationScope.HANDLED) return")
+        val engine = evaluate.indexOf("evaluateBlockUseCase().invoke(")
+        assertTrue("the grant gate runs before the engine (decision 2)", grant in 0 until stop && stop < engine)
+        assertTrue("the engine evaluates this app", "packageName = packageName" in evaluate.substring(engine))
     }
 
     @Test

@@ -45,6 +45,8 @@ import com.astraedus.nudge.domain.sitting.endedSitting
 import com.astraedus.nudge.domain.model.BlockDecision
 import com.astraedus.nudge.domain.model.BlockMode
 import com.astraedus.nudge.domain.pip.PipEscapeLedger
+import com.astraedus.nudge.domain.screens.ScreenExit
+import com.astraedus.nudge.domain.screens.ScreenRecorder
 import com.astraedus.nudge.domain.surfaces.FollowingSteer
 import com.astraedus.nudge.domain.web.WebDomainGate
 import com.astraedus.nudge.domain.web.WebSessionKey
@@ -79,7 +81,6 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -115,6 +116,7 @@ class NudgeAccessibilityService : AccessibilityService() {
         fun nukeTimerCheckpoint(): NukeTimerCheckpoint
         fun surfaceTimeRecorder(): SurfaceTimeRecorder
         fun trustSessionRepository(): TrustSessionRepository
+        fun screenRecorder(): ScreenRecorder
     }
 
     /**
@@ -145,6 +147,21 @@ class NudgeAccessibilityService : AccessibilityService() {
 
     private var lastPackage: String? = null
     private var lastEvalTime: Long = 0L
+
+    /** Which screen of an app is in front, for rules on one screen (#189). */
+    private val screens by lazy {
+        ScreenWatch(
+            rules = { entryPoint.ruleSnapshotSource().snapshot.value?.ruleData },
+            recorder = entryPoint.screenRecorder(),
+            declaresActivity = ScreenWatch.declaredBy(applicationContext)
+        )
+    }
+
+    /** The screen key the last evaluation was about, so a move onto a blocked screen is never debounced. */
+    private var lastEvalScreen: String? = null
+
+    /** The walk-away from a blocked screen in progress, if any: see [leaveScreen]. */
+    private var screenExitJob: Job? = null
 
     /**
      * Structured per-event trace (see [AccessibilityEventTrace] and
@@ -447,6 +464,17 @@ class NudgeAccessibilityService : AccessibilityService() {
             } catch (_: Exception) {
                 false
             }
+        }
+
+        /**
+         * Leave the blocked screen [screenKey] of [packageName] into the rest of the app (#189).
+         * The caller closes its block screen right after. False when the service is not connected,
+         * and then the caller goes home instead.
+         */
+        fun requestLeaveScreen(packageName: String, screenKey: String): Boolean {
+            val service = instance ?: return false
+            service.leaveScreen(packageName, screenKey)
+            return true
         }
 
         /**
@@ -1820,6 +1848,10 @@ class NudgeAccessibilityService : AccessibilityService() {
             return
         }
 
+        // Which screen of the app this is (#189). Above the overlay, nuke and master-toggle returns
+        // below, so the answer is current whenever the next evaluation asks for it.
+        if (signal is ForegroundSignal.AppWindow) screens.onEvent(record, captured.packageName)
+
         if (isOverlayActive) {
             // If a real app has come to the foreground, the overlay is no longer covering it — the
             // user tabbed out and back into the blocked app, orphaning the overlay in its own task.
@@ -2171,18 +2203,24 @@ class NudgeAccessibilityService : AccessibilityService() {
         )
     }
 
+    private enum class EvaluationScope { ALL_RULES, SCREEN_ONLY, HANDLED }
+
     /**
      * The GRANTS: the ways a user gets into an app its rules gate without meeting the block this
      * time -- the daily 2-minute pass, the auto-kick cooldown (which shows its own overlay instead
-     * of the rule's) and a completed delay's passthrough. Returns true when one of them handled this
-     * arrival, i.e. when [evaluateForegroundPackage] must stop here.
+     * of the rule's) and a completed delay's passthrough. A completed app pass can still leave
+     * the screen's own rule to evaluate.
      *
      * Extracted from [evaluateForegroundPackage] so Nuke can skip all of them with one condition
      * rather than a flag threaded through each (docs/architecture/nuke-mode.md): a nuked app has no
      * way in but the key or the emergency code, so none of these may be consulted for it. The order
      * inside is unchanged from when it was inline.
      */
-    private fun grantLetsThrough(packageName: String, passthrough: PassthroughManager): Boolean {
+    private fun grantLetsThrough(
+        packageName: String,
+        passthrough: PassthroughManager,
+        screen: String?
+    ): EvaluationScope {
         // Emergency "2-minute daily pass": while a free window is open for this app, let it through —
         // overriding normal evaluation AND any auto-kick cooldown (placed before the cooldown block so
         // the user gets genuinely free use). The window is per-app; the lockout it recorded is global.
@@ -2193,7 +2231,7 @@ class NudgeAccessibilityService : AccessibilityService() {
             if (counterCache.isCounterEnabled(packageName) && !interactionHandler.isCounterVisible()) {
                 interactionHandler.onAppChanged(packageName)
             }
-            return true
+            return EvaluationScope.HANDLED
         }
 
         val tracker = entryPoint.interactionTracker()
@@ -2240,21 +2278,27 @@ class NudgeAccessibilityService : AccessibilityService() {
                     this@NudgeAccessibilityService.getString(R.string.service_autokick_cooldown_rule)
                 )
             }
-            return true
+            return EvaluationScope.HANDLED
         }
 
         // Show time remaining overlay before passthrough check (awareness overlays always show)
         timeRemainingHandler.showIfNeeded(packageName)
 
         if (passthroughEarned(packageName, passthrough)) {
-            log.d("skip evaluation package=$packageName reason=passthrough")
+            log.d("passthrough earned package=$packageName")
             // Ensure counter is visible post-delay (onAppChanged may not re-fire)
             if (counterCache.isCounterEnabled(packageName) && !interactionHandler.isCounterVisible()) {
                 interactionHandler.onAppChanged(packageName)
             }
-            return true
+            // A pass for the app is not a pass for a screen with a rule of its own (#189), exactly
+            // as it is not one for Reels: that screen needs its own wait finished.
+            return if (screen == null || passthrough.shouldSkipFeatureEvaluation(packageName, screen)) {
+                EvaluationScope.HANDLED
+            } else {
+                EvaluationScope.SCREEN_ONLY
+            }
         }
-        return false
+        return EvaluationScope.ALL_RULES
     }
 
     /**
@@ -2279,6 +2323,14 @@ class NudgeAccessibilityService : AccessibilityService() {
         val passthrough = entryPoint.passthroughManager()
         // Another app in front ends the feature or website being counted (#190).
         surfaceTime.leaveUnlessIn(packageName)
+        val screen = screens.ruledOnScreen(packageName)
+        // The time a daily limit on that screen counts (#190). An app with in-app features reports
+        // "no feature" from its own detection, which knows about Reels as well.
+        if (screen != null ||
+            (screens.hasRulesFor(packageName) && !InAppDetector.SUPPORTED_PACKAGES.contains(packageName))
+        ) {
+            observeSurface(screen?.let { SurfaceKey.feature(it, packageName) }, packageName)
+        }
 
         val grayscalePkg = grayscaleActiveForPackage
         if (grayscalePkg != null && grayscalePkg != packageName) {
@@ -2335,7 +2387,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         // first step. Everything ABOVE this line (grayscale, the web session, the counter, the
         // clock) still runs for it: this skips the grants, it is not an early return.
         val nuked = isNukedNow(packageName)
-        if (!nuked && grantLetsThrough(packageName, passthrough)) return
+        val scope = if (nuked) EvaluationScope.ALL_RULES else grantLetsThrough(packageName, passthrough, screen)
+        if (scope == EvaluationScope.HANDLED) return
 
         // THE LINE THAT ISSUE #28 WAS: `passthrough.clearIfAppChanged(packageName)` used to sit
         // here, so ANY foreign package reaching this function revoked the user's completed delay.
@@ -2346,13 +2399,17 @@ class NudgeAccessibilityService : AccessibilityService() {
         // — a stale grant still cannot let the wrong app through, because
         // `shouldSkipForegroundEvaluation` compares against the granted package.
 
-        if (packageName == lastPackage && (now - lastEvalTime) < DEBOUNCE_MS) {
+        val newScreen = screen != lastEvalScreen
+        if (packageName == lastPackage && !newScreen && (now - lastEvalTime) < DEBOUNCE_MS) {
             return
         }
 
         log.i("foreground evaluation package=$packageName")
         lastPackage = packageName
         lastEvalTime = now
+        lastEvalScreen = screen
+        // With a pass for the app, only the screen's own rule is left to ask about.
+        val includeWholeApp = scope == EvaluationScope.ALL_RULES
 
         serviceScope.launch {
             val globalEnabled = entryPoint.nudgePreferences().isGlobalEnabled.first()
@@ -2365,7 +2422,13 @@ class NudgeAccessibilityService : AccessibilityService() {
             if (!nuked && entryPoint.webDomainDetector().isBrowser(packageName)) {
                 evaluateBrowser(packageName, grantAlive = false)
             } else {
-                val decision = entryPoint.evaluateBlockUseCase().invoke(packageName)
+                val decision = entryPoint.evaluateBlockUseCase().invoke(
+                    packageName = packageName,
+                    detectedFeature = screen,
+                    includeWholeAppRulesForFeature = includeWholeApp
+                )
+                // A slow rule read must not put the block over a different activity in the same app.
+                if (!nuked && screen != null && screens.ruledOnScreen(packageName) != screen) return@launch
                 log.d("whole-app decision package=$packageName decision=$decision")
                 handleDecision(decision, packageName)
             }
@@ -2840,7 +2903,8 @@ class NudgeAccessibilityService : AccessibilityService() {
         interactionHandler.noteDetectedFeature(packageName, feature)
         // The surface a daily limit may count (#190), told even when null: leaving Reels for the
         // Home feed must stop Reels' time.
-        observeSurface(feature?.let { SurfaceKey.feature(it.key, packageName) }, packageName)
+        val surface = feature?.key ?: screens.ruledOnScreen(packageName)
+        observeSurface(surface?.let { SurfaceKey.feature(it, packageName) }, packageName)
         if (feature == null) return
 
         val passthrough = entryPoint.passthroughManager()
@@ -2926,7 +2990,60 @@ class NudgeAccessibilityService : AccessibilityService() {
         // ...and for Home that is the WHOLE job. Ending the sitting is what a trip home means; the
         // launcher has no rule to evaluate, and running a rule lookup against it would only move
         // `lastPackage` onto a package nothing blocks.
-        if (signal is ForegroundSignal.AppWindow) evaluateForegroundPackage(packageName)
+        if (signal is ForegroundSignal.AppWindow) {
+            screens.onVerifiedReturn(record)
+            evaluateForegroundPackage(packageName)
+        }
+    }
+
+    /**
+     * Leave the blocked screen [screenKey] of [packageName] with Back, into the rest of the app;
+     * [ScreenExit] has the why and decides every step. What is in front is read off the event
+     * stream, so this makes no window read.
+     *
+     * The walk-away window is re-armed with each press: the blocked screen is in front until the
+     * app closes it, and it must not be blocked again meanwhile. It ends the moment another screen
+     * is in front, and that screen is then evaluated like any arrival.
+     */
+    private fun leaveScreen(packageName: String, screenKey: String) {
+        val guard = entryPoint.blockLaunchGuard()
+        val exit = ScreenExit(packageName, screenKey, android.os.SystemClock.elapsedRealtime())
+        screenExitJob?.cancel()
+        screenExitJob = serviceScope.launch(Dispatchers.Main) {
+            // This is a bounded exit attempt, independent of the recurring usage clocks.
+            repeat((ScreenExit.GIVE_UP_MS / ScreenExit.POLL_MS).toInt() + 1) {
+                delay(ScreenExit.POLL_MS)
+                val step = exit.next(
+                    front = guard.foregroundPackage,
+                    ownPackage = applicationContext.packageName,
+                    screenOnDisplay = screens.ruledOnScreen(packageName),
+                    nowMs = android.os.SystemClock.elapsedRealtime()
+                )
+                if (step == ScreenExit.Step.WAIT) return@repeat
+                log.i("leaving blocked screen package=$packageName step=$step")
+                when (step) {
+                    ScreenExit.Step.WAIT -> Unit
+                    ScreenExit.Step.PRESS_BACK -> {
+                        guard.onWalkAwayStarted(packageName)
+                        performGlobalAction(GLOBAL_ACTION_BACK)
+                    }
+                    ScreenExit.Step.GO_HOME -> {
+                        guard.onWalkAwayStarted(packageName)
+                        requestGoHome()
+                        return@launch
+                    }
+                    ScreenExit.Step.LEFT_APP -> return@launch
+                    ScreenExit.Step.LEFT_SCREEN -> {
+                        guard.onWalkAwayLanded(packageName)
+                        if (globalEnabledCached && !isOverlayActive) {
+                            lastEvalTime = 0L
+                            evaluateForegroundPackage(packageName)
+                        }
+                        return@launch
+                    }
+                }
+            }
+        }
     }
 
     /**

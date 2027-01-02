@@ -2,7 +2,7 @@ package com.astraedus.nudge.ui.components.rule
 
 import com.astraedus.nudge.R
 import com.astraedus.nudge.data.db.entity.BlockRule
-import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.apps.featureShortName
 import com.astraedus.nudge.domain.model.BlockRuleData
 import com.astraedus.nudge.domain.model.ExceptCsv
 import com.astraedus.nudge.domain.model.ScheduleWindow
@@ -55,7 +55,7 @@ object RuleSummary {
                 ?.split(",")
                 ?.map { it.trim() }
                 ?.filter { it.isNotEmpty() }
-                ?.let { keys -> listText(keys.map(::featureName), R.string.rule_summary_features_pair) }
+                ?.let { keys -> listText(keys.map(::featureShortName), R.string.rule_summary_features_pair) }
             val mode = formatMode(rule.mode, rule.delaySeconds)
             val pieces = listOfNotNull(
                 // A NONE rule with a limit is only a limit: "30min limit", not "Not blocked · 30min limit".
@@ -89,15 +89,6 @@ object RuleSummary {
 
     /** Names the user typed or the launcher gave, as a list in the reader's language ("Work, Spotify"). */
     private fun namesJoined(names: List<String>): UiText = listText(names.map { raw(it) })
-
-    /**
-     * A feature key on a rule ("REELS") as the short name the user reads ("Reels"). A key this build
-     * does not know (a rule imported from a newer version) keeps the old fallback, the key in title
-     * case, rather than vanishing from the summary.
-     */
-    private fun featureName(key: String): UiText =
-        InAppFeature.forKey(key)?.let { text(it.shortLabelRes) }
-            ?: raw(key.lowercase().replaceFirstChar { it.uppercase() })
 
     /** A group row's title on Manage Apps: "Social · 9 apps", "Work · 1 app". */
     fun groupTitle(name: String, memberCount: Int): UiText =

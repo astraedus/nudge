@@ -2,7 +2,7 @@ package com.astraedus.nudge.ui.trust
 
 import com.astraedus.nudge.R
 import com.astraedus.nudge.data.repository.TrustReceipt
-import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.apps.featureShortName
 import com.astraedus.nudge.domain.text.UiText
 import com.astraedus.nudge.domain.text.listText
 import com.astraedus.nudge.domain.text.plural
@@ -28,10 +28,7 @@ object TrustCopy {
 
     /** The blocked parts of the picked apps, each name once: "Reels, Shorts". */
     fun featureNames(keys: Collection<String>): UiText = listText(
-        keys.map { key ->
-            InAppFeature.forKey(key)?.let { text(it.shortLabelRes) }
-                ?: raw(key.lowercase().replaceFirstChar { it.uppercaseChar() })
-        }.distinct()
+        keys.map(::featureShortName).distinct()
     )
 
     /** The line above "Done?". [names] is the apps already joined ("Twitter and Instagram"). */

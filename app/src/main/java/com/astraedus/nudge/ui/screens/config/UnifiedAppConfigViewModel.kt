@@ -21,6 +21,9 @@ import com.astraedus.nudge.ui.lock.StrictModeGate
 import com.astraedus.nudge.ui.screens.groups.GroupRuleForm
 import com.astraedus.nudge.data.repository.RuleArming
 import com.astraedus.nudge.domain.engine.FirstUnlockWindow
+import com.astraedus.nudge.domain.screens.ScreenKey
+import com.astraedus.nudge.domain.screens.ScreenRecorder
+import com.astraedus.nudge.domain.screens.SeenScreen
 import com.astraedus.nudge.domain.usecase.SetDayStartMinuteUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
@@ -32,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -45,7 +49,8 @@ class UnifiedAppConfigViewModel @Inject constructor(
     private val essentialPackages: EssentialPackages,
     private val packageFacts: PackageFacts,
     private val nudgePreferences: NudgePreferences,
-    private val setDayStartMinuteUseCase: SetDayStartMinuteUseCase
+    private val setDayStartMinuteUseCase: SetDayStartMinuteUseCase,
+    private val screenRecorder: ScreenRecorder
 ) : ViewModel() {
 
     private val packageName: String = savedStateHandle.get<String>("packageName") ?: ""
@@ -744,6 +749,46 @@ class UnifiedAppConfigViewModel @Inject constructor(
         val current = _uiState.value.featureOverrides.toMutableMap()
         current[featureKey] = override
         _uiState.value = _uiState.value.copy(featureOverrides = current)
+    }
+
+    // ═══ One screen of the app (#189) ═══
+
+    /** The screens of this app seen since the picker opened, newest first. */
+    val seenScreens: StateFlow<List<SeenScreen>> = screenRecorder.recording
+        .map { recording -> recording?.takeIf { it.packageName == packageName }?.seen.orEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun openScreenPicker() {
+        screenRecorder.start(packageName, System.currentTimeMillis())
+        _uiState.value = _uiState.value.copy(showScreenPicker = true)
+    }
+
+    fun closeScreenPicker() {
+        screenRecorder.stop()
+        _uiState.value = _uiState.value.copy(showScreenPicker = false)
+    }
+
+    /** Adds [className] with the plain choice, a hard block; the card then offers the others. */
+    fun addScreen(className: String) {
+        val key = ScreenKey.of(className) ?: return
+        if (key !in _uiState.value.featureOverrides) {
+            setFeatureOverride(key, FeatureOverride(mode = FeatureMode.BLOCK))
+        }
+        closeScreenPicker()
+    }
+
+    /** Takes the screen off everywhere. Strict Mode judges it at [save], as a rule turned off. */
+    fun removeScreen(key: String) {
+        val state = _uiState.value
+        _uiState.value = state.copy(
+            featureOverrides = state.featureOverrides - key,
+            scheduledFeatureOverrides = state.scheduledFeatureOverrides - key
+        )
+    }
+
+    override fun onCleared() {
+        // Only this app's recording: the next editor may already have started its own.
+        if (screenRecorder.isRecording(packageName)) screenRecorder.stop()
     }
 
     // ═══ Scheduled override ═══

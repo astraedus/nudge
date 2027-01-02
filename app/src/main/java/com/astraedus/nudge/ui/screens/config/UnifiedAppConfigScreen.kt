@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -99,6 +100,7 @@ fun UnifiedAppConfigScreen(
     val coveredBy by viewModel.coveredBy.collectAsStateWithLifecycle()
     val coveredByAllApps by viewModel.coveredByAllApps.collectAsStateWithLifecycle()
     val challenge by viewModel.challenge.collectAsStateWithLifecycle()
+    val seenScreens by viewModel.seenScreens.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -396,7 +398,7 @@ fun UnifiedAppConfigScreen(
                     Text(
                         if (state.blocksWholeApp) {
                             stringResource(R.string.config_block_whole_app_on, state.appName)
-                        } else if (state.supportsFeatures) {
+                        } else if (state.hasFeatureRules) {
                             stringResource(R.string.config_block_whole_app_off_features, state.appName)
                         } else {
                             stringResource(R.string.config_block_whole_app_off_limit, state.appName)
@@ -670,6 +672,29 @@ fun UnifiedAppConfigScreen(
                 }
             }
 
+            // ═══ ONE SCREEN (#189) ═══
+            if (state.supportsScreens) {
+                HorizontalDivider()
+
+                state.screenFeatures.forEach { screen ->
+                    FeatureOverrideCard(
+                        featureName = screen.label.asString(),
+                        override = state.featureOverrides[screen.key] ?: FeatureOverride(),
+                        onUpdate = { viewModel.setFeatureOverride(screen.key, it) },
+                        showAutoKick = false,
+                        onRemove = { viewModel.removeScreen(screen.key) }
+                    )
+                }
+                if (state.screenFeatures.isNotEmpty() && state.blocksWholeApp) {
+                    Text(
+                        stringResource(R.string.config_screen_whole_app_note, state.appName),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                BlockOneScreenRow(onClick = viewModel::openScreenPicker)
+            }
+
             HorizontalDivider()
 
             // ═══ SCHEDULED OVERRIDE ═══
@@ -800,6 +825,17 @@ fun UnifiedAppConfigScreen(
         }
     }
 
+    if (state.showScreenPicker) {
+        ScreenPickerSheet(
+            appName = state.appName.ifEmpty { state.packageName },
+            packageName = state.packageName,
+            seen = seenScreens,
+            added = state.featureOverrides.keys,
+            onPick = viewModel::addScreen,
+            onDismiss = viewModel::closeScreenPicker
+        )
+    }
+
     // Delete confirmation dialog
     if (state.showDeleteConfirmation) {
         AlertDialog(
@@ -841,7 +877,7 @@ private fun ScheduledFeatureOverridesSection(
     state: UnifiedAppConfigState,
     onUpdate: (String, FeatureOverride) -> Unit
 ) {
-    if (!state.supportsFeatures) return
+    if (!state.hasFeatureRules) return
     Spacer(Modifier.height(8.dp))
     Text(
         stringResource(R.string.config_feature_overrides_during_schedule),
@@ -853,6 +889,14 @@ private fun ScheduledFeatureOverridesSection(
             featureName = feature.label.asString(),
             override = state.scheduledFeatureOverrides[feature.key] ?: FeatureOverride(),
             onUpdate = { onUpdate(feature.key, it) }
+        )
+    }
+    state.screenFeatures.forEach { screen ->
+        FeatureOverrideCard(
+            featureName = screen.label.asString(),
+            override = state.scheduledFeatureOverrides[screen.key] ?: FeatureOverride(),
+            onUpdate = { onUpdate(screen.key, it) },
+            showAutoKick = false
         )
     }
 }
@@ -868,12 +912,20 @@ private fun SectionHeader(title: String) {
     )
 }
 
+/**
+ * One in-app feature's own rule, or one screen's (#189).
+ *
+ * @param showAutoKick off for a screen: a kick counts taps in the whole app, not on that screen.
+ * @param onRemove set for a screen, which the user added and can take away again.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FeatureOverrideCard(
+internal fun FeatureOverrideCard(
     featureName: String,
     override: FeatureOverride,
-    onUpdate: (FeatureOverride) -> Unit
+    onUpdate: (FeatureOverride) -> Unit,
+    showAutoKick: Boolean = true,
+    onRemove: (() -> Unit)? = null
 ) {
     Card(
         colors = CardDefaults.cardColors(
@@ -885,11 +937,25 @@ private fun FeatureOverrideCard(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                featureName,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Medium
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    featureName,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.weight(1f)
+                )
+                if (onRemove != null) {
+                    IconButton(onClick = onRemove) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = stringResource(R.string.config_screen_remove, featureName)
+                        )
+                    }
+                }
+            }
 
             // Mode selector. Picking Mirror asks for the camera, as the app-level picker does.
             val camera = rememberMirrorCameraAccess()
@@ -924,7 +990,7 @@ private fun FeatureOverrideCard(
                 )
 
                 // Auto-kick toggle
-                Row(
+                if (showAutoKick) Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
@@ -936,7 +1002,7 @@ private fun FeatureOverrideCard(
                     )
                 }
 
-                if (override.autoKickEnabled) {
+                if (showAutoKick && override.autoKickEnabled) {
                     Text(
                         pluralStringResource(
                             R.plurals.config_auto_kick_after_scrolls,

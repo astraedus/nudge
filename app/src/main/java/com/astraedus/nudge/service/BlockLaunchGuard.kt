@@ -188,6 +188,15 @@ class BlockLaunchGuard @Inject constructor() {
     }
 
     /**
+     * The walk-away from [packageName] has arrived somewhere that is allowed to be judged on its
+     * own: another screen of the SAME app (#189), which no window event can tell the gate.
+     */
+    @Synchronized
+    fun onWalkAwayLanded(packageName: String) {
+        if (walkAway?.packageName == packageName) walkAway = null
+    }
+
+    /**
      * A block overlay for [packageName] has been started, and has not reached the screen yet.
      *
      * @param decisionKey [BlockLaunchGate.decisionFingerprint] for the block being shown, so the

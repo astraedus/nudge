@@ -2427,4 +2427,14 @@
     <!-- Override: see trust_title. The choices below it are block_mode_hold, _delay, _breathing and trust_start_instant. -->
     <string name="whats_new_1_43_start_title">Choose how Override starts</string>
     <string name="whats_new_1_43_start_detail">Hold, delay, breathing or instant, with your own number of seconds.</string>
+    <string name="config_screen_title">Block one screen</string>
+    <string name="config_screen_subtitle">Keep the rest of the app open</string>
+    <string name="config_screen_steps">Open %1$s, go to the screen you want to block, then switch back to Nudge using Recents. Pick the screen below.</string>
+    <string name="config_screen_open_app">Open %1$s</string>
+    <string name="config_screen_seen_title">Recent screens</string>
+    <string name="config_screen_seen_none">No screens detected yet. Check that the Nudge accessibility service is on.</string>
+    <string name="config_screen_only_one">If %1$s uses one Android activity for every page, blocking this screen will block the whole app.</string>
+    <string name="config_screen_added">Added</string>
+    <string name="config_screen_whole_app_note">To block only these screens, turn off whole-app blocking for %1$s.</string>
+    <string name="config_screen_remove">Remove %1$s</string>
 </resources>

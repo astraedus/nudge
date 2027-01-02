@@ -26,6 +26,7 @@ import com.astraedus.nudge.data.repository.InstalledAppsRepository
 import com.astraedus.nudge.data.repository.RedirectAppRepository
 import com.astraedus.nudge.data.repository.UsageRepository
 import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.screens.ScreenKey
 import com.astraedus.nudge.domain.block.BlockInForce
 import com.astraedus.nudge.domain.block.OverlayLifecycle
 import com.astraedus.nudge.domain.block.OverlayWindowMode
@@ -221,6 +222,13 @@ class BlockOverlayActivity : ComponentActivity() {
 
                 is OverlayLifecycle.Effect.LeaveBlockedPage -> leaveBlockedPage(effect)
 
+                is OverlayLifecycle.Effect.LeaveScreen ->
+                    if (NudgeAccessibilityService.requestLeaveScreen(effect.packageName, effect.screenKey)) {
+                        finish()
+                    } else {
+                        runEffects(effect.fallback)
+                    }
+
                 OverlayLifecycle.Effect.GrantPassthrough -> passthroughManager.grant(
                     packageName = passthroughPackage(intent),
                     featureKey = intent.getStringExtra(EXTRA_FEATURE_KEY),
@@ -410,7 +418,8 @@ class BlockOverlayActivity : ComponentActivity() {
             packageName = packageName,
             appLabel = appLabel,
             featureKey = featureKey,
-            featureLabel = InAppFeature.forKey(featureKey)?.let { getString(it.nameRes) },
+            featureLabel = InAppFeature.forKey(featureKey)?.let { getString(it.nameRes) }
+                ?: ScreenKey.classOf(featureKey)?.let { ScreenKey.nameOf(it) },
             webDomain = intent.getStringExtra(EXTRA_WEB_DOMAIN)
         )
         val dailyLimitSurface = if (dailyLimitSurfaceOnly) usageSubject.label else null
@@ -993,7 +1002,9 @@ class BlockOverlayActivity : ComponentActivity() {
                 redirectPackage = redirectPackage,
                 // A website block leaves the PAGE, not just the screen (#78): going home would
                 // leave the browser's tab on the blocked URL and re-block it on every launch.
-                escapeBrowser = browserToEscape(intent)
+                escapeBrowser = browserToEscape(intent),
+                // A block on one screen leaves that screen and keeps the rest of the app (#189).
+                screenKey = intent.getStringExtra(EXTRA_FEATURE_KEY)?.takeIf { ScreenKey.isScreen(it) }
             )
         )
     }

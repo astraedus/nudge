@@ -1,7 +1,7 @@
 package com.astraedus.nudge.domain.engine
 
 import com.astraedus.nudge.R
-import com.astraedus.nudge.domain.apps.InAppFeature
+import com.astraedus.nudge.domain.apps.featureShortName
 import com.astraedus.nudge.domain.model.ActiveRule
 import com.astraedus.nudge.domain.model.AllAppsBlock
 import com.astraedus.nudge.domain.model.BlockMode
@@ -130,7 +130,7 @@ class RuleEvaluator @Inject constructor() {
         // printed "REELS, SHORTS" and "TIKTOK_FEED".
         val features = rule.inAppFeatures
         val label = if (!features.isNullOrEmpty()) {
-            text(R.string.engine_rule_name_with_feature, listText(features.map(::featureName)), target)
+            text(R.string.engine_rule_name_with_feature, listText(features.map(::featureShortName)), target)
         } else {
             target
         }
@@ -146,14 +146,6 @@ class RuleEvaluator @Inject constructor() {
             else -> label
         }
     }
-
-    /**
-     * A feature key as its short name ("REELS" -> "Reels"). A key this build does not know (a rule
-     * imported from a newer version) is shown title-cased rather than dropped.
-     */
-    private fun featureName(key: String): UiText =
-        InAppFeature.forKey(key)?.let { text(it.shortLabelRes) }
-            ?: raw(key.lowercase().replaceFirstChar { it.uppercaseChar() })
 
     companion object {
         /** The label of a group rule whose group name is unknown. */
