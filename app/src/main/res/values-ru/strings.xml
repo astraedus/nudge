@@ -1698,4 +1698,6 @@
     <string name="config_screen_added">Добавлено</string>
     <string name="config_screen_whole_app_note">Чтобы блокировать только эти экраны, отключите блокировку всего приложения %1$s.</string>
     <string name="config_screen_remove">Убрать %1$s</string>
+    <string name="whats_new_1_44_screen_detail">В управлении приложениями заблокируй один экран и пользуйся остальными.</string>
+    <string name="guide_feeds_screen">Открой экран и вернись через список недавних приложений. Страницы одной Activity Android нельзя блокировать по отдельности.</string>
 </resources>

@@ -4,6 +4,19 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 
 ## [Unreleased]
 
+## [1.44.0] - 2027-01-03
+
+### Added
+- **Block one screen** ([#189](https://github.com/astraedus/nudge/issues/189)). In Manage Apps, choose an app, turn off whole-app blocking and tap **Block one screen**. Visit the screen, switch back through Recents and pick it from the list. Pages that share one Android activity cannot be blocked separately.
+- **Vanadium** ([#275](https://github.com/astraedus/nudge/issues/275)) is now recognised for website and keyword blocking on GrapheneOS.
+
+### Fixed
+- **Gemini and the Google app could not be blocked** ([#277](https://github.com/astraedus/nudge/issues/277)). Nudge mistook the whole Google app for a keyboard, because Google voice typing lives inside it, and ignored every Google app window. The Gemini app is a shortcut whose screen runs inside the Google app, so a rule on Gemini never fired either. A keyboard is now recognised by its window, not by its app, and the Gemini screen counts as Gemini when the Gemini app is installed. The same applies to any app that also ships a keyboard.
+- **The ring on the Delay screen moved in jumps, one per second** ([#272](https://github.com/astraedus/nudge/pull/272)). It now empties evenly over the whole wait. The wait is as long as before.
+
+### Changed
+- Languages still being translated on Weblate are left out of the app until they are complete ([#276](https://github.com/astraedus/nudge/pull/276)). The shipped languages are unchanged.
+
 ## [1.43.0] - 2026-12-29
 
 ### Changed
@@ -25,7 +38,6 @@ All notable changes to Nudge are documented here. Format follows [Keep a Changel
 ## [1.41.1] - 2026-12-28
 
 ### Fixed
-- **The ring on the Delay screen moved in jumps, one per second.** It now empties evenly over the whole wait. The wait is as long as before.
 - **Phone nudge counted a screen saver as time on the phone** ([#253](https://github.com/astraedus/nudge/issues/253)). With "screen saver while charging" on, the session kept running all night, so the morning pause could say "426 minutes". A screen saver now ends the session the way the screen going off does.
 
 ## [1.41.0] - 2026-12-28

@@ -1576,4 +1576,6 @@
     <string name="config_screen_added">Adicionada</string>
     <string name="config_screen_whole_app_note">Para bloquear só estas telas, desative o bloqueio do app inteiro em %1$s.</string>
     <string name="config_screen_remove">Remover %1$s</string>
+    <string name="whats_new_1_44_screen_detail">Em Gerenciar apps, bloqueie uma tela e continue usando o resto do app.</string>
+    <string name="guide_feeds_screen">Abra a tela e volte pelos apps recentes. Não é possível bloquear separadamente páginas da mesma atividade do Android.</string>
 </resources>

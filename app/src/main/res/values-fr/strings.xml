@@ -1626,4 +1626,6 @@
     <string name="config_screen_added">Ajouté</string>
     <string name="config_screen_whole_app_note">Pour ne bloquer que ces écrans, désactivez le blocage de toute l’appli pour %1$s.</string>
     <string name="config_screen_remove">Retirer %1$s</string>
+    <string name="whats_new_1_44_screen_detail">Dans Gérer les apps, bloque un écran et continue à utiliser le reste de l’appli.</string>
+    <string name="guide_feeds_screen">Ouvre l’écran puis reviens via les apps récentes. Les pages d’une même activité Android ne peuvent pas être bloquées séparément.</string>
 </resources>

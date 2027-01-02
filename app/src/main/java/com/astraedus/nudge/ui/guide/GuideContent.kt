@@ -104,7 +104,8 @@ object GuideContent {
             listOf(
                 GuidePoint(null, R.string.guide_feeds_open_app),
                 GuidePoint(R.string.guide_feeds_feature_rules_lead, R.string.guide_feeds_feature_rules),
-                GuidePoint(R.string.guide_feeds_whole_app_lead, R.string.guide_feeds_whole_app)
+                GuidePoint(R.string.guide_feeds_whole_app_lead, R.string.guide_feeds_whole_app),
+                GuidePoint(R.string.config_screen_title, R.string.guide_feeds_screen)
             )
         ),
         GuideTopic(

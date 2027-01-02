@@ -2437,4 +2437,6 @@
     <string name="config_screen_added">Added</string>
     <string name="config_screen_whole_app_note">To block only these screens, turn off whole-app blocking for %1$s.</string>
     <string name="config_screen_remove">Remove %1$s</string>
+    <string name="whats_new_1_44_screen_detail">In Manage Apps, pick a screen to block and keep using the rest of the app.</string>
+    <string name="guide_feeds_screen">Visit the screen, then return via Recents to pick it. Pages that share one Android activity cannot be blocked separately.</string>
 </resources>

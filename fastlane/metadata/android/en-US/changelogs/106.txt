@@ -1,0 +1,4 @@
+• In Manage Apps, turn off whole-app blocking and choose Block one screen. Works when the screen has its own Android activity.
+• Nudge now recognises Vanadium for website and keyword blocking.
+• Fixed: Gemini and the Google app can now be blocked. Nudge was mistaking them for a keyboard, because Google voice typing lives in the Google app.
+• Fixed: the ring on the Delay screen now empties smoothly instead of jumping once a second.

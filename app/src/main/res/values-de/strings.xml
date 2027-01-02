@@ -1518,4 +1518,6 @@
     <string name="config_screen_added">Hinzugefügt</string>
     <string name="config_screen_whole_app_note">Um nur diese Bildschirme zu sperren, deaktiviere die Sperre der gesamten App für %1$s.</string>
     <string name="config_screen_remove">%1$s entfernen</string>
+    <string name="whats_new_1_44_screen_detail">Wähle unter Apps verwalten einen Bildschirm aus und nutze den Rest der App weiter.</string>
+    <string name="guide_feeds_screen">Öffne den Bildschirm und kehre über die App-Übersicht zurück. Seiten derselben Android-Aktivität lassen sich nicht einzeln sperren.</string>
 </resources>
